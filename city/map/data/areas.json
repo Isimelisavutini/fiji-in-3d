@@ -64,5 +64,43 @@
     -12013.7
    ]
   ]
+ },
+ {
+  "id": "sigatoka",
+  "name": "Sigatoka",
+  "file": "sigatoka.json",
+  "kind": "town",
+  "bounds": [
+   -100497.9,
+   -2211.5,
+   -95737.5,
+   2211.5
+  ],
+  "centre": {
+   "x": -98088.1,
+   "z": -203.3
+  },
+  "places": [
+   [
+    "Sigatoka: Stadium",
+    -98745.0,
+    211.4
+   ],
+   [
+    "Sigatoka: Nahigatoka Sports Ground",
+    -98400.4,
+    636.5
+   ],
+   [
+    "Sigatoka: Sigatoka Market",
+    -98131.2,
+    -54.4
+   ],
+   [
+    "Sigatoka: Lawai Cattle Park",
+    -96866.8,
+    -1499.9
+   ]
+  ]
  }
 ]
