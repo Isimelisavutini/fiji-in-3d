@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Turn OpenStreetMap extracts of a town near Suva (Navua, Nausori), or of the highways between the
+Turn OpenStreetMap extracts of a town on Viti Levu (Navua, Nausori, Lautoka, Nadi...), or of the highways between the
 towns, into a map file the city loads (city/map/data/<area>.json). The same origin and axes as
 suva.json are used, so every area sits in its true place: x metres east, z metres south of the
 origin near Albert Park, Suva.
@@ -14,11 +14,13 @@ Towns (whole town: roads, buildings, land use, rivers, coastline):
   python3 tools/build-area-map.py town navua "Navua" 178.150,-18.235,178.190,-18.200 navua/*.osm city/map/data/navua.json
   (Nausori: bbox 178.515,-18.045,178.555,-18.015)
 
-Highways (only the trunk and primary roads, e.g. Queens Road to Navua and the King's Highway to
-Nausori), from 0.02 degree tiles that follow the road (tools/follow-highway.py downloads them):
-  python3 tools/build-area-map.py highways highways "Queens Road and King's Highway" \
-    -- corridor/*.osm city/map/data/highways.json
-  Stretches inside the Suva, Navua and Nausori boxes are left out (each town has its own roads).
+Highways (only the trunk and primary roads: Queens Road and the King's Highway round Viti Levu),
+from 0.02 degree tiles that follow the road (tools/follow-highway.py downloads them), written as one
+file per 10 km square into a folder:
+  python3 tools/build-area-map.py highways hw "Queens Road and King's Highway" \
+    -- corridor/*.osm city/map/data/highways
+  Stretches inside the town boxes (tools/towns.json) are left out (each town has its own roads).
+Then python3 tools/build-manifest.py writes city/map/data/areas.json.
 """
 import sys, json, math, os
 import xml.etree.ElementTree as ET
@@ -29,8 +31,8 @@ LAT0, LON0 = -18.140, 178.435
 KX = 111320 * math.cos(math.radians(LAT0)); KZ = 110574
 def xy(lat, lon): return (round((lon - LON0) * KX, 1), round((LAT0 - lat) * KZ, 1))
 def box_xy(w, s, e, n): x0, z1 = xy(s, w); x1, z0 = xy(n, e); return x0, z0, x1, z1
-TOWNS = {'suva': (178.410, -18.160, 178.460, -18.120), 'navua': (178.150, -18.235, 178.190, -18.200),
-         'nausori': (178.515, -18.045, 178.555, -18.015)}
+# every town's box (west, south, east, north): tools/towns.json
+TOWNS = {k: tuple(v[1]) for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'towns.json'))).items()}
 
 nodes, ways, rels = {}, {}, {}
 for f in FILES:
@@ -60,9 +62,12 @@ def road_of(t, p):
 if MODE == 'highways':
     boxes = [box_xy(*b) for b in TOWNS.values()]
     inbox = lambda q: any(b[0] <= q[0] <= b[2] and b[1] <= q[1] <= b[3] for b in boxes)
+    # side roads to towns off the highway: the smaller roads inside these boxes are kept too
+    LINKS = [box_xy(177.835, -17.500, 177.880, -17.450)]          # Tavua to Vatukoula (the gold mine road)
+    inlink = lambda p: any(all(b[0] <= q[0] <= b[2] and b[1] <= q[1] <= b[3] for q in p[len(p) // 2:len(p) // 2 + 1]) for b in LINKS)
     roads = []
     for nds, t in ways.values():
-        if t.get('highway') not in ('trunk', 'trunk_link', 'primary', 'primary_link'): continue
+        if t.get('highway') not in ('trunk', 'trunk_link', 'primary', 'primary_link') and not (t.get('highway') in ('secondary', 'tertiary') and inlink(pts(nds))): continue
         run = []
         for q in pts(nds) + [None]:
             if q is None or inbox(q):
@@ -83,13 +88,33 @@ if MODE == 'highways':
             if k in ('zebra', 'marked', 'traffic_signals') or t.get('crossing_ref') == 'zebra' or t.get('crossing:markings') not in (None, 'no'): c['m'] = 1
             crossings.append(c)
     
-    xs = [v for r in roads for v in r['p'][0::2]]; zs = [v for r in roads for v in r['p'][1::2]]
-    out = {'id': ID, 'name': NAME, 'kind': 'highways', 'source': 'OpenStreetMap, downloaded 26 Nov 2026',
-           'attribution': 'Map data © OpenStreetMap contributors, ODbL', 'origin': [LAT0, LON0],
-           'bounds': [min(xs), min(zs), max(xs), max(zs)], 'land': [], 'roads': roads, 'areas': [], 'buildings': [],
-           'piers': [], 'trees': [], 'busStops': [], 'signals': signals, 'crossings': crossings}
-    json.dump(out, open(OUT, 'w'), separators=(',', ':'))
-    print('highway pieces', len(roads), 'km', round(sum(sum(math.hypot(r['p'][i] - r['p'][i - 2], r['p'][i + 1] - r['p'][i - 1]) for i in range(2, len(r['p']), 2)) for r in roads) / 1000, 1), 'bytes', os.path.getsize(OUT))
+    # cut into 10 km squares, one file each, so only the stretch near the camera is loaded
+    CELL = 10000
+    cells = {}
+    for r in roads:
+        P = list(zip(r['p'][0::2], r['p'][1::2])); run, key = [P[0]], None
+        for a, b in zip(P, P[1:]):
+            k = (math.floor((a[0] + b[0]) / 2 / CELL), math.floor((a[1] + b[1]) / 2 / CELL))
+            if key is not None and k != key:
+                cells.setdefault(key, []).append({**r, 'p': flat(run)}); run = [a]
+            key = k; run.append(b)
+        if key is not None and len(run) >= 2: cells.setdefault(key, []).append({**r, 'p': flat(run)})
+    os.makedirs(OUT, exist_ok=True)
+    for f in os.listdir(OUT):
+        if f.endswith('.json'): os.remove(os.path.join(OUT, f))
+    km = 0
+    for (cx, cz), rs in sorted(cells.items()):
+        xs = [v for r in rs for v in r['p'][0::2]]; zs = [v for r in rs for v in r['p'][1::2]]
+        b = [min(xs), min(zs), max(xs), max(zs)]
+        near = lambda q: b[0] - 1 <= q[0] <= b[2] + 1 and b[1] - 1 <= q[1] <= b[3] + 1
+        cid = f'{ID}_{cx}_{cz}'.replace('-', 'm')
+        out = {'id': cid, 'name': NAME, 'kind': 'highways', 'source': 'OpenStreetMap, downloaded 26 Nov 2026',
+               'attribution': 'Map data © OpenStreetMap contributors, ODbL', 'origin': [LAT0, LON0],
+               'bounds': b, 'land': [], 'roads': rs, 'areas': [], 'buildings': [], 'piers': [], 'trees': [], 'busStops': [],
+               'signals': [q for q in signals if near(q)], 'crossings': [c for c in crossings if near((c['x'], c['z']))]}
+        json.dump(out, open(os.path.join(OUT, cid + '.json'), 'w'), separators=(',', ':'))
+        km += sum(sum(math.hypot(r['p'][i] - r['p'][i - 2], r['p'][i + 1] - r['p'][i - 1]) for i in range(2, len(r['p']), 2)) for r in rs) / 1000
+    print('highway pieces', len(roads), 'squares', len(cells), 'km', round(km, 1))
     sys.exit()
 
 # ---- a town
@@ -266,6 +291,19 @@ for nds, t in ways.values():
         if p and inside_box(p): c = centroid(p); places.append({'n': t['name'], 'x': round(c[0], 1), 'z': round(c[1], 1)})
 
 
+# the town centre: its place node (city or town) when mapped, else the town hall, the market, the box middle
+centre = None
+for rank in (('place', ('city', 'town')), ('amenity', ('townhall',)), ('amenity', ('marketplace',))):
+    for la, lo, t in nodes.values():
+        q = xy(la, lo)
+        if t.get(rank[0]) in rank[1] and inb(q) and (rank[0] != 'place' or NAME.split()[0].lower() in t.get('name', '').lower()): centre = q; break
+    if centre: break
+    for nds, t in ways.values():
+        p = pts(nds)
+        if t.get(rank[0]) in rank[1] and p and inside_box(p): centre = centroid(p); break
+    if centre: break
+if not centre: centre = ((XMIN + XMAX) / 2, (ZMIN + ZMAX) / 2)
+
 # traffic lights and pedestrian crossings mapped as points on the roads
 signals, crossings = [], []
 for la, lo, t in nodes.values():
@@ -282,7 +320,7 @@ for la, lo, t in nodes.values():
 out = {'id': ID, 'name': NAME, 'kind': 'town', 'source': 'OpenStreetMap, ' + NAME + ', downloaded 26 Nov 2026',
        'attribution': 'Map data © OpenStreetMap contributors, ODbL', 'origin': [LAT0, LON0],
        'bounds': [XMIN, ZMIN, XMAX, ZMAX], 'land': land, 'roads': roads, 'areas': areas, 'buildings': buildings,
-       'piers': piers, 'trees': trees, 'busStops': [], 'places': places, 'signals': signals, 'crossings': crossings}
+       'piers': piers, 'trees': trees, 'busStops': [], 'places': places, 'centre': {'x': round(centre[0], 1), 'z': round(centre[1], 1)}, 'signals': signals, 'crossings': crossings}
 json.dump(out, open(OUT, 'w'), separators=(',', ':'))
 print(ID, 'roads', len(roads), 'named', sum(1 for r in roads if 'n' in r), 'buildings', len(buildings), 'areas', len(areas),
       'water', sum(1 for a in areas if a['k'] == 'water'), 'land rings', len(land), 'coast pieces', len(pieces), 'places', [p['n'] for p in places], 'bytes', os.path.getsize(OUT))

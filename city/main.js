@@ -14,6 +14,7 @@ import { buildGround, onLand } from './world/ground.js';
 import { buildSea } from './world/sea.js';
 import { buildSky } from './world/sky.js';
 import { buildCountryside } from './world/countryside.js';
+import { buildIsland } from './world/island.js';
 import { buildRoads } from './map/roads.js';
 import { buildStreetNames, pointAt } from './map/street-names.js';
 import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
@@ -46,9 +47,11 @@ addEventListener('resize', resize); resize();
 status('Loading the Suva map…');
 const map = await loadMap();
 const sky = buildSky(scene, renderer);
-const sea = buildSea(scene, map);
+const island = await (await fetch(new URL('./map/data/island.json', import.meta.url))).json();
+const sea = buildSea(scene, island);
+buildIsland(scene, island);
 const tiles = new Map();                 // every 200 m tile of every loaded area (keys are world tiles)
-const areas = [];                        // loaded areas: Suva first, then Navua, Nausori, the highways
+const areas = [];                        // loaded areas: Suva first, then the towns and highway squares near the camera
 
 const MANIFEST = await (await fetch(new URL('./map/data/areas.json', import.meta.url))).json();
 
@@ -119,8 +122,8 @@ const distToBox = (p, [x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - p.x, 0, p.x 
 function loadNearby(target) {
   for (const a of MANIFEST) {
     if (loading.has(a.id)) continue;
-    // towns within 2.5 km of the camera; the highways once the camera leaves central Suva
-    if (a.kind === 'town' ? distToBox(target, a.bounds) < 2500 : distToBox(target, map.bounds) > 200) loadArea(a.id);
+    // towns within 2.5 km of the camera; each 10 km square of highway within 4 km
+    if (distToBox(target, a.bounds) < (a.kind === 'town' ? 2500 : 4000)) loadArea(a.id);
   }
 }
 
@@ -258,8 +261,8 @@ renderer.setAnimationLoop(() => {
   if (frames % 30 === 0) loadNearby(controls.target);
   for (const a of areas) {
     a.names.update(camera, controls.target);
-    // only the area the camera is in (or the highways) has moving traffic and people
-    if (!a.map.bounds || distToBox(controls.target, a.map.bounds) < 1500 || a.map.kind === 'highways') {
+    // only the areas near the camera have moving traffic and people
+    if (!a.map.bounds || distToBox(controls.target, a.map.bounds) < (a.map.kind === 'highways' ? 3000 : 1500)) {
       a.traffic.update(dt, controls.target); if (a.people) a.people.update(dt, controls.target);
     }
   }

@@ -137,32 +137,45 @@ ok('Damodar City from the map: outline, car park, cinema and named shops (' + V.
 const dam = buildDamodar(scene, map, roads);
 ok('Damodar City: cinema block, ' + dam.fronts + ' shopfronts on the car park, ' + dam.bays + ' bays with ' + dam.parked + ' parked cars', dam.cinema && dam.fronts >= 3 && dam.bays >= 40 && dam.parked > dam.bays / 2);
 
-console.log('\nCity 8. Navua, Nausori and the highways');
+console.log('\nCity 8. The towns of Viti Levu and the highways');
 const manifest = JSON.parse(readFileSync(join(CITY, 'map/data/areas.json'), 'utf8'));
-ok('areas listed: ' + manifest.map(a => a.name).join(', '), ['navua', 'nausori', 'highways'].every(id => manifest.some(a => a.id === id && existsSync(join(CITY, 'map/data', a.file)))));
-for (const id of ['navua', 'nausori']) {
+// each town has its own branch (town/<id>); main has them all, so check whichever towns this branch lists
+const townBoxes = JSON.parse(readFileSync(join(ROOT, 'tools/towns.json'), 'utf8'));
+const townList = manifest.filter(a => a.kind === 'town');
+const TOWN_IDS = townList.map(a => a.id);
+ok('towns listed: ' + townList.map(a => a.name).join(', '), townList.length >= 1 && TOWN_IDS.every(id => townBoxes[id]) && manifest.every(a => existsSync(join(CITY, 'map/data', a.file))));
+const island = JSON.parse(readFileSync(join(CITY, 'map/data/island.json'), 'utf8'));
+const onIsland = (x, z) => island.land.some(r => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > z) !== (r[j + 1] > z) && x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; });
+const [ix0, iz0, ix1, iz1] = island.bounds;
+ok('Viti Levu outline: ' + Math.round((ix1 - ix0) / 1000) + ' x ' + Math.round((iz1 - iz0) / 1000) + ' km, every town centre on it', ix1 - ix0 > 130000 && ix1 - ix0 < 160000 && townList.every(a => onIsland(a.centre.x, a.centre.z)), townList.filter(a => !onIsland(a.centre.x, a.centre.z)).map(a => a.id).join(', '));
+for (const id of TOWN_IDS) {
   const m = JSON.parse(readFileSync(join(CITY, 'map/data/' + id + '.json'), 'utf8'));
   const [bx0, bz0, bx1, bz1] = m.bounds, cx = (bx0 + bx1) / 2, cz = (bz0 + bz1) / 2;
   const r = buildRoads(new THREE.Scene(), m), pl = planBuildings(m, r);
   const tall = pl.plan.filter(b => b.storeys > 2 && !m.buildings[b.i].l).length;
-  ok(m.name + ': ' + m.roads.length + ' roads, ' + m.buildings.length + ' buildings, river water, credited, in its true place (' + Math.round(Math.hypot(cx, cz) / 1000) + ' km from Suva)',
-    /OpenStreetMap/.test(m.attribution) && m.roads.length > 100 && m.buildings.length > 1000 && m.areas.some(a => a.k === 'water') && m.land.length && pl.plan.length === m.buildings.length && Math.hypot(cx, cz) > 8000 && !tall, tall + ' guessed towers');
+  ok(m.name + ': ' + m.roads.length + ' roads, ' + m.buildings.length + ' buildings, credited, in its true place (' + Math.round(Math.hypot(cx, cz) / 1000) + ' km from Suva)',
+    /OpenStreetMap/.test(m.attribution) && m.roads.length > 50 && m.buildings.length > 500 && m.land.length && pl.plan.length === m.buildings.length && Math.hypot(cx, cz) > 8000 && !tall, tall + ' guessed towers');
 }
-const hw = JSON.parse(readFileSync(join(CITY, 'map/data/highways.json'), 'utf8'));
-const hnames = new Set(hw.roads.map(r => r.n));
-const km = hw.roads.reduce((s, r) => { for (let i = 2; i < r.p.length; i += 2) s += Math.hypot(r.p[i] - r.p[i - 2], r.p[i + 1] - r.p[i - 1]); return s; }, 0) / 1000;
-ok('highways: Queens Road and the King\'s Highway, ' + km.toFixed(0) + ' km', hnames.has('Queens Road') && hnames.has("King's Highway") && km > 40);
-const towns = { suva: map.bounds, ...Object.fromEntries(manifest.filter(a => a.kind === 'town').map(a => [a.id, a.bounds])) };
-const ends = hw.roads.flatMap(r => [[r.p[0], r.p[1]], [r.p[r.p.length - 2], r.p[r.p.length - 1]]]);
+const hwAreas = manifest.filter(a => a.kind === 'highways');
+if (hwAreas.length) {
+const hwRoads = hwAreas.flatMap(a => JSON.parse(readFileSync(join(CITY, 'map/data', a.file), 'utf8')).roads);
+const hnames = new Set(hwRoads.map(r => r.n));
+const km = hwRoads.reduce((s, r) => { for (let i = 2; i < r.p.length; i += 2) s += Math.hypot(r.p[i] - r.p[i - 2], r.p[i + 1] - r.p[i - 1]); return s; }, 0) / 1000;
+ok('highways: Queens Road and the King\'s Highway, ' + km.toFixed(0) + ' km in ' + hwAreas.length + ' squares of 10 km, loaded as you go', hnames.has('Queens Road') && hnames.has("King's Highway") && km > (Object.keys(townBoxes).every(id => id === 'suva' || TOWN_IDS.includes(id)) ? 400 : 40) && hwAreas.every(a => a.bounds[2] - a.bounds[0] <= 13000 && a.bounds[3] - a.bounds[1] <= 13000));
+const towns = { suva: map.bounds, ...Object.fromEntries(townList.map(a => [a.id, a.bounds])) };
+const ends = hwRoads.flatMap(r => [[r.p[0], r.p[1]], [r.p[r.p.length - 2], r.p[r.p.length - 1]]]);
 const gap = b => Math.min(...ends.map(([x, z]) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - z, 0, z - b[3]))));
-ok('the highways reach Suva, Navua and Nausori (gaps ' + Object.entries(towns).map(([k, b]) => k + ' ' + Math.round(gap(b)) + ' m').join(', ') + ')', Object.values(towns).every(b => gap(b) < 300));
+ok('the highways reach every town (gaps ' + Object.entries(towns).map(([k, b]) => k + ' ' + Math.round(gap(b)) + ' m').join(', ') + ')', Object.values(towns).every(b => gap(b) < 300));
+} else console.log('  (no highways on this branch: they are on roads/highways)');
 
 const { buildCrossings } = await imp('map/crossings.js');
 const sx = buildCrossings(new THREE.Scene(), map, roads);
 ok('Suva: ' + map.signals.length + ' mapped traffic signals give ' + sx.junctions + ' signalised junctions, ' + sx.lights + ' lights and ' + sx.zebras + ' zebra crossings', sx.junctions >= 15 && sx.lights >= 60 && sx.zebras >= 60);
+if (TOWN_IDS.includes('nausori')) {
 const nm = JSON.parse(readFileSync(join(CITY, 'map/data/nausori.json'), 'utf8')), nr = buildRoads(new THREE.Scene(), nm);
 const nx = buildCrossings(new THREE.Scene(), nm, nr, { centre: manifest.find(a => a.id === 'nausori').centre });
 ok('Nausori (none mapped): lights and zebras at ' + nx.inferred.length + ' town-centre junctions, including King\'s Highway at Dunstan St', nx.inferred.some(p => p.roads.includes('Dunstan St') && p.roads.includes("King's Highway")) && nx.lights >= 10);
+}
 
 console.log('\nCity 9. Traffic');
 const { createTraffic } = await imp('life/traffic.js');

@@ -25,7 +25,8 @@ function shapeGeo(flat, y) {
 export function buildGround(scene, map) {
   const group = new THREE.Group(); group.name = 'ground';
   const land = map.land.map(r => shapeGeo(r, 0)).filter(Boolean);
-  const landMesh = new THREE.Mesh(mergeGeometries(land), new THREE.MeshStandardMaterial({ color: '#c3c9a0', roughness: 1 }));
+  // country towns sit on the island's green; Suva's peninsula keeps its paler built-up ground
+  const landMesh = new THREE.Mesh(mergeGeometries(land), new THREE.MeshStandardMaterial({ color: map.kind === 'town' ? '#8fab62' : '#c3c9a0', roughness: 1 }));
   landMesh.receiveShadow = true; group.add(landMesh);
   const byKind = {};
   for (const a of map.areas) {

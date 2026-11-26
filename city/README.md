@@ -11,7 +11,9 @@ A 3D Suva built on the city's real streets. Open `city/index.html` through a loc
 - **HFC Bank Stadium (the National Stadium, Laucala Bay Road):** the grounds, the running track's real inner and outer edges (about 400 m round), the 100 x 66 m pitch and the main grandstand's footprint come from OpenStreetMap. The Fiji Sports Council gives one grandstand (about 4,000 seats, 14 corporate boxes), a concrete embankment and a grass embankment. Guessed: the concrete terraces on the far straight and the grass mounds round both ends, eight lanes, seat colours, the roof, four floodlight towers and the scoreboard (`map/stadium.js`, `buildings/multi-storey/stadium-grandstand.js`).
 - **Damodar City (Grantham Road):** the outline (wrapped round three sides of the car park), the Damodar Car Park and its aisles, the cinema and four named shops (Sports World, Gloria Jean's, Jack's of Fiji, Courts CyberCity) come from OpenStreetMap; news reports give its four cinemas including the tall V-Max. Guessed: the two-storey height, colours, shopfronts and canopies, the cinema block's shape and the parking bays (`map/damodar.js`, `buildings/double-storey/damodar-city.js`).
 - **Navua and Nausori:** the roads, all building footprints (1,694 in Navua, 4,246 in Nausori), land use, the Navua and Rewa rivers and Navua's coast are real, from OpenStreetMap, in their true places (Navua 29 km west of Suva, Nausori 16 km north-east). Where the map gives no storeys, buildings there stay at one or two storeys. They load only when you go near them or pick them in Go to…, so the first load is still just Suva.
-- **Queens Road and the King's Highway:** the 52 km of highway joining the towns are the real roads. The land along them is drawn as a green band with trees; the real coastline, hills and villages along the way are not modelled yet.
+- **The other towns of Viti Levu:** Pacific Harbour, Sigatoka, Nadi, Lautoka, Ba, Tavua, Vatukoula, Rakiraki and Korovou, built the same way as Navua and Nausori (real roads, footprints, land use, rivers and coast). Their boxes are in `tools/towns.json`. Only Viti Levu for now.
+- **Viti Levu:** the island's real outline (`map/data/island.json`, simplified to about 25 m) is drawn as green land, so the country between the towns is land, not sea. The hills are not modelled yet.
+- **Queens Road and the King's Highway:** the 465 km of highway right round the island (and the road up to Vatukoula) are the real roads, split into 10 km squares (`map/data/highways/`) that load as the camera comes near. Trees are dotted along them; the hills and villages along the way are not modelled yet.
 - **Traffic lights and zebra crossings:** Suva's and the highways' come from the signals and crossings mapped in OpenStreetMap. Nausori has none mapped yet, so the junctions on the King's Highway near the market (including Dunstan St) get lights and zebras as a best guess (`map/crossings.js`).
 - **Not modelled yet:** Suva's hills (the ground is flat), fish and sea life, night time.
 
@@ -56,7 +58,9 @@ Buildings take `{ w, d, seed, storeys }` so they fit a footprint; the others tak
 3. Run `npm test`: it checks that each model has its own file in the right folder, builds cleanly and stands on the ground.
 
 ## Updating the map
-Navua, Nausori and the highways are built by `tools/build-area-map.py` (towns) and `tools/follow-highway.py` (highway tiles); the commands are at the top of each file.
+The towns are built by `tools/build-area-map.py` from the boxes in `tools/towns.json`; the highways from tiles that `tools/flood-highways.py` downloads along every trunk and primary road on Viti Levu; the island outline by `tools/build-island.py`; then `tools/build-manifest.py` writes `map/data/areas.json`. The commands are at the top of each file.
+
+Branches: each town has its own branch (`town/suva`, `town/navua`, `town/lautoka`, …) holding its map file, the highways are on `roads/highways`, and `main` combines them all. After merging, run `tools/build-manifest.py` so `areas.json` lists everything.
 
 `tools/build-suva-map.py` turns OpenStreetMap downloads into `map/data/suva.json`; its header says how to download them.
 
