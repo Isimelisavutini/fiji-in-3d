@@ -10,7 +10,7 @@ import { points } from '../map/projection.js';
 const COVER = {
   residential: ['#c9cfa9', 0.01], commercial: ['#cfc7b8', 0.01], industrial: ['#c2bdb2', 0.01], campus: ['#cfd3a4', 0.015],
   park: ['#6e9b4c', 0.02], grass: ['#86ad5a', 0.02], pitch: ['#5f9e46', 0.025], wood: ['#3f6f37', 0.02], wetland: ['#6f8f6a', 0.02],
-  parking: ['#9b9b97', 0.03], market: ['#b8aa92', 0.03], water: ['#2a86ad', 0.035], pool: ['#3fb6d6', 0.04], reef: ['#4fb8b8', -0.45]
+  parking: ['#9b9b97', 0.03], busyard: ['#5a5e63', 0.03], market: ['#b8aa92', 0.03], water: ['#2a86ad', 0.035], pool: ['#3fb6d6', 0.04], reef: ['#4fb8b8', -0.45]
 };
 
 function shapeGeo(flat, y) {

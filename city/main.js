@@ -18,6 +18,7 @@ import { buildStreetNames, pointAt } from './map/street-names.js';
 import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
 import { buildTreesTile, prepareAreas } from './map/planting.js';
 import { TILE, tileOf } from './map/grid.js';
+import { buildBusStand } from './map/bus-stand.js';
 import { createTraffic } from './life/traffic.js';
 import { createPeople } from './life/people.js';
 
@@ -96,6 +97,8 @@ function updateDetail(target) {
   }
 }
 
+status('Setting up the Suva Bus Station…'); await nextFrame();
+const busStand = buildBusStand(scene, map, roads, buildings);
 const traffic = createTraffic(scene, roads);
 const people = createPeople(scene, roads, buildings);
 
@@ -104,6 +107,7 @@ const PLACES = [
   ['Downtown: Victoria Parade', 'Victoria Parade'],
   ['Cumming Street shops', 'Cumming Street'],
   ['Albert Park', null, 'Albert Park'],
+  ['Suva Bus Station (bus stand)', null, 'busyard'],
   ['Municipal Market', null, 'market'],
   ['Thurston Gardens', null, 'Thurston Gardens'],
   ['Queen Elizabeth Drive (sea wall)', 'Queen Elizabeth Drive'],
@@ -118,7 +122,7 @@ const PLACES = [
 function findPlace(street, area) {
   if (street) { const r = roads.network.filter(n => n.name === street).sort((a, b) => b.len - a.len)[0]; if (r) return pointAt(r.P, r.len / 2); }
   if (area) {
-    const a = map.areas.find(a => area === 'market' ? a.k === 'market' : (a.n || '').toLowerCase().includes(area.toLowerCase()));
+    const a = map.areas.find(a => area === 'market' ? a.k === 'market' : area === 'busyard' ? a.k === 'busyard' : (a.n || '').toLowerCase().includes(area.toLowerCase()));
     if (a) { let x = 0, z = 0, n = a.p.length / 2; for (let i = 0; i < a.p.length; i += 2) { x += a.p[i]; z += a.p[i + 1]; } return { x: x / n, z: z / n }; }
   }
   return null;
@@ -181,4 +185,4 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
   if (++frames === 30) window.__cityReady = true;      // for tests
 });
-window.__city = { scene, camera, controls, map, roads, buildings, tiles, onLand: (x, z) => onLand(map, x, z) };
+window.__city = { scene, camera, controls, map, roads, buildings, tiles, busStand, onLand: (x, z) => onLand(map, x, z) };

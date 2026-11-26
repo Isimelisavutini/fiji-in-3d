@@ -7,6 +7,7 @@ A 3D Suva built on the city's real streets. Open `city/index.html` through a loc
 ## What is real and what is made up
 - **Real (from OpenStreetMap):** the coastline, all 1,190 roads in central Suva with their widths and the 324 street names, which roads are one-way, all 9,345 building footprints (position, shape, and storeys where the map records them), parks, sports fields, school grounds, the market, ponds and reef, piers, and 176 mapped trees.
 - **Made up (original models):** what each building looks like. Each footprint gets the model that fits its size, its zone (town centre, suburb, industrial) and the map's tags, and is turned to face its nearest road. Trees, traffic and people are placed and animated by the program.
+- **Suva Bus Station (the bus stand, Rodwell Road):** the yard outline, the four terminal shelters on their real outlines with their real names (Vatuwaqa, Raiwaqa and Nasese; Tamavua, Nasinu, Nausori; Lami, Naitasiri; Natovi ferry buses), the named stops (Lautoka and Coral Coast, Colo-i-Suva, Pacific Transport, the main platform), the bean carts and the lanes through the yard all come from OpenStreetMap. The resealed dark asphalt, line marking, humps and CCTV follow the 2025-26 upgrade. The bay angle and count, roof colours and column spacing are a best fit, not surveyed; buses and passengers are placed by `map/bus-stand.js`.
 - **Not modelled yet:** Suva's hills (the ground is flat), fish and sea life, night time.
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database Licence (ODbL). The page shows this credit at all times; keep it there.
@@ -17,7 +18,8 @@ city/
   index.html, main.js     the city page and the code that puts it together
   showroom.html/.js       every model in a row
   buildings/
-    single-storey/        raised-timber-house, concrete-block-house, corner-shop, bure, warehouse, market-shed
+    single-storey/        raised-timber-house, concrete-block-house, corner-shop, bure, warehouse, market-shed,
+                          bus-terminal-shelter (follows its real outline)
     double-storey/        verandah-shophouse, colonial-villa, walk-up-flats, small-office
     multi-storey/         office-tower, government-block, harbour-hotel, apartment-tower
     index.js              the catalogue (add a line here for a new model)
@@ -32,7 +34,9 @@ city/
                           suv-4x4, carrier-truck, small-truck (generic, no brands); shared/wheel.js
   trees/                  one folder per variety: coconut-palm, mango, breadfruit, rain-tree, banyan,
                           frangipani, flame-tree, african-tulip; shared/canopy.js
-  map/                    the Suva map: data/suva.json, roads, street names, building placement, planting
+  props/                  bus-stop-sign, bean-cart, speed-hump
+  map/                    the Suva map: data/suva.json, roads, street names, building placement, planting,
+                          bus-stand.js (the Suva Bus Station's bays, buses and passengers)
   world/                  ground, sea, sky and sun
   life/                   traffic (keeps LEFT, as in Fiji) and people on the footpaths
   shared/                 three.js loader, materials, shape helpers, seeded random numbers, merging

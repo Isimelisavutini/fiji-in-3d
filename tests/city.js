@@ -5,7 +5,8 @@
     3. Models       every model builds for several seeds, with no broken shapes, standing on the ground
     4. Map          the Suva map has its OpenStreetMap credit, the main streets, buildings and coastline
     5. Placement    every footprint gets a model, and buildings face their nearest road
-    6. Traffic      vehicles keep to the LEFT of the road, as in Fiji
+    6. Bus station  the Suva Bus Station shelters, stops, bays and buses from the map
+    7. Traffic      vehicles keep to the LEFT of the road, as in Fiji
   These run in Node with no browser. After a change, also open city/index.html and look around.
 */
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
@@ -39,6 +40,7 @@ const { BUILDINGS, ALL_BUILDINGS } = await imp('buildings/index.js');
 const { CHARACTERS, ALL_CHARACTERS } = await imp('characters/index.js');
 const { VEHICLES } = await imp('vehicles/index.js');
 const { TREES } = await imp('trees/index.js');
+const { PROPS } = await imp('props/index.js');
 const listed = (dir, mods) => {
   const files = walk(join(CITY, dir)).filter(f => f.endsWith('.js') && !f.includes('/shared/') && basename(f) !== 'index.js');
   const ids = new Set(mods.map(m => m.meta.id));
@@ -46,7 +48,7 @@ const listed = (dir, mods) => {
   const dup = mods.length !== ids.size;
   ok(dir + ': ' + files.length + ' model files, each one model, all listed', !unlisted.length && !dup && files.length === mods.length, unlisted.map(f => relative(CITY, f)).join(', '));
 };
-listed('buildings', ALL_BUILDINGS); listed('characters', ALL_CHARACTERS); listed('vehicles', VEHICLES); listed('trees', TREES);
+listed('buildings', ALL_BUILDINGS); listed('characters', ALL_CHARACTERS); listed('vehicles', VEHICLES); listed('trees', TREES); listed('props', PROPS);
 const misplaced = [];
 for (const [folder, mods] of Object.entries(BUILDINGS)) for (const m of mods) {
   const want = m.meta.storeys === 1 ? 'single-storey' : m.meta.storeys === 2 ? 'double-storey' : 'multi-storey';
@@ -72,6 +74,7 @@ const check = (kind, mods, minH, maxH) => {
   ok(kind + ': ' + mods.length + ' models build cleanly at sensible sizes', !problems.length, problems.slice(0, 8).join('\n        '));
 };
 check('buildings', ALL_BUILDINGS, 3, 70); check('characters', ALL_CHARACTERS, 0.9, 2.1); check('vehicles', VEHICLES, 1.3, 3.6); check('trees', TREES, 3, 25);
+check('props', PROPS, 0.05, 3.5);
 
 console.log('\nCity 4. Map');
 const map = JSON.parse(readFileSync(join(CITY, 'map/data/suva.json'), 'utf8'));
@@ -102,7 +105,23 @@ for (const b of plan.plan) {
 }
 ok('buildings face their nearest road (' + Math.round(100 * facing / total) + '%)', facing / total > 0.95);
 
-console.log('\nCity 6. Traffic');
+console.log('\nCity 6. Suva Bus Station');
+const { buildBusStand, routesOf } = await imp('map/bus-stand.js');
+const shelters = plan.plan.filter(b => b.id === 'bus-terminal-shelter').map(b => b.name);
+const terminals = ['Vatuwaqa, Raiwaqa and Nasese', 'Tamavua, Nasinu, Nausori', 'Lami,Naitasiri', 'Natovi'];
+ok('the bus stand shelters are on their real outlines, with their names: ' + shelters.join(' | '), terminals.every(t => shelters.some(n => n.includes(t))));
+ok('stops from the map: ' + map.busStops.map(s => s.n).join(' | '), ['Lautoka', 'Colo-i Suva', 'Pacific Transport', 'Bean Carts'].every(t => map.busStops.some(s => s.n.includes(t))));
+ok('route names read from a shelter name', routesOf('Suva Bus Station (Vatuwaqa, Raiwaqa and Nasese)').join() === 'Vatuwaqa,Raiwaqa,Nasese' && routesOf('Tamavua, Nasinu, Nausori buses').join() === 'Tamavua,Nasinu,Nausori');
+const stand = buildBusStand(scene, map, roads, plan);
+const { inside } = await imp('shared/outline.js');
+const near = plan.grid.near(stand.center.x, stand.center.z, 300);
+const clash = stand.bays.filter(b => { const r = b.rc, px = -r.hz, pz = r.hx; return [[1, 1], [1, -1], [-1, -1], [-1, 1], [0, 0]].some(([a, c]) => near.some(f => inside(f.P, r.x + r.hx * r.hl * a + px * r.hw * c, r.z + r.hz * r.hl * a + pz * r.hw * c))); });
+ok(stand.bays.length + ' bus bays, ' + stand.buses + ' buses and ' + stand.riders + ' waiting people, no bay inside a building', stand.bays.length >= 20 && stand.buses >= 15 && stand.riders >= 15 && !clash.length, clash.length + ' clash');
+const doorSide = stand.bays.filter(b => b.kerbside).every(b => { const r = b.rc; return (r.hz * -b.n.x - r.hx * -b.n.z) > 0; });
+ok('buses at the kerb have the platform on their left (door side)', doorSide);
+ok('no town traffic is routed through the bus yard', stand.lanes.length > 0 && stand.lanes.every(l => l.station));
+
+console.log('\nCity 7. Traffic');
 const { createTraffic } = await imp('life/traffic.js');
 const target = new THREE.Vector3(0, 0, 0);
 const traffic = createTraffic(scene, roads, { count: 30, seed: 3 });

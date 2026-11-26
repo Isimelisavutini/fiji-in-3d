@@ -28,7 +28,7 @@ export function createTraffic(scene, roads, { count = 45, radius = 420, seed = 5
   const cars = [];
 
   function place(car, target) {
-    const near = roads.grid.near(target.x, target.z, radius).filter(e => roads.network[e.ri].type !== 'service' || r() < 0.15);
+    const near = roads.grid.near(target.x, target.z, radius).filter(e => !roads.network[e.ri].station && (roads.network[e.ri].type !== 'service' || r() < 0.15));
     if (!near.length) { car.g.visible = false; return; }
     const e = near[Math.floor(r() * near.length)], road = roads.network[e.ri];
     car.road = road; car.i = Math.min(e.pi, road.P.length - 2); car.t = r(); car.dir = road.oneway ? 1 : (r() < 0.5 ? 1 : -1);
@@ -61,7 +61,7 @@ export function createTraffic(scene, roads, { count = 45, radius = 420, seed = 5
       if (o.pi + 1 < road.P.length) out.push({ road, i: o.pi, dir: 1 });
       if (o.pi > 0 && !road.oneway) out.push({ road, i: o.pi, dir: -1 });
       return out;
-    }).filter(o => !(o.road === car.road && o.dir === -car.dir) && (o.road.type !== 'service' || r() < 0.2));
+    }).filter(o => !(o.road === car.road && o.dir === -car.dir) && !o.road.station && (o.road.type !== 'service' || r() < 0.2));
     if (options.length) { const o = options[Math.floor(r() * options.length)]; car.road = o.road; car.i = o.i; car.dir = o.dir; car.t = 0; car.speed = (SPEED[o.road.type] || 8) * (0.75 + r() * 0.4); }
     else if (!car.road.oneway && car.road.P[car.i - car.dir]) { car.dir = -car.dir; car.t = 0; }   // dead end: turn round
     else { car.dead = true; }

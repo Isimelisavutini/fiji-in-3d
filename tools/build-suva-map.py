@@ -112,6 +112,7 @@ for nds, t in ways.values():
 
 # --- areas (ground colours and planting zones)
 def area_kind(t):
+    if t.get('amenity') == 'bus_station': return 'busyard'
     if t.get('natural') == 'water' or t.get('water'): return 'water'
     if t.get('natural') == 'reef': return 'reef'
     if t.get('natural') in ('wood', 'scrub') or t.get('landuse') == 'forest': return 'wood'
@@ -143,6 +144,8 @@ KIND = {'house': 'h', 'detached': 'h', 'residential': 'h', 'stilt_house': 'h', '
         'supermarket': 'c', 'office': 'o', 'government': 'g', 'public': 'g', 'school': 's', 'university': 's', 'hospital': 's',
         'hotel': 't', 'industrial': 'i', 'warehouse': 'i', 'manufacture': 'i', 'garage': 'x', 'roof': 'x'}
 ZONE = {'commercial': 'c', 'industrial': 'i', 'residential': 'r', 'market': 'm', 'campus': 's'}
+def is_bus_shelter(t):
+    return t.get('amenity') == 'bus_station' or 'bus station' in t.get('name', '').lower()
 buildings = []
 for nds, t in ways.values():
     if 'building' not in t or len(nds) < 4: continue
@@ -154,6 +157,7 @@ for nds, t in ways.values():
     if lv.isdigit() and int(lv) > 0: b['l'] = min(int(lv), 20)
     k = KIND.get(t['building'])
     if k: b['k'] = k
+    if is_bus_shelter(t): b['k'] = 'b'; b['n'] = t['name']
     c = centroid(p)
     for zk, zp in zones:
         if pip(c, zp): b['z'] = ZONE[zk]; break
@@ -163,12 +167,24 @@ piers = [flat(pts(nds)) for nds, t in ways.values() if t.get('man_made') == 'pie
 waterways = [{'k': t['waterway'], 'p': flat(pts(nds))} for nds, t in ways.values() if t.get('waterway') in ('river', 'stream', 'canal', 'drain') and inside_box(pts(nds))]
 trees = flat([xy(*n[:2]) for n in nodes.values() if n[2].get('natural') == 'tree' and XMIN <= xy(*n[:2])[0] <= XMAX and ZMIN <= xy(*n[:2])[1] <= ZMAX])
 
+# --- Suva Bus Station: the named stops (nodes) in and around the bus stand, and its kiosks
+stops = []
+for la, lo, t in nodes.values():
+    if t.get('amenity') == 'bus_station' or (t.get('highway') == 'bus_stop' and 'Suva Bus Station' in t.get('name', '')) or 'Bus Stand' in t.get('name', ''):
+        x, z = xy(la, lo)
+        if XMIN <= x <= XMAX and ZMIN <= z <= ZMAX and t.get('name'):
+            s = {'x': x, 'z': z, 'n': t['name']}
+            if t.get('building') == 'roof': s['roof'] = 1
+            if t.get('shop'): s['shop'] = t['shop']
+            if t.get('operator'): s['op'] = t['operator']
+            stops.append(s)
+
 out = {
     'source': 'OpenStreetMap, central Suva, downloaded 26 Nov 2026',
     'attribution': 'Map data © OpenStreetMap contributors, ODbL',
     'origin': [LAT0, LON0], 'bounds': [XMIN, ZMIN, XMAX, ZMAX],
     'land': land, 'roads': roads, 'areas': areas, 'buildings': buildings,
-    'piers': piers, 'waterways': waterways, 'trees': trees
+    'piers': piers, 'waterways': waterways, 'trees': trees, 'busStops': stops
 }
 with open(OUT, 'w') as f: json.dump(out, f, separators=(',', ':'))
 print('roads', len(roads), 'named', sum(1 for r in roads if 'n' in r), 'buildings', len(buildings), 'areas', len(areas),

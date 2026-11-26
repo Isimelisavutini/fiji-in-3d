@@ -9,6 +9,7 @@ import * as cornerShop from './single-storey/corner-shop.js';
 import * as bure from './single-storey/bure.js';
 import * as warehouse from './single-storey/warehouse.js';
 import * as marketShed from './single-storey/market-shed.js';
+import * as busTerminalShelter from './single-storey/bus-terminal-shelter.js';
 import * as verandahShophouse from './double-storey/verandah-shophouse.js';
 import * as colonialVilla from './double-storey/colonial-villa.js';
 import * as walkUpFlats from './double-storey/walk-up-flats.js';
@@ -19,7 +20,7 @@ import * as harbourHotel from './multi-storey/harbour-hotel.js';
 import * as apartmentTower from './multi-storey/apartment-tower.js';
 
 export const BUILDINGS = {
-  'single-storey': [raisedTimberHouse, concreteBlockHouse, cornerShop, bure, warehouse, marketShed],
+  'single-storey': [raisedTimberHouse, concreteBlockHouse, cornerShop, bure, warehouse, marketShed, busTerminalShelter],
   'double-storey': [verandahShophouse, colonialVilla, walkUpFlats, smallOffice],
   'multi-storey': [officeTower, governmentBlock, harbourHotel, apartmentTower]
 };

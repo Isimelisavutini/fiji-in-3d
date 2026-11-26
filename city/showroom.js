@@ -8,8 +8,9 @@ import { ALL_BUILDINGS } from './buildings/index.js';
 import { ALL_CHARACTERS } from './characters/index.js';
 import { VEHICLES } from './vehicles/index.js';
 import { TREES } from './trees/index.js';
+import { PROPS } from './props/index.js';
 
-const SETS = { buildings: ALL_BUILDINGS, characters: ALL_CHARACTERS, vehicles: VEHICLES, trees: TREES };
+const SETS = { buildings: ALL_BUILDINGS, characters: ALL_CHARACTERS, vehicles: VEHICLES, trees: TREES, props: PROPS };
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('view'), antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true; renderer.toneMapping = THREE.ACESFilmicToneMapping;

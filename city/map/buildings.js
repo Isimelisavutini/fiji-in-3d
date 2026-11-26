@@ -25,7 +25,7 @@ const FAR = {
   bure: ['#b89b67', '#9c8452'], warehouse: ['#bcc2c4', '#8d969b'], 'market-shed': ['#a0b0b5', '#6f8f9a'],
   'verandah-shophouse': ['#ecdcb6', '#9e998e'], 'colonial-villa': ['#f4f2ec', '#5b6770'], 'walk-up-flats': ['#e3dccb', '#8d969b'],
   'small-office': ['#dfe0da', '#9e998e'], 'office-tower': ['#4f7590', '#9e998e'], 'government-block': ['#d9d3c3', '#9e998e'],
-  'harbour-hotel': ['#f4f2ec', '#c9c4b8'], 'apartment-tower': ['#ebe3d3', '#9e998e'], shed: ['#c8c3b6', '#8d969b']
+  'harbour-hotel': ['#f4f2ec', '#c9c4b8'], 'bus-terminal-shelter': ['#f2f1ea', '#aeb6ba'], 'apartment-tower': ['#ebe3d3', '#9e998e'], shed: ['#c8c3b6', '#8d969b']
 };
 
 /* smallest rectangle around a footprint (rotating calipers on the convex hull) */
@@ -55,6 +55,7 @@ function polyArea(P) { let s = 0; for (let i = 0, j = P.length - 1; i < P.length
 /* which model and how many storeys, from the map tags, the footprint size and the zone */
 export function chooseModel(b, area, seed) {
   const r = rng(seed), k = b.k, z = b.z;
+  if (k === 'b') return { id: 'bus-terminal-shelter', storeys: 1 };   // the Suva Bus Station shelters
   if (area < 22 || k === 'x') return { id: 'shed', storeys: 1 };
   if (z === 'm' && area > 250) return { id: 'market-shed', storeys: 1 };
   if (k === 'i' || (z === 'i' && area > 220 && !b.l)) return { id: 'warehouse', storeys: 1 };
@@ -84,7 +85,7 @@ export function chooseModel(b, area, seed) {
 }
 
 const HEIGHT = { 1: 4.2, 2: 7.8 };
-const heightOf = (id, s) => id === 'warehouse' ? 8 : id === 'market-shed' ? 7 : id === 'shed' ? 3 : id === 'bure' ? 5.5 : (HEIGHT[s] || s * 3.5 + 2);
+const heightOf = (id, s) => id === 'warehouse' ? 8 : id === 'market-shed' ? 7 : id === 'shed' ? 3 : id === 'bure' ? 5.5 : id === 'bus-terminal-shelter' ? 5.2 : (HEIGHT[s] || s * 3.5 + 2);
 
 /* analyse every footprint once; returns the plan the tiles are built from */
 export function planBuildings(map, roads) {
@@ -104,7 +105,7 @@ export function planBuildings(map, roads) {
       let bestDot = -Infinity;
       for (const [ux, uz, w, d] of axes) { const fx = -uz, fz = ux, dot = fx * tx + fz * tz; if (dot > bestDot) { bestDot = dot; face = { fx, fz, w, d }; } }
     }
-    const item = { i, P, x: rect.x, z: rect.z, w: face.w, d: face.d, yaw: Math.atan2(face.fx, face.fz), area, ...choice, h: heightOf(choice.id, choice.storeys) };
+    const item = { i, P, name: b.n, x: rect.x, z: rect.z, w: face.w, d: face.d, yaw: Math.atan2(face.fx, face.fz), area, ...choice, h: heightOf(choice.id, choice.storeys) };
     plan.push(item); grid.add(item.x, item.z, item);
   });
   return { plan, grid };
@@ -142,7 +143,10 @@ export function buildNearTile(items) {
   for (const b of items) {
     const model = MODELS[b.id];
     if (!model) continue;                              // sheds stay as their far shape
-    const g = model.build({ w: b.w, d: b.d, seed: b.i + 1, storeys: b.storeys });
+    // models that follow the real outline get it in their own frame (turned back by the yaw)
+    const c = Math.cos(b.yaw), s = Math.sin(b.yaw);
+    const outline = model.meta.id === 'bus-terminal-shelter' ? b.P.map(p => { const dx = p.x - b.x, dz = p.z - b.z; return { x: dx * c - dz * s, z: dx * s + dz * c }; }) : null;
+    const g = model.build({ w: b.w, d: b.d, seed: b.i + 1, storeys: b.storeys, outline, name: b.name });
     g.position.set(b.x, 0, b.z); g.rotation.y = b.yaw;
     root.add(g);
   }
