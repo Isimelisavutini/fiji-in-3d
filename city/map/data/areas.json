@@ -250,5 +250,22 @@
    "z": -77235.5
   },
   "places": []
+ },
+ {
+  "id": "vatukoula",
+  "name": "Vatukoula",
+  "file": "vatukoula.json",
+  "kind": "town",
+  "bounds": [
+   -63472.3,
+   -71320.2,
+   -59240.9,
+   -67450.1
+  ],
+  "centre": {
+   "x": -61356.6,
+   "z": -69385.1
+  },
+  "places": []
  }
 ]
