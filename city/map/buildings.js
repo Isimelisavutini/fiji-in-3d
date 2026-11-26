@@ -92,6 +92,7 @@ const heightOf = (id, s) => id === 'warehouse' ? 8 : id === 'market-shed' ? 7 : 
 export function planBuildings(map, roads) {
   const plan = [], grid = new Grid();
   map.buildings.forEach((b, i) => {
+    if (b.v) return;                                    // venues (stadium, Damodar City) are built by their own layer
     const P = points(b.p); if (P.length < 3) return;
     const rect = fitRect(P); if (!rect) return;
     const area = polyArea(P);

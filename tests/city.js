@@ -75,7 +75,7 @@ const check = (kind, mods, minH, maxH) => {
   ok(kind + ': ' + mods.length + ' models build cleanly at sensible sizes', !problems.length, problems.slice(0, 8).join('\n        '));
 };
 check('buildings', ALL_BUILDINGS, 3, 70); check('characters', ALL_CHARACTERS, 0.9, 2.1); check('vehicles', VEHICLES, 1.3, 3.6); check('trees', TREES, 3, 25);
-check('props', PROPS, 0.05, 4.5);
+check('props', PROPS.filter(p => !p.meta.tall), 0.05, 4.5); check('tall props (stadium)', PROPS.filter(p => p.meta.tall), 4, 45);
 
 console.log('\nCity 4. Map');
 const map = JSON.parse(readFileSync(join(CITY, 'map/data/suva.json'), 'utf8'));
@@ -96,7 +96,7 @@ const scene = new THREE.Scene();
 const roads = buildRoads(scene, map);
 const plan = planBuildings(map, roads);
 const ids = new Set([...ALL_BUILDINGS.map(m => m.meta.id), 'shed']);
-ok('every footprint gets a model (' + plan.plan.length.toLocaleString() + ')', plan.plan.length === map.buildings.length && plan.plan.every(b => ids.has(b.id) && b.storeys >= 1 && b.w > 0 && b.d > 0));
+ok('every footprint gets a model (' + plan.plan.length.toLocaleString() + ')', plan.plan.length === map.buildings.filter(b => !b.v).length && plan.plan.every(b => ids.has(b.id) && b.storeys >= 1 && b.w > 0 && b.d > 0));
 const counts = {}; for (const b of plan.plan) counts[b.id] = (counts[b.id] || 0) + 1;
 ok('a mix of building types: ' + Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + v).join(', '), Object.keys(counts).length >= 10);
 let facing = 0, total = 0;
@@ -122,7 +122,22 @@ const doorSide = stand.bays.filter(b => b.kerbside).every(b => { const r = b.rc;
 ok('buses at the kerb have the platform on their left (door side)', doorSide);
 ok('no town traffic is routed through the bus yard', stand.lanes.length > 0 && stand.lanes.every(l => l.station));
 
-console.log('\nCity 7. Navua, Nausori and the highways');
+console.log('\nCity 7. HFC Bank Stadium and Damodar City');
+const { buildStadium } = await imp('map/stadium.js');
+const { buildDamodar } = await imp('map/damodar.js');
+const V = map.venues || {};
+ok('stadium from the map: grounds, running track (outer and inner edge), pitch and grandstand', V.stadium && V.stadium.track && V.stadium.pitch && V.stadium.stands.length === 1 && V.stadium.n === 'HFC Bank Stadium');
+ok('venue buildings are left to their own layer, not the tiles', map.buildings.filter(b => b.v).length === 2 && !plan.plan.some(b => map.buildings[b.i].v));
+const stad = buildStadium(scene, map);
+const trackLen = 2 * (stad.track.w - stad.track.d) + Math.PI * stad.track.d;
+ok('track is about 400 m round its inside edge (' + Math.round(trackLen) + ' m), grandstand and terraces on opposite sides', trackLen > 370 && trackLen < 430 && stad.terraces >= 6 && stad.standSide !== 0);
+const pitchSide = (() => { const P = V.stadium.pitch, L = []; for (let i = 0; i < 8; i += 2) L.push(Math.hypot(P[(i + 2) % 8] - P[i], P[(i + 3) % 8] - P[i + 1])); return L.map(Math.round); })();
+ok('pitch is rugby sized (' + pitchSide.join(' x ') + ' m)', Math.max(...pitchSide) >= 94 && Math.max(...pitchSide) <= 106 && Math.min(...pitchSide) >= 60 && Math.min(...pitchSide) <= 72);
+ok('Damodar City from the map: outline, car park, cinema and named shops (' + V.damodar.shops.map(s => s.n).join(', ') + ')', V.damodar && V.damodar.carpark && V.damodar.cinema && V.damodar.shops.length >= 3);
+const dam = buildDamodar(scene, map, roads);
+ok('Damodar City: cinema block, ' + dam.fronts + ' shopfronts on the car park, ' + dam.bays + ' bays with ' + dam.parked + ' parked cars', dam.cinema && dam.fronts >= 3 && dam.bays >= 40 && dam.parked > dam.bays / 2);
+
+console.log('\nCity 8. Navua, Nausori and the highways');
 const manifest = JSON.parse(readFileSync(join(CITY, 'map/data/areas.json'), 'utf8'));
 ok('areas listed: ' + manifest.map(a => a.name).join(', '), ['navua', 'nausori', 'highways'].every(id => manifest.some(a => a.id === id && existsSync(join(CITY, 'map/data', a.file)))));
 for (const id of ['navua', 'nausori']) {
@@ -149,7 +164,7 @@ const nm = JSON.parse(readFileSync(join(CITY, 'map/data/nausori.json'), 'utf8'))
 const nx = buildCrossings(new THREE.Scene(), nm, nr, { centre: manifest.find(a => a.id === 'nausori').centre });
 ok('Nausori (none mapped): lights and zebras at ' + nx.inferred.length + ' town-centre junctions, including King\'s Highway at Dunstan St', nx.inferred.some(p => p.roads.includes('Dunstan St') && p.roads.includes("King's Highway")) && nx.lights >= 10);
 
-console.log('\nCity 8. Traffic');
+console.log('\nCity 9. Traffic');
 const { createTraffic } = await imp('life/traffic.js');
 const target = new THREE.Vector3(0, 0, 0);
 const traffic = createTraffic(scene, roads, { count: 30, seed: 3 });

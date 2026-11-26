@@ -26,13 +26,15 @@ KX = 111320 * math.cos(math.radians(LAT0)); KZ = 110574
 def xy(lat, lon): return (round((lon - LON0) * KX, 1), round((LAT0 - lat) * KZ, 1))
 XMIN, ZMAX = xy(S, W); XMAX, ZMIN = xy(N, E)
 
-nodes, ways = {}, {}
+nodes, ways, rels = {}, {}, {}
 for f in sorted(glob.glob(os.path.join(SRC, 't*.osm'))):
     for ev, el in ET.iterparse(f):
         if el.tag == 'node':
             nodes[el.get('id')] = (float(el.get('lat')), float(el.get('lon')), {t.get('k'): t.get('v') for t in el.findall('tag')})
         elif el.tag == 'way':
             ways[el.get('id')] = ([n.get('ref') for n in el.findall('nd')], {t.get('k'): t.get('v') for t in el.findall('tag')})
+        elif el.tag == 'relation':
+            rels[el.get('id')] = ([(m.get('role'), m.get('ref')) for m in el.findall('member') if m.get('type') == 'way'], {t.get('k'): t.get('v') for t in el.findall('tag')})
         if el.tag in ('node', 'way', 'relation'): el.clear()
 
 def pts(nds): return [xy(*nodes[n][:2]) for n in nds if n in nodes]
@@ -136,6 +138,7 @@ for nds, t in ways.values():
     if len(p) < 3: continue
     a = {'k': k, 'p': flat(p)}
     if t.get('name') and k in ('park', 'pitch', 'market', 'campus'): a['n'] = t['name']
+    if t.get('leisure') == 'stadium' and t.get('wikidata') == 'Q998980': a['n'] = 'HFC Bank Stadium'   # renamed in 2022; OSM still has the old name
     areas.append(a)
 zones = [(a['k'], list(zip(a['p'][::2], a['p'][1::2]))) for a in areas if a['k'] in ('commercial', 'industrial', 'residential', 'market', 'campus')]
 
@@ -146,6 +149,9 @@ KIND = {'house': 'h', 'detached': 'h', 'residential': 'h', 'stilt_house': 'h', '
 ZONE = {'commercial': 'c', 'industrial': 'i', 'residential': 'r', 'market': 'm', 'campus': 's'}
 def is_bus_shelter(t):
     return t.get('amenity') == 'bus_station' or 'bus station' in t.get('name', '').lower()
+def is_damodar(t): return 'building' in t and t.get('name', '').lower() == 'damodar city'
+def is_stadium(t): return t.get('leisure') == 'stadium' and (t.get('wikidata') == 'Q998980' or 'National Stadium' in t.get('name', '') or 'HFC' in t.get('name', ''))
+STADIUM = next((pts(nds)[:-1] for nds, t in ways.values() if is_stadium(t)), None)
 buildings = []
 for nds, t in ways.values():
     if 'building' not in t or len(nds) < 4: continue
@@ -158,6 +164,8 @@ for nds, t in ways.values():
     k = KIND.get(t['building'])
     if k: b['k'] = k
     if is_bus_shelter(t): b['k'] = 'b'; b['n'] = t['name']
+    if is_damodar(t): b['v'] = 'damodar'; b['n'] = t['name']
+    elif STADIUM and t['building'] in ('stadium', 'grandstand') and pip(centroid(p), STADIUM): b['v'] = 'stadium'
     c = centroid(p)
     for zk, zp in zones:
         if pip(c, zp): b['z'] = ZONE[zk]; break
@@ -193,13 +201,41 @@ for la, lo, t in nodes.values():
         if k in ('zebra', 'marked', 'traffic_signals') or t.get('crossing_ref') == 'zebra' or t.get('crossing:markings') not in (None, 'no'): c['m'] = 1
         crossings.append(c)
 
+# --- venues: HFC Bank Stadium (the old ANZ National Stadium, Buckhurst Park) and Damodar City
+venues = {}
+if STADIUM:
+    st = next(t for nds, t in ways.values() if is_stadium(t))
+    inn = lambda p: pip(centroid(p), STADIUM)
+    v = {'n': 'HFC Bank Stadium', 'osm': st.get('name'), 'p': flat(STADIUM), 'stands': [], 'pitch': None, 'track': None, 'booths': []}
+    for nds, t in ways.values():
+        p = pts(nds)
+        if len(p) < 4 or not inn(p): continue
+        if p[0] == p[-1]: p = p[:-1]
+        if t.get('building') in ('stadium', 'grandstand'): v['stands'].append(flat(p))
+        elif 'building' in t and 'booth' in t.get('name', '').lower(): v['booths'].append(flat(p))
+        elif t.get('leisure') == 'pitch' and (v['pitch'] is None or area(p) > area(list(zip(v['pitch'][::2], v['pitch'][1::2])))): v['pitch'] = flat(p)
+    for mem, t in rels.values():                       # the running track: a ring (outer and inner way)
+        if t.get('leisure') != 'track': continue
+        ring = {r: pts(ways[ref][0])[:-1] for r, ref in mem if ref in ways}
+        if 'outer' in ring and 'inner' in ring and inn(ring['outer']): v['track'] = {'outer': flat(ring['outer']), 'inner': flat(ring['inner'])}
+    venues['stadium'] = v
+dm = next(((nds, t) for nds, t in ways.values() if is_damodar(t)), None)
+if dm:
+    v = {'n': 'Damodar City', 'p': flat(pts(dm[0])[:-1]), 'carpark': None, 'cinema': None, 'shops': []}
+    for nds, t in ways.values():
+        if t.get('amenity') == 'parking' and 'damodar' in t.get('name', '').lower(): v['carpark'] = flat(pts(nds)[:-1])
+    for la, lo, t in nodes.values():
+        if t.get('amenity') == 'cinema' and 'damodar city' in t.get('name', '').lower(): v['cinema'] = list(xy(la, lo))
+        elif 'damodar city' in t.get('branch', '').lower() and t.get('name'): v['shops'].append({'n': t['name'], 'x': xy(la, lo)[0], 'z': xy(la, lo)[1]})
+    venues['damodar'] = v
+
 out = {
     'source': 'OpenStreetMap, central Suva, downloaded 26 Nov 2026',
     'attribution': 'Map data © OpenStreetMap contributors, ODbL',
     'origin': [LAT0, LON0], 'bounds': [XMIN, ZMIN, XMAX, ZMAX],
     'land': land, 'roads': roads, 'areas': areas, 'buildings': buildings,
     'piers': piers, 'waterways': waterways, 'trees': trees, 'busStops': stops,
-    'signals': signals, 'crossings': crossings
+    'signals': signals, 'crossings': crossings, 'venues': venues
 }
 with open(OUT, 'w') as f: json.dump(out, f, separators=(',', ':'))
 print('roads', len(roads), 'named', sum(1 for r in roads if 'n' in r), 'buildings', len(buildings), 'areas', len(areas),

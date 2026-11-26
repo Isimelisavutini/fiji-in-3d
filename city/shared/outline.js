@@ -18,7 +18,7 @@ export function offsetOutline(P, d) {
     const n1 = nrm(a, b), n2 = nrm(b, c);
     let mx = n1.x + n2.x, mz = n1.z + n2.z; const ml = Math.hypot(mx, mz) || 1; mx /= ml; mz /= ml;
     const k = Math.min(3, 1 / Math.max(0.2, mx * n1.x + mz * n1.z));
-    out.push({ x: b.x - mx * d * k, z: b.z - mz * d * k });
+    out.push({ x: b.x + mx * d * k, z: b.z + mz * d * k });
   }
   return out;
 }

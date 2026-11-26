@@ -2,7 +2,7 @@
   Trees for one tile: the trees mapped in OpenStreetMap where they stand, plus planting chosen by
   place, the way Suva looks: coconut palms along the sea front, big shade trees in the parks
   (Albert Park, Thurston Gardens), flame trees and frangipani on the streets, and mango and
-  breadfruit in the house yards. Nothing is planted on a road, a footprint or in the sea.
+  breadfruit in the house yards. Nothing is planted on a road, a footprint, a sports ground, a car park or in the sea.
 */
 import * as THREE from '../shared/three.js';
 import { TREES, PLANTING } from '../trees/index.js';
@@ -22,7 +22,7 @@ function weighted(r, table) {
 function inPoly(P, x, z) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i].z > z) !== (P[j].z > z) && x < (P[j].x - P[i].x) * (z - P[i].z) / (P[j].z - P[i].z) + P[i].x) c = !c; return c; }
 
 export function prepareAreas(map) {
-  return map.areas.filter(a => ['park', 'grass', 'wood', 'campus', 'residential', 'pitch'].includes(a.k)).map(a => {
+  return map.areas.filter(a => ['park', 'grass', 'wood', 'campus', 'residential', 'pitch', 'parking'].includes(a.k)).map(a => {
     const P = points(a.p); let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
     for (const p of P) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
     return { k: a.k, P, box: [x0, z0, x1, z1] };
@@ -53,9 +53,10 @@ export function buildTreesTile(tx, tz, ctx) {
     if (coastNear(x, z)) place = 'seafront';
     else for (const a of areas) {
       if (x < a.box[0] || x > a.box[2] || z < a.box[1] || z > a.box[3] || !inPoly(a.P, x, z)) continue;
-      place = a.k === 'park' || a.k === 'grass' || a.k === 'wood' || a.k === 'campus' ? 'park' : a.k === 'pitch' ? null : 'yard';
+      place = a.k === 'park' || a.k === 'grass' || a.k === 'wood' || a.k === 'campus' ? 'park' : a.k === 'pitch' || a.k === 'parking' ? 'none' : 'yard';
       if (a.k !== 'residential') break;
     }
+    if (place === 'none') continue;                     // nothing planted on sports grounds or car parks
     if (!place) { if (r() < 0.7) continue; place = 'street'; }
     const keep = { seafront: 0.6, park: 0.55, yard: 0.35, street: 0.25 }[place];
     if (r() > keep) continue;

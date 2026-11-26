@@ -21,6 +21,8 @@ import { buildTreesTile, prepareAreas } from './map/planting.js';
 import { TILE, tileOf } from './map/grid.js';
 import { buildBusStand } from './map/bus-stand.js';
 import { buildCrossings } from './map/crossings.js';
+import { buildStadium } from './map/stadium.js';
+import { buildDamodar } from './map/damodar.js';
 import { createTraffic } from './life/traffic.js';
 import { createPeople } from './life/people.js';
 
@@ -86,7 +88,12 @@ async function setupArea(m, { busStand = false } = {}) {
   const crossings = buildCrossings(scene, m, roads, { centre: (MANIFEST.find(a => a.id === m.id) || {}).centre });
   let stand = null;
   if (busStand) { status('Setting up the Suva Bus Station…'); await nextFrame(); stand = buildBusStand(scene, m, roads, buildings); }
-  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings,
+  let stadium = null, damodar = null;
+  if (m.venues) {
+    status('Setting up HFC Bank Stadium and Damodar City…'); await nextFrame();
+    stadium = buildStadium(scene, m); damodar = buildDamodar(scene, m, roads);
+  }
+  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar,
     traffic: createTraffic(scene, roads), people: createPeople(scene, roads, buildings) };
   areas.push(area);
   applyToggles();
@@ -167,13 +174,18 @@ const PLACES = [
   ['Laucala Bay Road', 'Laucala Bay Road'],
   ['Waimanu Road', 'Waimanu Road'],
   ['Sukuna Park', null, 'Sukuna Park'],
-  ['ANZ National Stadium', null, 'ANZ National Stadium'],
+  ['HFC Bank Stadium', null, 'venue:stadium'],
+  ['Damodar City', null, 'venue:damodar'],
   ['University of the South Pacific', null, 'University of the South Pacific'],
   ['Suva Point', null, 'Suva Point Park'],
   ['Ratu Sukuna Road', 'Ratu Sukuna Road']
 ];
 function findPlace(street, area) {
   if (street) { const r = roads.network.filter(n => n.name === street).sort((a, b) => b.len - a.len)[0]; if (r) return pointAt(r.P, r.len / 2); }
+  if (area && area.startsWith('venue:')) {
+    const v = map.venues && map.venues[area.slice(6)]; if (!v) return null;
+    let x = 0, z = 0, n = v.p.length / 2; for (let i = 0; i < v.p.length; i += 2) { x += v.p[i]; z += v.p[i + 1]; } return { x: x / n, z: z / n };
+  }
   if (area) {
     const a = map.areas.find(a => area === 'market' ? a.k === 'market' : area === 'busyard' ? a.k === 'busyard' : (a.n || '').toLowerCase().includes(area.toLowerCase()));
     if (a) { let x = 0, z = 0, n = a.p.length / 2; for (let i = 0; i < a.p.length; i += 2) { x += a.p[i]; z += a.p[i + 1]; } return { x: x / n, z: z / n }; }
