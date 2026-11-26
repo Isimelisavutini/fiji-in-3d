@@ -155,7 +155,7 @@ addEventListener('resize', () => { if (innerWidth < 800 && !mode.flat) mode.flat
 $('prev').onclick = () => goStop(fromStop() - 1, true);
 $('next').onclick = () => goStop(fromStop() + 1, true);
 $('restart').onclick = () => goStop(0, true);
-$('begin').onclick = e => { if (!mode.flat) { e.preventDefault(); goStop(0, true); } };
+if ($('begin')) $('begin').onclick = e => { if (!mode.flat) { e.preventDefault(); goStop(0, true); } };
 $('flatBtn').onclick = () => { mode.flat = !mode.flat; applyMode(); };
 $('motBtn').onclick = () => { mode.still = !mode.still; applyMode(); };
 $('rail').onclick = e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); goStop(+a.dataset.i, true); };
