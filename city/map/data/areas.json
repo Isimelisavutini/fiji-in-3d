@@ -64,5 +64,617 @@
     -12013.7
    ]
   ]
+ },
+ {
+  "id": "hw_0_0",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_0_0.json",
+  "kind": "highways",
+  "bounds": [
+   3.3,
+   2229.5,
+   726.8,
+   2640.8
+  ]
+ },
+ {
+  "id": "hw_0_m1",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_0_m1.json",
+  "kind": "highways",
+  "bounds": [
+   313.4,
+   -10009.3,
+   9925.0,
+   -1686.1
+  ]
+ },
+ {
+  "id": "hw_0_m2",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_0_m2.json",
+  "kind": "highways",
+  "bounds": [
+   2497.6,
+   -19114.6,
+   10026.9,
+   -9998.0
+  ]
+ },
+ {
+  "id": "hw_0_m4",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_0_m4.json",
+  "kind": "highways",
+  "bounds": [
+   4.9,
+   -39788.8,
+   9488.7,
+   -37328.7
+  ]
+ },
+ {
+  "id": "hw_1_m1",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_1_m1.json",
+  "kind": "highways",
+  "bounds": [
+   13154.3,
+   -10010.3,
+   14937.9,
+   -8563.3
+  ]
+ },
+ {
+  "id": "hw_1_m2",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_1_m2.json",
+  "kind": "highways",
+  "bounds": [
+   9994.9,
+   -19995.0,
+   13154.3,
+   -10010.3
+  ]
+ },
+ {
+  "id": "hw_1_m3",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_1_m3.json",
+  "kind": "highways",
+  "bounds": [
+   11164.4,
+   -29975.5,
+   13964.3,
+   -19995.0
+  ]
+ },
+ {
+  "id": "hw_1_m4",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_1_m4.json",
+  "kind": "highways",
+  "bounds": [
+   11555.0,
+   -35146.3,
+   12876.9,
+   -29975.5
+  ]
+ },
+ {
+  "id": "hw_m10_0",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m10_0.json",
+  "kind": "highways",
+  "bounds": [
+   -96669.2,
+   2227.5,
+   -89997.0,
+   4695.9
+  ]
+ },
+ {
+  "id": "hw_m10_m6",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m10_m6.json",
+  "kind": "highways",
+  "bounds": [
+   -99977.9,
+   -59982.3,
+   -98988.2,
+   -59647.9
+  ]
+ },
+ {
+  "id": "hw_m10_m7",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m10_m7.json",
+  "kind": "highways",
+  "bounds": [
+   -98988.2,
+   -69994.0,
+   -91378.8,
+   -59982.3
+  ]
+ },
+ {
+  "id": "hw_m10_m8",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m10_m8.json",
+  "kind": "highways",
+  "bounds": [
+   -91378.8,
+   -70537.1,
+   -89985.0,
+   -69994.0
+  ]
+ },
+ {
+  "id": "hw_m11_0",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m11_0.json",
+  "kind": "highways",
+  "bounds": [
+   -106326.8,
+   1.2,
+   -100225.5,
+   2986.8
+  ]
+ },
+ {
+  "id": "hw_m11_m1",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m11_m1.json",
+  "kind": "highways",
+  "bounds": [
+   -109982.3,
+   -5094.9,
+   -106326.8,
+   1.2
+  ]
+ },
+ {
+  "id": "hw_m11_m5",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m11_m5.json",
+  "kind": "highways",
+  "bounds": [
+   -107537.7,
+   -49748.9,
+   -103037.7,
+   -40506.5
+  ]
+ },
+ {
+  "id": "hw_m11_m6",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m11_m6.json",
+  "kind": "highways",
+  "bounds": [
+   -108943.1,
+   -59647.9,
+   -99977.9,
+   -49748.9
+  ]
+ },
+ {
+  "id": "hw_m12_m1",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m12_m1.json",
+  "kind": "highways",
+  "bounds": [
+   -115194.1,
+   -10000.8,
+   -109982.3,
+   -5094.9
+  ]
+ },
+ {
+  "id": "hw_m12_m2",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m12_m2.json",
+  "kind": "highways",
+  "bounds": [
+   -118026.7,
+   -19980.9,
+   -115194.1,
+   -10000.8
+  ]
+ },
+ {
+  "id": "hw_m12_m3",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m12_m3.json",
+  "kind": "highways",
+  "bounds": [
+   -117601.1,
+   -29983.8,
+   -116720.4,
+   -19980.9
+  ]
+ },
+ {
+  "id": "hw_m12_m4",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m12_m4.json",
+  "kind": "highways",
+  "bounds": [
+   -116720.4,
+   -35719.0,
+   -110048.3,
+   -29983.8
+  ]
+ },
+ {
+  "id": "hw_m1_0",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m1_0.json",
+  "kind": "highways",
+  "bounds": [
+   -919.4,
+   2228.7,
+   3.6,
+   2639.5
+  ]
+ },
+ {
+  "id": "hw_m1_m1",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m1_m1.json",
+  "kind": "highways",
+  "bounds": [
+   -10011.0,
+   -4079.9,
+   -155.6,
+   -2076.1
+  ]
+ },
+ {
+  "id": "hw_m1_m4",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m1_m4.json",
+  "kind": "highways",
+  "bounds": [
+   -2781.0,
+   -40011.9,
+   4.9,
+   -39522.0
+  ]
+ },
+ {
+  "id": "hw_m1_m5",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m1_m5.json",
+  "kind": "highways",
+  "bounds": [
+   -8012.0,
+   -50000.5,
+   -1708.5,
+   -39995.4
+  ]
+ },
+ {
+  "id": "hw_m1_m6",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m1_m6.json",
+  "kind": "highways",
+  "bounds": [
+   -10010.7,
+   -50751.6,
+   -8012.0,
+   -50000.5
+  ]
+ },
+ {
+  "id": "hw_m2_0",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m2_0.json",
+  "kind": "highways",
+  "bounds": [
+   -20086.0,
+   -1.7,
+   -14527.5,
+   1856.6
+  ]
+ },
+ {
+  "id": "hw_m2_m1",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m2_m1.json",
+  "kind": "highways",
+  "bounds": [
+   -14527.5,
+   -2329.5,
+   -10011.0,
+   -1.7
+  ]
+ },
+ {
+  "id": "hw_m2_m6",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m2_m6.json",
+  "kind": "highways",
+  "bounds": [
+   -19453.0,
+   -60030.0,
+   -10010.7,
+   -50293.3
+  ]
+ },
+ {
+  "id": "hw_m2_m7",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m2_m7.json",
+  "kind": "highways",
+  "bounds": [
+   -20001.3,
+   -65672.9,
+   -19453.0,
+   -60030.0
+  ]
+ },
+ {
+  "id": "hw_m2_m9",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m2_m9.json",
+  "kind": "highways",
+  "bounds": [
+   -20008.0,
+   -85907.4,
+   -18655.4,
+   -81005.0
+  ]
+ },
+ {
+  "id": "hw_m3_0",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m3_0.json",
+  "kind": "highways",
+  "bounds": [
+   -26357.6,
+   1856.6,
+   -20086.0,
+   6500.1
+  ]
+ },
+ {
+  "id": "hw_m3_m7",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m3_m7.json",
+  "kind": "highways",
+  "bounds": [
+   -20393.8,
+   -69956.9,
+   -19990.9,
+   -60950.3
+  ]
+ },
+ {
+  "id": "hw_m3_m8",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m3_m8.json",
+  "kind": "highways",
+  "bounds": [
+   -22330.4,
+   -80003.8,
+   -20243.1,
+   -69956.9
+  ]
+ },
+ {
+  "id": "hw_m3_m9",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m3_m9.json",
+  "kind": "highways",
+  "bounds": [
+   -30043.3,
+   -88491.2,
+   -19973.8,
+   -80003.8
+  ]
+ },
+ {
+  "id": "hw_m4_0",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m4_0.json",
+  "kind": "highways",
+  "bounds": [
+   -33394.7,
+   9498.5,
+   -30505.8,
+   9977.8
+  ]
+ },
+ {
+  "id": "hw_m4_1",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m4_1.json",
+  "kind": "highways",
+  "bounds": [
+   -36468.0,
+   9977.8,
+   -33394.7,
+   11493.0
+  ]
+ },
+ {
+  "id": "hw_m4_m9",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m4_m9.json",
+  "kind": "highways",
+  "bounds": [
+   -39941.4,
+   -85882.7,
+   -30043.3,
+   -84019.5
+  ]
+ },
+ {
+  "id": "hw_m5_1",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m5_1.json",
+  "kind": "highways",
+  "bounds": [
+   -49986.1,
+   11641.4,
+   -42853.4,
+   13975.9
+  ]
+ },
+ {
+  "id": "hw_m5_m8",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m5_m8.json",
+  "kind": "highways",
+  "bounds": [
+   -50066.7,
+   -80016.6,
+   -46098.4,
+   -77750.2
+  ]
+ },
+ {
+  "id": "hw_m5_m9",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m5_m9.json",
+  "kind": "highways",
+  "bounds": [
+   -46098.4,
+   -85091.9,
+   -39941.4,
+   -80016.6
+  ]
+ },
+ {
+  "id": "hw_m6_1",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m6_1.json",
+  "kind": "highways",
+  "bounds": [
+   -60023.7,
+   11277.4,
+   -49986.1,
+   12966.0
+  ]
+ },
+ {
+  "id": "hw_m6_m8",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m6_m8.json",
+  "kind": "highways",
+  "bounds": [
+   -58694.1,
+   -79092.1,
+   -50066.7,
+   -77171.3
+  ]
+ },
+ {
+  "id": "hw_m7_0",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m7_0.json",
+  "kind": "highways",
+  "bounds": [
+   -69991.5,
+   9423.3,
+   -61233.2,
+   10117.5
+  ]
+ },
+ {
+  "id": "hw_m7_1",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m7_1.json",
+  "kind": "highways",
+  "bounds": [
+   -67125.9,
+   9982.7,
+   -60023.7,
+   11317.3
+  ]
+ },
+ {
+  "id": "hw_m7_m8",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m7_m8.json",
+  "kind": "highways",
+  "bounds": [
+   -69990.6,
+   -77464.7,
+   -60143.6,
+   -71351.9
+  ]
+ },
+ {
+  "id": "hw_m8_0",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m8_0.json",
+  "kind": "highways",
+  "bounds": [
+   -80002.9,
+   6423.7,
+   -69991.5,
+   9534.6
+  ]
+ },
+ {
+  "id": "hw_m8_m7",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m8_m7.json",
+  "kind": "highways",
+  "bounds": [
+   -78312.7,
+   -70020.8,
+   -77450.7,
+   -68633.6
+  ]
+ },
+ {
+  "id": "hw_m8_m8",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m8_m8.json",
+  "kind": "highways",
+  "bounds": [
+   -77450.7,
+   -77574.7,
+   -69990.6,
+   -70020.8
+  ]
+ },
+ {
+  "id": "hw_m9_0",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m9_0.json",
+  "kind": "highways",
+  "bounds": [
+   -89997.0,
+   3697.2,
+   -80002.9,
+   6959.7
+  ]
+ },
+ {
+  "id": "hw_m9_m7",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m9_m7.json",
+  "kind": "highways",
+  "bounds": [
+   -82014.8,
+   -69982.1,
+   -81082.2,
+   -68829.2
+  ]
+ },
+ {
+  "id": "hw_m9_m8",
+  "name": "Queens Road and King's Highway",
+  "file": "highways/hw_m9_m8.json",
+  "kind": "highways",
+  "bounds": [
+   -89985.0,
+   -71682.3,
+   -82014.8,
+   -69982.1
+  ]
  }
 ]
