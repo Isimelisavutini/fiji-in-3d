@@ -6,7 +6,8 @@
     4. Map          the Suva map has its OpenStreetMap credit, the main streets, buildings and coastline
     5. Placement    every footprint gets a model, and buildings face their nearest road
     6. Bus station  the Suva Bus Station shelters, stops, bays and buses from the map
-    7. Traffic      vehicles keep to the LEFT of the road, as in Fiji
+    7. Towns        Navua and Nausori, and the highways that join them to Suva
+    8. Traffic      vehicles keep to the LEFT of the road, as in Fiji
   These run in Node with no browser. After a change, also open city/index.html and look around.
 */
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
@@ -121,7 +122,27 @@ const doorSide = stand.bays.filter(b => b.kerbside).every(b => { const r = b.rc;
 ok('buses at the kerb have the platform on their left (door side)', doorSide);
 ok('no town traffic is routed through the bus yard', stand.lanes.length > 0 && stand.lanes.every(l => l.station));
 
-console.log('\nCity 7. Traffic');
+console.log('\nCity 7. Navua, Nausori and the highways');
+const manifest = JSON.parse(readFileSync(join(CITY, 'map/data/areas.json'), 'utf8'));
+ok('areas listed: ' + manifest.map(a => a.name).join(', '), ['navua', 'nausori', 'highways'].every(id => manifest.some(a => a.id === id && existsSync(join(CITY, 'map/data', a.file)))));
+for (const id of ['navua', 'nausori']) {
+  const m = JSON.parse(readFileSync(join(CITY, 'map/data/' + id + '.json'), 'utf8'));
+  const [bx0, bz0, bx1, bz1] = m.bounds, cx = (bx0 + bx1) / 2, cz = (bz0 + bz1) / 2;
+  const r = buildRoads(new THREE.Scene(), m), pl = planBuildings(m, r);
+  const tall = pl.plan.filter(b => b.storeys > 2 && !m.buildings[b.i].l).length;
+  ok(m.name + ': ' + m.roads.length + ' roads, ' + m.buildings.length + ' buildings, river water, credited, in its true place (' + Math.round(Math.hypot(cx, cz) / 1000) + ' km from Suva)',
+    /OpenStreetMap/.test(m.attribution) && m.roads.length > 100 && m.buildings.length > 1000 && m.areas.some(a => a.k === 'water') && m.land.length && pl.plan.length === m.buildings.length && Math.hypot(cx, cz) > 8000 && !tall, tall + ' guessed towers');
+}
+const hw = JSON.parse(readFileSync(join(CITY, 'map/data/highways.json'), 'utf8'));
+const hnames = new Set(hw.roads.map(r => r.n));
+const km = hw.roads.reduce((s, r) => { for (let i = 2; i < r.p.length; i += 2) s += Math.hypot(r.p[i] - r.p[i - 2], r.p[i + 1] - r.p[i - 1]); return s; }, 0) / 1000;
+ok('highways: Queens Road and the King\'s Highway, ' + km.toFixed(0) + ' km', hnames.has('Queens Road') && hnames.has("King's Highway") && km > 40);
+const towns = { suva: map.bounds, ...Object.fromEntries(manifest.filter(a => a.kind === 'town').map(a => [a.id, a.bounds])) };
+const ends = hw.roads.flatMap(r => [[r.p[0], r.p[1]], [r.p[r.p.length - 2], r.p[r.p.length - 1]]]);
+const gap = b => Math.min(...ends.map(([x, z]) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - z, 0, z - b[3]))));
+ok('the highways reach Suva, Navua and Nausori (gaps ' + Object.entries(towns).map(([k, b]) => k + ' ' + Math.round(gap(b)) + ' m').join(', ') + ')', Object.values(towns).every(b => gap(b) < 300));
+
+console.log('\nCity 8. Traffic');
 const { createTraffic } = await imp('life/traffic.js');
 const target = new THREE.Vector3(0, 0, 0);
 const traffic = createTraffic(scene, roads, { count: 30, seed: 3 });

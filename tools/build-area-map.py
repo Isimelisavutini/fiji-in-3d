@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""
+Turn OpenStreetMap extracts of a town near Suva (Navua, Nausori), or of the highways between the
+towns, into a map file the city loads (city/map/data/<area>.json). The same origin and axes as
+suva.json are used, so every area sits in its true place: x metres east, z metres south of the
+origin near Albert Park, Suva.
+
+Map data (c) OpenStreetMap contributors, available under the Open Database Licence (ODbL):
+https://www.openstreetmap.org/copyright . The city credits this on screen.
+
+Towns (whole town: roads, buildings, land use, rivers, coastline):
+  curl -A "virtual-city-map-builder/1.0" -o navua/navua.osm \
+    "https://api.openstreetmap.org/api/0.6/map?bbox=178.150,-18.235,178.190,-18.200"
+  python3 tools/build-area-map.py town navua "Navua" 178.150,-18.235,178.190,-18.200 navua/*.osm city/map/data/navua.json
+  (Nausori: bbox 178.515,-18.045,178.555,-18.015)
+
+Highways (only the trunk and primary roads, e.g. Queens Road to Navua and the King's Highway to
+Nausori), from 0.02 degree tiles that follow the road (tools/follow-highway.py downloads them):
+  python3 tools/build-area-map.py highways highways "Queens Road and King's Highway" \
+    -- corridor/*.osm city/map/data/highways.json
+  Stretches inside the Suva, Navua and Nausori boxes are left out (each town has its own roads).
+"""
+import sys, json, math, os
+import xml.etree.ElementTree as ET
+
+MODE, ID, NAME, BOX = sys.argv[1:5]
+FILES, OUT = sys.argv[5:-1], sys.argv[-1]
+LAT0, LON0 = -18.140, 178.435
+KX = 111320 * math.cos(math.radians(LAT0)); KZ = 110574
+def xy(lat, lon): return (round((lon - LON0) * KX, 1), round((LAT0 - lat) * KZ, 1))
+def box_xy(w, s, e, n): x0, z1 = xy(s, w); x1, z0 = xy(n, e); return x0, z0, x1, z1
+TOWNS = {'suva': (178.410, -18.160, 178.460, -18.120), 'navua': (178.150, -18.235, 178.190, -18.200),
+         'nausori': (178.515, -18.045, 178.555, -18.015)}
+
+nodes, ways, rels = {}, {}, {}
+for f in FILES:
+    for ev, el in ET.iterparse(f):
+        if el.tag == 'node':
+            nodes[el.get('id')] = (float(el.get('lat')), float(el.get('lon')), {t.get('k'): t.get('v') for t in el.findall('tag')})
+        elif el.tag == 'way':
+            ways[el.get('id')] = ([n.get('ref') for n in el.findall('nd')], {t.get('k'): t.get('v') for t in el.findall('tag')})
+        elif el.tag == 'relation':
+            rels[el.get('id')] = ([(m.get('type'), m.get('ref'), m.get('role')) for m in el.findall('member')], {t.get('k'): t.get('v') for t in el.findall('tag')})
+        if el.tag in ('node', 'way', 'relation'): el.clear()
+
+def pts(nds): return [xy(*nodes[n][:2]) for n in nds if n in nodes]
+def flat(p): return [v for q in p for v in q]
+
+WIDTH = {'trunk': 11, 'trunk_link': 7, 'primary': 10, 'primary_link': 7, 'secondary': 9, 'tertiary': 8,
+         'unclassified': 7, 'residential': 6.5, 'living_street': 5, 'service': 4.5, 'busway': 7,
+         'track': 3.5, 'footway': 2, 'footpath': 2, 'path': 1.6, 'pedestrian': 4, 'cycleway': 2, 'steps': 2, 'corridor': 2}
+
+def road_of(t, p):
+    r = {'t': t['highway'], 'w': WIDTH[t['highway']], 'p': flat(p)}
+    if t.get('name'): r['n'] = t['name']
+    if t.get('oneway') == 'yes': r['o'] = 1
+    if t.get('lanes', '').isdigit(): r['l'] = int(t['lanes'])
+    return r
+
+if MODE == 'highways':
+    boxes = [box_xy(*b) for b in TOWNS.values()]
+    inbox = lambda q: any(b[0] <= q[0] <= b[2] and b[1] <= q[1] <= b[3] for b in boxes)
+    roads = []
+    for nds, t in ways.values():
+        if t.get('highway') not in ('trunk', 'trunk_link', 'primary', 'primary_link'): continue
+        run = []
+        for q in pts(nds) + [None]:
+            if q is None or inbox(q):
+                if len(run) >= 2: roads.append(road_of(t, run))
+                run = []
+            else: run.append(q)
+    xs = [v for r in roads for v in r['p'][0::2]]; zs = [v for r in roads for v in r['p'][1::2]]
+    out = {'id': ID, 'name': NAME, 'kind': 'highways', 'source': 'OpenStreetMap, downloaded 26 Nov 2026',
+           'attribution': 'Map data © OpenStreetMap contributors, ODbL', 'origin': [LAT0, LON0],
+           'bounds': [min(xs), min(zs), max(xs), max(zs)], 'land': [], 'roads': roads, 'areas': [], 'buildings': [],
+           'piers': [], 'trees': [], 'busStops': []}
+    json.dump(out, open(OUT, 'w'), separators=(',', ':'))
+    print('highway pieces', len(roads), 'km', round(sum(sum(math.hypot(r['p'][i] - r['p'][i - 2], r['p'][i + 1] - r['p'][i - 1]) for i in range(2, len(r['p']), 2)) for r in roads) / 1000, 1), 'bytes', os.path.getsize(OUT))
+    sys.exit()
+
+# ---- a town
+W, S_, E, N = map(float, BOX.split(','))
+XMIN, ZMIN, XMAX, ZMAX = box_xy(W, S_, E, N)
+def inside_box(p): return any(XMIN <= x <= XMAX and ZMIN <= z <= ZMAX for x, z in p)
+
+def clip(poly):
+    def cut(p, inside, inter):
+        out = []
+        for i in range(len(p)):
+            a, b = p[i - 1], p[i]
+            if inside(b):
+                if not inside(a): out.append(inter(a, b))
+                out.append(b)
+            elif inside(a): out.append(inter(a, b))
+        return out
+    def ix(xv): return lambda a, b: (xv, round(a[1] + (b[1] - a[1]) * (xv - a[0]) / ((b[0] - a[0]) or 1e-9), 1))
+    def iz(zv): return lambda a, b: (round(a[0] + (b[0] - a[0]) * (zv - a[1]) / ((b[1] - a[1]) or 1e-9), 1), zv)
+    p = poly
+    for inside, inter in ((lambda q: q[0] >= XMIN, ix(XMIN)), (lambda q: q[0] <= XMAX, ix(XMAX)),
+                          (lambda q: q[1] >= ZMIN, iz(ZMIN)), (lambda q: q[1] <= ZMAX, iz(ZMAX))):
+        if not p: break
+        p = cut(p, inside, inter)
+    return p
+def area(p): return abs(sum(p[i - 1][0] * p[i][1] - p[i][0] * p[i - 1][1] for i in range(len(p)))) / 2
+def centroid(p): return (sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p))
+def pip(pt, poly):
+    x, z = pt; c = False; j = len(poly) - 1
+    for i in range(len(poly)):
+        xi, zi = poly[i]; xj, zj = poly[j]
+        if (zi > z) != (zj > z) and x < (xj - xi) * (z - zi) / (zj - zi + 1e-12) + xi: c = not c
+        j = i
+    return c
+
+# --- land: the box, cut along the coastline where the coast passes through it.
+# OpenStreetMap coastlines keep the land on their left (seen north up, as x east / z south is drawn).
+# Each piece of coast is clipped to the box and turned round so the land is on its right, then the
+# pieces are joined by walking the box edge clockwise (east along the north edge, then south...).
+def chains_of(ws):
+    ch = [list(w) for w in ws]; merged = True
+    while merged:
+        merged = False
+        for i in range(len(ch)):
+            for j in range(len(ch)):
+                if i != j and ch[i][-1] == ch[j][0]: ch[i] = ch[i] + ch[j][1:]; del ch[j]; merged = True; break
+            if merged: break
+    return ch
+def inb(q): return XMIN <= q[0] <= XMAX and ZMIN <= q[1] <= ZMAX
+def cross_pt(a, b):
+    best = None
+    for t in [(XMIN - a[0]) / (b[0] - a[0]) if b[0] != a[0] else None, (XMAX - a[0]) / (b[0] - a[0]) if b[0] != a[0] else None,
+              (ZMIN - a[1]) / (b[1] - a[1]) if b[1] != a[1] else None, (ZMAX - a[1]) / (b[1] - a[1]) if b[1] != a[1] else None]:
+        if t is None or not 0 <= t <= 1: continue
+        q = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        if XMIN - 0.01 <= q[0] <= XMAX + 0.01 and ZMIN - 0.01 <= q[1] <= ZMAX + 0.01:
+            if inb(a): best = q if best is None or t < best_t else best
+            else: best = q if best is None or t > best_t else best
+            if best is q: best_t = t
+    return best
+def perim(q):                     # position along the box edge, clockwise on screen from the north-west corner
+    x, z = q; w, h = XMAX - XMIN, ZMAX - ZMIN
+    if abs(z - ZMIN) < 0.05: return x - XMIN
+    if abs(x - XMAX) < 0.05: return w + z - ZMIN
+    if abs(z - ZMAX) < 0.05: return w + h + XMAX - x
+    return 2 * w + h + ZMAX - z
+CORNERS = [(0, (XMIN, ZMIN))]
+coast = [w[0] for w in ways.values() if w[1].get('natural') == 'coastline']
+pieces, rings = [], []
+for ch in chains_of(coast):
+    p = pts(ch)[::-1]
+    if len(p) > 3 and p[0] == p[-1] and all(inb(q) for q in p): rings.append(p[:-1]); continue
+    cur = None
+    for i in range(1, len(p)):
+        a, b = p[i - 1], p[i]
+        if inb(a) and cur is None and i == 1: cur = [a]
+        if inb(a) != inb(b):
+            q = cross_pt(a, b)
+            if inb(b): cur = [q, b]
+            else:
+                if cur: cur.append(q); pieces.append(cur)
+                cur = None
+        elif inb(b) and cur is not None: cur.append(b)
+land = []
+if pieces:
+    w, h = XMAX - XMIN, ZMAX - ZMIN; L = 2 * (w + h)
+    corner = [(0, (XMIN, ZMIN)), (w, (XMAX, ZMIN)), (w + h, (XMAX, ZMAX)), (2 * w + h, (XMIN, ZMAX))]
+    unused = list(pieces)
+    while unused:
+        ring = list(unused.pop(0)); guard = 0
+        while guard < 100:
+            guard += 1
+            s = perim(ring[-1])
+            # the next piece whose start comes first going clockwise from here (land on the right)
+            nxt = min(unused + [ring], key=lambda pc: (perim(pc[0]) - s) % L or L)
+            d = (perim(nxt[0]) - s) % L
+            for c, q in sorted(corner, key=lambda cq: (cq[0] - s) % L):
+                if 0 < (c - s) % L < d: ring.append(q)
+            if nxt is ring: break
+            ring += nxt; unused.remove(nxt)
+        land.append(flat(ring))
+    land += [flat(r) for r in rings]
+else:
+    land = [flat([(XMIN, ZMIN), (XMAX, ZMIN), (XMAX, ZMAX), (XMIN, ZMAX)])]
+
+# --- roads
+roads = [road_of(t, pts(nds)) for nds, t in ways.values() if t.get('highway') in WIDTH and len(pts(nds)) >= 2 and inside_box(pts(nds))]
+
+# --- areas, including rivers drawn as multipolygons
+def area_kind(t):
+    if t.get('natural') == 'water' or t.get('water') or t.get('waterway') == 'riverbank': return 'water'
+    if t.get('natural') == 'reef': return 'reef'
+    if t.get('natural') in ('wood', 'scrub') or t.get('landuse') in ('forest', 'orchard', 'plantation'): return 'wood'
+    if t.get('natural') == 'wetland' or t.get('wetland'): return 'wetland'
+    if t.get('leisure') in ('park', 'garden', 'recreation_ground') or t.get('landuse') == 'recreation_ground': return 'park'
+    if t.get('leisure') in ('pitch', 'sports_centre', 'stadium'): return 'pitch'
+    if t.get('leisure') == 'swimming_pool': return 'pool'
+    if t.get('landuse') in ('grass', 'cemetery', 'village_green', 'meadow', 'farmland', 'farmyard'): return 'grass'
+    if t.get('amenity') == 'marketplace': return 'market'
+    if t.get('amenity') == 'bus_station': return 'busyard'
+    if t.get('amenity') == 'parking': return 'parking'
+    if t.get('amenity') in ('school', 'university', 'college', 'kindergarten', 'hospital'): return 'campus'
+    if t.get('landuse') in ('residential', 'commercial', 'retail', 'industrial', 'port'): return t['landuse'].replace('retail', 'commercial').replace('port', 'industrial')
+    return None
+areas = []
+def add_area(k, p, t):
+    p = clip(p)
+    if len(p) < 3 or area(p) < 4: return
+    a = {'k': k, 'p': flat(p)}
+    if t.get('name') and k in ('park', 'pitch', 'market', 'campus', 'water'): a['n'] = t['name']
+    areas.append(a)
+for nds, t in ways.values():
+    if 'building' in t or 'highway' in t or len(nds) < 4 or nds[0] != nds[-1]: continue
+    k = area_kind(t)
+    if k: add_area(k, pts(nds)[:-1], t)
+for members, t in rels.values():
+    if t.get('type') != 'multipolygon': continue
+    k = area_kind(t)
+    if not k: continue
+    outer = [ways[ref][0] for typ, ref, role in members if typ == 'way' and role in ('outer', '') and ref in ways]
+    for ch in chains_of(outer):
+        if ch[0] == ch[-1] and all(n in nodes for n in ch): add_area(k, pts(ch)[:-1], t)
+zones = [(a['k'], list(zip(a['p'][::2], a['p'][1::2]))) for a in areas if a['k'] in ('commercial', 'industrial', 'residential', 'market', 'campus')]
+
+# --- buildings
+KIND = {'house': 'h', 'detached': 'h', 'residential': 'h', 'stilt_house': 'h', 'apartments': 'a', 'commercial': 'c', 'retail': 'c',
+        'supermarket': 'c', 'office': 'o', 'government': 'g', 'public': 'g', 'school': 's', 'university': 's', 'hospital': 's',
+        'hotel': 't', 'industrial': 'i', 'warehouse': 'i', 'manufacture': 'i', 'garage': 'x', 'roof': 'x'}
+ZONE = {'commercial': 'c', 'industrial': 'i', 'residential': 'r', 'market': 'm', 'campus': 's'}
+buildings = []
+for nds, t in ways.values():
+    if 'building' not in t or len(nds) < 4: continue
+    p = pts(nds)
+    if p[0] == p[-1]: p = p[:-1]
+    if len(p) < 3 or not all(XMIN <= x <= XMAX and ZMIN <= z <= ZMAX for x, z in p): continue
+    b = {'p': flat(p)}
+    lv = t.get('building:levels', '')
+    if lv.isdigit() and int(lv) > 0: b['l'] = min(int(lv), 20)
+    k = KIND.get(t['building'])
+    if k: b['k'] = k
+    if t.get('amenity') == 'bus_station' or 'bus station' in t.get('name', '').lower(): b['k'] = 'b'; b['n'] = t.get('name', 'Bus station')
+    c = centroid(p)
+    for zk, zp in zones:
+        if pip(c, zp): b['z'] = ZONE[zk]; break
+    buildings.append(b)
+
+piers = [flat(pts(nds)) for nds, t in ways.values() if t.get('man_made') == 'pier' and inside_box(pts(nds))]
+trees = flat([xy(*n[:2]) for n in nodes.values() if n[2].get('natural') == 'tree' and inb(xy(*n[:2]))])
+# named places in the town (for "Go to…")
+places = []
+for nds, t in ways.values():
+    if t.get('name') and (t.get('amenity') in ('marketplace', 'bus_station', 'hospital', 'townhall') or t.get('leisure') in ('park', 'stadium')):
+        p = pts(nds)
+        if p and inside_box(p): c = centroid(p); places.append({'n': t['name'], 'x': round(c[0], 1), 'z': round(c[1], 1)})
+
+out = {'id': ID, 'name': NAME, 'kind': 'town', 'source': 'OpenStreetMap, ' + NAME + ', downloaded 26 Nov 2026',
+       'attribution': 'Map data © OpenStreetMap contributors, ODbL', 'origin': [LAT0, LON0],
+       'bounds': [XMIN, ZMIN, XMAX, ZMAX], 'land': land, 'roads': roads, 'areas': areas, 'buildings': buildings,
+       'piers': piers, 'trees': trees, 'busStops': [], 'places': places}
+json.dump(out, open(OUT, 'w'), separators=(',', ':'))
+print(ID, 'roads', len(roads), 'named', sum(1 for r in roads if 'n' in r), 'buildings', len(buildings), 'areas', len(areas),
+      'water', sum(1 for a in areas if a['k'] == 'water'), 'land rings', len(land), 'coast pieces', len(pieces), 'places', [p['n'] for p in places], 'bytes', os.path.getsize(OUT))

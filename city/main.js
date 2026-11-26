@@ -13,6 +13,7 @@ import { loadMap } from './map/load.js';
 import { buildGround, onLand } from './world/ground.js';
 import { buildSea } from './world/sea.js';
 import { buildSky } from './world/sky.js';
+import { buildCountryside } from './world/countryside.js';
 import { buildRoads } from './map/roads.js';
 import { buildStreetNames, pointAt } from './map/street-names.js';
 import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
@@ -43,49 +44,101 @@ status('Loading the Suva map…');
 const map = await loadMap();
 const sky = buildSky(scene, renderer);
 const sea = buildSea(scene, map);
-buildGround(scene, map);
-status('Laying the roads…'); await nextFrame();
-const roads = buildRoads(scene, map);
-const names = buildStreetNames(scene, roads);
-status('Placing ' + map.buildings.length.toLocaleString() + ' buildings…'); await nextFrame();
-const buildings = planBuildings(map, roads);
+const tiles = new Map();                 // every 200 m tile of every loaded area (keys are world tiles)
+const areas = [];                        // loaded areas: Suva first, then Navua, Nausori, the highways
 
-// coast test for planting palms: within 60 m of the sea
-const coastPts = [];
-for (const ring of map.land) for (let i = 0; i < ring.length; i += 2) {
-  const x = ring[i], z = ring[i + 1], [x0, z0, x1, z1] = map.bounds;
-  if (x > x0 + 1 && x < x1 - 1 && z > z0 + 1 && z < z1 - 1) coastPts.push(x, z);
+/* build one area (a town, or the highways between towns) into the scene and the shared tiles */
+async function setupArea(m, { busStand = false } = {}) {
+  if (m.kind === 'highways') {
+    const roads = buildRoads(scene, m);
+    const area = { id: m.id, map: m, roads, names: buildStreetNames(scene, roads), countryside: buildCountryside(scene, roads), traffic: createTraffic(scene, roads, { count: 30, radius: 900, seed: 21 }) };
+    areas.push(area); return area;
+  }
+  buildGround(scene, m);
+  status('Laying the roads…'); await nextFrame();
+  const roads = buildRoads(scene, m);
+  const names = buildStreetNames(scene, roads);
+  status('Placing ' + m.buildings.length.toLocaleString() + ' buildings…'); await nextFrame();
+  const buildings = planBuildings(m, roads);
+  // coast test for planting palms: within 60 m of the sea
+  const coastPts = [];
+  for (const ring of m.land) for (let i = 0; i < ring.length; i += 2) {
+    const x = ring[i], z = ring[i + 1], [x0, z0, x1, z1] = m.bounds;
+    if (x > x0 + 1 && x < x1 - 1 && z > z0 + 1 && z < z1 - 1) coastPts.push(x, z);
+  }
+  const coastNear = (x, z) => { for (let i = 0; i < coastPts.length; i += 2) if (Math.abs(coastPts[i] - x) < 60 && Math.abs(coastPts[i + 1] - z) < 60 && Math.hypot(coastPts[i] - x, coastPts[i + 1] - z) < 60) return true; return false; };
+  const ctx = { map: m, roads, buildings, areas: prepareAreas(m), coastNear };
+  // tiles: far blocks for all, near detail around the camera
+  for (const [key, items] of buildings.grid.cells) {
+    const [tx, tz] = key.split(',').map(Number);
+    const far = buildFarTile(items); scene.add(far);
+    tiles.set(key, { tx, tz, items, far, near: null, trees: null, ctx });
+  }
+  // tiles with no buildings can still have trees (parks, sea front)
+  const [bx0, bz0, bx1, bz1] = m.bounds;
+  for (let tx = Math.floor(bx0 / TILE); tx <= Math.floor(bx1 / TILE); tx++) for (let tz = Math.floor(bz0 / TILE); tz <= Math.floor(bz1 / TILE); tz++) {
+    const key = tx + ',' + tz; if (!tiles.has(key)) tiles.set(key, { tx, tz, items: [], far: null, near: null, trees: null, ctx });
+  }
+  let stand = null;
+  if (busStand) { status('Setting up the Suva Bus Station…'); await nextFrame(); stand = buildBusStand(scene, m, roads, buildings); }
+  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand,
+    traffic: createTraffic(scene, roads), people: createPeople(scene, roads, buildings) };
+  areas.push(area);
+  applyToggles();
+  return area;
 }
-const coastNear = (x, z) => { for (let i = 0; i < coastPts.length; i += 2) if (Math.abs(coastPts[i] - x) < 60 && Math.abs(coastPts[i + 1] - z) < 60 && Math.hypot(coastPts[i] - x, coastPts[i + 1] - z) < 60) return true; return false; };
-const plantCtx = { map, roads, buildings, areas: prepareAreas(map), coastNear };
 
-// tiles: far blocks for all, near detail around the camera
-const tiles = new Map();
-for (const [key, items] of buildings.grid.cells) {
-  const [tx, tz] = key.split(',').map(Number);
-  const far = buildFarTile(items); scene.add(far);
-  tiles.set(key, { tx, tz, items, far, near: null, trees: null });
+/* the other areas load only when the camera comes near them, so the first load stays small */
+const MANIFEST = await (await fetch(new URL('./map/data/areas.json', import.meta.url))).json();
+const loading = new Map();
+function loadArea(id) {
+  if (!loading.has(id)) loading.set(id, (async () => {
+    const a = MANIFEST.find(x => x.id === id);
+    status('Loading ' + a.name + '…');
+    const m = await loadMap(new URL('./map/data/' + a.file, import.meta.url));
+    const area = await setupArea(m);
+    area.traffic.start(controls.target); if (area.people) area.people.start(controls.target);
+    applyToggles();
+    status('');
+    return area;
+  })());
+  return loading.get(id);
 }
-// tiles with no buildings can still have trees (parks, sea front)
-const [bx0, bz0, bx1, bz1] = map.bounds;
-for (let tx = Math.floor(bx0 / TILE); tx <= Math.floor(bx1 / TILE); tx++) for (let tz = Math.floor(bz0 / TILE); tz <= Math.floor(bz1 / TILE); tz++) {
-  const key = tx + ',' + tz; if (!tiles.has(key)) tiles.set(key, { tx, tz, items: [], far: null, near: null, trees: null });
+const distToBox = (p, [x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - p.x, 0, p.x - x1), Math.max(z0 - p.z, 0, p.z - z1));
+function loadNearby(target) {
+  for (const a of MANIFEST) {
+    if (loading.has(a.id)) continue;
+    // towns within 2.5 km of the camera; the highways once the camera leaves central Suva
+    if (a.kind === 'town' ? distToBox(target, a.bounds) < 2500 : distToBox(target, map.bounds) > 200) loadArea(a.id);
+  }
 }
+
+let labelsOn = true, lifeOn = true, detailOn = true;
+function applyToggles() {
+  for (const a of areas) {
+    a.names.group.visible = labelsOn;
+    a.traffic.group.visible = lifeOn; if (a.people) a.people.group.visible = lifeOn;
+  }
+}
+
+const suva = await setupArea(map, { busStand: true });
+const { roads, buildings } = suva, busStand = suva.busStand;
 
 const NEAR = 2;            // tiles each side of the camera's tile that get full detail
-let detailOn = true;
 function updateDetail(target) {
   const [cx, cz] = tileOf(target.x, target.z);
   let built = 0;
   // nearest first
-  const want = [...tiles.values()].filter(t => Math.abs(t.tx - cx) <= NEAR && Math.abs(t.tz - cz) <= NEAR)
-    .sort((a, b) => Math.hypot(a.tx - cx, a.tz - cz) - Math.hypot(b.tx - cx, b.tz - cz));
+  const want = [];
+  for (let dx = -NEAR; dx <= NEAR; dx++) for (let dz = -NEAR; dz <= NEAR; dz++) { const t = tiles.get((cx + dx) + ',' + (cz + dz)); if (t) want.push(t); }
+  want.sort((a, b) => Math.hypot(a.tx - cx, a.tz - cz) - Math.hypot(b.tx - cx, b.tz - cz));
   for (const t of want) {
     if (!detailOn || built >= 1) break;
     if (!t.near && t.items.length) { t.near = buildNearTile(t.items); scene.add(t.near); built++; }
-    if (!t.trees) { t.trees = buildTreesTile(t.tx, t.tz, plantCtx); scene.add(t.trees); built++; }
+    if (!t.trees) { t.trees = buildTreesTile(t.tx, t.tz, t.ctx); scene.add(t.trees); built++; }
   }
   for (const t of tiles.values()) {
+    if (!t.near && !t.trees) continue;
     const close = detailOn && Math.abs(t.tx - cx) <= NEAR && Math.abs(t.tz - cz) <= NEAR;
     if (t.near) t.near.visible = close;
     if (t.trees) t.trees.visible = close;
@@ -93,14 +146,10 @@ function updateDetail(target) {
     // free tiles that are well out of range
     if (!close && Math.max(Math.abs(t.tx - cx), Math.abs(t.tz - cz)) > NEAR + 2) {
       for (const k of ['near', 'trees']) if (t[k]) { scene.remove(t[k]); t[k].traverse(o => o.geometry && o.geometry.dispose()); t[k] = null; }
+      if (t.far) t.far.visible = true;
     }
   }
 }
-
-status('Setting up the Suva Bus Station…'); await nextFrame();
-const busStand = buildBusStand(scene, map, roads, buildings);
-const traffic = createTraffic(scene, roads);
-const people = createPeople(scene, roads, buildings);
 
 // places to jump to
 const PLACES = [
@@ -129,6 +178,13 @@ function findPlace(street, area) {
 }
 const select = $('goto');
 for (const [label, street, area] of PLACES) { if (findPlace(street, area)) { const o = document.createElement('option'); o.textContent = label; o.value = label; select.appendChild(o); } }
+// the towns along the highways: loaded when you go there
+const TOWNS = MANIFEST.filter(a => a.kind === 'town');
+for (const a of TOWNS) {
+  const g = document.createElement('optgroup'); g.label = a.name + ' (loads when you go there)';
+  for (const [label, x, z] of [[a.name + ' town centre', a.centre.x, a.centre.z], ...a.places]) { const o = document.createElement('option'); o.textContent = label; o.value = 'town:' + a.id + ':' + x + ':' + z; g.appendChild(o); }
+  select.appendChild(g);
+}
 const streets = [...new Set(roads.network.filter(n => n.name).map(n => n.name))].sort();
 const og = document.createElement('optgroup'); og.label = 'All ' + streets.length + ' streets';
 for (const s of streets) { const o = document.createElement('option'); o.textContent = s; o.value = 'street:' + s; og.appendChild(o); }
@@ -141,12 +197,15 @@ function flyTo(p, dist = 160) {
 }
 select.onchange = () => {
   const v = select.value; let p = null;
-  if (v.startsWith('street:')) p = findPlace(v.slice(7)); else { const e = PLACES.find(q => q[0] === v); if (e) p = findPlace(e[1], e[2]); }
-  if (p) { flyTo(p); traffic.start(controls.target); people.start(controls.target); }
+  if (v.startsWith('town:')) {
+    const [, id, x, z] = v.split(':'); flyTo({ x: +x, z: +z }, 220);
+    loadArea(id).then(a => { a.traffic.start(controls.target); a.people.start(controls.target); });
+  } else if (v.startsWith('street:')) p = findPlace(v.slice(7)); else { const e = PLACES.find(q => q[0] === v); if (e) p = findPlace(e[1], e[2]); }
+  if (p) { flyTo(p); for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); } }
   select.blur();
 };
-$('labels').onchange = e => { names.group.visible = e.target.checked; };
-$('life').onchange = e => { traffic.group.visible = people.group.visible = e.target.checked; };
+$('labels').onchange = e => { labelsOn = e.target.checked; applyToggles(); };
+$('life').onchange = e => { lifeOn = e.target.checked; applyToggles(); };
 $('detail').onchange = e => { detailOn = e.target.checked; };
 $('street').onclick = () => {                         // drop to street level, looking along the road
   const t = controls.target; camera.position.set(t.x + 14, 3, t.z + 14); controls.update();
@@ -170,7 +229,7 @@ function keyMove(dt) {
 
 // start over Victoria Parade, looking north up the city
 flyTo(findPlace('Victoria Parade') || { x: 0, z: 0 }, 260);
-traffic.start(controls.target); people.start(controls.target);
+suva.traffic.start(controls.target); suva.people.start(controls.target);
 status('');
 $('hud').classList.add('ready');
 
@@ -180,9 +239,15 @@ renderer.setAnimationLoop(() => {
   keyMove(dt); controls.update();
   sky.follow(controls.target); sea.tick(t);
   updateDetail(controls.target);
-  names.update(camera, controls.target);
-  traffic.update(dt, controls.target); people.update(dt, controls.target);
+  if (frames % 30 === 0) loadNearby(controls.target);
+  for (const a of areas) {
+    a.names.update(camera, controls.target);
+    // only the area the camera is in (or the highways) has moving traffic and people
+    if (!a.map.bounds || distToBox(controls.target, a.map.bounds) < 1500 || a.map.kind === 'highways') {
+      a.traffic.update(dt, controls.target); if (a.people) a.people.update(dt, controls.target);
+    }
+  }
   renderer.render(scene, camera);
   if (++frames === 30) window.__cityReady = true;      // for tests
 });
-window.__city = { scene, camera, controls, map, roads, buildings, tiles, busStand, onLand: (x, z) => onLand(map, x, z) };
+window.__city = { scene, camera, controls, map, roads, buildings, tiles, busStand, areas, loadArea, onLand: (x, z) => onLand(map, x, z) };

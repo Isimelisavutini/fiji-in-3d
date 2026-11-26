@@ -8,6 +8,8 @@ A 3D Suva built on the city's real streets. Open `city/index.html` through a loc
 - **Real (from OpenStreetMap):** the coastline, all 1,190 roads in central Suva with their widths and the 324 street names, which roads are one-way, all 9,345 building footprints (position, shape, and storeys where the map records them), parks, sports fields, school grounds, the market, ponds and reef, piers, and 176 mapped trees.
 - **Made up (original models):** what each building looks like. Each footprint gets the model that fits its size, its zone (town centre, suburb, industrial) and the map's tags, and is turned to face its nearest road. Trees, traffic and people are placed and animated by the program.
 - **Suva Bus Station (the bus stand, Rodwell Road):** the yard outline, the four terminal shelters on their real outlines with their real names (Vatuwaqa, Raiwaqa and Nasese; Tamavua, Nasinu, Nausori; Lami, Naitasiri; Natovi ferry buses), the named stops (Lautoka and Coral Coast, Colo-i-Suva, Pacific Transport, the main platform), the bean carts and the lanes through the yard all come from OpenStreetMap. The resealed dark asphalt, line marking, humps and CCTV follow the 2025-26 upgrade. The bay angle and count, roof colours and column spacing are a best fit, not surveyed; buses and passengers are placed by `map/bus-stand.js`.
+- **Navua and Nausori:** the roads, all building footprints (1,694 in Navua, 4,246 in Nausori), land use, the Navua and Rewa rivers and Navua's coast are real, from OpenStreetMap, in their true places (Navua 29 km west of Suva, Nausori 16 km north-east). Where the map gives no storeys, buildings there stay at one or two storeys. They load only when you go near them or pick them in Go to…, so the first load is still just Suva.
+- **Queens Road and the King's Highway:** the 52 km of highway joining the towns are the real roads. The land along them is drawn as a green band with trees; the real coastline, hills and villages along the way are not modelled yet.
 - **Not modelled yet:** Suva's hills (the ground is flat), fish and sea life, night time.
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database Licence (ODbL). The page shows this credit at all times; keep it there.
@@ -35,9 +37,9 @@ city/
   trees/                  one folder per variety: coconut-palm, mango, breadfruit, rain-tree, banyan,
                           frangipani, flame-tree, african-tulip; shared/canopy.js
   props/                  bus-stop-sign, bean-cart, speed-hump
-  map/                    the Suva map: data/suva.json, roads, street names, building placement, planting,
+  map/                    the maps: data/suva.json, navua.json, nausori.json, highways.json (areas.json lists them), roads, street names, building placement, planting,
                           bus-stand.js (the Suva Bus Station's bays, buses and passengers)
-  world/                  ground, sea, sky and sun
+  world/                  ground, sea, sky and sun, countryside (the land along the highways)
   life/                   traffic (keeps LEFT, as in Fiji) and people on the footpaths
   shared/                 three.js loader, materials, shape helpers, seeded random numbers, merging
   vendor/                 three.js add-ons (orbit controls, geometry merging)
@@ -51,6 +53,8 @@ Buildings take `{ w, d, seed, storeys }` so they fit a footprint; the others tak
 3. Run `npm test`: it checks that each model has its own file in the right folder, builds cleanly and stands on the ground.
 
 ## Updating the map
+Navua, Nausori and the highways are built by `tools/build-area-map.py` (towns) and `tools/follow-highway.py` (highway tiles); the commands are at the top of each file.
+
 `tools/build-suva-map.py` turns OpenStreetMap downloads into `map/data/suva.json`; its header says how to download them.
 
 ## How it runs smoothly

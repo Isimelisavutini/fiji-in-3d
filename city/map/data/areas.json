@@ -1,0 +1,80 @@
+[
+ {
+  "id": "navua",
+  "name": "Navua",
+  "file": "navua.json",
+  "kind": "town",
+  "bounds": [
+   -30149.4,
+   6634.4,
+   -25917.9,
+   10504.5
+  ],
+  "centre": {
+   "x": -28595.8,
+   "z": 9498.1
+  },
+  "places": [
+   [
+    "Navua: Thompson Park",
+    -28239.0,
+    9284.4
+   ]
+  ]
+ },
+ {
+  "id": "nausori",
+  "name": "Nausori",
+  "file": "nausori.json",
+  "kind": "town",
+  "bounds": [
+   8463.0,
+   -13821.8,
+   12694.5,
+   -10504.5
+  ],
+  "centre": {
+   "x": 9958.0,
+   "z": -12514.1
+  },
+  "places": [
+   [
+    "Nausori: Ratu Cakobau Park",
+    10676.8,
+    -11978.9
+   ],
+   [
+    "Nausori: Dilkusha Bus Stop",
+    9560.2,
+    -11853.1
+   ],
+   [
+    "Nausori: Nausori Municipal Market",
+    9958.0,
+    -12514.1
+   ],
+   [
+    "Nausori: Nausori Town Council",
+    10213.1,
+    -12160.7
+   ],
+   [
+    "Nausori: Syria Park",
+    10019.5,
+    -12013.7
+   ]
+  ]
+ },
+ {
+  "id": "highways",
+  "name": "Queens Road and King's Highway",
+  "file": "highways.json",
+  "kind": "highways",
+  "bounds": [
+   -26357.6,
+   -13342.4,
+   10121.0,
+   6500.1
+  ]
+ }
+]

@@ -6,7 +6,7 @@ import * as THREE from '../shared/three.js';
 
 export function buildSea(scene, map) {
   const [x0, z0, x1, z1] = map.bounds, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-  const geo = new THREE.PlaneGeometry(40000, 40000); geo.rotateX(-Math.PI / 2);
+  const geo = new THREE.PlaneGeometry(120000, 120000); geo.rotateX(-Math.PI / 2);
   const sea = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#1f7fa5', roughness: 0.25, metalness: 0.1 }));
   sea.position.set(cx, -0.6, cz); sea.receiveShadow = true; sea.name = 'sea';
   scene.add(sea);

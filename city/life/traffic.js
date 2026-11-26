@@ -29,7 +29,7 @@ export function createTraffic(scene, roads, { count = 45, radius = 420, seed = 5
 
   function place(car, target) {
     const near = roads.grid.near(target.x, target.z, radius).filter(e => !roads.network[e.ri].station && (roads.network[e.ri].type !== 'service' || r() < 0.15));
-    if (!near.length) { car.g.visible = false; return; }
+    if (!near.length) { if (car.g) car.g.visible = false; return; }
     const e = near[Math.floor(r() * near.length)], road = roads.network[e.ri];
     car.road = road; car.i = Math.min(e.pi, road.P.length - 2); car.t = r(); car.dir = road.oneway ? 1 : (r() < 0.5 ? 1 : -1);
     if (car.dir < 0) { car.i = Math.max(1, car.i + 1); }

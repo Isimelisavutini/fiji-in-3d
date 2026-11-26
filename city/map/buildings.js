@@ -53,7 +53,7 @@ export function fitRect(P) {
 function polyArea(P) { let s = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) s += P[j].x * P[i].z - P[i].x * P[j].z; return Math.abs(s) / 2; }
 
 /* which model and how many storeys, from the map tags, the footprint size and the zone */
-export function chooseModel(b, area, seed) {
+export function chooseModel(b, area, seed, { maxGuess = 14 } = {}) {
   const r = rng(seed), k = b.k, z = b.z;
   if (k === 'b') return { id: 'bus-terminal-shelter', storeys: 1 };   // the Suva Bus Station shelters
   if (area < 22 || k === 'x') return { id: 'shed', storeys: 1 };
@@ -67,6 +67,7 @@ export function chooseModel(b, area, seed) {
     else if (k === 's') s = area > 300 ? 2 : 1;
     else if (z === 'c' || k === 'c') s = area > 1100 ? 4 + Math.floor(r() * 6) : area > 160 ? 2 : (r() < 0.5 ? 2 : 1);
     else s = area > 260 ? 2 : 1;
+    s = Math.min(s, maxGuess);            // country towns: no guessed towers where the map gives no storeys
   }
   if (s >= 3) {
     const id = k === 'g' ? 'government-block' : k === 't' ? 'harbour-hotel' : (k === 'a' || z === 'r') ? 'apartment-tower' : (r() < 0.25 ? 'government-block' : 'office-tower');
@@ -94,7 +95,7 @@ export function planBuildings(map, roads) {
     const P = points(b.p); if (P.length < 3) return;
     const rect = fitRect(P); if (!rect) return;
     const area = polyArea(P);
-    const choice = chooseModel(b, area, i + 1);
+    const choice = chooseModel(b, area, i + 1, { maxGuess: map.kind === 'town' ? 2 : 14 });
     // turn the model's front (+z) towards the nearest road
     const near = nearestRoad(roads, rect.x, rect.z, 60);
     const axes = [[rect.ux, rect.uz, rect.w, rect.d], [-rect.uz, rect.ux, rect.d, rect.w], [-rect.ux, -rect.uz, rect.w, rect.d], [rect.uz, -rect.ux, rect.d, rect.w]];
