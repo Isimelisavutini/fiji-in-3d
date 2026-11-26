@@ -1,0 +1,125 @@
+/*
+  Automatic checks for the Suva city (city/). Run with:  npm test
+    1. Files        every page and script exists and parses, and every import points at a real file
+    2. One file     every model has its own file, in the right folder, and every model file is listed
+    3. Models       every model builds for several seeds, with no broken shapes, standing on the ground
+    4. Map          the Suva map has its OpenStreetMap credit, the main streets, buildings and coastline
+    5. Placement    every footprint gets a model, and buildings face their nearest road
+    6. Traffic      vehicles keep to the LEFT of the road, as in Fiji
+  These run in Node with no browser. After a change, also open city/index.html and look around.
+*/
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join, dirname, resolve, relative, basename } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const CITY = join(ROOT, 'city');
+const imp = p => import(pathToFileURL(join(CITY, p)).href);
+let failed = 0, passed = 0;
+const ok = (name, cond, detail = '') => { if (cond) { passed++; console.log('  pass  ' + name); } else { failed++; console.log('  FAIL  ' + name + (detail ? '\n        ' + detail : '')); } };
+const walk = d => readdirSync(d).flatMap(f => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
+
+console.log('\nCity 1. Files');
+for (const page of ['index.html', 'showroom.html']) {
+  const html = readFileSync(join(CITY, page), 'utf8');
+  const linked = [...html.matchAll(/(?:href|src)="([^"#:?]+)"/g)].map(m => m[1]);
+  ok(page + ' links ' + linked.length + ' local files, all present', linked.every(f => existsSync(join(CITY, f))));
+}
+const scripts = walk(CITY).filter(f => f.endsWith('.js'));
+const bad = [];
+for (const f of scripts) {
+  if (!f.includes('/vendor/')) try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); } catch (e) { bad.push(relative(ROOT, f) + ': ' + String(e.stderr).split('\n')[4]); }
+  for (const m of readFileSync(f, 'utf8').matchAll(/(?:import|export) .* from '(\.[^']+)'/g)) if (!existsSync(join(dirname(f), m[1]))) bad.push(relative(ROOT, f) + ' imports missing ' + m[1]);
+}
+ok(scripts.length + ' scripts parse and their imports exist', bad.length === 0, bad.join('\n        '));
+
+console.log('\nCity 2. One file per component');
+const { BUILDINGS, ALL_BUILDINGS } = await imp('buildings/index.js');
+const { CHARACTERS, ALL_CHARACTERS } = await imp('characters/index.js');
+const { VEHICLES } = await imp('vehicles/index.js');
+const { TREES } = await imp('trees/index.js');
+const listed = (dir, mods) => {
+  const files = walk(join(CITY, dir)).filter(f => f.endsWith('.js') && !f.includes('/shared/') && basename(f) !== 'index.js');
+  const ids = new Set(mods.map(m => m.meta.id));
+  const unlisted = files.filter(f => !ids.has(basename(f, '.js')));
+  const dup = mods.length !== ids.size;
+  ok(dir + ': ' + files.length + ' model files, each one model, all listed', !unlisted.length && !dup && files.length === mods.length, unlisted.map(f => relative(CITY, f)).join(', '));
+};
+listed('buildings', ALL_BUILDINGS); listed('characters', ALL_CHARACTERS); listed('vehicles', VEHICLES); listed('trees', TREES);
+const misplaced = [];
+for (const [folder, mods] of Object.entries(BUILDINGS)) for (const m of mods) {
+  const want = m.meta.storeys === 1 ? 'single-storey' : m.meta.storeys === 2 ? 'double-storey' : 'multi-storey';
+  if (folder !== want || !existsSync(join(CITY, 'buildings', folder, m.meta.id + '.js'))) misplaced.push(m.meta.id);
+}
+ok('buildings sit in the folder for their storeys (single, double, multi)', !misplaced.length, misplaced.join(', '));
+const badChar = Object.entries(CHARACTERS).flatMap(([folder, mods]) => mods.filter(m => m.meta.group !== folder || !existsSync(join(CITY, 'characters', folder, m.meta.id + '.js'))).map(m => m.meta.id));
+ok('characters sit in uniformed/ (police, civil servants) and civilians/ (adults, family, children)', !badChar.length && ['uniformed/police', 'uniformed/civil-servants', 'civilians/adults', 'civilians/family', 'civilians/children'].every(k => CHARACTERS[k]?.length), badChar.join(', '));
+ok('each tree variety has its own folder', TREES.every(t => existsSync(join(CITY, 'trees', t.meta.id, t.meta.id + '.js'))));
+
+console.log('\nCity 3. Models');
+const THREE = await imp('shared/three.js');
+const check = (kind, mods, minH, maxH) => {
+  const problems = [];
+  for (const m of mods) for (const seed of [1, 2, 3, 4]) {
+    let g; try { g = m.build({ seed }); } catch (e) { problems.push(m.meta.id + ' seed ' + seed + ': ' + e.message); continue; }
+    let nan = false; g.traverse(o => { if (o.isMesh && [...o.geometry.attributes.position.array].some(v => !Number.isFinite(v))) nan = true; });
+    const b = new THREE.Box3().setFromObject(g), h = b.max.y - b.min.y;
+    if (nan) problems.push(m.meta.id + ': broken shape');
+    if (b.min.y < -0.05) problems.push(m.meta.id + ': sinks below the ground (' + b.min.y.toFixed(2) + ' m)');
+    if (h < minH || h > maxH) problems.push(m.meta.id + ': height ' + h.toFixed(1) + ' m');
+  }
+  ok(kind + ': ' + mods.length + ' models build cleanly at sensible sizes', !problems.length, problems.slice(0, 8).join('\n        '));
+};
+check('buildings', ALL_BUILDINGS, 3, 70); check('characters', ALL_CHARACTERS, 0.9, 2.1); check('vehicles', VEHICLES, 1.3, 3.6); check('trees', TREES, 3, 25);
+
+console.log('\nCity 4. Map');
+const map = JSON.parse(readFileSync(join(CITY, 'map/data/suva.json'), 'utf8'));
+ok('map credits OpenStreetMap (ODbL)', /OpenStreetMap/.test(map.attribution) && /ODbL/.test(map.attribution) && /OpenStreetMap/.test(readFileSync(join(CITY, 'index.html'), 'utf8')));
+const names = new Set(map.roads.map(r => r.n).filter(Boolean));
+const must = ['Victoria Parade', 'Cumming Street', 'Thomson Street', 'Waimanu Road', 'Ratu Sukuna Road', 'Queen Elizabeth Drive', 'Laucala Bay Road', 'Princes Road'];
+ok(map.roads.length + ' roads with ' + names.size + ' street names, including ' + must.length + ' main Suva streets', map.roads.length > 1000 && names.size > 250 && must.every(n => names.has(n)), must.filter(n => !names.has(n)).join(', '));
+ok(map.buildings.length.toLocaleString() + ' building footprints', map.buildings.length > 8000);
+const [x0, z0, x1, z1] = map.bounds;
+const outside = map.buildings.filter(b => b.p.some((v, i) => i % 2 ? v < z0 - 1 || v > z1 + 1 : v < x0 - 1 || v > x1 + 1)).length;
+ok('every footprint lies inside the map', outside === 0, outside + ' outside');
+ok('the coastline closes into land', map.land.length >= 1 && map.land[0].length > 200);
+
+console.log('\nCity 5. Placement');
+const { buildRoads, nearestRoad } = await imp('map/roads.js');
+const { planBuildings } = await imp('map/buildings.js');
+const scene = new THREE.Scene();
+const roads = buildRoads(scene, map);
+const plan = planBuildings(map, roads);
+const ids = new Set([...ALL_BUILDINGS.map(m => m.meta.id), 'shed']);
+ok('every footprint gets a model (' + plan.plan.length.toLocaleString() + ')', plan.plan.length === map.buildings.length && plan.plan.every(b => ids.has(b.id) && b.storeys >= 1 && b.w > 0 && b.d > 0));
+const counts = {}; for (const b of plan.plan) counts[b.id] = (counts[b.id] || 0) + 1;
+ok('a mix of building types: ' + Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + v).join(', '), Object.keys(counts).length >= 10);
+let facing = 0, total = 0;
+for (const b of plan.plan) {
+  const n = nearestRoad(roads, b.x, b.z, 60); if (!n) continue; total++;
+  if (Math.sin(b.yaw) * (n.x - b.x) + Math.cos(b.yaw) * (n.z - b.z) > 0) facing++;
+}
+ok('buildings face their nearest road (' + Math.round(100 * facing / total) + '%)', facing / total > 0.95);
+
+console.log('\nCity 6. Traffic');
+const { createTraffic } = await imp('life/traffic.js');
+const target = new THREE.Vector3(0, 0, 0);
+const traffic = createTraffic(scene, roads, { count: 30, seed: 3 });
+traffic.start(target);
+let left = 0, right = 0;
+for (let f = 0; f < 300; f++) {
+  traffic.update(1 / 30, target);
+  if (f % 30) continue;
+  for (const { g: car, road } of traffic.cars) {
+    // the car's heading and which side of its road's centre line it is on (away from junctions)
+    const yaw = car.rotation.y, dx = Math.sin(yaw), dz = Math.cos(yaw);
+    const n = nearestRoad(roads, car.position.x, car.position.z, 20); if (!n || n.road !== road || road.oneway || n.dist < 0.5) continue;
+    const ox = car.position.x - n.x, oz = car.position.z - n.z;
+    if (dz * ox - dx * oz > 0) left++; else right++;     // left of travel is (dz, -dx)
+  }
+}
+ok('vehicles keep left (' + left + ' on the left, ' + right + ' on the right)', left > 20 && right / (left + right) < 0.05);
+
+console.log('\n' + passed + ' passed, ' + failed + ' failed');
+process.exitCode = failed ? 1 : 0;

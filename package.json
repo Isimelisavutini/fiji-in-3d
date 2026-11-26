@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Virtual City: a 3D road through a computer-generated Fiji. Plain files, no build step.",
   "scripts": {
-    "test": "node tests/run.js",
+    "test": "node tests/run.js && node tests/city.js",
     "accept-content": "node tests/run.js --accept-content"
   }
 }

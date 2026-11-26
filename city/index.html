@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual City: Suva</title>
+<style>
+  :root { --ink: #10202c; --panel: rgba(255, 255, 255, .92); --blue: #0c5394; --orange: #ff6c00; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd3ee; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #hud { position: fixed; top: 12px; left: 12px; max-width: min(360px, calc(100vw - 24px)); background: var(--panel); border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 18px rgba(0,0,0,.15); }
+  #hud h1 { margin: 0 0 2px; font-size: 18px; color: var(--blue); }
+  #hud p { margin: 0 0 8px; font-size: 12px; color: #4a5a66; }
+  #hud select, #hud button { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid #b9c6cf; background: #fff; max-width: 100%; }
+  #hud button { background: var(--blue); color: #fff; border-color: var(--blue); cursor: pointer; }
+  #hud .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 8px; }
+  #hud label { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; }
+  #hud:not(.ready) .row { opacity: .4; pointer-events: none; }
+  #status { margin-top: 6px; font-weight: 600; color: var(--orange); }
+  #status:empty { display: none; }
+  #help { font-size: 12px; color: #4a5a66; margin-top: 8px; }
+  #credit { position: fixed; right: 8px; bottom: 6px; background: var(--panel); border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+  #credit a { color: var(--blue); }
+  @media (max-width: 600px) { #help { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="3D view of Suva, Fiji"></canvas>
+<div id="hud">
+  <h1>Virtual City · Suva</h1>
+  <p>Real streets and building footprints of central Suva, built with original 3D models.</p>
+  <div class="row">
+    <select id="goto" aria-label="Go to a place or street"><option value="">Go to…</option></select>
+    <button id="street" type="button">Street level</button>
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="labels" checked> Street names</label>
+    <label><input type="checkbox" id="life" checked> Traffic and people</label>
+    <label><input type="checkbox" id="detail" checked> Detailed buildings</label>
+  </div>
+  <div id="status">Loading…</div>
+  <div id="help">Drag to turn · right-drag or WASD to move · scroll to zoom. Traffic drives on the left, as in Fiji.</div>
+</div>
+<div id="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, ODbL · <a href="showroom.html">Model showroom</a></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

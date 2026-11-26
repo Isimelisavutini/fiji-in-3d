@@ -1,0 +1,54 @@
+# Suva: the Virtual City
+
+A 3D Suva built on the city's real streets. Open `city/index.html` through a local web server, for example
+`python3 -m http.server` in the repository folder, then go to <http://localhost:8000/city/>.
+`city/showroom.html` lays out every model in a row so you can check each one.
+
+## What is real and what is made up
+- **Real (from OpenStreetMap):** the coastline, all 1,190 roads in central Suva with their widths and the 324 street names, which roads are one-way, all 9,345 building footprints (position, shape, and storeys where the map records them), parks, sports fields, school grounds, the market, ponds and reef, piers, and 176 mapped trees.
+- **Made up (original models):** what each building looks like. Each footprint gets the model that fits its size, its zone (town centre, suburb, industrial) and the map's tags, and is turned to face its nearest road. Trees, traffic and people are placed and animated by the program.
+- **Not modelled yet:** Suva's hills (the ground is flat), fish and sea life, night time.
+
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database Licence (ODbL). The page shows this credit at all times; keep it there.
+
+## One file per component
+```
+city/
+  index.html, main.js     the city page and the code that puts it together
+  showroom.html/.js       every model in a row
+  buildings/
+    single-storey/        raised-timber-house, concrete-block-house, corner-shop, bure, warehouse, market-shed
+    double-storey/        verandah-shophouse, colonial-villa, walk-up-flats, small-office
+    multi-storey/         office-tower, government-block, harbour-hotel, apartment-tower
+    index.js              the catalogue (add a line here for a new model)
+  characters/
+    uniformed/police/            police-officer-man, police-officer-woman
+    uniformed/civil-servants/    civil-servant-man, civil-servant-woman
+    civilians/adults/            man, woman
+    civilians/family/            dad, mom
+    civilians/children/          boy, girl
+    shared/human.js              the body every character uses (clothes and colours are chosen per file)
+  vehicles/               taxi-sedan, hatchback, minivan, open-sided-bus, single-cab-ute, double-cab-ute,
+                          suv-4x4, carrier-truck, small-truck (generic, no brands); shared/wheel.js
+  trees/                  one folder per variety: coconut-palm, mango, breadfruit, rain-tree, banyan,
+                          frangipani, flame-tree, african-tulip; shared/canopy.js
+  map/                    the Suva map: data/suva.json, roads, street names, building placement, planting
+  world/                  ground, sea, sky and sun
+  life/                   traffic (keeps LEFT, as in Fiji) and people on the footpaths
+  shared/                 three.js loader, materials, shape helpers, seeded random numbers, merging
+  vendor/                 three.js add-ons (orbit controls, geometry merging)
+```
+Every model file exports `meta` and `build(options)`, which returns a three.js group (front facing +z, standing on y = 0).
+Buildings take `{ w, d, seed, storeys }` so they fit a footprint; the others take `{ seed }` for variety.
+
+## Adding a model
+1. Copy a model file in the right folder and change it (for example a new tree in `trees/<variety>/<variety>.js`).
+2. Add one line to that folder's `index.js`.
+3. Run `npm test`: it checks that each model has its own file in the right folder, builds cleanly and stands on the ground.
+
+## Updating the map
+`tools/build-suva-map.py` turns OpenStreetMap downloads into `map/data/suva.json`; its header says how to download them.
+
+## How it runs smoothly
+The whole city is drawn as simple blocks. The 200 m squares near the camera are rebuilt with the real models and trees,
+merged into a few meshes each, and dropped again when you move away. Traffic and people are only kept near the camera.
