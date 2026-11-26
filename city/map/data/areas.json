@@ -152,5 +152,63 @@
     -40330.5
    ]
   ]
+ },
+ {
+  "id": "lautoka",
+  "name": "Lautoka",
+  "file": "lautoka.json",
+  "kind": "town",
+  "bounds": [
+   -106316.2,
+   -60815.7,
+   -101026.8,
+   -55839.9
+  ],
+  "centre": {
+   "x": -104382.7,
+   "z": -59200.7
+  },
+  "places": [
+   [
+    "Lautoka: Lautoka Hospital",
+    -103762.0,
+    -58026.7
+   ],
+   [
+    "Lautoka: Botanical Gardens",
+    -104073.5,
+    -58191.4
+   ],
+   [
+    "Lautoka: Fenner Park",
+    -103927.2,
+    -58090.3
+   ],
+   [
+    "Lautoka: Churchill Park",
+    -103967.9,
+    -58937.7
+   ],
+   [
+    "Lautoka: Churchill Park - Ground No: 2",
+    -103824.4,
+    -58937.1
+   ],
+   [
+    "Lautoka: Lautoka Bus Station",
+    -103756.7,
+    -59317.3
+   ],
+   [
+    "Lautoka: Shirley Park",
+    -104299.3,
+    -59284.8
+   ],
+   [
+    "Lautoka: IYC Park",
+    -104001.2,
+    -58454.0
+   ]
+  ]
  }
 ]
