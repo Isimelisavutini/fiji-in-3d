@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual City</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Boldonse&family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/brand.css">
+<link rel="stylesheet" href="timeline/timeline.css">
+<link rel="stylesheet" href="landscape/landscape.css">
+</head>
+<body>
+<a class="skip" href="#flat">Skip to the list of stops</a>
+<header class="bar" id="bar"><div class="bar-in">
+<span class="yr" id="yr"></span>
+<div class="era"><b id="eraNum">01</b><span id="eraName">Chapter one</span></div>
+<div class="stops" role="group" aria-label="Move between stops"><button class="rb" id="prev" aria-label="Previous stop">‹</button><span id="stopTxt">Stop 1 of 35</span><button class="rb" id="next" aria-label="Next stop">›</button></div>
+<button class="lk" id="flatBtn" aria-pressed="false">Flat view</button>
+<button class="lk" id="motBtn" aria-pressed="true">Animation on</button>
+<nav class="rail" id="rail" aria-label="Jump to a decade"></nav>
+</div><div class="prog" id="prog" aria-hidden="true"></div></header>
+
+
+
+<section class="journey" id="journey" aria-label="Journey">
+<div class="stage" id="stage">
+<div class="scene" id="scene" aria-hidden="true"><canvas id="flight" style="position:absolute;inset:0;width:100%;height:100%;display:none"></canvas></div>
+<span class="chip" aria-hidden="true">Illustrated landscape, computer-generated · real Fiji footage can replace it</span>
+<svg class="paths" id="paths" aria-hidden="true"></svg>
+<div class="frames" id="frames" aria-hidden="true"></div>
+<aside class="panel" id="panel" aria-live="off"></aside>
+<div class="mini"><span>JOURNEY</span><button class="mt" id="mt" aria-label="Journey minimap. Select a point to travel there, or use the stop buttons."></button><button class="lk" id="restart">Back to start</button></div>
+<div class="focus" id="focus"><div class="fc" role="dialog" aria-modal="true" aria-labelledby="fcT" id="fc"></div></div>
+</div>
+<div class="flat" id="flat" tabindex="-1"><ol id="flatList"></ol></div>
+</section>
+<p class="note">Prototype. The landscape is a computer-generated illustration, not a real place. Stops are placeholders. Scenery is a placeholder until real footage is supplied.</p>
+
+<!--
+  Page parts, one folder each (see README.md). Modules run in this order:
+  first the drawn fallback scenery and footage hook (so they are ready for the timeline's
+  first frame), then the timeline, and last the 3D landscape, which takes the longest to build.
+-->
+<script type="module" src="landscape/scenery-2d.js"></script>
+<script type="module" src="landscape/footage.js"></script>
+<script type="module" src="timeline/timeline.js"></script>
+<script type="module" src="landscape/landscape.js"></script>
+</body>
+</html>

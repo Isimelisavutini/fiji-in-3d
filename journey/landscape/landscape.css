@@ -1,0 +1,19 @@
+/* The landscape: when the 3D scene is running, the drawn fallback scenery is hidden. */
+body.land3d #sc0,body.land3d #sc1,body.land3d #sc2{display:none}
+
+/* Look around (look.js): drag to turn the view; turn buttons, Face the road, Tilt to look */
+body.land3d .stage{touch-action:pan-y;cursor:grab}
+body.land3d .stage.grabbing{cursor:grabbing}
+.look{position:absolute;right:24px;top:16px;z-index:6;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
+.look .lb{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:rgba(255,255,255,.93);font:22px/1 Poppins,sans-serif;color:var(--ink);cursor:pointer}
+.look .lk{background:rgba(255,255,255,.93);border-radius:999px;padding:0 14px}
+.look .lf{background:var(--orange);color:#000;font-weight:800;text-decoration:none}
+.look .lh{order:-1;background:rgba(255,255,255,.88);border-radius:999px;padding:6px 14px;font-size:12px;color:var(--soft);transition:opacity .4s}
+.look .lh.used{opacity:0;pointer-events:none}
+/* the cards, pins and journey line belong to the road-facing view: hidden while turned away */
+body.looking .frames,body.looking .paths{opacity:0;pointer-events:none;transition:opacity .25s}
+.frames,.paths{transition:opacity .25s}
+@media (max-width:700px){.look{right:12px;top:52px;max-width:none}.look .lh{display:none}}
+@media (prefers-reduced-motion:reduce){body.looking .frames,body.looking .paths,.frames,.paths,.look .lh{transition:none}}
+body.land3d .stage .frames{user-select:none;-webkit-user-select:none}
+body.land3d .stage .card img{-webkit-user-drag:none}

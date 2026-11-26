@@ -1,0 +1,10 @@
+{
+  "name": "virtual-city",
+  "private": true,
+  "type": "module",
+  "description": "Virtual City: a 3D road through a computer-generated Fiji. Plain files, no build step.",
+  "scripts": {
+    "test": "node tests/run.js",
+    "accept-content": "node tests/run.js --accept-content"
+  }
+}

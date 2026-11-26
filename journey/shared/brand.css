@@ -1,0 +1,16 @@
+/* Brand: colours, type, focus, shared buttons.
+ VOICE: reverent, warm, a story walked rather than read
+   IDEA: a pilgrim path across Fiji, filmed from a slow drone
+   PICTURE: full-screen scene with a path, pinned photo cards, glass era numerals
+   COLOUR and TYPE: blue #0C5394, orange #FF6C00, white; Boldonse + Poppins
+   LAYOUT: sticky stage, top bar, right reading panel, bottom journey bar */
+:root{color-scheme:light;--ink:#1a1a1a;--soft:#333;--muted:#555;--blue:#0C5394;--orange:#FF6C00;--yellow:#FFF200}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:16px;top:-80px;z-index:60;background:var(--yellow);color:#000;padding:12px 18px;border-radius:8px;font-weight:800;text-decoration:none}.skip:focus{top:12px}
+.lk{min-height:44px;padding:0 4px;border:0;background:none;font:500 13px Poppins,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 26px;border-radius:8px;background:var(--orange);color:#000;font-weight:800;text-decoration:none}
+.skipi{position:absolute;top:18px;right:20px;z-index:5;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid rgba(255,255,255,.7);background:rgba(10,35,64,.35);color:#fff;font:600 14px Poppins,sans-serif;cursor:pointer}
+.note{max-width:1240px;margin:0 auto;padding:24px;font-size:13px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
