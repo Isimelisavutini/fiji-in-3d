@@ -64,5 +64,22 @@
     -12013.7
    ]
   ]
+ },
+ {
+  "id": "rakiraki",
+  "name": "Rakiraki",
+  "file": "rakiraki.json",
+  "kind": "town",
+  "bounds": [
+   -31207.2,
+   -85694.9,
+   -28033.6,
+   -82377.6
+  ],
+  "centre": {
+   "x": -29821.4,
+   "z": -84249.2
+  },
+  "places": []
  }
 ]
