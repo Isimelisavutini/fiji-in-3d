@@ -10,6 +10,7 @@ A 3D Suva built on the city's real streets. Open `city/index.html` through a loc
 - **Suva Bus Station (the bus stand, Rodwell Road):** the yard outline, the four terminal shelters on their real outlines with their real names (Vatuwaqa, Raiwaqa and Nasese; Tamavua, Nasinu, Nausori; Lami, Naitasiri; Natovi ferry buses), the named stops (Lautoka and Coral Coast, Colo-i-Suva, Pacific Transport, the main platform), the bean carts and the lanes through the yard all come from OpenStreetMap. The resealed dark asphalt, line marking, humps and CCTV follow the 2025-26 upgrade. The bay angle and count, roof colours and column spacing are a best fit, not surveyed; buses and passengers are placed by `map/bus-stand.js`.
 - **Navua and Nausori:** the roads, all building footprints (1,694 in Navua, 4,246 in Nausori), land use, the Navua and Rewa rivers and Navua's coast are real, from OpenStreetMap, in their true places (Navua 29 km west of Suva, Nausori 16 km north-east). Where the map gives no storeys, buildings there stay at one or two storeys. They load only when you go near them or pick them in Go to…, so the first load is still just Suva.
 - **Queens Road and the King's Highway:** the 52 km of highway joining the towns are the real roads. The land along them is drawn as a green band with trees; the real coastline, hills and villages along the way are not modelled yet.
+- **Traffic lights and zebra crossings:** Suva's and the highways' come from the signals and crossings mapped in OpenStreetMap. Nausori has none mapped yet, so the junctions on the King's Highway near the market (including Dunstan St) get lights and zebras as a best guess (`map/crossings.js`).
 - **Not modelled yet:** Suva's hills (the ground is flat), fish and sea life, night time.
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database Licence (ODbL). The page shows this credit at all times; keep it there.
@@ -36,7 +37,7 @@ city/
                           suv-4x4, carrier-truck, small-truck (generic, no brands); shared/wheel.js
   trees/                  one folder per variety: coconut-palm, mango, breadfruit, rain-tree, banyan,
                           frangipani, flame-tree, african-tulip; shared/canopy.js
-  props/                  bus-stop-sign, bean-cart, speed-hump
+  props/                  bus-stop-sign, bean-cart, speed-hump, traffic-light, zebra-crossing
   map/                    the maps: data/suva.json, navua.json, nausori.json, highways.json (areas.json lists them), roads, street names, building placement, planting,
                           bus-stand.js (the Suva Bus Station's bays, buses and passengers)
   world/                  ground, sea, sky and sun, countryside (the land along the highways)

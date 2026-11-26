@@ -142,6 +142,13 @@ const ends = hw.roads.flatMap(r => [[r.p[0], r.p[1]], [r.p[r.p.length - 2], r.p[
 const gap = b => Math.min(...ends.map(([x, z]) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - z, 0, z - b[3]))));
 ok('the highways reach Suva, Navua and Nausori (gaps ' + Object.entries(towns).map(([k, b]) => k + ' ' + Math.round(gap(b)) + ' m').join(', ') + ')', Object.values(towns).every(b => gap(b) < 300));
 
+const { buildCrossings } = await imp('map/crossings.js');
+const sx = buildCrossings(new THREE.Scene(), map, roads);
+ok('Suva: ' + map.signals.length + ' mapped traffic signals give ' + sx.junctions + ' signalised junctions, ' + sx.lights + ' lights and ' + sx.zebras + ' zebra crossings', sx.junctions >= 15 && sx.lights >= 60 && sx.zebras >= 60);
+const nm = JSON.parse(readFileSync(join(CITY, 'map/data/nausori.json'), 'utf8')), nr = buildRoads(new THREE.Scene(), nm);
+const nx = buildCrossings(new THREE.Scene(), nm, nr, { centre: manifest.find(a => a.id === 'nausori').centre });
+ok('Nausori (none mapped): lights and zebras at ' + nx.inferred.length + ' town-centre junctions, including King\'s Highway at Dunstan St', nx.inferred.some(p => p.roads.includes('Dunstan St') && p.roads.includes("King's Highway")) && nx.lights >= 10);
+
 console.log('\nCity 8. Traffic');
 const { createTraffic } = await imp('life/traffic.js');
 const target = new THREE.Vector3(0, 0, 0);

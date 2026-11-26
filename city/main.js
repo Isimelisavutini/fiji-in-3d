@@ -20,6 +20,7 @@ import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
 import { buildTreesTile, prepareAreas } from './map/planting.js';
 import { TILE, tileOf } from './map/grid.js';
 import { buildBusStand } from './map/bus-stand.js';
+import { buildCrossings } from './map/crossings.js';
 import { createTraffic } from './life/traffic.js';
 import { createPeople } from './life/people.js';
 
@@ -47,10 +48,13 @@ const sea = buildSea(scene, map);
 const tiles = new Map();                 // every 200 m tile of every loaded area (keys are world tiles)
 const areas = [];                        // loaded areas: Suva first, then Navua, Nausori, the highways
 
+const MANIFEST = await (await fetch(new URL('./map/data/areas.json', import.meta.url))).json();
+
 /* build one area (a town, or the highways between towns) into the scene and the shared tiles */
 async function setupArea(m, { busStand = false } = {}) {
   if (m.kind === 'highways') {
     const roads = buildRoads(scene, m);
+    buildCrossings(scene, m, roads);
     const area = { id: m.id, map: m, roads, names: buildStreetNames(scene, roads), countryside: buildCountryside(scene, roads), traffic: createTraffic(scene, roads, { count: 30, radius: 900, seed: 21 }) };
     areas.push(area); return area;
   }
@@ -79,9 +83,10 @@ async function setupArea(m, { busStand = false } = {}) {
   for (let tx = Math.floor(bx0 / TILE); tx <= Math.floor(bx1 / TILE); tx++) for (let tz = Math.floor(bz0 / TILE); tz <= Math.floor(bz1 / TILE); tz++) {
     const key = tx + ',' + tz; if (!tiles.has(key)) tiles.set(key, { tx, tz, items: [], far: null, near: null, trees: null, ctx });
   }
+  const crossings = buildCrossings(scene, m, roads, { centre: (MANIFEST.find(a => a.id === m.id) || {}).centre });
   let stand = null;
   if (busStand) { status('Setting up the Suva Bus Station…'); await nextFrame(); stand = buildBusStand(scene, m, roads, buildings); }
-  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand,
+  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings,
     traffic: createTraffic(scene, roads), people: createPeople(scene, roads, buildings) };
   areas.push(area);
   applyToggles();
@@ -89,7 +94,6 @@ async function setupArea(m, { busStand = false } = {}) {
 }
 
 /* the other areas load only when the camera comes near them, so the first load stays small */
-const MANIFEST = await (await fetch(new URL('./map/data/areas.json', import.meta.url))).json();
 const loading = new Map();
 function loadArea(id) {
   if (!loading.has(id)) loading.set(id, (async () => {

@@ -69,11 +69,25 @@ if MODE == 'highways':
                 if len(run) >= 2: roads.append(road_of(t, run))
                 run = []
             else: run.append(q)
+
+    # traffic lights and pedestrian crossings mapped as points on the roads
+    signals, crossings = [], []
+    for la, lo, t in nodes.values():
+        h = t.get('highway'); q = xy(la, lo)
+        if not not inbox(q) and any(abs(q[0] - r['p'][i]) < 0.2 and abs(q[1] - r['p'][i + 1]) < 0.2 for r in roads for i in range(0, len(r['p']), 2)): continue
+        if h == 'traffic_signals': signals.append(list(q))
+        elif h == 'crossing' or t.get('crossing'):
+            c = {'x': q[0], 'z': q[1]}
+            k = t.get('crossing') or t.get('crossing_ref') or ''
+            if k in ('traffic_signals',) or t.get('crossing:signals') == 'yes': c['s'] = 1
+            if k in ('zebra', 'marked', 'traffic_signals') or t.get('crossing_ref') == 'zebra' or t.get('crossing:markings') not in (None, 'no'): c['m'] = 1
+            crossings.append(c)
+    
     xs = [v for r in roads for v in r['p'][0::2]]; zs = [v for r in roads for v in r['p'][1::2]]
     out = {'id': ID, 'name': NAME, 'kind': 'highways', 'source': 'OpenStreetMap, downloaded 26 Nov 2026',
            'attribution': 'Map data © OpenStreetMap contributors, ODbL', 'origin': [LAT0, LON0],
            'bounds': [min(xs), min(zs), max(xs), max(zs)], 'land': [], 'roads': roads, 'areas': [], 'buildings': [],
-           'piers': [], 'trees': [], 'busStops': []}
+           'piers': [], 'trees': [], 'busStops': [], 'signals': signals, 'crossings': crossings}
     json.dump(out, open(OUT, 'w'), separators=(',', ':'))
     print('highway pieces', len(roads), 'km', round(sum(sum(math.hypot(r['p'][i] - r['p'][i - 2], r['p'][i + 1] - r['p'][i - 1]) for i in range(2, len(r['p']), 2)) for r in roads) / 1000, 1), 'bytes', os.path.getsize(OUT))
     sys.exit()
@@ -251,10 +265,24 @@ for nds, t in ways.values():
         p = pts(nds)
         if p and inside_box(p): c = centroid(p); places.append({'n': t['name'], 'x': round(c[0], 1), 'z': round(c[1], 1)})
 
+
+# traffic lights and pedestrian crossings mapped as points on the roads
+signals, crossings = [], []
+for la, lo, t in nodes.values():
+    h = t.get('highway'); q = xy(la, lo)
+    if not inb(q): continue
+    if h == 'traffic_signals': signals.append(list(q))
+    elif h == 'crossing' or t.get('crossing'):
+        c = {'x': q[0], 'z': q[1]}
+        k = t.get('crossing') or t.get('crossing_ref') or ''
+        if k in ('traffic_signals',) or t.get('crossing:signals') == 'yes': c['s'] = 1
+        if k in ('zebra', 'marked', 'traffic_signals') or t.get('crossing_ref') == 'zebra' or t.get('crossing:markings') not in (None, 'no'): c['m'] = 1
+        crossings.append(c)
+
 out = {'id': ID, 'name': NAME, 'kind': 'town', 'source': 'OpenStreetMap, ' + NAME + ', downloaded 26 Nov 2026',
        'attribution': 'Map data © OpenStreetMap contributors, ODbL', 'origin': [LAT0, LON0],
        'bounds': [XMIN, ZMIN, XMAX, ZMAX], 'land': land, 'roads': roads, 'areas': areas, 'buildings': buildings,
-       'piers': piers, 'trees': trees, 'busStops': [], 'places': places}
+       'piers': piers, 'trees': trees, 'busStops': [], 'places': places, 'signals': signals, 'crossings': crossings}
 json.dump(out, open(OUT, 'w'), separators=(',', ':'))
 print(ID, 'roads', len(roads), 'named', sum(1 for r in roads if 'n' in r), 'buildings', len(buildings), 'areas', len(areas),
       'water', sum(1 for a in areas if a['k'] == 'water'), 'land rings', len(land), 'coast pieces', len(pieces), 'places', [p['n'] for p in places], 'bytes', os.path.getsize(OUT))

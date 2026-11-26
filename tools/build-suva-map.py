@@ -179,12 +179,27 @@ for la, lo, t in nodes.values():
             if t.get('operator'): s['op'] = t['operator']
             stops.append(s)
 
+
+# traffic lights and pedestrian crossings mapped as points on the roads
+signals, crossings = [], []
+for la, lo, t in nodes.values():
+    h = t.get('highway'); q = xy(la, lo)
+    if not (XMIN <= q[0] <= XMAX and ZMIN <= q[1] <= ZMAX): continue
+    if h == 'traffic_signals': signals.append(list(q))
+    elif h == 'crossing' or t.get('crossing'):
+        c = {'x': q[0], 'z': q[1]}
+        k = t.get('crossing') or t.get('crossing_ref') or ''
+        if k in ('traffic_signals',) or t.get('crossing:signals') == 'yes': c['s'] = 1
+        if k in ('zebra', 'marked', 'traffic_signals') or t.get('crossing_ref') == 'zebra' or t.get('crossing:markings') not in (None, 'no'): c['m'] = 1
+        crossings.append(c)
+
 out = {
     'source': 'OpenStreetMap, central Suva, downloaded 26 Nov 2026',
     'attribution': 'Map data © OpenStreetMap contributors, ODbL',
     'origin': [LAT0, LON0], 'bounds': [XMIN, ZMIN, XMAX, ZMAX],
     'land': land, 'roads': roads, 'areas': areas, 'buildings': buildings,
-    'piers': piers, 'waterways': waterways, 'trees': trees, 'busStops': stops
+    'piers': piers, 'waterways': waterways, 'trees': trees, 'busStops': stops,
+    'signals': signals, 'crossings': crossings
 }
 with open(OUT, 'w') as f: json.dump(out, f, separators=(',', ':'))
 print('roads', len(roads), 'named', sum(1 for r in roads if 'n' in r), 'buildings', len(buildings), 'areas', len(areas),
