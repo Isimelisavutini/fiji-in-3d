@@ -64,5 +64,33 @@
     -12013.7
    ]
   ]
+ },
+ {
+  "id": "korovou",
+  "name": "Korovou",
+  "file": "korovou.json",
+  "kind": "town",
+  "bounds": [
+   9520.9,
+   -38148.0,
+   12694.5,
+   -35162.5
+  ],
+  "centre": {
+   "x": 11060.3,
+   "z": -36720.4
+  },
+  "places": [
+   [
+    "Korovou: Korovou Market",
+    11071.7,
+    -36755.5
+   ],
+   [
+    "Korovou: Korovou Hospital",
+    10733.6,
+    -37030.1
+   ]
+  ]
  }
 ]
