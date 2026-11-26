@@ -64,5 +64,22 @@
     -12013.7
    ]
   ]
+ },
+ {
+  "id": "pacificharbour",
+  "name": "Pacific Harbour",
+  "file": "pacificharbour.json",
+  "kind": "town",
+  "bounds": [
+   -42843.8,
+   10504.5,
+   -36496.6,
+   14927.5
+  ],
+  "centre": {
+   "x": -39670.2,
+   "z": 12716.0
+  },
+  "places": []
  }
 ]
