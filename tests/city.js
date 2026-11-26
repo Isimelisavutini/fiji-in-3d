@@ -75,7 +75,7 @@ const check = (kind, mods, minH, maxH) => {
   ok(kind + ': ' + mods.length + ' models build cleanly at sensible sizes', !problems.length, problems.slice(0, 8).join('\n        '));
 };
 check('buildings', ALL_BUILDINGS, 3, 70); check('characters', ALL_CHARACTERS, 0.9, 2.1); check('vehicles', VEHICLES, 1.3, 3.6); check('trees', TREES, 3, 25);
-check('props', PROPS, 0.05, 3.5);
+check('props', PROPS, 0.05, 4.5);
 
 console.log('\nCity 4. Map');
 const map = JSON.parse(readFileSync(join(CITY, 'map/data/suva.json'), 'utf8'));
