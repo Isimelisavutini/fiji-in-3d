@@ -1,5 +1,5 @@
 /* Sky dome: horizon haze to zenith blue, with the sun's glow. */
-import * as THREE from './vendor/three.module.min.js';
+import * as THREE from '../vendor/three.module.min.js';
 
 export function buildSky(scene) {
   /* ---------- sky ---------- */

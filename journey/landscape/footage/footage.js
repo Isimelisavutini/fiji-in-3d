@@ -3,8 +3,8 @@
   their URLs in FRAMES, in flight order. The frame matching the visitor's position is drawn
   behind the cards, replacing the scenery.
 */
-import { $ } from '../shared/dom.js';
-import { END } from '../route/route.js';
+import { $ } from '../../shared/dom.js';
+import { END } from '../../route/route.js';
 
 const FRAMES = [];
 const imgs = [];

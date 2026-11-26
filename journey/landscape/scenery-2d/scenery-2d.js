@@ -3,8 +3,8 @@
   plus the dusk tint at the end of the journey. Used when the 3D landscape cannot run (no WebGL);
   when it does run, landscape.css hides these scenes. The dusk tint shows in both.
 */
-import { $ } from '../shared/dom.js';
-import { T, eraPos, END, FOCUS, lat } from '../route/route.js';
+import { $ } from '../../shared/dom.js';
+import { T, eraPos, END, FOCUS, lat } from '../../route/route.js';
 
 /* placeholder scenes: one per era, crossfaded and pushed */
 const SC = [

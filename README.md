@@ -31,7 +31,7 @@ tests/              automatic checks (npm test)
 |---|---|
 | A stop's words, a chapter name, a photo caption | `journey/content/` (then run `npm test`; see below) |
 | Where the road goes, how far apart stops are, the road's height | `journey/route/route.js` (timeline and landscape both follow it) |
-| The 3D land, sea, sky, light, plants or road surface | `journey/landscape/` (each piece is its own file; see the list at the top of `landscape.js`) |
+| The 3D land, sea, sky, light, plants or road surface | `journey/landscape/` (each piece has its own folder, e.g. `terrain/terrain.js`; see the list at the top of `landscape/landscape.js`) |
 | Cards, panel, buttons, minimap, flat list | `journey/timeline/` |
 | Colours, fonts, focus outlines | `journey/shared/brand.css` |
 
@@ -51,7 +51,7 @@ Run `npm test` (Node 22 or later, nothing to install). It checks:
 `npm test` does not run the page in a browser. After a change, also open the page and scroll it from start to end.
 
 ## Adding media later
-- **Fly-through footage:** list frame URLs in `FRAMES` in `journey/landscape/footage.js`.
+- **Fly-through footage:** list frame URLs in `FRAMES` in `journey/landscape/footage/footage.js`.
 - **Stop photos:** add entries to `IMAGES` in `journey/content/photos.js`, keyed by stop number from 0 (`{ src, thumb, alt, cap }`), with caption and alt text.
 
 ## Rules

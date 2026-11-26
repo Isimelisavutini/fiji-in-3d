@@ -1,8 +1,8 @@
 /* Terrain meshes: a detailed strip along the road and a coarse surround to the horizon, coloured by height, slope and chapter. */
-import * as THREE from './vendor/three.module.min.js';
-import { ROAD_END, roadY, zoneA, zoneB, sm } from '../route/route.js';
-import { fbm } from './noise.js';
-import { ground, MPS, xc, SEA } from './ground.js';
+import * as THREE from '../vendor/three.module.min.js';
+import { ROAD_END, roadY, zoneA, zoneB, sm } from '../../route/route.js';
+import { fbm } from '../noise/noise.js';
+import { ground, MPS, xc, SEA } from '../ground/ground.js';
 
 export function buildTerrain(scene, small) {
   /* ---------- terrain meshes ---------- */

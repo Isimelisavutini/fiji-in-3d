@@ -18,19 +18,19 @@
     ticks.js    per-frame hooks for moving things on a site 
   If WebGL is not available this file stops early and the drawn scenery (scenery-2d.js) stays.
 */
-import * as THREE from './vendor/three.module.min.js';
-import { FOCUS, FL, CAMH, K, lat, roadY, camU, eraPos } from '../route/route.js';
-import { emit } from '../shared/mode.js';
-import { zc } from './ground.js';
-import { buildTerrain } from './terrain.js';
-import { buildRoad } from './road.js';
-import { buildWater } from './water.js';
-import { buildSky } from './sky.js';
-import { buildLights, makeMoods } from './moods.js';
-import { buildPlants } from './plants.js';
-import { buildSites } from './building-site.js';
-import { makeLook } from './look.js';
-import { ticks } from './ticks.js';
+import * as THREE from '../vendor/three.module.min.js';
+import { FOCUS, FL, CAMH, K, lat, roadY, camU, eraPos } from '../../route/route.js';
+import { emit } from '../../shared/mode.js';
+import { zc } from '../ground/ground.js';
+import { buildTerrain } from '../terrain/terrain.js';
+import { buildRoad } from '../road/road.js';
+import { buildWater } from '../water/water.js';
+import { buildSky } from '../sky/sky.js';
+import { buildLights, makeMoods } from '../moods/moods.js';
+import { buildPlants } from '../plants/plants.js';
+import { buildSites } from '../building-site/building-site.js';
+import { makeLook } from '../look/look.js';
+import { ticks } from '../ticks/ticks.js';
 
 const stage = document.getElementById('stage');
 const scene3 = document.getElementById('scene');

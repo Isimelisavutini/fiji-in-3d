@@ -16,7 +16,7 @@
 
   Real buildings should be labelled as such on the page. Any other building is a generic illustration.
 */
-import { lat, K, SPU, T, roadY, sm } from '../route/route.js';
+import { lat, K, SPU, T, roadY, sm } from '../../route/route.js';
 
 const MPS = SPU * K, xc = u => lat(u) * K, zc = u => -u * MPS;
 const ROAD_EDGE = 4.6;

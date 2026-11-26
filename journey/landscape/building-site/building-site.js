@@ -4,9 +4,9 @@
   Built in the site's own coordinates (sites.js): x across the front, +z towards the road, y up from
   the pad. Shared materials and a few dozen simple shapes, so it costs almost nothing to draw.
 */
-import * as THREE from './vendor/three.module.min.js';
-import { FRAMES, pathStrip } from './sites.js';
-import { ground } from './ground.js';
+import * as THREE from '../vendor/three.module.min.js';
+import { FRAMES, pathStrip } from '../sites/sites.js';
+import { ground } from '../ground/ground.js';
 
 const MAT = {
   plinth: new THREE.MeshStandardMaterial({ color: '#9b958a', roughness: 0.95 }),

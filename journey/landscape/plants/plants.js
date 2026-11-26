@@ -1,9 +1,9 @@
 /* Plants: the planned planting along the road (coconut avenue, rain trees, headland palms) and forest on the hills. */
-import * as THREE from './vendor/three.module.min.js';
-import { ROAD_END, zoneA, zoneB } from '../route/route.js';
-import { ground, xc, zc, SEA, MPS } from './ground.js';
-import { clearOfSites } from './sites.js';
-import { hash } from './noise.js';
+import * as THREE from '../vendor/three.module.min.js';
+import { ROAD_END, zoneA, zoneB } from '../../route/route.js';
+import { ground, xc, zc, SEA, MPS } from '../ground/ground.js';
+import { clearOfSites } from '../sites/sites.js';
+import { hash } from '../noise/noise.js';
 
 export function buildPlants(scene, small) {
   let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };

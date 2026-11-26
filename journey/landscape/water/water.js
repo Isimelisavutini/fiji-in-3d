@@ -1,7 +1,7 @@
 /* Water: reef turquoise in the shallows, deep Pacific blue offshore, shoreline foam and sun glints. */
-import * as THREE from './vendor/three.module.min.js';
-import { ground, SEA, xc, MPS } from './ground.js';
-import { zoneA, zoneB } from '../route/route.js';
+import * as THREE from '../vendor/three.module.min.js';
+import { ground, SEA, xc, MPS } from '../ground/ground.js';
+import { zoneA, zoneB } from '../../route/route.js';
 
 export function buildWater(scene) {
   /* ---------- water ---------- */

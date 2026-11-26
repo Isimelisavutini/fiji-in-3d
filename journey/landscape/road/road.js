@@ -1,8 +1,8 @@
 /* The road: surface by chapter (coral sand, red earth, sealed), edge lines on the sealed road, and the orange journey line. */
-import * as THREE from './vendor/three.module.min.js';
-import { ROAD_END, roadY, zoneA, zoneB } from '../route/route.js';
-import { fbm } from './noise.js';
-import { xc, zc } from './ground.js';
+import * as THREE from '../vendor/three.module.min.js';
+import { ROAD_END, roadY, zoneA, zoneB } from '../../route/route.js';
+import { fbm } from '../noise/noise.js';
+import { xc, zc } from '../ground/ground.js';
 
 export function buildRoad(scene) {
   /* ---------- the road: surface by chapter, edge lines on the sealed road, orange journey line ---------- */

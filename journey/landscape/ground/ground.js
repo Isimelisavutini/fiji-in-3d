@@ -3,9 +3,9 @@
   the volcanic hills, the far islands, and the flattened road bed. Pure maths, no drawing, so the
   tests can check it (for example that the road never runs into a hill).
 */
-import { lat, K, SPU, sm, ROAD_END, roadY, zoneA, zoneB } from '../route/route.js';
-import { fbm, ridged } from './noise.js';
-import { siteGround } from './sites.js';
+import { lat, K, SPU, sm, ROAD_END, roadY, zoneA, zoneB } from '../../route/route.js';
+import { fbm, ridged } from '../noise/noise.js';
+import { siteGround } from '../sites/sites.js';
 
 export const MPS = SPU * K;              // metres per stop (26)
 export const xc = u => lat(u) * K;       // road centre x (m)

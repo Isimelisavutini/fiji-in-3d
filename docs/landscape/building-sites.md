@@ -8,7 +8,7 @@ No buildings are placed yet. This is how to add one.
 - Anything a visitor needs to know must also be in the stop text and the Flat view, never only in the 3D scene.
 
 ## Adding a site
-Add one line to `SITES` in `journey/landscape/sites.js`:
+Add one line to `SITES` in `journey/landscape/sites/sites.js`:
 
 ```js
 { id: 'my-site', kind: 'my-model', u: T[10], side: -1, offset: 40, w: 30, d: 30, turn: 0, front: 15, pad: 0.4 }
@@ -23,6 +23,6 @@ Add one line to `SITES` in `journey/landscape/sites.js`:
 | `turn` | Extra turn in radians; `0` faces the road square-on, negative turns the front towards arriving visitors |
 | `front` | Where the path to the road starts, measured out from the middle of the building (outside any front fence) |
 | `pad` | Height of the level pad above the road, in metres |
-| `kind` | Which model to build: a key of `BUILD` in `journey/landscape/building-site.js` (add your builder there) |
+| `kind` | Which model to build: a key of `BUILD` in `journey/landscape/building-site/building-site.js` (add your builder there) |
 
 The ground is levelled under the site with a grassy bank, a raised path runs to the road, and plants keep clear of both. `npm test` checks that each pad is level and above the sea, that the footprint stays at least 6 m clear of the road edge, and that nothing grows on it.

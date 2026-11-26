@@ -1,6 +1,6 @@
 /* Light and mood: the sun, sky light and haze, and the three era moods blended along the journey (implementation guide, section 5). */
-import * as THREE from './vendor/three.module.min.js';
-import { sm } from '../route/route.js';
+import * as THREE from '../vendor/three.module.min.js';
+import { sm } from '../../route/route.js';
 
 export function buildLights(scene, small) {
   /* ---------- lights ---------- */

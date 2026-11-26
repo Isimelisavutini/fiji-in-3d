@@ -67,7 +67,7 @@ ok((Object.keys(IMAGES).length + ARCHIVE.length) + ' photos: files present, capt
 /* 4. Route */
 console.log('\n4. Route');
 const R = await import(join(SITE, 'route/route.js'));
-const G = await import(join(SITE, 'landscape/ground.js'));
+const G = await import(join(SITE, 'landscape/ground/ground.js'));
 let bedErr = 0, rise = -1e9, riseAt = 0, camClear = 1e9;
 for (let u = -1; u <= R.END + 0.6; u += 0.05) {
   const ry = R.roadY(u);
@@ -82,9 +82,9 @@ ok('the road reaches the end of the journey', R.ROAD_END > R.END);
 
 /* 5. Sites */
 console.log('\n5. Sites');
-const S = await import(join(SITE, 'landscape/sites.js'));
+const S = await import(join(SITE, 'landscape/sites/sites.js'));
 const THREE = await import(join(SITE, 'landscape/vendor/three.module.min.js'));
-const { buildPlants } = await import(join(SITE, 'landscape/plants.js'));
+const { buildPlants } = await import(join(SITE, 'landscape/plants/plants.js'));
 const spots = buildPlants(new THREE.Scene(), false);
 const trees = [...spots.palms.map(p => [p[0], p[2]]), ...spots.rain, ...spots.forest.map(p => [p[0], p[2]])];
 for (const { s, f } of S.FRAMES) {
