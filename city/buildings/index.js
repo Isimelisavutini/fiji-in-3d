@@ -15,6 +15,7 @@ import * as colonialVilla from './double-storey/colonial-villa.js';
 import * as damodarCity from './double-storey/damodar-city.js';
 import * as walkUpFlats from './double-storey/walk-up-flats.js';
 import * as smallOffice from './double-storey/small-office.js';
+import * as resortHotel from './double-storey/resort-hotel.js';
 import * as officeTower from './multi-storey/office-tower.js';
 import * as governmentBlock from './multi-storey/government-block.js';
 import * as harbourHotel from './multi-storey/harbour-hotel.js';
@@ -24,7 +25,7 @@ import * as hospitalBlock from './multi-storey/hospital-block.js';
 
 export const BUILDINGS = {
   'single-storey': [raisedTimberHouse, concreteBlockHouse, cornerShop, bure, warehouse, marketShed, busTerminalShelter],
-  'double-storey': [verandahShophouse, colonialVilla, walkUpFlats, smallOffice, damodarCity],
+  'double-storey': [verandahShophouse, colonialVilla, walkUpFlats, smallOffice, damodarCity, resortHotel],
   'multi-storey': [officeTower, governmentBlock, harbourHotel, apartmentTower, stadiumGrandstand, hospitalBlock]
 };
 export const ALL_BUILDINGS = Object.values(BUILDINGS).flat();
