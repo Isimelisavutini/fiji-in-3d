@@ -1,92 +1,138 @@
 /*
-  Suva's roads from the map: each road is laid as a flat ribbon of its real width along its real
-  course, main roads get footpaths on both sides, and two-way roads get a dashed white centre line.
+  Roads from the map: each road is laid as a strip of its real width along its real course, with
+  sharp bends rounded and each junction filled. Roads with more lanes on the map are widened to fit.
+  Markings: white edge lines on main roads, a dashed centre line (a double line on four-lane roads),
+  lane lines from the map's lane counts and arrows on one-way streets, all stopping at junctions.
+  Town streets get raised footpaths with kerbs; small closed rings are roundabouts with a grass island
+  (roundabouts.js). Service lanes are a lighter grey. The shapes are in road-geometry.js.
   Also builds the road network that the traffic and people use (traffic in Fiji keeps to the LEFT).
 */
 import * as THREE from '../shared/three.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 import { points } from './projection.js';
 import { Grid } from './grid.js';
+import { ribbon, wall, dashes, solid, roundCorners, cutNear, arrow, disc, offsetLine, densify } from './road-geometry.js';
+import { findRoundabouts, buildRoundaboutIslands } from './roundabouts.js';
 
 const DRIVE = new Set(['trunk', 'trunk_link', 'primary', 'primary_link', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'busway']);
 const MAIN = new Set(['trunk', 'primary', 'secondary', 'tertiary']);
+const SIDEWALK = new Set(['residential', 'unclassified', 'living_street']);
+const KERB_H = 0.14;                       // footpaths stand a kerb's height above the road
 const PATHS = new Set(['footway', 'footpath', 'path', 'pedestrian', 'cycleway', 'steps', 'corridor', 'track']);
 
-/* a ribbon along a polyline: half-width hw, at height y, optionally shifted sideways by off */
-export function ribbon(P, hw, y, off = 0) {
-  const pos = [], idx = [];
-  for (let i = 0; i < P.length; i++) {
-    const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)];
-    let dx = b.x - a.x, dz = b.z - a.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
-    // mitre: average the directions of the two segments meeting here, but limit the stretch
-    let nx = dz, nz = -dx, k = 1;
-    if (i > 0 && i < P.length - 1) {
-      const p = P[i - 1], c = P[i], n = P[i + 1];
-      let ax = c.x - p.x, az = c.z - p.z; const la = Math.hypot(ax, az) || 1; ax /= la; az /= la;
-      let bx = n.x - c.x, bz = n.z - c.z; const lb = Math.hypot(bx, bz) || 1; bx /= lb; bz /= lb;
-      const mx = az + bz, mz = -(ax + bx), ml = Math.hypot(mx, mz);
-      if (ml > 0.2) { nx = mx / ml; nz = mz / ml; k = Math.min(2.5, 1 / Math.max(0.4, nx * az - nz * ax)); }
-    }
-    const cx = P[i].x + nx * off, cz = P[i].z + nz * off;
-    pos.push(cx + nx * hw * k, y, cz + nz * hw * k, cx - nx * hw * k, y, cz - nz * hw * k);
-    if (i > 0) { const j = i * 2; idx.push(j - 2, j, j - 1, j - 1, j, j + 1); }
-  }
-  // wind the triangles so they face up (the left/right order above depends on the drawing direction)
-  if (idx.length) {
-    const [a, b, c] = idx.slice(0, 3).map(k => k * 3);
-    const ux = pos[b] - pos[a], uz = pos[b + 2] - pos[a + 2], vx = pos[c] - pos[a], vz = pos[c + 2] - pos[a + 2];
-    if (uz * vx - ux * vz < 0) for (let k = 0; k < idx.length; k += 3) { const t = idx[k + 1]; idx[k + 1] = idx[k + 2]; idx[k + 2] = t; }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  const nrm = new Float32Array(pos.length); for (let k = 1; k < nrm.length; k += 3) nrm[k] = 1;
-  g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
-  g.setIndex(idx);
-  return g;
-}
-
-/* dashes along a polyline: dash length, gap, half width */
-function dashes(P, dash, gap, hw, y) {
-  const out = [];
-  let carry = 0;
-  for (let i = 1; i < P.length; i++) {
-    const a = P[i - 1], b = P[i], L = Math.hypot(b.x - a.x, b.z - a.z); if (L < 0.01) continue;
-    const ux = (b.x - a.x) / L, uz = (b.z - a.z) / L;
-    for (let s = carry; s < L; s += dash + gap) {
-      const e = Math.min(L, s + dash);
-      out.push(ribbon([{ x: a.x + ux * s, z: a.z + uz * s }, { x: a.x + ux * e, z: a.z + uz * e }], hw, y));
-      carry = s + dash + gap - L;
-    }
-  }
-  return out;
-}
+export { ribbon };
 
 const flatMat = (color, order) => new THREE.MeshStandardMaterial({ color, roughness: 0.95, side: THREE.DoubleSide, shadowSide: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -2 - order, polygonOffsetUnits: -2 - order });
 
 export function buildRoads(scene, map) {
-  const asphalt = [], footpaths = [], paths = [], lines = [], service = [];
+  const town = map.kind !== 'highways';
+  const asphalt = [], service = [], footpaths = [], kerbs = [], paths = [], lines = [];
   const network = [];                       // drivable roads with their points, for traffic
   const walks = [];                         // walkable lines, for people
+  const roundabouts = findRoundabouts(map, points, DRIVE), loops = new Set(roundabouts.map(r => r.road));
+  // the drivable roads, widened where the map gives more lanes than the usual width holds
+  const drive = [];
   for (const r of map.roads) {
     const P = points(r.p); if (P.length < 2) continue;
-    if (DRIVE.has(r.t)) {
-      (r.t === 'service' ? service : asphalt).push(ribbon(P, r.w / 2, 0.06));
-      if (MAIN.has(r.t)) footpaths.push(ribbon(P, r.w / 2 + 2.2, 0.045));
-      if (!r.o && r.w >= 6.5) lines.push(...dashes(P, 3, 5, 0.08, 0.075));
-      network.push({ name: r.n || '', type: r.t, width: r.w, oneway: !!r.o, P, len: length(P) });
-      if (r.t !== 'service' && r.t !== 'trunk' && r.t !== 'trunk_link') walks.push({ P, side: r.w / 2 + 1.2, name: r.n || '' });
-    } else if (PATHS.has(r.t)) {
-      paths.push(ribbon(P, r.w / 2, 0.05));
-      walks.push({ P, side: 0, name: r.n || '' });
+    if (DRIVE.has(r.t)) drive.push({ r, P, w: r.l ? Math.max(r.w, r.l * 3.1 + 1) : r.w });
+    else if (PATHS.has(r.t)) { paths.push(ribbon(roundCorners(P, 2), r.w / 2, 0.05)); walks.push({ P, side: 0, name: r.n || '' }); }
+  }
+  // junctions: points where roads meet (OSM roads share their junction nodes), sized by the widest road there
+  const key = p => p.x.toFixed(1) + ',' + p.z.toFixed(1), meet = new Map();
+  for (const d of drive) d.P.forEach((p, i) => {
+    let j = meet.get(key(p)); if (!j) meet.set(key(p), j = { x: p.x, z: p.z, ends: 0, roads: new Set(), hw: 0 });
+    j.ends += (i === 0 || i === d.P.length - 1) ? 1 : 2; j.roads.add(d); j.hw = Math.max(j.hw, d.w / 2);
+  });
+  const isJunction = j => j.roads.size > 1 && j.ends >= 3;
+  for (const j of meet.values()) if (isJunction(j) && ![...j.roads].some(d => loops.has(d.r))) asphalt.push(disc(j.x, j.z, j.hw, 0.06, 24));   // fill the corner gaps
+  // every drivable stretch in 20 m cells, so footpaths can keep off the other roads
+  const cells = new Map(), cellKey = (x, z) => Math.floor(x / 20) + ',' + Math.floor(z / 20);
+  for (const d of drive) for (let i = 1; i < d.P.length; i++) {
+    const a = d.P[i - 1], b = d.P[i], seg = { d, a, b, hw: d.w / 2 }, n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 10);
+    const seen = new Set();
+    for (let k = 0; k <= n; k++) { const ck = cellKey(a.x + (b.x - a.x) * k / n, a.z + (b.z - a.z) * k / n); if (!seen.has(ck)) { seen.add(ck); (cells.get(ck) || cells.set(ck, []).get(ck)).push(seg); } }
+  }
+  const onOtherRoad = (q, self, pad) => {
+    const cx = Math.floor(q.x / 20), cz = Math.floor(q.z / 20);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const s of cells.get((cx + i) + ',' + (cz + j)) || []) {
+      if (s.d === self) continue;
+      const dx = s.b.x - s.a.x, dz = s.b.z - s.a.z, t = Math.max(0, Math.min(1, ((q.x - s.a.x) * dx + (q.z - s.a.z) * dz) / (dx * dx + dz * dz || 1)));
+      if (Math.hypot(q.x - s.a.x - dx * t, q.z - s.a.z - dz * t) < s.hw + pad) return true;
+    }
+    return false;
+  };
+  for (const d of drive) {
+    const { r, P, w } = d, hw = w / 2, main = MAIN.has(r.t) || r.t.endsWith('_link'), loop = loops.has(r);
+    (r.t === 'service' ? service : asphalt).push(ribbon(roundCorners(P, hw + 2), hw, 0.06));
+    network.push({ name: r.n || '', type: r.t, width: w, oneway: !!r.o || loop, P, len: length(P) });
+    if (r.t !== 'service' && r.t !== 'trunk' && r.t !== 'trunk_link') walks.push({ P, side: hw + 1.2, name: r.n || '' });
+    // markings and footpaths stop short of each junction on this road
+    const cut = extra => P.map((p, i) => { const j = meet.get(key(p)); return j && isJunction(j) ? { i, r: j.hw + extra } : null; }).filter(Boolean);
+    // ... and wherever the road runs onto another road's surface (crossings without a shared node, carriageways side by side)
+    const clear = [];
+    for (const Q0 of cutNear(P, cut(1.5))) {
+      let run = [];
+      for (const q of densify(roundCorners(Q0, hw + 2), 3)) { if (onOtherRoad(q, d, -0.5)) { if (run.length > 1) clear.push(run); run = []; } else run.push(q); }
+      if (run.length > 1) clear.push(run);
+    }
+    if (r.t !== 'service' && !loop) {
+      const lanes = r.l || (w >= 9 ? 2 : w >= 6.5 ? 2 : 1), lw = w / lanes;
+      for (const Q of clear) {
+        if (main) for (const s of [1, -1]) {                                                           // edge lines, kept off other roads
+          let run = [];
+          for (const q of offsetLine(Q, s * (hw - 0.4))) { if (onOtherRoad(q, d, -0.3)) { if (run.length > 1) lines.push(solid(run, 0.06, 0.075)); run = []; } else run.push({ x: q.x, z: q.z }); }
+          if (run.length > 1) lines.push(solid(run, 0.06, 0.075));
+        }
+        if (r.o) {
+          for (let k = 1; k < lanes; k++) lines.push(...dashes(Q, 3, 5, 0.07, 0.078, hw - k * lw));     // lane lines, one way
+        } else if (w >= 6.5) {
+          const each = Math.max(1, Math.floor(lanes / 2));
+          if (lanes >= 4) for (const s of [1, -1]) lines.push(solid(Q, 0.06, 0.08, s * 0.16));         // double centre line
+          else lines.push(...dashes(Q, 3, 5, 0.075, 0.08));                                              // dashed centre line
+          for (let k = 1; k < each; k++) for (const s of [1, -1]) lines.push(...dashes(Q, 3, 5, 0.07, 0.078, s * k * (hw / each)));
+        }
+      }
+      if (r.o && w >= 5) {                                                                                // arrows on one-way streets
+        const lanesO = Math.max(1, lanes), lwO = w / lanesO;
+        for (const Q of clear) {
+          let walked = 0;
+          for (let i = 1; i < Q.length; i++) {
+            const a = Q[i - 1], b = Q[i], L = Math.hypot(b.x - a.x, b.z - a.z);
+            for (let s = 30 - walked; s < L; s += 60) {
+              if (s < 0) continue;
+              const ux = (b.x - a.x) / L, uz = (b.z - a.z) / L;
+              for (let k = 0; k < lanesO; k++) { const o = hw - lwO * (k + 0.5); lines.push(arrow(a.x + ux * s + uz * o, a.z + uz * s - ux * o, ux, uz, 0.08)); }
+            }
+            walked = (walked + L) % 60;
+          }
+        }
+      }
+    }
+    // raised footpaths with kerbs along town streets (not on the highways between towns, nor service lanes)
+    if (town && (main || SIDEWALK.has(r.t)) && !loop) {
+      const fw = main ? 2.2 : 1.6;
+      for (const Q0 of cutNear(P, cut(fw + 1))) {
+        const Q = roundCorners(Q0, hw + 2);
+        for (const s of [1, -1]) {
+          // only the stretches of this side that do not run onto another road (dual carriageways, crossings)
+          const O = offsetLine(densify(Q, 4), s * (hw + fw / 2));
+          let run = [];
+          const flush = () => { if (run.length > 1) { footpaths.push(ribbon(run, fw / 2, KERB_H, 0)); kerbs.push(wall(run, -s * fw / 2, 0.04, KERB_H)); } run = []; };
+          for (const q of O) { if (onOtherRoad(q, d, fw / 2 + 0.3)) flush(); else run.push({ x: q.x, z: q.z }); }
+          flush();
+        }
+      }
     }
   }
   const group = new THREE.Group(); group.name = 'roads';
   const add = (geos, mat, name) => { if (!geos.length) return; const m = new THREE.Mesh(mergeGeometries(geos), mat); m.receiveShadow = true; m.name = name; group.add(m); };
-  add(footpaths, flatMat('#cbc6bb', 0), 'footpaths');
+  add(footpaths, flatMat('#cbc6bb', 4), 'footpaths');
+  add(kerbs, new THREE.MeshStandardMaterial({ color: '#dcd8ce', roughness: 0.9, side: THREE.DoubleSide }), 'kerbs');
   add(paths, flatMat('#d8cfb6', 0), 'paths');
-  add(service, flatMat('#56595d', 1), 'service-roads');
+  add(service, flatMat('#6a6d70', 1), 'service-roads');
   add(asphalt, flatMat('#3d4146', 2), 'roads');
   add(lines, flatMat('#f1efe6', 3), 'centre-lines');
+  group.add(buildRoundaboutIslands(roundabouts));
   scene.add(group);
 
   // where roads meet: points shared by two or more roads (OSM roads share their junction nodes)
@@ -96,7 +142,7 @@ export function buildRoads(scene, map) {
   network.forEach((road, ri) => road.P.forEach((p, pi) => { if (pi % 2 === 0) grid.add(p.x, p.z, { ri, pi }); }));
   const walkGrid = new Grid();
   walks.forEach((w, wi) => w.P.forEach((p, pi) => walkGrid.add(p.x, p.z, { wi, pi })));
-  return { group, network, junctions, grid, walks, walkGrid };
+  return { group, network, junctions, grid, walks, walkGrid, roundabouts };
 }
 
 function length(P) { let s = 0; for (let i = 1; i < P.length; i++) s += Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z); return s; }
