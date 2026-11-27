@@ -61,10 +61,11 @@ Buildings take `{ w, d, seed, storeys }` so they fit a footprint; the others tak
 
 ## Updating the map
 
-Each mapped place owns a folder under `map/data/places/`. Keep its generated `map.json` there. Use the existing IDs in `tools/towns.json`, including `pacificharbour`. Put future tour content alongside its map. Shared models and geography stay outside those folders.
+Each mapped place owns a folder under `map/data/places/`. Keep its generated `map.json` there. Use the existing IDs in `tools/towns.json`, including `pacificharbour`. Put future tour content alongside its map. Shared models and geography stay outside those folders. The island outline and the highway squares are shared by every place, so they live in `map/data/global/`.
+
 The towns are built by `tools/build-area-map.py` from the boxes in `tools/towns.json`; the highways from tiles that `tools/flood-highways.py` downloads along every trunk and primary road on Viti Levu; the island outline by `tools/build-island.py`; then `tools/build-manifest.py` writes `map/data/areas.json`. The commands are at the top of each file.
 
-Branches: each town has its own branch (`town/suva`, `town/navua`, `town/lautoka`, …) holding its map file, the highways are on `roads/highways`, and `main` combines them all. After merging, run `tools/build-manifest.py` so `areas.json` lists everything.
+Branches: each town has its own branch (`town/suva`, `town/navua`, `town/lautoka`, …) for work on that place's folder, and `main` combines them all. Changes to `map/data/global/` (the island and the highways) go on their own branch from `main`; once merged, merge `main` into every town branch so they all share it. After merging, run `tools/build-manifest.py` so `areas.json` lists everything. See [docs/repository-structure.md](../docs/repository-structure.md).
 
 `tools/build-suva-map.py` turns OpenStreetMap downloads into `map/data/places/suva/map.json`; its header says how to download them.
 
