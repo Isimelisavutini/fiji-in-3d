@@ -17,6 +17,7 @@ import { box } from '../shared/parts.js';
 import { C } from '../shared/materials.js';
 import { points } from './projection.js';
 import { BUILDINGS } from '../buildings/index.js';
+import { seatAll } from '../world/terrain/drape.js';
 import { VEHICLES } from '../vehicles/index.js';
 
 const MODEL = BUILDINGS['double-storey'].find(m => m.meta.id === 'damodar-city');
@@ -89,7 +90,7 @@ export function buildDamodar(scene, map, roads) {
     }
   }
   root.add(cars);
-  const out = batch(root, 'damodar-city');
+  const out = batch(seatAll(root), 'damodar-city');
   scene.add(out);
   return { group: out, center: c, bays, parked, fronts: faces.filter(Boolean).length, cinema: !!(cin && cin.length > 2), name: v.n };
 }

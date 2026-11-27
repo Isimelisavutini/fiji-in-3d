@@ -15,6 +15,7 @@
 import * as THREE from '../shared/three.js';
 import { points } from './projection.js';
 import { signBoard } from '../shared/sign.js';
+import { terrain } from '../world/terrain/heights.js';
 import { box } from '../shared/parts.js';
 
 const COLOURS = {                          // board colour by kind of business: [background, text]
@@ -73,20 +74,20 @@ export function buildBusinessSigns(scene, map, buildings, roads) {
       const along = { x: -at.oz, z: at.ox }, slots = Math.max(1, Math.floor(at.L / (w + 0.4)));
       const col = n % slots, row = Math.floor(n / slots), shift = slots > 1 ? (col - (slots - 1) / 2) * (w + 0.4) : 0;
       const y = Math.min(3.1 + row * 1.1, item.h - 1.1);
-      const s = signBoard(group, biz.n, w, h, at.x + along.x * shift + at.ox * 0.12, Math.max(1.6, y), at.z + along.z * shift + at.oz * 0.12, Math.atan2(at.ox, at.oz), bg, fg);
+      const s = signBoard(group, biz.n, w, h, at.x + along.x * shift + at.ox * 0.12, Math.max(1.6, y) + (item.y || 0), at.z + along.z * shift + at.oz * 0.12, Math.atan2(at.ox, at.oz), bg, fg);
       signs.push(s); s.userData.biz = biz;
     } else {                                                        // no building mapped: a board on a post
       const r = roads && roads.network ? nearest(roads.network, biz.x, biz.z) : null;
       const yaw = r ? Math.atan2(r.x - biz.x, r.z - biz.z) : 0;
-      const post = box(group, 0.14, 2.6, 0.14, '#5b6268', biz.x, 0, biz.z); post.userData.biz = biz; signs.push(post);
-      const s = signBoard(group, biz.n, w, h, biz.x + Math.sin(yaw) * 0.1, 2.6, biz.z + Math.cos(yaw) * 0.1, yaw, bg, fg);
+      const post = box(group, 0.14, 2.6, 0.14, '#5b6268', biz.x, terrain.ground(biz.x, biz.z), biz.z); post.userData.biz = biz; signs.push(post);
+      const s = signBoard(group, biz.n, w, h, biz.x + Math.sin(yaw) * 0.1, 2.6 + terrain.ground(biz.x, biz.z), biz.z + Math.cos(yaw) * 0.1, yaw, bg, fg);
       signs.push(s); s.userData.biz = biz;
     }
     if (LANDMARK.has(biz.k) && typeof document !== 'undefined') {
       const tex = labelTexture(biz.n, biz.k === 'amenity:hospital' ? '#b3261e' : '#7a1f2b');
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.t, fog: false }));
       const c = own ? centre(points(fp.p)) : item || biz, top = own ? (fp.l || 2) * 3.6 : item ? item.h : 4, hh = 4.5;
-      sp.scale.set(hh * tex.aspect, hh, 1); sp.position.set(c.x, top + 9, c.z); sp.renderOrder = 10; sp.name = biz.n;
+      sp.scale.set(hh * tex.aspect, hh, 1); sp.position.set(c.x, top + 9 + (own ? terrain.ground(c.x, c.z) : item ? item.y || 0 : terrain.ground(c.x, c.z)), c.z); sp.renderOrder = 10; sp.name = biz.n;
       labels.add(sp);
     }
   }

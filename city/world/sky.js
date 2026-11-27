@@ -6,7 +6,7 @@ import * as THREE from '../shared/three.js';
 
 export function buildSky(scene, renderer) {
   scene.background = new THREE.Color('#9fd3ee');
-  scene.fog = new THREE.Fog('#bfe0ef', 900, 4200);
+  scene.fog = new THREE.Fog('#bfe0ef', 1100, 6500);
   const dome = new THREE.Mesh(new THREE.SphereGeometry(9000, 24, 12), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { top: { value: new THREE.Color('#3f8fd2') }, bottom: { value: new THREE.Color('#d6eef7') } },

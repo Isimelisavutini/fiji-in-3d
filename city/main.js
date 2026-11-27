@@ -1,7 +1,7 @@
 /*
   Virtual City: Suva. Puts the pieces together:
     map/        the real Suva map (OpenStreetMap): roads, street names, building footprints, planting
-    world/      land and sea, sky and sun
+    world/      land and sea, sky and sun; terrain/ the real ground heights (Copernicus DEM)
     buildings/  characters/  vehicles/  trees/   the models, one file each
     life/       traffic (keeping left) and people on the footpaths
   Detail follows the camera: the whole city shows as simple blocks, and the 200 m tiles near the
@@ -15,6 +15,7 @@ import { buildSea } from './world/sea.js';
 import { buildSky } from './world/sky.js';
 import { buildCountryside } from './world/countryside.js';
 import { buildIsland } from './world/island.js';
+import { createTerrain, terrain } from './world/terrain/index.js';
 import { buildRoads } from './map/roads.js';
 import { buildStreetNames, pointAt } from './map/street-names.js';
 import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
@@ -53,6 +54,10 @@ const sky = buildSky(scene, renderer);
 const island = await (await fetch(new URL('./map/data/global/island.json', import.meta.url))).json();
 const sea = buildSea(scene, island);
 buildIsland(scene, island);
+status('Raising the hills…');
+let land3d = null;                       // the island's real ground heights; the city stays flat if they fail to load
+try { land3d = await createTerrain(scene, new URL('./map/data/global/terrain/', import.meta.url)); }
+catch (e) { console.warn('terrain not loaded, the ground stays flat', e); }
 const tiles = new Map();                 // every 200 m tile of every loaded area (keys are world tiles)
 const areas = [];                        // loaded areas: Suva first, then the towns and highway squares near the camera
 
@@ -60,13 +65,14 @@ const MANIFEST = await (await fetch(new URL('./map/data/areas.json', import.meta
 
 /* build one area (a town, or the highways between towns) into the scene and the shared tiles */
 async function setupArea(m, { busStand = false } = {}) {
+  if (land3d && m.bounds) await land3d.pin(m.bounds);      // fine heights first, so everything below sits on them
   if (m.kind === 'highways') {
     const roads = buildRoads(scene, m);
     buildCrossings(scene, m, roads);
     const area = { id: m.id, map: m, roads, names: buildStreetNames(scene, roads), countryside: buildCountryside(scene, roads), traffic: createTraffic(scene, roads, { count: 30, radius: 900, seed: 21 }) };
     areas.push(area); return area;
   }
-  buildGround(scene, m);
+  buildGround(scene, m, land3d);
   status('Laying the roads…'); await nextFrame();
   const roads = buildRoads(scene, m);
   const names = buildStreetNames(scene, roads);
@@ -224,8 +230,9 @@ for (const n of bizNames) { const o = document.createElement('option'); o.textCo
 select.appendChild(bg);
 
 function flyTo(p, dist = 160) {
-  controls.target.set(p.x, 0, p.z);
-  camera.position.set(p.x + dist * 0.55, dist * 0.6, p.z + dist * 0.75);
+  const y = terrain.ground(p.x, p.z);
+  controls.target.set(p.x, y, p.z);
+  camera.position.set(p.x + dist * 0.55, y + dist * 0.6, p.z + dist * 0.75);
   controls.update();
 }
 select.onchange = () => {
@@ -242,7 +249,7 @@ $('labels').onchange = e => { labelsOn = e.target.checked; applyToggles(); };
 $('life').onchange = e => { lifeOn = e.target.checked; applyToggles(); };
 $('detail').onchange = e => { detailOn = e.target.checked; };
 $('street').onclick = () => {                         // drop to street level, looking along the road
-  const t = controls.target; camera.position.set(t.x + 14, 3, t.z + 14); controls.update();
+  const t = controls.target; t.y = terrain.ground(t.x, t.z); camera.position.set(t.x + 14, t.y + 3, t.z + 14); controls.update();
 };
 
 // keyboard: WASD / arrows move the view across the map
@@ -261,6 +268,14 @@ function keyMove(dt) {
   v.normalize().multiplyScalar(speed * dt); camera.position.add(v); controls.target.add(v);
 }
 
+/* on the hills: the point the camera circles rides on the ground, and the camera never dips below it */
+function followGround(dt) {
+  const t = controls.target, g = terrain.ground(t.x, t.z), dy = (g - t.y) * Math.min(1, dt * 4);
+  t.y += dy; camera.position.y += dy;
+  const floor = terrain.ground(camera.position.x, camera.position.z) + 1.6;
+  if (camera.position.y < floor) camera.position.y = floor;
+}
+
 // start over Victoria Parade, looking north up the city
 flyTo(findPlace('Victoria Parade') || { x: 0, z: 0 }, 260);
 suva.traffic.start(controls.target); suva.people.start(controls.target);
@@ -270,7 +285,10 @@ $('hud').classList.add('ready');
 const clock = new THREE.Clock(); let t = 0, frames = 0;
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1); t += dt;
-  keyMove(dt); controls.update();
+  keyMove(dt);
+  followGround(dt);
+  controls.update();
+  if (land3d && frames % 3 === 0) land3d.update(controls.target);
   sky.follow(controls.target); sea.tick(t);
   updateDetail(controls.target);
   if (frames % 30 === 0) loadNearby(controls.target);

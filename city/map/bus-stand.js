@@ -22,6 +22,7 @@ import * as bus from '../vehicles/open-sided-bus.js';
 import { CHARACTERS } from '../characters/index.js';
 import * as busStopSign from '../props/bus-stop-sign.js';
 import * as beanCart from '../props/bean-cart.js';
+import { seatAll } from '../world/terrain/drape.js';
 import * as speedHump from '../props/speed-hump.js';
 
 const SHELTER = BUILDINGS['single-storey'].find(m => m.meta.id === 'bus-terminal-shelter');
@@ -195,7 +196,7 @@ export function buildBusStand(scene, map, roads, buildings, { seed = 7 } = {}) {
     m.position.set(L.x, 0.06, L.z); m.rotation.y = L.yaw; root.add(m);
   }
   root.add(buses, riders);
-  const out = batch(root, 'suva-bus-station');
+  const out = batch(seatAll(root), 'suva-bus-station');
   scene.add(out);
   const cx = Y.reduce((s, p) => s + p.x, 0) / Y.length, cz = Y.reduce((s, p) => s + p.z, 0) / Y.length;
   return { group: out, bays, buses: buses.children.length, riders: riders.children.length, center: { x: cx, z: cz }, lanes };

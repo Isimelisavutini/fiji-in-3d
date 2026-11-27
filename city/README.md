@@ -21,6 +21,14 @@ A 3D Suva built on the city's real streets. Open `city/index.html` through a loc
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database Licence (ODbL). The page shows this credit at all times; keep it there.
 
+Ground heights come from the [Copernicus DEM](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) GLO-30 (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA). This is the only data not from OpenStreetMap, used for heights only. The page shows its credit next to OpenStreetMap's; keep both.
+
+## Terrain
+
+`tools/build-terrain.py` turns the four Copernicus tiles over Viti Levu into `map/data/global/terrain/`: a coarse 240 m grid of the whole island (`island.png`) and 4.8 km squares on a 30 m grid (`t_<tx>_<tz>.png`), heights packed in the red and green bytes. The download commands are at the top of the script. Roofs and tree tops are taken off the surface model, and everything outside the island's outline sits below the sea.
+
+In the game, `world/terrain/heights.js` is the one height lookup: roads and ground cover are draped over the hills (`drape.js`), buildings stand at their lowest corner plus up to 1.5 m on a concrete base, and trees, signs, traffic and people sit on the ground. Each place waits for its fine heights before it is laid out. In the Node tests no terrain is loaded, so the ground stays flat at 0.
+
 ## One file per component
 ```
 city/
@@ -47,6 +55,7 @@ city/
   map/                    the maps: data/places/<id>/map.json, data/global/highways/ and data/areas.json, roads, street names, building placement, planting,
                           bus-stand.js (the Suva Bus Station's bays, buses and passengers)
   world/                  ground, sea, sky and sun, countryside (the land along the highways)
+    terrain/              the island's real ground heights (heights, mesh, tint, drape), see below
   life/                   traffic (keeps LEFT, as in Fiji) and people on the footpaths
   shared/                 three.js loader, materials, shape helpers, seeded random numbers, merging
   vendor/                 three.js add-ons (orbit controls, geometry merging)

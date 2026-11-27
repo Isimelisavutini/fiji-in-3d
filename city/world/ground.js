@@ -1,11 +1,14 @@
 /*
   The land: the Suva peninsula outlined by the real coastline, then the ground cover drawn on top of
   it from the map (parks, sports fields, school grounds, car parks, market, woods, ponds and reef).
-  The ground is flat: Suva's hills are not modelled yet.
+  With the terrain loaded (world/terrain/) the land outline and the large, quiet land uses are painted
+  onto the hills (tint) and the sharper areas (parks, pitches, car parks, ponds, reef) and piers are
+  draped over them. Without it (the Node tests) everything is drawn flat at sea level as before.
 */
 import * as THREE from '../shared/three.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 import { points } from '../map/projection.js';
+import { drape } from './terrain/drape.js';
 
 const COVER = {
   residential: ['#c9cfa9', 0.01], commercial: ['#cfc7b8', 0.01], industrial: ['#c2bdb2', 0.01], campus: ['#cfd3a4', 0.015],
@@ -22,20 +25,29 @@ function shapeGeo(flat, y) {
   return geo;
 }
 
-export function buildGround(scene, map) {
+const TINTED = new Set(['residential', 'commercial', 'industrial', 'campus']);
+
+export function buildGround(scene, map, land3d = null) {
   const group = new THREE.Group(); group.name = 'ground';
-  const land = map.land.map(r => shapeGeo(r, 0)).filter(Boolean);
+  if (land3d) {
+    const layers = [{ rings: map.land, colour: map.kind === 'town' ? '#8fab62' : '#c3c9a0' }];
+    for (const k of TINTED) layers.push({ rings: map.areas.filter(a => a.k === k).map(a => a.p), colour: COVER[k][0] });
+    land3d.tint(map.bounds, layers);
+  }
+  const land = land3d ? [] : map.land.map(r => shapeGeo(r, 0)).filter(Boolean);
   // country towns sit on the island's green; Suva's peninsula keeps its paler built-up ground
+  if (land.length) {
   const landMesh = new THREE.Mesh(mergeGeometries(land), new THREE.MeshStandardMaterial({ color: map.kind === 'town' ? '#8fab62' : '#c3c9a0', roughness: 1 }));
   landMesh.receiveShadow = true; group.add(landMesh);
+  }
   const byKind = {};
   for (const a of map.areas) {
-    const c = COVER[a.k]; if (!c) continue;
+    const c = COVER[a.k]; if (!c || (land3d && TINTED.has(a.k))) continue;
     const g = shapeGeo(a.p, c[1]); if (g) (byKind[a.k] ||= []).push(g);
   }
   for (const [k, geos] of Object.entries(byKind)) {
     const m = new THREE.MeshStandardMaterial({ color: COVER[k][0], roughness: k === 'water' || k === 'pool' ? 0.3 : 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-    const mesh = new THREE.Mesh(mergeGeometries(geos), m); mesh.receiveShadow = true; mesh.name = 'cover-' + k;
+    const mesh = new THREE.Mesh(drape(mergeGeometries(geos)), m); mesh.receiveShadow = true; mesh.name = 'cover-' + k;
     group.add(mesh);
   }
   // piers and wharves, as raised concrete strips
@@ -49,7 +61,7 @@ export function buildGround(scene, map) {
       pier.push(g);
     }
   }
-  if (pier.length) group.add(new THREE.Mesh(mergeGeometries(pier), new THREE.MeshStandardMaterial({ color: '#b5b0a5', roughness: 0.9 })));
+  if (pier.length) group.add(new THREE.Mesh(drape(mergeGeometries(pier)), new THREE.MeshStandardMaterial({ color: '#b5b0a5', roughness: 0.9 })));
   scene.add(group);
   return group;
 }

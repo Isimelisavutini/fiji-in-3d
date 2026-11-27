@@ -7,6 +7,7 @@
 import * as THREE from '../shared/three.js';
 import { batch } from '../shared/batch.js';
 import { points } from './projection.js';
+import { seatAll } from '../world/terrain/drape.js';
 import { BUILDINGS } from '../buildings/index.js';
 
 const MODEL = BUILDINGS['multi-storey'].find(m => m.meta.id === 'hospital-block');
@@ -19,7 +20,7 @@ export function buildCWM(scene, map) {
     const g = MODEL.build({ outline: P.map(p => ({ x: p.x - c.x, z: p.z - c.z })), storeys: b.l || 3, name: b.n });
     g.position.set(c.x, 0, c.z); root.add(g);
   }
-  const out = batch(root, 'cwm-hospital');
+  const out = batch(seatAll(root), 'cwm-hospital');
   scene.add(out);
   return { group: out, blocks: blocks.map(b => ({ name: b.n, storeys: b.l })) };
 }

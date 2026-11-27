@@ -7,6 +7,7 @@
 import * as THREE from '../shared/three.js';
 import { CHARACTERS, FAMILY } from '../characters/index.js';
 import { compact } from '../shared/compact.js';
+import { terrain } from '../world/terrain/heights.js';
 import { rng } from '../shared/rng.js';
 
 export function createPeople(scene, roads, buildings, { count = 70, radius = 300, seed = 11 } = {}) {
@@ -77,7 +78,7 @@ export function createPeople(scene, roads, buildings, { count = 70, radius = 300
         const P = w.path.P, a = P[w.i], b = P[w.i + w.dir] || a;
         let dx = b.x - a.x, dz = b.z - a.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
         const x = a.x + (b.x - a.x) * w.t + dz * w.side, z = a.z + (b.z - a.z) * w.t - dx * w.side;
-        w.g.position.set(x, 0.05, z);
+        w.g.position.set(x, 0.05 + terrain.ground(x, z), z);
         if (w.speed > 0) w.g.rotation.y = Math.atan2(dx, dz);
         for (const m of w.members) m.userData.walk(time + w.phase, w.speed);
         if (Math.hypot(x - target.x, z - target.z) > radius * 1.4) place(w, target);

@@ -20,6 +20,7 @@ import { points } from './projection.js';
 import { fitRect } from './buildings.js';
 import { BUILDINGS } from '../buildings/index.js';
 import * as floodlight from '../props/floodlight-tower.js';
+import { seatAll } from '../world/terrain/drape.js';
 import * as scoreboard from '../props/scoreboard.js';
 
 const STAND = BUILDINGS['multi-storey'].find(m => m.meta.id === 'stadium-grandstand');
@@ -118,7 +119,7 @@ export function buildStadium(scene, map) {
   }
   const south = r.uz > 0 ? 1 : -1, sp = { x: c.x + r.ux * south * (half + R0 + 10), z: c.z + r.uz * south * (half + R0 + 10) };
   const sb = scoreboard.build(); sb.position.set(sp.x, 3.4, sp.z); sb.rotation.y = Math.atan2(c.x - sp.x, c.z - sp.z); root.add(sb);
-  const out = batch(root, 'hfc-bank-stadium');
+  const out = batch(seatAll(root), 'hfc-bank-stadium');
   scene.add(out);
   return { group: out, center: c, track: r, standSide, terraces: steps, name: v.n };
 }
