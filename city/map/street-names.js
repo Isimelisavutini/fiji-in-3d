@@ -18,6 +18,8 @@ function labelTexture(text, main) {
   return { t, aspect: w / 72 };
 }
 
+const _v = new THREE.Vector3();
+
 export function buildStreetNames(scene, roads) {
   const group = new THREE.Group(); group.name = 'street-names'; scene.add(group);
   const textures = new Map(), labels = [], placed = [];
@@ -31,7 +33,7 @@ export function buildStreetNames(scene, roads) {
       placed.push({ name: road.name, x: p.x, z: p.z });
       let tex = textures.get(road.name + main); if (!tex) textures.set(road.name + main, tex = labelTexture(road.name, main));
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.t, depthTest: true, fog: false }));
-      const h = main ? 5 : 4; s.scale.set(h * tex.aspect, h, 1);
+      const h = main ? 5 : 4; s.scale.set(h * tex.aspect, h, 1); s.userData = { h, aspect: tex.aspect };
       s.position.set(p.x, (main ? 16 : 12) + terrain.ground(p.x, p.z), p.z); s.renderOrder = 10; s.name = road.name;
       group.add(s); labels.push(s);
     }
@@ -40,7 +42,26 @@ export function buildStreetNames(scene, roads) {
     group, labels,
     update(camera, target) {                           // show labels near what the camera looks at
       const far = Math.max(450, camera.position.distanceTo(target) * 1.4);
-      for (const s of labels) s.visible = group.visible && Math.hypot(s.position.x - target.x, s.position.z - target.z) < far;
+      const W = innerWidth, H = innerHeight;
+      // Pixels per metre at 1 m away; a sign is never drawn taller than MAX_PX on screen
+      const pxPerM = H / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+      const MAX_PX = 30;
+      const hud = typeof document !== 'undefined' && document.getElementById('hud');
+      const safe = hud ? hud.getBoundingClientRect() : null;
+      for (const s of labels) {
+        s.visible = group.visible && Math.hypot(s.position.x - target.x, s.position.z - target.z) < far;
+        if (!s.visible) continue;
+        const d = camera.position.distanceTo(s.position);
+        const h = Math.min(s.userData.h, MAX_PX * d / pxPerM);
+        s.scale.set(h * s.userData.aspect, h, 1);
+        if (!safe) continue;
+        // Hide a sign while any part of it would be under the top-left panel
+        _v.copy(s.position).project(camera);
+        if (_v.z > 1) continue;
+        const sx = (_v.x + 1) / 2 * W, sy = (1 - _v.y) / 2 * H;
+        const halfW = h * s.userData.aspect * pxPerM / d / 2, halfH = h * pxPerM / d / 2;
+        if (sx + halfW > safe.left - 8 && sx - halfW < safe.right + 8 && sy + halfH > safe.top - 8 && sy - halfH < safe.bottom + 8) s.visible = false;
+      }
     }
   };
 }
