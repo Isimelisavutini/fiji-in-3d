@@ -20,10 +20,11 @@ import * as governmentBlock from './multi-storey/government-block.js';
 import * as harbourHotel from './multi-storey/harbour-hotel.js';
 import * as apartmentTower from './multi-storey/apartment-tower.js';
 import * as stadiumGrandstand from './multi-storey/stadium-grandstand.js';
+import * as hospitalBlock from './multi-storey/hospital-block.js';
 
 export const BUILDINGS = {
   'single-storey': [raisedTimberHouse, concreteBlockHouse, cornerShop, bure, warehouse, marketShed, busTerminalShelter],
   'double-storey': [verandahShophouse, colonialVilla, walkUpFlats, smallOffice, damodarCity],
-  'multi-storey': [officeTower, governmentBlock, harbourHotel, apartmentTower, stadiumGrandstand]
+  'multi-storey': [officeTower, governmentBlock, harbourHotel, apartmentTower, stadiumGrandstand, hospitalBlock]
 };
 export const ALL_BUILDINGS = Object.values(BUILDINGS).flat();

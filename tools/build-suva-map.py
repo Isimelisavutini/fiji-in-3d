@@ -151,9 +151,11 @@ def is_bus_shelter(t):
     return t.get('amenity') == 'bus_station' or 'bus station' in t.get('name', '').lower()
 def is_damodar(t): return 'building' in t and t.get('name', '').lower() == 'damodar city'
 def is_stadium(t): return t.get('leisure') == 'stadium' and (t.get('wikidata') == 'Q998980' or 'National Stadium' in t.get('name', '') or 'HFC' in t.get('name', ''))
+# CWM Hospital: OSM has no levels for its two named blocks; these are best guesses from photos in news reports
+CWM_LEVELS = {'505953624': 4, '505953621': 3}
 STADIUM = next((pts(nds)[:-1] for nds, t in ways.values() if is_stadium(t)), None)
-buildings = []
-for nds, t in ways.values():
+buildings, bway = [], {}
+for wid, (nds, t) in ways.items():
     if 'building' not in t or len(nds) < 4: continue
     p = pts(nds)
     if p[0] == p[-1]: p = p[:-1]
@@ -166,6 +168,8 @@ for nds, t in ways.values():
     if is_bus_shelter(t): b['k'] = 'b'; b['n'] = t['name']
     if is_damodar(t): b['v'] = 'damodar'; b['n'] = t['name']
     elif STADIUM and t['building'] in ('stadium', 'grandstand') and pip(centroid(p), STADIUM): b['v'] = 'stadium'
+    if wid in CWM_LEVELS: b['l'] = CWM_LEVELS[wid]; b['n'] = t['name']; b['v'] = 'cwm'
+    bway[wid] = len(buildings)
     c = centroid(p)
     for zk, zp in zones:
         if pip(c, zp): b['z'] = ZONE[zk]; break
@@ -201,6 +205,79 @@ for la, lo, t in nodes.values():
         if k in ('zebra', 'marked', 'traffic_signals') or t.get('crossing_ref') == 'zebra' or t.get('crossing:markings') not in (None, 'no'): c['m'] = 1
         crossings.append(c)
 
+
+# --- businesses: every named shop, restaurant, bank, hotel, office and so on inside the box, matched to
+# its building: its own building outline, else the footprint it stands in, else the nearest within 15 m.
+# Mapped as areas (the hospital grounds, the market) they point at the largest building inside the area.
+BIZ_AMEN = {'restaurant', 'cafe', 'fast_food', 'bank', 'pharmacy', 'fuel', 'bar', 'pub', 'cinema', 'food_court', 'nightclub',
+            'car_rental', 'bureau_de_change', 'money_transfer', 'clinic', 'dentist', 'doctors', 'hospital', 'marketplace',
+            'ice_cream', 'car_wash', 'internet_cafe', 'veterinary', 'driving_school', 'bus_station', 'casino', 'theatre',
+            'events_venue', 'post_office', 'atm'}
+NOT_BIZ_OFFICE = {'government', 'diplomatic', 'ngo', 'religion', 'political_party', 'association', 'educational_institution'}
+def biz_kind(t):
+    if 'shop' in t: return 'shop:' + t['shop']
+    if t.get('amenity') in BIZ_AMEN: return 'amenity:' + t['amenity']
+    if t.get('tourism') in ('hotel', 'guest_house', 'motel', 'hostel', 'apartment'): return 'tourism:' + t['tourism']
+    if 'office' in t and t['office'] not in NOT_BIZ_OFFICE: return 'office:' + t['office']
+    if 'craft' in t: return 'craft:' + t['craft']
+    if 'healthcare' in t: return 'healthcare:' + t['healthcare']
+    if t.get('leisure') in ('fitness_centre', 'sports_centre'): return 'leisure:' + t['leisure']
+    return None
+BP = [list(zip(b['p'][::2], b['p'][1::2])) for b in buildings]
+bgrid = {}
+for i, P in enumerate(BP):
+    xs = [q[0] for q in P]; zs = [q[1] for q in P]
+    for gx in range(int(min(xs) // 50), int(max(xs) // 50) + 1):
+        for gz in range(int(min(zs) // 50), int(max(zs) // 50) + 1): bgrid.setdefault((gx, gz), []).append(i)
+def dseg(x, z, P):
+    best = 1e9
+    for i in range(len(P)):
+        (ax, az), (bx, bz) = P[i - 1], P[i]; dx, dz = bx - ax, bz - az; L = dx * dx + dz * dz or 1
+        u = max(0, min(1, ((x - ax) * dx + (z - az) * dz) / L)); best = min(best, math.hypot(x - ax - dx * u, z - az - dz * u))
+    return best
+def match(x, z):
+    cand = {i for gx in range(int(x // 50) - 1, int(x // 50) + 2) for gz in range(int(z // 50) - 1, int(z // 50) + 2) for i in bgrid.get((gx, gz), [])}
+    for i in sorted(cand):
+        if pip((x, z), BP[i]): return i, 'in'
+    near = min(((dseg(x, z, BP[i]), i) for i in cand), default=(1e9, -1))
+    return (near[1], 'near') if near[0] < 15 else (-1, 'none')
+businesses = []
+inb = lambda q: XMIN <= q[0] <= XMAX and ZMIN <= q[1] <= ZMAX
+for la, lo, t in nodes.values():
+    k = biz_kind(t); q = xy(la, lo)
+    if not k or not t.get('name') or not inb(q): continue
+    i, m = match(*q)
+    businesses.append({'n': t['name'], 'k': k, 'x': q[0], 'z': q[1], 'b': i, 'm': m})
+for wid, (nds, t) in ways.items():
+    k = biz_kind(t)
+    if not k or not t.get('name'): continue
+    p = pts(nds)
+    if not p or not all(inb(q) for q in p): continue
+    if p[0] == p[-1] and len(p) > 1: p = p[:-1]
+    c = (round(sum(q[0] for q in p) / len(p), 1), round(sum(q[1] for q in p) / len(p), 1))
+    if wid in bway: i, m = bway[wid], 'own'
+    elif 'building' not in t and len(p) > 2:
+        inside = [j for j, P in enumerate(BP) if pip(centroid(P), p)]
+        named = [j for j in inside if buildings[j].get('n') == t['name']] or [j for j in inside if buildings[j].get('n')]
+        i, m = (max(named or inside, key=lambda j: area(BP[j])), 'area') if inside else (-1, 'area')
+        if i < 0: i, m = match(*c)[0], 'area'
+    else: i, m = match(*c)
+    businesses.append({'n': t['name'], 'k': k, 'x': c[0], 'z': c[1], 'b': i, 'm': m})
+businesses.sort(key=lambda b: (b['n'].lower(), b['m'] != 'own', b['x']))
+# the same place mapped twice (a point and an outline, or two points) is kept once
+kept = []
+for b in businesses:
+    if any(k['n'].lower() == b['n'].lower() and ((b['b'] >= 0 and k['b'] == b['b']) or math.hypot(k['x'] - b['x'], k['z'] - b['z']) < 40) for k in kept): continue
+    kept.append(b)
+businesses = kept
+# USP's Laucala campus is left out (the user's rule): nothing inside its grounds, nothing named after it
+USP = [pts(nds)[:-1] for nds, t in ways.values() if t.get('amenity') == 'university' and 'south pacific' in t.get('name', '').lower()]
+businesses = [b for b in businesses if not b['n'].upper().startswith('USP ') and not any(pip((b['x'], b['z']), P) for P in USP)]
+# a building a business trades from is a commercial building (hotel, office, clinic) when the map gives no use
+USE = lambda k: 't' if k.startswith('tourism:') else 'o' if k.startswith('office:') else 's' if k in ('amenity:hospital', 'amenity:clinic') else 'c'
+for b in businesses:
+    if b['b'] >= 0 and b['m'] in ('in', 'own') and buildings[b['b']].get('k', 'h') == 'h': buildings[b['b']]['k'] = USE(b['k'])
+
 # --- venues: HFC Bank Stadium (the old ANZ National Stadium, Buckhurst Park) and Damodar City
 venues = {}
 if STADIUM:
@@ -235,8 +312,8 @@ out = {
     'origin': [LAT0, LON0], 'bounds': [XMIN, ZMIN, XMAX, ZMAX],
     'land': land, 'roads': roads, 'areas': areas, 'buildings': buildings,
     'piers': piers, 'waterways': waterways, 'trees': trees, 'busStops': stops,
-    'signals': signals, 'crossings': crossings, 'venues': venues
+    'signals': signals, 'crossings': crossings, 'venues': venues, 'businesses': businesses
 }
 with open(OUT, 'w') as f: json.dump(out, f, separators=(',', ':'))
 print('roads', len(roads), 'named', sum(1 for r in roads if 'n' in r), 'buildings', len(buildings), 'areas', len(areas),
-      'land rings', len(land), 'trees', len(trees) // 2, 'bytes', os.path.getsize(OUT))
+      'land rings', len(land), 'businesses', len(businesses), 'no building', sum(1 for b in businesses if b['b'] < 0), 'trees', len(trees) // 2, 'bytes', os.path.getsize(OUT))

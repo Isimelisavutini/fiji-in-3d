@@ -24,6 +24,8 @@ import { buildBusStand } from './map/bus-stand.js';
 import { buildCrossings } from './map/crossings.js';
 import { buildStadium } from './map/stadium.js';
 import { buildDamodar } from './map/damodar.js';
+import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
+import { buildCWM } from './map/cwm.js';
 import { createTraffic } from './life/traffic.js';
 import { createPeople } from './life/people.js';
 
@@ -96,7 +98,10 @@ async function setupArea(m, { busStand = false } = {}) {
     status('Setting up HFC Bank Stadium and Damodar City…'); await nextFrame();
     stadium = buildStadium(scene, m); damodar = buildDamodar(scene, m, roads);
   }
-  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar,
+  const cwm = m.buildings.some(b => b.v === 'cwm') ? buildCWM(scene, m) : null;
+  let signs = null;
+  if (m.businesses) { status('Putting up ' + m.businesses.length + ' business signs…'); await nextFrame(); signs = buildBusinessSigns(scene, m, buildings, roads); }
+  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, signs,
     traffic: createTraffic(scene, roads), people: createPeople(scene, roads, buildings) };
   areas.push(area);
   applyToggles();
@@ -130,7 +135,7 @@ function loadNearby(target) {
 let labelsOn = true, lifeOn = true, detailOn = true;
 function applyToggles() {
   for (const a of areas) {
-    a.names.group.visible = labelsOn;
+    a.names.group.visible = labelsOn; if (a.signs) a.signs.labels.visible = labelsOn;
     a.traffic.group.visible = lifeOn; if (a.people) a.people.group.visible = lifeOn;
   }
 }
@@ -179,12 +184,14 @@ const PLACES = [
   ['Sukuna Park', null, 'Sukuna Park'],
   ['HFC Bank Stadium', null, 'venue:stadium'],
   ['Damodar City', null, 'venue:damodar'],
+  ['CWM Hospital', null, 'biz:Colonial War Memorial Hospital'],
   ['University of the South Pacific', null, 'University of the South Pacific'],
   ['Suva Point', null, 'Suva Point Park'],
   ['Ratu Sukuna Road', 'Ratu Sukuna Road']
 ];
 function findPlace(street, area) {
   if (street) { const r = roads.network.filter(n => n.name === street).sort((a, b) => b.len - a.len)[0]; if (r) return pointAt(r.P, r.len / 2); }
+  if (area && area.startsWith('biz:')) return businessPlace(map, area.slice(4));
   if (area && area.startsWith('venue:')) {
     const v = map.venues && map.venues[area.slice(6)]; if (!v) return null;
     let x = 0, z = 0, n = v.p.length / 2; for (let i = 0; i < v.p.length; i += 2) { x += v.p[i]; z += v.p[i + 1]; } return { x: x / n, z: z / n };
@@ -208,6 +215,10 @@ const streets = [...new Set(roads.network.filter(n => n.name).map(n => n.name))]
 const og = document.createElement('optgroup'); og.label = 'All ' + streets.length + ' streets';
 for (const s of streets) { const o = document.createElement('option'); o.textContent = s; o.value = 'street:' + s; og.appendChild(o); }
 select.appendChild(og);
+const bizNames = [...new Set((map.businesses || []).map(b => b.n))].sort((a, b) => a.localeCompare(b));
+const bg = document.createElement('optgroup'); bg.label = 'All ' + bizNames.length + ' Suva businesses';
+for (const n of bizNames) { const o = document.createElement('option'); o.textContent = n; o.value = 'biz:' + n; bg.appendChild(o); }
+select.appendChild(bg);
 
 function flyTo(p, dist = 160) {
   controls.target.set(p.x, 0, p.z);
@@ -219,7 +230,8 @@ select.onchange = () => {
   if (v.startsWith('town:')) {
     const [, id, x, z] = v.split(':'); flyTo({ x: +x, z: +z }, 220);
     loadArea(id).then(a => { a.traffic.start(controls.target); a.people.start(controls.target); });
-  } else if (v.startsWith('street:')) p = findPlace(v.slice(7)); else { const e = PLACES.find(q => q[0] === v); if (e) p = findPlace(e[1], e[2]); }
+  } else if (v.startsWith('biz:')) { p = businessPlace(map, v.slice(4)); if (p) { flyTo(p, 70); p = null; for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); } } }
+  else if (v.startsWith('street:')) p = findPlace(v.slice(7)); else { const e = PLACES.find(q => q[0] === v); if (e) p = findPlace(e[1], e[2]); }
   if (p) { flyTo(p); for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); } }
   select.blur();
 };
@@ -260,7 +272,7 @@ renderer.setAnimationLoop(() => {
   updateDetail(controls.target);
   if (frames % 30 === 0) loadNearby(controls.target);
   for (const a of areas) {
-    a.names.update(camera, controls.target);
+    a.names.update(camera, controls.target); if (a.signs) a.signs.update(camera, controls.target);
     // only the areas near the camera have moving traffic and people
     if (!a.map.bounds || distToBox(controls.target, a.map.bounds) < (a.map.kind === 'highways' ? 3000 : 1500)) {
       a.traffic.update(dt, controls.target); if (a.people) a.people.update(dt, controls.target);
