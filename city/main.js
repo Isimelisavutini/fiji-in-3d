@@ -50,7 +50,7 @@ addEventListener('resize', resize); resize();
 status('Loading the Suva map…');
 const map = await loadMap();
 const sky = buildSky(scene, renderer);
-const island = await (await fetch(new URL('./map/data/island.json', import.meta.url))).json();
+const island = await (await fetch(new URL('./map/data/global/island.json', import.meta.url))).json();
 const sea = buildSea(scene, island);
 buildIsland(scene, island);
 const tiles = new Map();                 // every 200 m tile of every loaded area (keys are world tiles)

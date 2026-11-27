@@ -2,7 +2,7 @@
 """
 Write city/map/data/areas.json, the list of areas the city loads as the camera comes near:
 each generated town in tools/towns.json (except Suva, which always loads) and each 10 km
-highway square in city/map/data/highways/. The island outline loads separately.
+highway square in city/map/data/global/highways/. The island outline loads separately.
   python3 tools/build-manifest.py
 """
 import json, os, glob
@@ -24,8 +24,8 @@ for tid, (name, box) in towns.items():
         if n.lower() in seen or n.isupper(): continue
         seen.add(n.lower()); places.append([name + ': ' + n, p['x'], p['z']])
     out.append({'id': tid, 'name': name, 'file': relative_path, 'kind': 'town', 'bounds': m['bounds'], 'centre': centre, 'places': places[:8]})
-for f in sorted(glob.glob(os.path.join(DATA, 'highways', '*.json'))):
+for f in sorted(glob.glob(os.path.join(DATA, 'global', 'highways', '*.json'))):
     m = json.load(open(f))
-    out.append({'id': m['id'], 'name': m['name'], 'file': 'highways/' + os.path.basename(f), 'kind': 'highways', 'bounds': m['bounds']})
+    out.append({'id': m['id'], 'name': m['name'], 'file': 'global/highways/' + os.path.basename(f), 'kind': 'highways', 'bounds': m['bounds']})
 json.dump(out, open(os.path.join(DATA, 'areas.json'), 'w'), indent=1)
 print(len(out), 'areas:', sum(a['kind'] == 'town' for a in out), 'towns,', sum(a['kind'] == 'highways' for a in out), 'highway squares')

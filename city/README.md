@@ -14,8 +14,8 @@ A 3D Suva built on the city's real streets. Open `city/index.html` through a loc
 - **CWM Hospital (Waimanu Road):** the main block and the maternity unit are raised on their real outlines (`map/cwm.js`, `buildings/multi-storey/hospital-block.js`). Guessed: 4 and 3 floors, the window bands, colours and the red cross.
 - **Navua and Nausori:** the roads, all building footprints (1,694 in Navua, 4,246 in Nausori), land use, the Navua and Rewa rivers and Navua's coast are real, from OpenStreetMap, in their true places (Navua 29 km west of Suva, Nausori 16 km north-east). Where the map gives no storeys, buildings there stay at one or two storeys. They load only when you go near them or pick them in Go to…, so the first load is still just Suva.
 - **The other towns of Viti Levu:** Pacific Harbour, Sigatoka, Nadi, Lautoka, Ba, Tavua, Vatukoula, Rakiraki and Korovou, built the same way as Navua and Nausori (real roads, footprints, land use, rivers and coast). Their boxes are in `tools/towns.json`. Only Viti Levu for now.
-- **Viti Levu:** the island's real outline (`map/data/island.json`, simplified to about 25 m) is drawn as green land, so the country between the towns is land, not sea. The hills are not modelled yet.
-- **Queens Road and the King's Highway:** the 465 km of highway right round the island (and the road up to Vatukoula) are the real roads, split into 10 km squares (`map/data/highways/`) that load as the camera comes near. Trees are dotted along them; the hills and villages along the way are not modelled yet.
+- **Viti Levu:** the island's real outline (`map/data/global/island.json`, simplified to about 25 m) is drawn as green land, so the country between the towns is land, not sea. The hills are not modelled yet.
+- **Queens Road and the King's Highway:** the 465 km of highway right round the island (and the road up to Vatukoula) are the real roads, split into 10 km squares (`map/data/global/highways/`) that load as the camera comes near. Trees are dotted along them; the hills and villages along the way are not modelled yet.
 - **Traffic lights and zebra crossings:** Suva's and the highways' come from the signals and crossings mapped in OpenStreetMap. Nausori has none mapped yet, so the junctions on the King's Highway near the market (including Dunstan St) get lights and zebras as a best guess (`map/crossings.js`).
 - **Not modelled yet:** Suva's hills (the ground is flat), fish and sea life, night time.
 
@@ -44,7 +44,7 @@ city/
   trees/                  one folder per variety: coconut-palm, mango, breadfruit, rain-tree, banyan,
                           frangipani, flame-tree, african-tulip; shared/canopy.js
   props/                  bus-stop-sign, bean-cart, speed-hump, traffic-light, zebra-crossing
-  map/                    the maps: data/places/<id>/map.json, data/highways/ and data/areas.json, roads, street names, building placement, planting,
+  map/                    the maps: data/places/<id>/map.json, data/global/highways/ and data/areas.json, roads, street names, building placement, planting,
                           bus-stand.js (the Suva Bus Station's bays, buses and passengers)
   world/                  ground, sea, sky and sun, countryside (the land along the highways)
   life/                   traffic (keeps LEFT, as in Fiji) and people on the footpaths

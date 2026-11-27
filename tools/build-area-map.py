@@ -18,7 +18,7 @@ Highways (only the trunk and primary roads: Queens Road and the King's Highway r
 from 0.02 degree tiles that follow the road (tools/flood-highways.py downloads them), written as one
 file per 10 km square into a folder:
   python3 tools/build-area-map.py highways hw "Queens Road and King's Highway" \
-    -- corridor/*.osm city/map/data/highways
+    -- corridor/*.osm city/map/data/global/highways
   Stretches inside the town boxes (tools/towns.json) are left out (each town has its own roads).
 Then python3 tools/build-manifest.py writes city/map/data/areas.json.
 """

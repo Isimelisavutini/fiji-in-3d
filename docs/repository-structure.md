@@ -7,7 +7,7 @@ The project has two browser entry points. Vercel redirects the site root to `/ci
 | `city/index.html`, `city/main.js` | City page, camera controls, loading, scene composition and frame updates |
 | `city/map/data/places/<id>/map.json` | Generated map for one place |
 | `city/map/data/areas.json` | Generated lookup for lazily loaded towns and highway tiles |
-| `city/map/data/highways/`, `city/map/data/island.json` | Shared geographic layers |
+| `city/map/data/global/highways/`, `city/map/data/global/island.json` | Shared geographic layers |
 | `city/map/`, `city/world/`, `city/life/` | Map rendering, environment, traffic and pedestrians |
 | `city/buildings/`, `city/characters/`, `city/vehicles/`, `city/trees/`, `city/props/` | Reusable model catalogues, previewed in `city/showroom.html` |
 | `journey/` | Separate landscape, timeline, route and content |
@@ -25,3 +25,9 @@ The project has two browser entry points. Vercel redirects the site root to `/ci
 Keep tour stops and credits with their place. Start with Suva and store reviewed stop coordinates and headings with its map. Introduce a separately testable camera and input module before adding headset control. Today `city/main.js` uses the orbit target for streaming and nearby detail, so the VR path will need to use the player's world position. Start with a bounded Suva tour and measure frame stability on a headset before widening the route.
 
 Watch two maintenance points as coverage grows. Failed area loads are cached in the current loader, which can prevent retry after a temporary network failure. The map generator and runtime also use a Suva-based world coordinate frame, so test precision on a distant island before committing to countrywide coverage.
+
+## Place branches and global updates
+
+Use `town/<id>` for work specific to one place. The twelve current IDs are `suva`, `navua`, `nausori`, `pacificharbour`, `sigatoka`, `nadi`, `lautoka`, `ba`, `tavua`, `vatukoula`, `rakiraki` and `korovou`. Keep place content and generated maps in that place's folder. Open a pull request to `main` after testing the place. Regenerate the shared area manifest when a map changes its bounds, centre or listed landmarks.
+
+Keep shared geography in `city/map/data/global/`. Changes to this folder can affect every place. Review global work separately on a branch from `main`, merge it into `main`, then merge `main` into the active branches so they inherit the approved global folder and any loader or generator changes it needs. Merge without force so branch-specific work is preserved. After syncing, compare `git rev-parse main:city/map/data/global` with `git rev-parse HEAD:city/map/data/global` on the target branch. Equal Git tree IDs confirm the entire folder matches.

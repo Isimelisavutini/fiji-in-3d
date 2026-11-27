@@ -162,8 +162,8 @@ const manifest = JSON.parse(readFileSync(join(CITY, 'map/data/areas.json'), 'utf
 const townBoxes = JSON.parse(readFileSync(join(ROOT, 'tools/towns.json'), 'utf8'));
 const townList = manifest.filter(a => a.kind === 'town');
 const TOWN_IDS = townList.map(a => a.id);
-ok('towns listed: ' + townList.map(a => a.name).join(', '), townList.length >= 1 && townList.every(a => townBoxes[a.id] && a.file === `places/${a.id}/map.json`) && manifest.every(a => existsSync(join(CITY, 'map/data', a.file))));
-const island = JSON.parse(readFileSync(join(CITY, 'map/data/island.json'), 'utf8'));
+ok('towns listed: ' + townList.map(a => a.name).join(', '), townList.length >= 1 && townList.every(a => townBoxes[a.id] && a.file === `places/${a.id}/map.json`) && manifest.every(a => existsSync(join(CITY, 'map/data', a.file))) && manifest.filter(a => a.kind === 'highways').every(a => a.file.startsWith('global/highways/')));
+const island = JSON.parse(readFileSync(join(CITY, 'map/data/global/island.json'), 'utf8'));
 const onIsland = (x, z) => island.land.some(r => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > z) !== (r[j + 1] > z) && x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; });
 const [ix0, iz0, ix1, iz1] = island.bounds;
 ok('Viti Levu outline: ' + Math.round((ix1 - ix0) / 1000) + ' x ' + Math.round((iz1 - iz0) / 1000) + ' km, every town centre on it', ix1 - ix0 > 130000 && ix1 - ix0 < 160000 && townList.every(a => onIsland(a.centre.x, a.centre.z)), townList.filter(a => !onIsland(a.centre.x, a.centre.z)).map(a => a.id).join(', '));
@@ -203,7 +203,7 @@ ok('roads, junction fills, edge and lane lines, arrows, raised footpaths and ker
 ok(roads.roundabouts.length + ' roundabouts found in Suva, ' + roads.roundabouts.filter(r => r.island >= 1.2).length + ' with a grass island', roads.roundabouts.length >= 3 && roads.roundabouts.every(r => r.R < 50));
 const fourLane = roads.network.find(n => n.name === 'McGregor Road' && n.width >= 13);
 ok('roads with four lanes on the map are widened to fit them (McGregor Road ' + (fourLane ? fourLane.width.toFixed(1) : '?') + ' m)', !!fourLane);
-const hwm = JSON.parse(readFileSync(join(CITY, 'map/data/highways', readdirSync(join(CITY, 'map/data/highways'))[0]), 'utf8'));
+const hwm = JSON.parse(readFileSync(join(CITY, 'map/data/global/highways', readdirSync(join(CITY, 'map/data/global/highways'))[0]), 'utf8'));
 const hr = buildRoads(new THREE.Scene(), { ...hwm, kind: 'highways' });
 ok('no footpaths or kerbs on the highways between towns', !hr.group.children.some(c => c.name === 'footpaths' || c.name === 'kerbs'));
 

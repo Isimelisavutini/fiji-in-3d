@@ -3,7 +3,7 @@
 The outline of Viti Levu, so the land between the towns is land and not sea.
 From the island's OpenStreetMap relation (place=island, relation 4097004), simplified to about 25 m:
   curl -A "virtual-city-map-builder/1.0" -o rel-4097004.osm https://api.openstreetmap.org/api/0.6/relation/4097004/full
-  python3 tools/build-island.py rel-4097004.osm city/map/data/island.json
+  python3 tools/build-island.py rel-4097004.osm city/map/data/global/island.json
 Same origin and axes as the other maps (x metres east, z metres south of Albert Park, Suva).
 Map data (c) OpenStreetMap contributors, ODbL.
 """
