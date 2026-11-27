@@ -193,6 +193,17 @@ const nx = buildCrossings(new THREE.Scene(), nm, nr, { centre: manifest.find(a =
 ok('Nausori (none mapped): lights and zebras at ' + nx.inferred.length + ' town-centre junctions, including King\'s Highway at Dunstan St', nx.inferred.some(p => p.roads.includes('Dunstan St') && p.roads.includes("King's Highway")) && nx.lights >= 10);
 }
 
+
+console.log('\nCity 8b. Road surfaces and markings');
+const rg = Object.fromEntries(roads.group.children.map(c => [c.name, c]));
+ok('roads, junction fills, edge and lane lines, arrows, raised footpaths and kerbs are built', ['roads', 'centre-lines', 'footpaths', 'kerbs', 'service-roads', 'roundabouts'].every(n => rg[n]));
+ok(roads.roundabouts.length + ' roundabouts found in Suva, ' + roads.roundabouts.filter(r => r.island >= 1.2).length + ' with a grass island', roads.roundabouts.length >= 3 && roads.roundabouts.every(r => r.R < 50));
+const fourLane = roads.network.find(n => n.name === 'McGregor Road' && n.width >= 13);
+ok('roads with four lanes on the map are widened to fit them (McGregor Road ' + (fourLane ? fourLane.width.toFixed(1) : '?') + ' m)', !!fourLane);
+const hwm = JSON.parse(readFileSync(join(CITY, 'map/data/highways', readdirSync(join(CITY, 'map/data/highways'))[0]), 'utf8'));
+const hr = buildRoads(new THREE.Scene(), { ...hwm, kind: 'highways' });
+ok('no footpaths or kerbs on the highways between towns', !hr.group.children.some(c => c.name === 'footpaths' || c.name === 'kerbs'));
+
 console.log('\nCity 9. Traffic');
 const { createTraffic } = await imp('life/traffic.js');
 const target = new THREE.Vector3(0, 0, 0);
