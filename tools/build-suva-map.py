@@ -150,6 +150,7 @@ ZONE = {'commercial': 'c', 'industrial': 'i', 'residential': 'r', 'market': 'm',
 def is_bus_shelter(t):
     return t.get('amenity') == 'bus_station' or 'bus station' in t.get('name', '').lower()
 def is_damodar(t): return 'building' in t and t.get('name', '').lower() == 'damodar city'
+def is_gph(t): return 'building' in t and t.get('name') == 'Grand Pacific Hotel'   # the Grand Pacific Hotel building
 def is_holiday_inn(t): return 'building' in t and t.get('brand:wikidata') == 'Q2717882'   # the Holiday Inn Suva building
 def is_stadium(t): return t.get('leisure') == 'stadium' and (t.get('wikidata') == 'Q998980' or 'National Stadium' in t.get('name', '') or 'HFC' in t.get('name', ''))
 # CWM Hospital: OSM has no levels for its two named blocks; these are best guesses from photos in news reports
@@ -170,6 +171,7 @@ for wid, (nds, t) in ways.items():
     if is_damodar(t): b['v'] = 'damodar'; b['n'] = t['name']
     elif STADIUM and t['building'] in ('stadium', 'grandstand') and pip(centroid(p), STADIUM): b['v'] = 'stadium'
     if is_holiday_inn(t): b['v'] = 'holiday-inn'; b['n'] = 'Holiday Inn Suva'
+    if is_gph(t): b['v'] = 'gph'; b['n'] = 'Grand Pacific Hotel'
     if wid in CWM_LEVELS: b['l'] = CWM_LEVELS[wid]; b['n'] = t['name']; b['v'] = 'cwm'
     bway[wid] = len(buildings)
     c = centroid(p)

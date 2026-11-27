@@ -12,7 +12,7 @@
 */
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { join, dirname, resolve, relative, basename } from 'node:path';
+import { join, dirname, resolve, relative, basename, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -49,13 +49,25 @@ const listed = (dir, mods) => {
   const dup = mods.length !== ids.size;
   ok(dir + ': ' + files.length + ' model files, each one model, all listed', !unlisted.length && !dup && files.length === mods.length, unlisted.map(f => relative(CITY, f)).join(', '));
 };
-listed('buildings', ALL_BUILDINGS); listed('characters', ALL_CHARACTERS); listed('vehicles', VEHICLES); listed('trees', TREES); listed('props', PROPS);
+{ // ordinary building models: one file named after its id in a storey folder; Suva's named places: one folder each under buildings/suva/
+  const generic = ALL_BUILDINGS.filter(m => existsSync(join(CITY, 'buildings', m.meta.storeys === 1 ? 'single-storey' : m.meta.storeys === 2 ? 'double-storey' : 'multi-storey', m.meta.id + '.js')));
+  const files = walk(join(CITY, 'buildings')).filter(f => f.endsWith('.js') && !f.includes('/shared/') && !f.includes('/suva/') && basename(f) !== 'index.js');
+  const ids = new Set(generic.map(m => m.meta.id));
+  const unlisted = files.filter(f => !ids.has(basename(f, '.js')));
+  ok('buildings: ' + files.length + ' ordinary model files, each one model, all listed', !unlisted.length && files.length === generic.length, unlisted.map(f => relative(CITY, f)).join(', '));
+  const suvaFiles = walk(join(CITY, 'buildings', 'suva')).filter(f => f.endsWith('.js') && basename(f) !== 'index.js' && basename(f) !== 'site.js');
+  const suvaMods = await Promise.all(suvaFiles.map(f => import(pathToFileURL(f).href)));
+  const placeFiles = suvaFiles.filter((f, i) => typeof suvaMods[i].build === 'function'), placeMods = suvaMods.filter(m => typeof m.build === 'function');
+  const bad = placeFiles.filter((f, i) => !ALL_BUILDINGS.includes(placeMods[i]) || relative(join(CITY, 'buildings', 'suva'), f).split(sep).length !== 3);
+  ok('buildings/suva: ' + placeFiles.length + ' place models, each in buildings/suva/<kind>/<place>/ and listed', !bad.length && generic.length + placeFiles.length === ALL_BUILDINGS.length, bad.map(f => relative(CITY, f)).join(', '));
+}
+listed('characters', ALL_CHARACTERS); listed('vehicles', VEHICLES); listed('trees', TREES); listed('props', PROPS);
 const misplaced = [];
 for (const [folder, mods] of Object.entries(BUILDINGS)) for (const m of mods) {
   const want = m.meta.storeys === 1 ? 'single-storey' : m.meta.storeys === 2 ? 'double-storey' : 'multi-storey';
-  if (folder !== want || !existsSync(join(CITY, 'buildings', folder, m.meta.id + '.js'))) misplaced.push(m.meta.id);
+  if (folder !== want) misplaced.push(m.meta.id);
 }
-ok('buildings sit in the folder for their storeys (single, double, multi)', !misplaced.length, misplaced.join(', '));
+ok('buildings are listed under their storeys (single, double, multi)', !misplaced.length, misplaced.join(', '));
 const badChar = Object.entries(CHARACTERS).flatMap(([folder, mods]) => mods.filter(m => m.meta.group !== folder || !existsSync(join(CITY, 'characters', folder, m.meta.id + '.js'))).map(m => m.meta.id));
 ok('characters sit in uniformed/ (police, civil servants) and civilians/ (adults, family, children)', !badChar.length && ['uniformed/police', 'uniformed/civil-servants', 'civilians/adults', 'civilians/family', 'civilians/children'].every(k => CHARACTERS[k]?.length), badChar.join(', '));
 ok('each tree variety has its own folder', TREES.every(t => existsSync(join(CITY, 'trees', t.meta.id, t.meta.id + '.js'))));
@@ -107,7 +119,7 @@ for (const b of plan.plan) {
 ok('buildings face their nearest road (' + Math.round(100 * facing / total) + '%)', facing / total > 0.95);
 
 console.log('\nCity 6. Suva Bus Station');
-const { buildBusStand, routesOf } = await imp('map/bus-stand.js');
+const { buildBusStand, routesOf } = await imp('buildings/suva/transport/suva-bus-station/site.js');
 const shelters = plan.plan.filter(b => b.id === 'bus-terminal-shelter').map(b => b.name);
 const terminals = ['Vatuwaqa, Raiwaqa and Nasese', 'Tamavua, Nasinu, Nausori', 'Lami,Naitasiri', 'Natovi'];
 ok('the bus stand shelters are on their real outlines, with their names: ' + shelters.join(' | '), terminals.every(t => shelters.some(n => n.includes(t))));
@@ -123,11 +135,11 @@ ok('buses at the kerb have the platform on their left (door side)', doorSide);
 ok('no town traffic is routed through the bus yard', stand.lanes.length > 0 && stand.lanes.every(l => l.station));
 
 console.log('\nCity 7. HFC Bank Stadium and Damodar City');
-const { buildStadium } = await imp('map/stadium.js');
-const { buildDamodar } = await imp('map/damodar.js');
+const { buildStadium } = await imp('buildings/suva/sport/hfc-bank-stadium/site.js');
+const { buildDamodar } = await imp('buildings/suva/shopping/damodar-city/site.js');
 const V = map.venues || {};
 ok('stadium from the map: grounds, running track (outer and inner edge), pitch and grandstand', V.stadium && V.stadium.track && V.stadium.pitch && V.stadium.stands.length === 1 && V.stadium.n === 'HFC Bank Stadium');
-ok('venue buildings are left to their own layer, not the tiles', map.buildings.filter(b => b.v).length === 5 && !plan.plan.some(b => map.buildings[b.i].v));
+ok('venue buildings are left to their own layer, not the tiles', map.buildings.filter(b => b.v).length === 6 && !plan.plan.some(b => map.buildings[b.i].v));
 const stad = buildStadium(scene, map);
 const trackLen = 2 * (stad.track.w - stad.track.d) + Math.PI * stad.track.d;
 ok('track is about 400 m round its inside edge (' + Math.round(trackLen) + ' m), grandstand and terraces on opposite sides', trackLen > 370 && trackLen < 430 && stad.terraces >= 6 && stad.standSide !== 0);
@@ -147,14 +159,28 @@ ok('landmarks: ' + ['Colonial War Memorial Hospital', 'MHCC', 'Tappoo City', 'Ho
 const cwm = map.buildings.find(b => b.n === 'Colonial War Memorial Hospital'), cwmP = businessPlace(map, 'Colonial War Memorial Hospital');
 ok('CWM Hospital: the main block (' + cwm.l + ' storeys) and the maternity unit on Waimanu Road, in the Go to menu', cwm && cwm.l >= 3 && map.buildings.some(b => (b.n || '').includes('Maternity')) && cwmP && Math.hypot(cwmP.x - (-20), cwmP.z - (-545)) < 80);
 ok('USP is not in the business list', !biz.some(b => /university of the south pacific|\bUSP\b/i.test(b.n)));
-const { buildCWM } = await imp('map/cwm.js');
+
+console.log('\nCity 7c. Suva schools');
+const { SCHOOLS } = await imp('buildings/suva/schools/index.js');
+const { buildSchools } = await imp('buildings/suva/schools/site.js');
+const schoolDirs = readdirSync(join(CITY, 'buildings', 'suva', 'schools')).filter(d => statSync(join(CITY, 'buildings', 'suva', 'schools', d)).isDirectory());
+ok(SCHOOLS.length + ' schools, one folder each, all listed', schoolDirs.length === SCHOOLS.length && SCHOOLS.every(s => schoolDirs.includes(s.id)));
+const missingGrounds = SCHOOLS.filter(s => !map.areas.some(a => a.k === 'campus' && a.n === s.osm)).map(s => s.name);
+ok('every school has its grounds in the map', !missingGrounds.length, missingGrounds.join(', '));
+const sch = buildSchools(scene, map, roads);
+ok('a gate and name board at every school, beside its road but off it (' + sch.schools.length + ' gates, ' + Math.round(Math.min(...sch.schools.map(s => s.clear))) + ' to ' + Math.round(Math.max(...sch.schools.map(s => s.clear))) + ' m from the road edge)', sch.schools.length === SCHOOLS.length && sch.schools.every(s => s.clear >= 3 && s.clear < 45));
+ok('no universities among the schools', !SCHOOLS.some(s => /universit|south pacific|\bUSP\b|school of medicine|institute of technology/i.test(s.osm)));
+const { buildCWM } = await imp('buildings/suva/hospitals/cwm-hospital/site.js');
 const cw = buildCWM(new THREE.Scene(), map);
 ok('CWM blocks raised on their real outlines: ' + cw.blocks.map(b => b.name + ' (' + b.storeys + ')').join(', '), cw.blocks.length === 2 && cw.group.children.length > 0);
-const { buildHolidayInn } = await imp('map/holiday-inn.js');
+const { buildHolidayInn } = await imp('buildings/suva/hotels/holiday-inn-suva/site.js');
 const hi = buildHolidayInn(new THREE.Scene(), map), hiB = map.buildings.find(b => b.v === 'holiday-inn');
 ok('Holiday Inn Suva on its real outline (' + (hi && hi.storeys) + ' storeys), grounds to the sea wall, entrance on Victoria Parade', hi && hi.grounds && hi.storeys === 2 && hi.front && Math.hypot(hi.front.road.x - hi.front.x, hi.front.road.z - hi.front.z) < 40 && hiB && Math.hypot(hiB.p[0] - (-1262), hiB.p[1] - 641) < 5 && hi.group.children.length > 0);
+const { buildGPH } = await imp('buildings/suva/hotels/grand-pacific-hotel/site.js');
+const gph = buildGPH(new THREE.Scene(), map), gphB = map.buildings.find(b => b.v === 'gph');
+ok('Grand Pacific Hotel on its real outline (' + (gph && gph.storeys) + ' storeys), portico facing Victoria Parade', gph && gph.facesRoad && gph.group.children.length > 0 && gphB && gphB.n === 'Grand Pacific Hotel' && !plan.plan.some(b => map.buildings[b.i] === gphB));
 const bs = buildBusinessSigns(new THREE.Scene(), map, plan, roads);
-ok(bs.signs + ' signboards put up, none on Damodar City, the stadium, CWM or Holiday Inn (they sign their own)', bs.signs >= biz.length * 0.9 && bs.group.children.every(s => !s.userData.biz || s.userData.biz.b < 0 || !map.buildings[s.userData.biz.b].v));
+ok(bs.signs + ' signboards put up, none on Damodar City, the stadium, CWM, Holiday Inn or the GPH (they sign their own)', bs.signs >= biz.length * 0.9 && bs.group.children.every(s => !s.userData.biz || s.userData.biz.b < 0 || !map.buildings[s.userData.biz.b].v));
 
 console.log('\nCity 8. The towns of Viti Levu and the highways');
 const manifest = JSON.parse(readFileSync(join(CITY, 'map/data/areas.json'), 'utf8'));
