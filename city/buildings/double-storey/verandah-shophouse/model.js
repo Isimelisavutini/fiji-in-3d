@@ -3,9 +3,9 @@
   onto the footpath at street level, with an upstairs verandah on slim posts shading the footpath,
   timber balustrade, tall windows and a parapet with a painted name panel.
 */
-import { box, cyl, windows, group } from '../../shared/parts.js';
-import { C } from '../../shared/materials.js';
-import { rng, pick } from '../../shared/rng.js';
+import { box, cyl, windows, group } from '../../../shared/parts.js';
+import { C } from '../../../shared/materials.js';
+import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'verandah-shophouse', name: 'Verandah shophouse', storeys: 2, size: [14, 14] };
 

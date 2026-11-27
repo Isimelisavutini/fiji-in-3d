@@ -2,9 +2,9 @@
   Raised timber house: the weatherboard family home seen all over Suva's hills (Samabula, Toorak,
   Tamavua). Timber on short concrete posts, front steps, a small verandah and a corrugated-iron gable roof.
 */
-import { box, gable, windows, group } from '../../shared/parts.js';
-import { C } from '../../shared/materials.js';
-import { rng, pick } from '../../shared/rng.js';
+import { box, gable, windows, group } from '../../../shared/parts.js';
+import { C } from '../../../shared/materials.js';
+import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'raised-timber-house', name: 'Raised timber house', storeys: 1, size: [10, 8] };
 

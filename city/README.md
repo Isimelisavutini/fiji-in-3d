@@ -35,9 +35,9 @@ city/
   index.html, main.js     the city page and the code that puts it together
   showroom.html/.js       every model in a row
   buildings/
-    single-storey/        raised-timber-house, concrete-block-house, corner-shop, bure, warehouse, market-shed
-    double-storey/        verandah-shophouse, colonial-villa, walk-up-flats, small-office
-    multi-storey/         office-tower, government-block, harbour-hotel, apartment-tower
+    single-storey/        one folder per model (<model>/model.js): raised-timber-house, concrete-block-house, corner-shop, bure, warehouse, market-shed
+    double-storey/        one folder per model: verandah-shophouse, colonial-villa, walk-up-flats, small-office
+    multi-storey/         one folder per model: office-tower, government-block, harbour-hotel, apartment-tower
     index.js              the catalogue by storeys (add a line here for a new model)
     suva/                 Suva's named places, one folder each: the model and site.js, which sets it on its real outline
       hotels/             holiday-inn-suva, grand-pacific-hotel

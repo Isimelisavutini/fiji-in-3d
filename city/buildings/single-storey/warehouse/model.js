@@ -2,9 +2,9 @@
   Warehouse: the big iron sheds of Walu Bay and the port area, a long steel frame with a shallow
   gable roof, a loading dock and a tall roller door.
 */
-import { box, gable, group } from '../../shared/parts.js';
-import { C, mat } from '../../shared/materials.js';
-import { rng, pick } from '../../shared/rng.js';
+import { box, gable, group } from '../../../shared/parts.js';
+import { C, mat } from '../../../shared/materials.js';
+import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'warehouse', name: 'Warehouse', storeys: 1, size: [30, 20] };
 

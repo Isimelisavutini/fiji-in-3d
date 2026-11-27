@@ -2,9 +2,9 @@
   Small office: a two-storey concrete office building of the kind used by lawyers, travel agents and
   small firms around Suva, with ribbon windows, sun hoods over each floor and a flat roof with a parapet.
 */
-import { box, windows, group } from '../../shared/parts.js';
-import { C } from '../../shared/materials.js';
-import { rng, pick } from '../../shared/rng.js';
+import { box, windows, group } from '../../../shared/parts.js';
+import { C } from '../../../shared/materials.js';
+import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'small-office', name: 'Small office', storeys: 2, size: [16, 12] };
 

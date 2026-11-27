@@ -2,9 +2,9 @@
   Market shed: an open-sided produce market like the Suva Municipal Market, rows of steel columns
   under a broad roof, with trestle stalls piled with produce underneath.
 */
-import { box, cyl, gable, group } from '../../shared/parts.js';
-import { C } from '../../shared/materials.js';
-import { rng, pick } from '../../shared/rng.js';
+import { box, cyl, gable, group } from '../../../shared/parts.js';
+import { C } from '../../../shared/materials.js';
+import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'market-shed', name: 'Market shed', storeys: 1, size: [30, 20] };
 

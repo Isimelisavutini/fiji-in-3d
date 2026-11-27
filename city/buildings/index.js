@@ -1,27 +1,27 @@
 /*
   The building catalogue: every building model, grouped by storeys. Each model lives in its own file
-  in single-storey/, double-storey/ or multi-storey/ and exports meta and build({ w, d, seed, storeys }).
+  in its own folder (single-storey/<model>/model.js, double-storey/... or multi-storey/...) and exports meta and build({ w, d, seed, storeys }).
   Add a new model by adding its file and one line here.
 */
-import * as raisedTimberHouse from './single-storey/raised-timber-house.js';
-import * as concreteBlockHouse from './single-storey/concrete-block-house.js';
-import * as cornerShop from './single-storey/corner-shop.js';
-import * as bure from './single-storey/bure.js';
-import * as warehouse from './single-storey/warehouse.js';
-import * as marketShed from './single-storey/market-shed.js';
+import * as raisedTimberHouse from './single-storey/raised-timber-house/model.js';
+import * as concreteBlockHouse from './single-storey/concrete-block-house/model.js';
+import * as cornerShop from './single-storey/corner-shop/model.js';
+import * as bure from './single-storey/bure/model.js';
+import * as warehouse from './single-storey/warehouse/model.js';
+import * as marketShed from './single-storey/market-shed/model.js';
 import * as busTerminalShelter from './suva/transport/suva-bus-station/shelter.js';
-import * as verandahShophouse from './double-storey/verandah-shophouse.js';
-import * as colonialVilla from './double-storey/colonial-villa.js';
+import * as verandahShophouse from './double-storey/verandah-shophouse/model.js';
+import * as colonialVilla from './double-storey/colonial-villa/model.js';
 import * as damodarCity from './suva/shopping/damodar-city/model.js';
-import * as walkUpFlats from './double-storey/walk-up-flats.js';
-import * as smallOffice from './double-storey/small-office.js';
+import * as walkUpFlats from './double-storey/walk-up-flats/model.js';
+import * as smallOffice from './double-storey/small-office/model.js';
 import * as resortHotel from './suva/hotels/holiday-inn-suva/model.js';
 import * as heritageHotel from './suva/hotels/grand-pacific-hotel/model.js';
 import * as civicStoneBlock from './suva/government/government-buildings/model.js';
-import * as officeTower from './multi-storey/office-tower.js';
-import * as governmentBlock from './multi-storey/government-block.js';
-import * as harbourHotel from './multi-storey/harbour-hotel.js';
-import * as apartmentTower from './multi-storey/apartment-tower.js';
+import * as officeTower from './multi-storey/office-tower/model.js';
+import * as governmentBlock from './multi-storey/government-block/model.js';
+import * as harbourHotel from './multi-storey/harbour-hotel/model.js';
+import * as apartmentTower from './multi-storey/apartment-tower/model.js';
 import * as stadiumGrandstand from './suva/sport/hfc-bank-stadium/grandstand.js';
 import * as hospitalBlock from './suva/hospitals/cwm-hospital/model.js';
 

@@ -2,9 +2,9 @@
   Apartment tower: a residential block of five to ten floors, like those rising around Flagstaff and
   the edge of town, with a balcony and air-conditioner unit per flat and a lift core on top.
 */
-import { box, group } from '../../shared/parts.js';
-import { C } from '../../shared/materials.js';
-import { rng, pick } from '../../shared/rng.js';
+import { box, group } from '../../../shared/parts.js';
+import { C } from '../../../shared/materials.js';
+import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'apartment-tower', name: 'Apartment tower', storeys: 7, size: [22, 16] };
 

@@ -2,9 +2,9 @@
   Colonial villa: the old two-storey timber house of the Domain and Toorak, painted white with
   wrap-around verandahs on both floors, lattice panels and a steep hip roof.
 */
-import { box, cyl, hip, windows, group } from '../../shared/parts.js';
-import { C } from '../../shared/materials.js';
-import { rng, pick } from '../../shared/rng.js';
+import { box, cyl, hip, windows, group } from '../../../shared/parts.js';
+import { C } from '../../../shared/materials.js';
+import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'colonial-villa', name: 'Colonial villa', storeys: 2, size: [16, 14] };
 

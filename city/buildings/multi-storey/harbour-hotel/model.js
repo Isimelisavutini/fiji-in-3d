@@ -2,9 +2,9 @@
   Harbour hotel: a mid-rise hotel facing the sea wall, a stepped block with a balcony on every room,
   a white frame, a pool deck on the podium roof and a porte-cochere at the entrance.
 */
-import { box, group } from '../../shared/parts.js';
-import { C, mat } from '../../shared/materials.js';
-import { rng, pick } from '../../shared/rng.js';
+import { box, group } from '../../../shared/parts.js';
+import { C, mat } from '../../../shared/materials.js';
+import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'harbour-hotel', name: 'Harbour hotel', storeys: 7, size: [36, 20] };
 

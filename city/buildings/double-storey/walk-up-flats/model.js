@@ -2,9 +2,9 @@
   Walk-up flats: a plain two-storey block of rental flats, concrete with an open stair at one end,
   a long access balcony, louvre windows and laundry lines on the balcony.
 */
-import { box, gable, windows, group } from '../../shared/parts.js';
-import { C } from '../../shared/materials.js';
-import { rng, pick } from '../../shared/rng.js';
+import { box, gable, windows, group } from '../../../shared/parts.js';
+import { C } from '../../../shared/materials.js';
+import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'walk-up-flats', name: 'Walk-up flats', storeys: 2, size: [20, 10] };
 

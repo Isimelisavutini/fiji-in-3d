@@ -2,8 +2,8 @@
   Bure: the traditional Fijian house, with a steep thatched roof, reed walls on a raised earth
   platform and a single low doorway. Seen in villages, resorts and cultural centres around Suva.
 */
-import { box, gable, group } from '../../shared/parts.js';
-import { C } from '../../shared/materials.js';
+import { box, gable, group } from '../../../shared/parts.js';
+import { C } from '../../../shared/materials.js';
 
 export const meta = { id: 'bure', name: 'Bure (traditional house)', storeys: 1, size: [8, 6] };
 

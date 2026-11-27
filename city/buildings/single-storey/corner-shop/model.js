@@ -2,9 +2,9 @@
   Corner shop: the small "canteen" shop on a street corner, a flat-roofed block with a painted
   sign board, a wide awning over the footpath and a steel roller door.
 */
-import { box, windows, group } from '../../shared/parts.js';
-import { C, mat } from '../../shared/materials.js';
-import { rng, pick } from '../../shared/rng.js';
+import { box, windows, group } from '../../../shared/parts.js';
+import { C, mat } from '../../../shared/materials.js';
+import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'corner-shop', name: 'Corner shop', storeys: 1, size: [10, 10] };
 

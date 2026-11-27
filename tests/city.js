@@ -49,12 +49,12 @@ const listed = (dir, mods) => {
   const dup = mods.length !== ids.size;
   ok(dir + ': ' + files.length + ' model files, each one model, all listed', !unlisted.length && !dup && files.length === mods.length, unlisted.map(f => relative(CITY, f)).join(', '));
 };
-{ // ordinary building models: one file named after its id in a storey folder; Suva's named places: one folder each under buildings/suva/
-  const generic = ALL_BUILDINGS.filter(m => existsSync(join(CITY, 'buildings', m.meta.storeys === 1 ? 'single-storey' : m.meta.storeys === 2 ? 'double-storey' : 'multi-storey', m.meta.id + '.js')));
+{ // ordinary building models: one folder named after its id in a storey folder (<id>/model.js); Suva's named places: one folder each under buildings/suva/
+  const generic = ALL_BUILDINGS.filter(m => existsSync(join(CITY, 'buildings', m.meta.storeys === 1 ? 'single-storey' : m.meta.storeys === 2 ? 'double-storey' : 'multi-storey', m.meta.id, 'model.js')));
   const files = walk(join(CITY, 'buildings')).filter(f => f.endsWith('.js') && !f.includes('/shared/') && !f.includes('/suva/') && basename(f) !== 'index.js');
   const ids = new Set(generic.map(m => m.meta.id));
-  const unlisted = files.filter(f => !ids.has(basename(f, '.js')));
-  ok('buildings: ' + files.length + ' ordinary model files, each one model, all listed', !unlisted.length && files.length === generic.length, unlisted.map(f => relative(CITY, f)).join(', '));
+  const unlisted = files.filter(f => basename(f) !== 'model.js' || !ids.has(basename(dirname(f))));
+  ok('buildings: ' + files.length + ' ordinary models, each in its own folder (<storey>/<id>/model.js), all listed', !unlisted.length && files.length === generic.length, unlisted.map(f => relative(CITY, f)).join(', '));
   const suvaFiles = walk(join(CITY, 'buildings', 'suva')).filter(f => f.endsWith('.js') && basename(f) !== 'index.js' && basename(f) !== 'site.js');
   const suvaMods = await Promise.all(suvaFiles.map(f => import(pathToFileURL(f).href)));
   const placeFiles = suvaFiles.filter((f, i) => typeof suvaMods[i].build === 'function'), placeMods = suvaMods.filter(m => typeof m.build === 'function');

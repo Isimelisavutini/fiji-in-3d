@@ -3,9 +3,9 @@
   waterfront, a glass curtain wall over a concrete podium with a shaded entrance and a roof plant room.
   storeys: 4 to 14 (default from the footprint size).
 */
-import { box, group } from '../../shared/parts.js';
-import { C, mat } from '../../shared/materials.js';
-import { rng, pick } from '../../shared/rng.js';
+import { box, group } from '../../../shared/parts.js';
+import { C, mat } from '../../../shared/materials.js';
+import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'office-tower', name: 'Office tower', storeys: 10, size: [24, 20] };
 

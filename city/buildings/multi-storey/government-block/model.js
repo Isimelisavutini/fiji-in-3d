@@ -2,9 +2,9 @@
   Government block: the tall concrete ministry building of central Suva, a long slab with deep
   vertical sun fins, horizontal sun hoods on every floor and a heavy roof edge.
 */
-import { box, group } from '../../shared/parts.js';
-import { C } from '../../shared/materials.js';
-import { rng } from '../../shared/rng.js';
+import { box, group } from '../../../shared/parts.js';
+import { C } from '../../../shared/materials.js';
+import { rng } from '../../../shared/rng.js';
 
 export const meta = { id: 'government-block', name: 'Government block', storeys: 8, size: [40, 16] };
 
