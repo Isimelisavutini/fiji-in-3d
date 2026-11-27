@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
+import { OrbitControls, Sky } from '@react-three/drei';
 import { createXRStore, XR } from '@react-three/xr';
 
 import { SuvaCityHolidayInnMount, gpsToSuvaWorld, localCompoundToCityWorld, HOLIDAY_INN_SUVA_GPS } from './SuvaCityHolidayInnMount';
@@ -10,8 +10,6 @@ import { HolidayInnParcelGrounds } from './HolidayInnParcelGrounds';
 import { GrandPacificHotel } from './GrandPacificHotel';
 import { SuvaCoastlineAndSeawall } from './SuvaCoastlineAndSeawall';
 import { SuvaPeninsulaHarbourWater } from './SuvaPeninsulaHarbourWater';
-import { SuvaAtmosphereAndPostFX } from './SuvaAtmosphereAndPostFX';
-import { VictoriaParadeTowersAndStreetscape } from './VictoriaParadeTowersAndStreetscape';
 
 /*
   Suva City VR scene: Holiday Inn Suva, the Grand Pacific Hotel, the peninsula seawall and the
@@ -53,6 +51,32 @@ export function SuvaCityScene({ initialDusk = false }: SceneProps) {
   const [xrRotationY, setXrRotationY] = useState<number>(START.rotationY);
   const [activeAnchorId, setActiveAnchorId] = useState<string | null>('porte-cochere');
 
+  const lighting = useMemo(
+    () =>
+      isDusk
+        ? {
+            sunPosition: [100, 10, -500] as [number, number, number],
+            dirIntensity: 0.4,
+            dirColor: '#ff7e40',
+            ambientIntensity: 0.25,
+            ambientColor: '#3b4d61',
+            fogColor: '#2c3e50',
+            fogNear: 200,
+            fogFar: 3500,
+          }
+        : {
+            sunPosition: [0, 500, 300] as [number, number, number],
+            dirIntensity: 1.3,
+            dirColor: '#ffffff',
+            ambientIntensity: 0.5,
+            ambientColor: '#e8f4f8',
+            fogColor: '#cce0ff',
+            fogNear: 500,
+            fogFar: 4500,
+          },
+    [isDusk]
+  );
+
   // Every teleport lands here. The XR origin is the player's floor point; the headset adds eye height.
   const teleportTo = (point: THREE.Vector3 | [number, number, number], rotationY?: number, anchorId?: string | null) => {
     const p = Array.isArray(point) ? point : ([point.x, point.y, point.z] as [number, number, number]);
@@ -75,9 +99,9 @@ export function SuvaCityScene({ initialDusk = false }: SceneProps) {
     teleportTo(worldPos, worldRotY, id);
 
   return (
-    <div className="suva-canvas-shell">
-      <div className="suva-hud-panel" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', width: 'auto' }}>
-        <button className="suva-hud-btn-primary" style={{ padding: '10px 18px' }} onClick={() => xrStore.enterVR()}>
+    <div style={{ width: '100vw', height: '100vh', position: 'relative', background: '#000' }}>
+      <div style={{ position: 'absolute', top: 16, left: 16, zIndex: 10, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <button style={{ ...button, background: '#0f766e', border: 'none' }} onClick={() => xrStore.enterVR()}>
           Enter VR
         </button>
         <button style={button} onClick={() => setIsDusk((d) => !d)}>
@@ -100,17 +124,36 @@ export function SuvaCityScene({ initialDusk = false }: SceneProps) {
         , ODbL
       </div>
 
-      <Canvas
-        shadows
-        dpr={[1, 2]}
-        gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
-        camera={{ position: [HOTEL[0] + 140, 70, HOTEL[2] + 80], fov: 50, near: 0.1, far: 8000 }}
-      >
+      <Canvas shadows camera={{ position: [HOTEL[0] + 140, 70, HOTEL[2] + 80], fov: 50, near: 0.1, far: 8000 }}>
         <XR store={xrStore}>
-          {/* Sky, haze, sun, local reflections, paved ground, hills and post-processing */}
-          <SuvaAtmosphereAndPostFX isDusk={isDusk} focus={[HOTEL[0], 0, HOTEL[2] + 80]} />
+          <color attach="background" args={[lighting.fogColor]} />
+          <fog attach="fog" args={[lighting.fogColor, lighting.fogNear, lighting.fogFar]} />
+          <Sky sunPosition={lighting.sunPosition} />
+          <ambientLight intensity={lighting.ambientIntensity} color={lighting.ambientColor} />
+          {/* Sky/ground fill so walls in shade still read (no downloaded environment map) */}
+          <hemisphereLight args={[lighting.ambientColor, '#2f4a2a', isDusk ? 0.6 : 1.1]} />
+          <directionalLight
+            position={[HOTEL[0] + 120, 200, HOTEL[2] + 100]}
+            intensity={lighting.dirIntensity}
+            color={lighting.dirColor}
+            castShadow
+            shadow-mapSize-width={2048}
+            shadow-mapSize-height={2048}
+            shadow-camera-left={-250}
+            shadow-camera-right={250}
+            shadow-camera-top={250}
+            shadow-camera-bottom={-250}
+          >
+            <object3D attach="target" position={[HOTEL[0], 0, HOTEL[2] + 80]} />
+          </directionalLight>
 
           <OrbitControls target={[HOTEL[0] - 10, 0, HOTEL[2] + 80]} maxPolarAngle={Math.PI / 2 - 0.02} />
+
+          {/* Plain land under everything; the water shader is discarded inland of the seawall */}
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[1000, -1, 650]} receiveShadow>
+            <planeGeometry args={[6000, 6000]} />
+            <meshStandardMaterial color={isDusk ? '#2a4a2e' : '#5d7f4a'} roughness={1} />
+          </mesh>
 
           {/* 1. Suva Peninsula harbour water (GLSL, masked by the coastline waypoints) */}
           <SuvaPeninsulaHarbourWater isDusk={isDusk} />
@@ -129,10 +172,7 @@ export function SuvaCityScene({ initialDusk = false }: SceneProps) {
             />
           </SuvaCityHolidayInnMount>
 
-          {/* 4. Victoria Parade: OSM road, glass office towers, flamboyant trees, power poles */}
-          <VictoriaParadeTowersAndStreetscape isDusk={isDusk} />
-
-          {/* 5. Grand Pacific Hotel, next parcel south */}
+          {/* 4. Grand Pacific Hotel, next parcel south */}
           <GrandPacificHotel
             isDusk={isDusk}
             onTeleport={handleTeleport}

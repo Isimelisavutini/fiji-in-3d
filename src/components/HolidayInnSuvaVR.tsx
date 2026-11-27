@@ -4,7 +4,6 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Text, RoundedBox, Ring } from '@react-three/drei';
 import { XROrigin, TeleportTarget, useXRInputSourceState } from '@react-three/xr';
 import { LABEL_FONT } from './labelFont';
-import { createHolidayInnRoofTextures } from '../utils/proceduralTextures';
 
 export type CameraMode =
   | 'aerial'
@@ -94,33 +93,6 @@ export function CoconutPalms() {
   );
 }
 
-// One set of roof textures shared by every Holiday Inn roof; one tile covers about 7.5 m of roof
-let roofTextures: ReturnType<typeof createHolidayInnRoofTextures> | null = null;
-function holidayInnRoofTextures() {
-  if (!roofTextures) {
-    roofTextures = createHolidayInnRoofTextures(1, 1);
-  }
-  return roofTextures;
-}
-
-/** Roof UVs per triangle: v runs down the slope so the courses lie parallel to the eaves. */
-function roofUVs(tris: number[]) {
-  const uv: number[] = [];
-  const TILE = 7.5;
-  for (let t = 0; t < tris.length; t += 9) {
-    const ax = tris[t], az = tris[t + 2], bx = tris[t + 3], bz = tris[t + 5], cx = tris[t + 6], cz = tris[t + 8];
-    const ay = tris[t + 1], by = tris[t + 4], cy = tris[t + 7];
-    // Face normal's horizontal part says which way the slope falls
-    const nx = (by - ay) * (cz - az) - (bz - az) * (cy - ay);
-    const nz = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
-    const facesZ = Math.abs(nz) >= Math.abs(nx);
-    for (const [x, z] of [[ax, az], [bx, bz], [cx, cz]]) {
-      uv.push(facesZ ? x / TILE : z / TILE, facesZ ? z / TILE : x / TILE);
-    }
-  }
-  return uv;
-}
-
 export function HipRoof({ width, depth, height, position }: { width: number; depth: number; height: number; position: [number, number, number] }) {
   const roofGeo = useMemo(() => {
     const hw = width / 2, hd = depth / 2;
@@ -134,16 +106,14 @@ export function HipRoof({ width, depth, height, position }: { width: number; dep
       : [...cFL, ...cFR, ...r2, ...cFR, ...cBR, ...r1, ...cFR, ...r1, ...r2, ...cBR, ...cBL, ...r1, ...cBL, ...cFL, ...r2, ...cBL, ...r2, ...r1];
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(tris, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(roofUVs(tris), 2));
     geo.computeVertexNormals();
     return geo;
   }, [width, depth, height]);
-  const roofTex = useMemo(() => holidayInnRoofTextures(), []);
 
   return (
     <group position={position}>
       <mesh geometry={roofGeo} castShadow receiveShadow>
-        <meshStandardMaterial map={roofTex.map} bumpMap={roofTex.bumpMap} bumpScale={1.2} roughness={0.62} metalness={0.25} />
+        <meshStandardMaterial color="#382922" roughness={0.62} metalness={0.25} />
       </mesh>
       <mesh position={[0, -0.1, 0]}>
         <boxGeometry args={[width + 0.16, 0.22, depth + 0.16]} />
