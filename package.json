@@ -2,9 +2,29 @@
   "name": "virtual-city",
   "private": true,
   "type": "module",
-  "description": "Virtual City: a 3D road through a computer-generated Fiji. Plain files, no build step.",
+  "description": "Virtual City: a 3D road through a computer-generated Fiji. The city game is plain files with no build step; the Suva VR scene in src/ is built with Vite into vr/.",
   "scripts": {
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "dev": "vite",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node tests/run.js && node tests/city.js",
     "accept-content": "node tests/run.js --accept-content"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/xr": "^6.6.32",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
   }
 }

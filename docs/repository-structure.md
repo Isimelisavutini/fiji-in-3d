@@ -11,6 +11,7 @@ The project has two browser entry points. Vercel redirects the site root to `/ci
 | `city/map/`, `city/world/`, `city/life/` | Map rendering, environment, traffic and pedestrians |
 | `city/buildings/`, `city/characters/`, `city/vehicles/`, `city/trees/`, `city/props/` | Reusable model catalogues, previewed in `city/showroom.html` |
 | `journey/` | Separate landscape, timeline, route and content |
+| `src/components/`, `src/main.tsx` | Suva VR scene (React Three Fiber + WebXR): Holiday Inn Suva, Grand Pacific Hotel, peninsula seawall and harbour water. `npm run build` type-checks it and bundles it into `vr/` (ignored by Git), served at `/vr/` |
 | `tools/`, `tests/` | OpenStreetMap generation and project checks |
 
 ## Updating a place
