@@ -1,7 +1,7 @@
 /*
   Map coordinates. The city is laid out in metres from an origin near Albert Park, central Suva:
   x runs east, z runs south (so north is -z, as three.js expects), y is up.
-  These match tools/build-suva-map.py, which wrote map/data/suva.json in the same units.
+  These match tools/build-suva-map.py, which wrote map/data/places/suva/map.json in the same units.
 */
 export const ORIGIN = { lat: -18.140, lon: 178.435 };
 const KX = 111320 * Math.cos(ORIGIN.lat * Math.PI / 180), KZ = 110574;

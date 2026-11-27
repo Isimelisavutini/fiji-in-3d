@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Turn OpenStreetMap extracts of a town on Viti Levu (Navua, Nausori, Lautoka, Nadi...), or of the highways between the
-towns, into a map file the city loads (city/map/data/<area>.json). The same origin and axes as
-suva.json are used, so every area sits in its true place: x metres east, z metres south of the
+towns, into a map file the city loads (city/map/data/places/<area>/map.json). The same origin and axes as
+the Suva map are used, so every area sits in its true place: x metres east, z metres south of the
 origin near Albert Park, Suva.
 
 Map data (c) OpenStreetMap contributors, available under the Open Database Licence (ODbL):
@@ -11,11 +11,11 @@ https://www.openstreetmap.org/copyright . The city credits this on screen.
 Towns (whole town: roads, buildings, land use, rivers, coastline):
   curl -A "virtual-city-map-builder/1.0" -o navua/navua.osm \
     "https://api.openstreetmap.org/api/0.6/map?bbox=178.150,-18.235,178.190,-18.200"
-  python3 tools/build-area-map.py town navua "Navua" 178.150,-18.235,178.190,-18.200 navua/*.osm city/map/data/navua.json
+  python3 tools/build-area-map.py town navua "Navua" 178.150,-18.235,178.190,-18.200 navua/*.osm city/map/data/places/navua/map.json
   (Nausori: bbox 178.515,-18.045,178.555,-18.015)
 
 Highways (only the trunk and primary roads: Queens Road and the King's Highway round Viti Levu),
-from 0.02 degree tiles that follow the road (tools/follow-highway.py downloads them), written as one
+from 0.02 degree tiles that follow the road (tools/flood-highways.py downloads them), written as one
 file per 10 km square into a folder:
   python3 tools/build-area-map.py highways hw "Queens Road and King's Highway" \
     -- corridor/*.osm city/map/data/highways
@@ -321,6 +321,8 @@ out = {'id': ID, 'name': NAME, 'kind': 'town', 'source': 'OpenStreetMap, ' + NAM
        'attribution': 'Map data © OpenStreetMap contributors, ODbL', 'origin': [LAT0, LON0],
        'bounds': [XMIN, ZMIN, XMAX, ZMAX], 'land': land, 'roads': roads, 'areas': areas, 'buildings': buildings,
        'piers': piers, 'trees': trees, 'busStops': [], 'places': places, 'centre': {'x': round(centre[0], 1), 'z': round(centre[1], 1)}, 'signals': signals, 'crossings': crossings}
-json.dump(out, open(OUT, 'w'), separators=(',', ':'))
+os.makedirs(os.path.dirname(OUT) or '.', exist_ok=True)
+with open(OUT, 'w') as output:
+    json.dump(out, output, separators=(',', ':'))
 print(ID, 'roads', len(roads), 'named', sum(1 for r in roads if 'n' in r), 'buildings', len(buildings), 'areas', len(areas),
       'water', sum(1 for a in areas if a['k'] == 'water'), 'land rings', len(land), 'coast pieces', len(pieces), 'places', [p['n'] for p in places], 'bytes', os.path.getsize(OUT))

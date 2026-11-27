@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Turn OpenStreetMap extracts of central Suva into the compact map file the city loads
-(city/map/data/suva.json).
+(city/map/data/places/suva/map.json).
 
 Map data (c) OpenStreetMap contributors, available under the Open Database Licence (ODbL):
 https://www.openstreetmap.org/copyright . The city credits this on screen.
@@ -11,7 +11,7 @@ https://www.openstreetmap.org/copyright . The city credits this on screen.
        "https://api.openstreetmap.org/api/0.6/map?bbox=178.410,-18.160,178.435,-18.140" -o t1.osm
    and the same for bbox 178.435,-18.160,178.460,-18.140 / 178.410,-18.140,178.435,-18.120 /
    178.435,-18.140,178.460,-18.120 (t2, t3, t4).
-2. python3 tools/build-suva-map.py path/to/folder-with-t1-t4.osm city/map/data/suva.json
+2. python3 tools/build-suva-map.py path/to/folder-with-t1-t4.osm city/map/data/places/suva/map.json
 
 Coordinates in the output are metres from the origin: x east, z south (so north is -z, as in three.js).
 """
@@ -319,6 +319,7 @@ out = {
     'piers': piers, 'waterways': waterways, 'trees': trees, 'busStops': stops,
     'signals': signals, 'crossings': crossings, 'venues': venues, 'businesses': businesses
 }
+os.makedirs(os.path.dirname(OUT) or '.', exist_ok=True)
 with open(OUT, 'w') as f: json.dump(out, f, separators=(',', ':'))
 print('roads', len(roads), 'named', sum(1 for r in roads if 'n' in r), 'buildings', len(buildings), 'areas', len(areas),
       'land rings', len(land), 'businesses', len(businesses), 'no building', sum(1 for b in businesses if b['b'] < 0), 'trees', len(trees) // 2, 'bytes', os.path.getsize(OUT))

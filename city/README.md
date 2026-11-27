@@ -10,7 +10,7 @@ A 3D Suva built on the city's real streets. Open `city/index.html` through a loc
 - **Suva Bus Station (the bus stand, Rodwell Road):** the yard outline, the four terminal shelters on their real outlines with their real names (Vatuwaqa, Raiwaqa and Nasese; Tamavua, Nasinu, Nausori; Lami, Naitasiri; Natovi ferry buses), the named stops (Lautoka and Coral Coast, Colo-i-Suva, Pacific Transport, the main platform), the bean carts and the lanes through the yard all come from OpenStreetMap. The resealed dark asphalt, line marking, humps and CCTV follow the 2025-26 upgrade. The bay angle and count, roof colours and column spacing are a best fit, not surveyed; buses and passengers are placed by `map/bus-stand.js`.
 - **HFC Bank Stadium (the National Stadium, Laucala Bay Road):** the grounds, the running track's real inner and outer edges (about 400 m round), the 100 x 66 m pitch and the main grandstand's footprint come from OpenStreetMap. The Fiji Sports Council gives one grandstand (about 4,000 seats, 14 corporate boxes), a concrete embankment and a grass embankment. Guessed: the concrete terraces on the far straight and the grass mounds round both ends, eight lanes, seat colours, the roof, four floodlight towers and the scoreboard (`map/stadium.js`, `buildings/multi-storey/stadium-grandstand.js`).
 - **Damodar City (Grantham Road):** the outline (wrapped round three sides of the car park), the Damodar Car Park and its aisles, the cinema and four named shops (Sports World, Gloria Jean's, Jack's of Fiji, Courts CyberCity) come from OpenStreetMap; news reports give its four cinemas including the tall V-Max. Guessed: the two-storey height, colours, shopfronts and canopies, the cinema block's shape and the parking bays (`map/damodar.js`, `buildings/double-storey/damodar-city.js`).
-- **Businesses (Suva only):** every named shop, restaurant, bank, hotel, office, fuel station and so on that OpenStreetMap has in the Suva box (317, USP's campus left out), each matched to its building by `tools/build-suva-map.py` (`businesses` in suva.json) and signed on that building's wall by `map/business-signs.js`; the 21 with no building on the map get a board on a post. Hospitals, hotels, malls and the market also get a floating label, and every business is in the Go to menu.
+- **Businesses (Suva only):** every named shop, restaurant, bank, hotel, office, fuel station and so on that OpenStreetMap has in the Suva box (317, USP's campus left out), each matched to its building by `tools/build-suva-map.py` (`businesses` in `map/data/places/suva/map.json`) and signed on that building's wall by `map/business-signs.js`; the 21 with no building on the map get a board on a post. Hospitals, hotels, malls and the market also get a floating label, and every business is in the Go to menu.
 - **CWM Hospital (Waimanu Road):** the main block and the maternity unit are raised on their real outlines (`map/cwm.js`, `buildings/multi-storey/hospital-block.js`). Guessed: 4 and 3 floors, the window bands, colours and the red cross.
 - **Navua and Nausori:** the roads, all building footprints (1,694 in Navua, 4,246 in Nausori), land use, the Navua and Rewa rivers and Navua's coast are real, from OpenStreetMap, in their true places (Navua 29 km west of Suva, Nausori 16 km north-east). Where the map gives no storeys, buildings there stay at one or two storeys. They load only when you go near them or pick them in Go to…, so the first load is still just Suva.
 - **The other towns of Viti Levu:** Pacific Harbour, Sigatoka, Nadi, Lautoka, Ba, Tavua, Vatukoula, Rakiraki and Korovou, built the same way as Navua and Nausori (real roads, footprints, land use, rivers and coast). Their boxes are in `tools/towns.json`. Only Viti Levu for now.
@@ -44,7 +44,7 @@ city/
   trees/                  one folder per variety: coconut-palm, mango, breadfruit, rain-tree, banyan,
                           frangipani, flame-tree, african-tulip; shared/canopy.js
   props/                  bus-stop-sign, bean-cart, speed-hump, traffic-light, zebra-crossing
-  map/                    the maps: data/suva.json, navua.json, nausori.json, highways.json (areas.json lists them), roads, street names, building placement, planting,
+  map/                    the maps: data/places/<id>/map.json, data/highways/ and data/areas.json, roads, street names, building placement, planting,
                           bus-stand.js (the Suva Bus Station's bays, buses and passengers)
   world/                  ground, sea, sky and sun, countryside (the land along the highways)
   life/                   traffic (keeps LEFT, as in Fiji) and people on the footpaths
@@ -60,11 +60,13 @@ Buildings take `{ w, d, seed, storeys }` so they fit a footprint; the others tak
 3. Run `npm test`: it checks that each model has its own file in the right folder, builds cleanly and stands on the ground.
 
 ## Updating the map
+
+Each mapped place owns a folder under `map/data/places/`. Keep its generated `map.json` there. Use the existing IDs in `tools/towns.json`, including `pacificharbour`. Put future tour content alongside its map. Shared models and geography stay outside those folders.
 The towns are built by `tools/build-area-map.py` from the boxes in `tools/towns.json`; the highways from tiles that `tools/flood-highways.py` downloads along every trunk and primary road on Viti Levu; the island outline by `tools/build-island.py`; then `tools/build-manifest.py` writes `map/data/areas.json`. The commands are at the top of each file.
 
 Branches: each town has its own branch (`town/suva`, `town/navua`, `town/lautoka`, …) holding its map file, the highways are on `roads/highways`, and `main` combines them all. After merging, run `tools/build-manifest.py` so `areas.json` lists everything.
 
-`tools/build-suva-map.py` turns OpenStreetMap downloads into `map/data/suva.json`; its header says how to download them.
+`tools/build-suva-map.py` turns OpenStreetMap downloads into `map/data/places/suva/map.json`; its header says how to download them.
 
 ## How it runs smoothly
 The whole city is drawn as simple blocks. The 200 m squares near the camera are rebuilt with the real models and trees,

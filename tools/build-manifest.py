@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Write city/map/data/areas.json, the list of areas the city loads as the camera comes near:
-every town in tools/towns.json (except Suva, which always loads), each 10 km square of highway in
-city/map/data/highways/, and the Viti Levu outline (island.json).
+each generated town in tools/towns.json (except Suva, which always loads) and each 10 km
+highway square in city/map/data/highways/. The island outline loads separately.
   python3 tools/build-manifest.py
 """
 import json, os, glob
@@ -12,7 +12,8 @@ old = {a['id']: a for a in json.load(open(os.path.join(DATA, 'areas.json')))} if
 out = []
 for tid, (name, box) in towns.items():
     if tid == 'suva': continue
-    f = os.path.join(DATA, tid + '.json')
+    relative_path = f'places/{tid}/map.json'
+    f = os.path.join(DATA, relative_path)
     if not os.path.exists(f): continue
     m = json.load(open(f))
     centre = m.get('centre') or old.get(tid, {}).get('centre')
@@ -22,7 +23,7 @@ for tid, (name, box) in towns.items():
         n = p['n'].strip()
         if n.lower() in seen or n.isupper(): continue
         seen.add(n.lower()); places.append([name + ': ' + n, p['x'], p['z']])
-    out.append({'id': tid, 'name': name, 'file': tid + '.json', 'kind': 'town', 'bounds': m['bounds'], 'centre': centre, 'places': places[:8]})
+    out.append({'id': tid, 'name': name, 'file': relative_path, 'kind': 'town', 'bounds': m['bounds'], 'centre': centre, 'places': places[:8]})
 for f in sorted(glob.glob(os.path.join(DATA, 'highways', '*.json'))):
     m = json.load(open(f))
     out.append({'id': m['id'], 'name': m['name'], 'file': 'highways/' + os.path.basename(f), 'kind': 'highways', 'bounds': m['bounds']})

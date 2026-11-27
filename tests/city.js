@@ -78,7 +78,7 @@ check('buildings', ALL_BUILDINGS, 3, 70); check('characters', ALL_CHARACTERS, 0.
 check('props', PROPS.filter(p => !p.meta.tall), 0.05, 4.5); check('tall props (stadium)', PROPS.filter(p => p.meta.tall), 4, 45);
 
 console.log('\nCity 4. Map');
-const map = JSON.parse(readFileSync(join(CITY, 'map/data/suva.json'), 'utf8'));
+const map = JSON.parse(readFileSync(join(CITY, 'map/data/places/suva/map.json'), 'utf8'));
 ok('map credits OpenStreetMap (ODbL)', /OpenStreetMap/.test(map.attribution) && /ODbL/.test(map.attribution) && /OpenStreetMap/.test(readFileSync(join(CITY, 'index.html'), 'utf8')));
 const names = new Set(map.roads.map(r => r.n).filter(Boolean));
 const must = ['Victoria Parade', 'Cumming Street', 'Thomson Street', 'Waimanu Road', 'Ratu Sukuna Road', 'Queen Elizabeth Drive', 'Laucala Bay Road', 'Princes Road'];
@@ -162,13 +162,13 @@ const manifest = JSON.parse(readFileSync(join(CITY, 'map/data/areas.json'), 'utf
 const townBoxes = JSON.parse(readFileSync(join(ROOT, 'tools/towns.json'), 'utf8'));
 const townList = manifest.filter(a => a.kind === 'town');
 const TOWN_IDS = townList.map(a => a.id);
-ok('towns listed: ' + townList.map(a => a.name).join(', '), townList.length >= 1 && TOWN_IDS.every(id => townBoxes[id]) && manifest.every(a => existsSync(join(CITY, 'map/data', a.file))));
+ok('towns listed: ' + townList.map(a => a.name).join(', '), townList.length >= 1 && townList.every(a => townBoxes[a.id] && a.file === `places/${a.id}/map.json`) && manifest.every(a => existsSync(join(CITY, 'map/data', a.file))));
 const island = JSON.parse(readFileSync(join(CITY, 'map/data/island.json'), 'utf8'));
 const onIsland = (x, z) => island.land.some(r => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > z) !== (r[j + 1] > z) && x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; });
 const [ix0, iz0, ix1, iz1] = island.bounds;
 ok('Viti Levu outline: ' + Math.round((ix1 - ix0) / 1000) + ' x ' + Math.round((iz1 - iz0) / 1000) + ' km, every town centre on it', ix1 - ix0 > 130000 && ix1 - ix0 < 160000 && townList.every(a => onIsland(a.centre.x, a.centre.z)), townList.filter(a => !onIsland(a.centre.x, a.centre.z)).map(a => a.id).join(', '));
-for (const id of TOWN_IDS) {
-  const m = JSON.parse(readFileSync(join(CITY, 'map/data/' + id + '.json'), 'utf8'));
+for (const { file } of townList) {
+  const m = JSON.parse(readFileSync(join(CITY, 'map/data', file), 'utf8'));
   const [bx0, bz0, bx1, bz1] = m.bounds, cx = (bx0 + bx1) / 2, cz = (bz0 + bz1) / 2;
   const r = buildRoads(new THREE.Scene(), m), pl = planBuildings(m, r);
   const tall = pl.plan.filter(b => b.storeys > 2 && !m.buildings[b.i].l).length;
@@ -191,7 +191,7 @@ const { buildCrossings } = await imp('map/crossings.js');
 const sx = buildCrossings(new THREE.Scene(), map, roads);
 ok('Suva: ' + map.signals.length + ' mapped traffic signals give ' + sx.junctions + ' signalised junctions, ' + sx.lights + ' lights and ' + sx.zebras + ' zebra crossings', sx.junctions >= 15 && sx.lights >= 60 && sx.zebras >= 60);
 if (TOWN_IDS.includes('nausori')) {
-const nm = JSON.parse(readFileSync(join(CITY, 'map/data/nausori.json'), 'utf8')), nr = buildRoads(new THREE.Scene(), nm);
+const nm = JSON.parse(readFileSync(join(CITY, 'map/data', townList.find(a => a.id === 'nausori').file), 'utf8')), nr = buildRoads(new THREE.Scene(), nm);
 const nx = buildCrossings(new THREE.Scene(), nm, nr, { centre: manifest.find(a => a.id === 'nausori').centre });
 ok('Nausori (none mapped): lights and zebras at ' + nx.inferred.length + ' town-centre junctions, including King\'s Highway at Dunstan St', nx.inferred.some(p => p.roads.includes('Dunstan St') && p.roads.includes("King's Highway")) && nx.lights >= 10);
 }

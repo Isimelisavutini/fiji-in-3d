@@ -2,7 +2,7 @@
  {
   "id": "navua",
   "name": "Navua",
-  "file": "navua.json",
+  "file": "places/navua/map.json",
   "kind": "town",
   "bounds": [
    -30149.4,
@@ -17,7 +17,7 @@
   "places": [
    [
     "Navua: Thompson Park",
-    -28239.0,
+    -28239,
     9284.4
    ]
   ]
@@ -25,16 +25,16 @@
  {
   "id": "nausori",
   "name": "Nausori",
-  "file": "nausori.json",
+  "file": "places/nausori/map.json",
   "kind": "town",
   "bounds": [
-   8463.0,
+   8463,
    -13821.8,
    12694.5,
    -10504.5
   ],
   "centre": {
-   "x": 9958.0,
+   "x": 9958,
    "z": -12514.1
   },
   "places": [
@@ -50,7 +50,7 @@
    ],
    [
     "Nausori: Nausori Municipal Market",
-    9958.0,
+    9958,
     -12514.1
    ],
    [
@@ -68,7 +68,7 @@
  {
   "id": "pacificharbour",
   "name": "Pacific Harbour",
-  "file": "pacificharbour.json",
+  "file": "places/pacificharbour/map.json",
   "kind": "town",
   "bounds": [
    -42843.8,
@@ -78,14 +78,14 @@
   ],
   "centre": {
    "x": -39670.2,
-   "z": 12716.0
+   "z": 12716
   },
   "places": []
  },
  {
   "id": "sigatoka",
   "name": "Sigatoka",
-  "file": "sigatoka.json",
+  "file": "places/sigatoka/map.json",
   "kind": "town",
   "bounds": [
    -100497.9,
@@ -100,7 +100,7 @@
   "places": [
    [
     "Sigatoka: Stadium",
-    -98745.0,
+    -98745,
     211.4
    ],
    [
@@ -123,7 +123,7 @@
  {
   "id": "nadi",
   "name": "Nadi",
-  "file": "nadi.json",
+  "file": "places/nadi/map.json",
   "kind": "town",
   "bounds": [
    -110018.7,
@@ -132,7 +132,7 @@
    -34830.8
   ],
   "centre": {
-   "x": -107601.0,
+   "x": -107601,
    "z": -37675.6
   },
   "places": [
@@ -156,7 +156,7 @@
  {
   "id": "lautoka",
   "name": "Lautoka",
-  "file": "lautoka.json",
+  "file": "places/lautoka/map.json",
   "kind": "town",
   "bounds": [
    -106316.2,
@@ -171,7 +171,7 @@
   "places": [
    [
     "Lautoka: Lautoka Hospital",
-    -103762.0,
+    -103762,
     -58026.7
    ],
    [
@@ -207,14 +207,14 @@
    [
     "Lautoka: IYC Park",
     -104001.2,
-    -58454.0
+    -58454
    ]
   ]
  },
  {
   "id": "ba",
   "name": "Ba",
-  "file": "ba.json",
+  "file": "places/ba/map.json",
   "kind": "town",
   "bounds": [
    -81456.2,
@@ -224,7 +224,7 @@
   ],
   "centre": {
    "x": -79438.5,
-   "z": -65713.0
+   "z": -65713
   },
   "places": [
    [
@@ -237,7 +237,7 @@
  {
   "id": "tavua",
   "name": "Tavua",
-  "file": "tavua.json",
+  "file": "places/tavua/map.json",
   "kind": "town",
   "bounds": [
    -61885.5,
@@ -254,7 +254,7 @@
  {
   "id": "vatukoula",
   "name": "Vatukoula",
-  "file": "vatukoula.json",
+  "file": "places/vatukoula/map.json",
   "kind": "town",
   "bounds": [
    -63472.3,
@@ -271,7 +271,7 @@
  {
   "id": "rakiraki",
   "name": "Rakiraki",
-  "file": "rakiraki.json",
+  "file": "places/rakiraki/map.json",
   "kind": "town",
   "bounds": [
    -31207.2,
@@ -288,11 +288,11 @@
  {
   "id": "korovou",
   "name": "Korovou",
-  "file": "korovou.json",
+  "file": "places/korovou/map.json",
   "kind": "town",
   "bounds": [
    9520.9,
-   -38148.0,
+   -38148,
    12694.5,
    -35162.5
   ],
@@ -333,7 +333,7 @@
   "bounds": [
    313.4,
    -10009.3,
-   9925.0,
+   9925,
    -1686.1
   ]
  },
@@ -346,7 +346,7 @@
    2497.6,
    -19114.6,
    10026.9,
-   -9998.0
+   -9998
   ]
  },
  {
@@ -380,7 +380,7 @@
   "kind": "highways",
   "bounds": [
    9994.9,
-   -19995.0,
+   -19995,
    13154.3,
    -10010.3
   ]
@@ -394,7 +394,7 @@
    11164.4,
    -29975.5,
    13964.3,
-   -19995.0
+   -19995
   ]
  },
  {
@@ -403,7 +403,7 @@
   "file": "highways/hw_1_m4.json",
   "kind": "highways",
   "bounds": [
-   11555.0,
+   11555,
    -35146.3,
    12876.9,
    -29975.5
@@ -417,7 +417,7 @@
   "bounds": [
    -96669.2,
    2227.5,
-   -89997.0,
+   -89997,
    4695.9
   ]
  },
@@ -440,7 +440,7 @@
   "kind": "highways",
   "bounds": [
    -98988.2,
-   -69994.0,
+   -69994,
    -91378.8,
    -59982.3
   ]
@@ -453,8 +453,8 @@
   "bounds": [
    -91378.8,
    -70537.1,
-   -89985.0,
-   -69994.0
+   -89985,
+   -69994
   ]
  },
  {
@@ -548,7 +548,7 @@
   "kind": "highways",
   "bounds": [
    -116720.4,
-   -35719.0,
+   -35719,
    -110048.3,
    -29983.8
   ]
@@ -571,7 +571,7 @@
   "file": "highways/hw_m1_m1.json",
   "kind": "highways",
   "bounds": [
-   -10011.0,
+   -10011,
    -4079.9,
    -155.6,
    -2076.1
@@ -583,10 +583,10 @@
   "file": "highways/hw_m1_m4.json",
   "kind": "highways",
   "bounds": [
-   -2781.0,
+   -2781,
    -40011.9,
    4.9,
-   -39522.0
+   -39522
   ]
  },
  {
@@ -595,7 +595,7 @@
   "file": "highways/hw_m1_m5.json",
   "kind": "highways",
   "bounds": [
-   -8012.0,
+   -8012,
    -50000.5,
    -1708.5,
    -39995.4
@@ -609,7 +609,7 @@
   "bounds": [
    -10010.7,
    -50751.6,
-   -8012.0,
+   -8012,
    -50000.5
   ]
  },
@@ -619,7 +619,7 @@
   "file": "highways/hw_m2_0.json",
   "kind": "highways",
   "bounds": [
-   -20086.0,
+   -20086,
    -1.7,
    -14527.5,
    1856.6
@@ -633,7 +633,7 @@
   "bounds": [
    -14527.5,
    -2329.5,
-   -10011.0,
+   -10011,
    -1.7
   ]
  },
@@ -643,8 +643,8 @@
   "file": "highways/hw_m2_m6.json",
   "kind": "highways",
   "bounds": [
-   -19453.0,
-   -60030.0,
+   -19453,
+   -60030,
    -10010.7,
    -50293.3
   ]
@@ -657,8 +657,8 @@
   "bounds": [
    -20001.3,
    -65672.9,
-   -19453.0,
-   -60030.0
+   -19453,
+   -60030
   ]
  },
  {
@@ -667,10 +667,10 @@
   "file": "highways/hw_m2_m9.json",
   "kind": "highways",
   "bounds": [
-   -20008.0,
+   -20008,
    -85907.4,
    -18655.4,
-   -81005.0
+   -81005
   ]
  },
  {
@@ -681,7 +681,7 @@
   "bounds": [
    -26357.6,
    1856.6,
-   -20086.0,
+   -20086,
    6500.1
   ]
  },
@@ -739,10 +739,10 @@
   "file": "highways/hw_m4_1.json",
   "kind": "highways",
   "bounds": [
-   -36468.0,
+   -36468,
    9977.8,
    -33394.7,
-   11493.0
+   11493
   ]
  },
  {
@@ -802,7 +802,7 @@
    -60023.7,
    11277.4,
    -49986.1,
-   12966.0
+   12966
   ]
  },
  {
@@ -895,7 +895,7 @@
   "file": "highways/hw_m9_0.json",
   "kind": "highways",
   "bounds": [
-   -89997.0,
+   -89997,
    3697.2,
    -80002.9,
    6959.7
@@ -919,7 +919,7 @@
   "file": "highways/hw_m9_m8.json",
   "kind": "highways",
   "bounds": [
-   -89985.0,
+   -89985,
    -71682.3,
    -82014.8,
    -69982.1

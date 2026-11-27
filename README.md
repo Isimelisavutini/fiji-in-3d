@@ -11,6 +11,8 @@ Copied on 26 Nov 2026 from the landscape and timeline engine of an earlier priva
 buildings, characters, vehicles and trees, one file each. See [city/README.md](city/README.md).
 Run `python3 -m http.server` in this folder and open <http://localhost:8000/city/>.
 
+See [repository structure and maintenance](docs/repository-structure.md) for the city, journey, map generators and VR integration points.
+
 ## How it is organised
 The website is the `journey/` folder. Each part of the page has its own folder, so one part can be improved at a time without touching the others. Plain files, no build step: open a file, edit it, reload.
 
