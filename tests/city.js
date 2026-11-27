@@ -127,7 +127,7 @@ const { buildStadium } = await imp('map/stadium.js');
 const { buildDamodar } = await imp('map/damodar.js');
 const V = map.venues || {};
 ok('stadium from the map: grounds, running track (outer and inner edge), pitch and grandstand', V.stadium && V.stadium.track && V.stadium.pitch && V.stadium.stands.length === 1 && V.stadium.n === 'HFC Bank Stadium');
-ok('venue buildings are left to their own layer, not the tiles', map.buildings.filter(b => b.v).length === 2 && !plan.plan.some(b => map.buildings[b.i].v));
+ok('venue buildings are left to their own layer, not the tiles', map.buildings.filter(b => b.v).length === 4 && !plan.plan.some(b => map.buildings[b.i].v));
 const stad = buildStadium(scene, map);
 const trackLen = 2 * (stad.track.w - stad.track.d) + Math.PI * stad.track.d;
 ok('track is about 400 m round its inside edge (' + Math.round(trackLen) + ' m), grandstand and terraces on opposite sides', trackLen > 370 && trackLen < 430 && stad.terraces >= 6 && stad.standSide !== 0);
@@ -136,6 +136,22 @@ ok('pitch is rugby sized (' + pitchSide.join(' x ') + ' m)', Math.max(...pitchSi
 ok('Damodar City from the map: outline, car park, cinema and named shops (' + V.damodar.shops.map(s => s.n).join(', ') + ')', V.damodar && V.damodar.carpark && V.damodar.cinema && V.damodar.shops.length >= 3);
 const dam = buildDamodar(scene, map, roads);
 ok('Damodar City: cinema block, ' + dam.fronts + ' shopfronts on the car park, ' + dam.bays + ' bays with ' + dam.parked + ' parked cars', dam.cinema && dam.fronts >= 3 && dam.bays >= 40 && dam.parked > dam.bays / 2);
+
+
+console.log('\nCity 7b. Suva businesses, their buildings and CWM Hospital');
+const { buildBusinessSigns, businessPlace } = await imp('map/business-signs.js');
+const biz = map.businesses || [], inBox = b => b.x >= map.bounds[0] && b.x <= map.bounds[2] && b.z >= map.bounds[1] && b.z <= map.bounds[3];
+ok(biz.length + ' named businesses from the map, all inside the Suva box, ' + biz.filter(b => b.b >= 0).length + ' matched to a building', biz.length > 300 && biz.every(inBox) && biz.filter(b => b.b >= 0).length / biz.length > 0.9);
+ok('every match points at a real footprint, none counted twice', biz.every(b => b.b < map.buildings.length) && new Set(biz.map(b => b.n.toLowerCase() + '|' + (b.b >= 0 ? b.b : b.x))).size === biz.length);
+ok('landmarks: ' + ['Colonial War Memorial Hospital', 'MHCC', 'Tappoo City', 'Holiday Inn Suva'].filter(n => biz.some(b => b.n.includes(n))).join(', '), ['Colonial War Memorial Hospital', 'Holiday Inn Suva'].every(n => biz.some(b => b.n === n)));
+const cwm = map.buildings.find(b => b.n === 'Colonial War Memorial Hospital'), cwmP = businessPlace(map, 'Colonial War Memorial Hospital');
+ok('CWM Hospital: the main block (' + cwm.l + ' storeys) and the maternity unit on Waimanu Road, in the Go to menu', cwm && cwm.l >= 3 && map.buildings.some(b => (b.n || '').includes('Maternity')) && cwmP && Math.hypot(cwmP.x - (-20), cwmP.z - (-545)) < 80);
+ok('USP is not in the business list', !biz.some(b => /university of the south pacific|\bUSP\b/i.test(b.n)));
+const { buildCWM } = await imp('map/cwm.js');
+const cw = buildCWM(new THREE.Scene(), map);
+ok('CWM blocks raised on their real outlines: ' + cw.blocks.map(b => b.name + ' (' + b.storeys + ')').join(', '), cw.blocks.length === 2 && cw.group.children.length > 0);
+const bs = buildBusinessSigns(new THREE.Scene(), map, plan, roads);
+ok(bs.signs + ' signboards put up, none on Damodar City, the stadium or CWM (they sign their own)', bs.signs >= biz.length * 0.9 && bs.group.children.every(s => !s.userData.biz || s.userData.biz.b < 0 || !map.buildings[s.userData.biz.b].v));
 
 console.log('\nCity 8. The towns of Viti Levu and the highways');
 const manifest = JSON.parse(readFileSync(join(CITY, 'map/data/areas.json'), 'utf8'));
