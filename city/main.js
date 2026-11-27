@@ -2,7 +2,7 @@
   Virtual City: Suva. Puts the pieces together:
     map/        the real Suva map (OpenStreetMap): roads, street names, building footprints, planting
     world/      land and sea, sky and sun; terrain/ the real ground heights (Copernicus DEM)
-    buildings/  characters/  vehicles/  trees/   the models, one file each
+    buildings/  characters/  vehicles/  trees/   the models, one file each; buildings/suva/ Suva's named places
     life/       traffic (keeping left) and people on the footpaths
   Detail follows the camera: the whole city shows as simple blocks, and the 200 m tiles near the
   camera are rebuilt with the real models and trees, a few tiles per frame.
@@ -21,13 +21,9 @@ import { buildStreetNames, pointAt } from './map/street-names.js';
 import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
 import { buildTreesTile, prepareAreas } from './map/planting.js';
 import { TILE, tileOf } from './map/grid.js';
-import { buildBusStand } from './map/bus-stand.js';
+import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildSchools, SCHOOLS } from './buildings/suva/index.js';
 import { buildCrossings } from './map/crossings.js';
-import { buildStadium } from './map/stadium.js';
-import { buildDamodar } from './map/damodar.js';
 import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
-import { buildCWM } from './map/cwm.js';
-import { buildHolidayInn } from './map/holiday-inn.js';
 import { createTraffic } from './life/traffic.js';
 import { createPeople } from './life/people.js';
 
@@ -107,9 +103,10 @@ async function setupArea(m, { busStand = false } = {}) {
   }
   const cwm = m.buildings.some(b => b.v === 'cwm') ? buildCWM(scene, m) : null;
   const holidayInn = m.buildings.some(b => b.v === 'holiday-inn') ? buildHolidayInn(scene, m) : null;
+  const schools = m.areas.some(a => a.k === 'campus' && SCHOOLS.some(s => s.osm === a.n)) ? buildSchools(scene, m, roads) : null;
   let signs = null;
   if (m.businesses) { status('Putting up ' + m.businesses.length + ' business signs…'); await nextFrame(); signs = buildBusinessSigns(scene, m, buildings, roads); }
-  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, signs,
+  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, schools, signs,
     traffic: createTraffic(scene, roads), people: createPeople(scene, roads, buildings) };
   areas.push(area);
   applyToggles();
@@ -224,6 +221,9 @@ const streets = [...new Set(roads.network.filter(n => n.name).map(n => n.name))]
 const og = document.createElement('optgroup'); og.label = 'All ' + streets.length + ' streets';
 for (const s of streets) { const o = document.createElement('option'); o.textContent = s; o.value = 'street:' + s; og.appendChild(o); }
 select.appendChild(og);
+const sg = document.createElement('optgroup'); sg.label = 'Suva schools';
+for (const s of SCHOOLS) if (findPlace(null, s.osm)) { const o = document.createElement('option'); o.textContent = s.name; o.value = 'school:' + s.osm; sg.appendChild(o); }
+if (sg.children.length) select.appendChild(sg);
 const bizNames = [...new Set((map.businesses || []).map(b => b.n))].sort((a, b) => a.localeCompare(b));
 const bg = document.createElement('optgroup'); bg.label = 'All ' + bizNames.length + ' Suva businesses';
 for (const n of bizNames) { const o = document.createElement('option'); o.textContent = n; o.value = 'biz:' + n; bg.appendChild(o); }
@@ -241,6 +241,7 @@ select.onchange = () => {
     const [, id, x, z] = v.split(':'); flyTo({ x: +x, z: +z }, 220);
     loadArea(id).then(a => { a.traffic.start(controls.target); a.people.start(controls.target); });
   } else if (v.startsWith('biz:')) { p = businessPlace(map, v.slice(4)); if (p) { flyTo(p, 70); p = null; for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); } } }
+  else if (v.startsWith('school:')) p = findPlace(null, v.slice(7));
   else if (v.startsWith('street:')) p = findPlace(v.slice(7)); else { const e = PLACES.find(q => q[0] === v); if (e) p = findPlace(e[1], e[2]); }
   if (p) { flyTo(p); for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); } }
   select.blur();

@@ -10,8 +10,9 @@ The project has two browser entry points. Vercel redirects the site root to `/ci
 | `city/map/data/global/highways/`, `city/map/data/global/island.json` | Shared geographic layers |
 | `city/map/`, `city/world/`, `city/life/` | Map rendering, environment, traffic and pedestrians |
 | `city/buildings/`, `city/characters/`, `city/vehicles/`, `city/trees/`, `city/props/` | Reusable model catalogues, previewed in `city/showroom.html` |
+| `city/buildings/suva/<kind>/<place>/` | One folder per named Suva place (hotels, hospitals, sport, shopping, transport, parks, schools): its model and the `site.js` that sets it on its real outline. Other towns will follow the same pattern under `city/buildings/<id>/` |
 | `journey/` | Separate landscape, timeline, route and content |
-| `src/components/`, `src/main.tsx` | Suva VR scene (React Three Fiber + WebXR): Holiday Inn Suva, Grand Pacific Hotel, peninsula seawall and harbour water. `npm run build` type-checks it and bundles it into `vr/` (ignored by Git), served at `/vr/` |
+| `src/components/suva/`, `src/main.tsx` | Suva VR scene (React Three Fiber + WebXR), sorted like the city: `hotels/holiday-inn-suva/`, `hotels/grand-pacific-hotel/`, `waterfront/` (seawall and harbour water), with the scene and the GPS mount at the top. `npm run build` type-checks it and bundles it into `vr/` (ignored by Git), served at `/vr/` |
 | `tools/`, `tests/` | OpenStreetMap generation and project checks |
 
 ## Updating a place

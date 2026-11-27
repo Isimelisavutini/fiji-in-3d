@@ -7,11 +7,11 @@ A 3D Suva built on the city's real streets. Open `city/index.html` through a loc
 ## What is real and what is made up
 - **Real (from OpenStreetMap):** the coastline, all 1,190 roads in central Suva with their widths and the 324 street names, which roads are one-way, all 9,345 building footprints (position, shape, and storeys where the map records them), parks, sports fields, school grounds, the market, ponds and reef, piers, and 176 mapped trees.
 - **Made up (original models):** what each building looks like. Each footprint gets the model that fits its size, its zone (town centre, suburb, industrial) and the map's tags, and is turned to face its nearest road. Trees, traffic and people are placed and animated by the program.
-- **Suva Bus Station (the bus stand, Rodwell Road):** the yard outline, the four terminal shelters on their real outlines with their real names (Vatuwaqa, Raiwaqa and Nasese; Tamavua, Nasinu, Nausori; Lami, Naitasiri; Natovi ferry buses), the named stops (Lautoka and Coral Coast, Colo-i-Suva, Pacific Transport, the main platform), the bean carts and the lanes through the yard all come from OpenStreetMap. The resealed dark asphalt, line marking, humps and CCTV follow the 2025-26 upgrade. The bay angle and count, roof colours and column spacing are a best fit, not surveyed; buses and passengers are placed by `map/bus-stand.js`.
-- **HFC Bank Stadium (the National Stadium, Laucala Bay Road):** the grounds, the running track's real inner and outer edges (about 400 m round), the 100 x 66 m pitch and the main grandstand's footprint come from OpenStreetMap. The Fiji Sports Council gives one grandstand (about 4,000 seats, 14 corporate boxes), a concrete embankment and a grass embankment. Guessed: the concrete terraces on the far straight and the grass mounds round both ends, eight lanes, seat colours, the roof, four floodlight towers and the scoreboard (`map/stadium.js`, `buildings/multi-storey/stadium-grandstand.js`).
-- **Damodar City (Grantham Road):** the outline (wrapped round three sides of the car park), the Damodar Car Park and its aisles, the cinema and four named shops (Sports World, Gloria Jean's, Jack's of Fiji, Courts CyberCity) come from OpenStreetMap; news reports give its four cinemas including the tall V-Max. Guessed: the two-storey height, colours, shopfronts and canopies, the cinema block's shape and the parking bays (`map/damodar.js`, `buildings/double-storey/damodar-city.js`).
+- **Suva Bus Station (the bus stand, Rodwell Road):** the yard outline, the four terminal shelters on their real outlines with their real names (Vatuwaqa, Raiwaqa and Nasese; Tamavua, Nasinu, Nausori; Lami, Naitasiri; Natovi ferry buses), the named stops (Lautoka and Coral Coast, Colo-i-Suva, Pacific Transport, the main platform), the bean carts and the lanes through the yard all come from OpenStreetMap. The resealed dark asphalt, line marking, humps and CCTV follow the 2025-26 upgrade. The bay angle and count, roof colours and column spacing are a best fit, not surveyed; buses and passengers are placed by `buildings/suva/transport/suva-bus-station/site.js`.
+- **HFC Bank Stadium (the National Stadium, Laucala Bay Road):** the grounds, the running track's real inner and outer edges (about 400 m round), the 100 x 66 m pitch and the main grandstand's footprint come from OpenStreetMap. The Fiji Sports Council gives one grandstand (about 4,000 seats, 14 corporate boxes), a concrete embankment and a grass embankment. Guessed: the concrete terraces on the far straight and the grass mounds round both ends, eight lanes, seat colours, the roof, four floodlight towers and the scoreboard (`buildings/suva/sport/hfc-bank-stadium/site.js`, `buildings/suva/sport/hfc-bank-stadium/grandstand.js`).
+- **Damodar City (Grantham Road):** the outline (wrapped round three sides of the car park), the Damodar Car Park and its aisles, the cinema and four named shops (Sports World, Gloria Jean's, Jack's of Fiji, Courts CyberCity) come from OpenStreetMap; news reports give its four cinemas including the tall V-Max. Guessed: the two-storey height, colours, shopfronts and canopies, the cinema block's shape and the parking bays (`buildings/suva/shopping/damodar-city/site.js`, `buildings/suva/shopping/damodar-city/model.js`).
 - **Businesses (Suva only):** every named shop, restaurant, bank, hotel, office, fuel station and so on that OpenStreetMap has in the Suva box (317, USP's campus left out), each matched to its building by `tools/build-suva-map.py` (`businesses` in `map/data/places/suva/map.json`) and signed on that building's wall by `map/business-signs.js`; the 21 with no building on the map get a board on a post. Hospitals, hotels, malls and the market also get a floating label, and every business is in the Go to menu.
-- **CWM Hospital (Waimanu Road):** the main block and the maternity unit are raised on their real outlines (`map/cwm.js`, `buildings/multi-storey/hospital-block.js`). Guessed: 4 and 3 floors, the window bands, colours and the red cross.
+- **CWM Hospital (Waimanu Road):** the main block and the maternity unit are raised on their real outlines (`buildings/suva/hospitals/cwm-hospital/site.js`, `buildings/suva/hospitals/cwm-hospital/model.js`). Guessed: 4 and 3 floors, the window bands, colours and the red cross.
 - **Navua and Nausori:** the roads, all building footprints (1,694 in Navua, 4,246 in Nausori), land use, the Navua and Rewa rivers and Navua's coast are real, from OpenStreetMap, in their true places (Navua 29 km west of Suva, Nausori 16 km north-east). Where the map gives no storeys, buildings there stay at one or two storeys. They load only when you go near them or pick them in Go to…, so the first load is still just Suva.
 - **The other towns of Viti Levu:** Pacific Harbour, Sigatoka, Nadi, Lautoka, Ba, Tavua, Vatukoula, Rakiraki and Korovou, built the same way as Navua and Nausori (real roads, footprints, land use, rivers and coast). Their boxes are in `tools/towns.json`. Only Viti Levu for now.
 - **Viti Levu:** the island's real outline (`map/data/global/island.json`, simplified to about 25 m) is drawn as green land, so the country between the towns is land, not sea. The hills are not modelled yet.
@@ -35,11 +35,19 @@ city/
   index.html, main.js     the city page and the code that puts it together
   showroom.html/.js       every model in a row
   buildings/
-    single-storey/        raised-timber-house, concrete-block-house, corner-shop, bure, warehouse, market-shed,
-                          bus-terminal-shelter (follows its real outline)
+    single-storey/        raised-timber-house, concrete-block-house, corner-shop, bure, warehouse, market-shed
     double-storey/        verandah-shophouse, colonial-villa, walk-up-flats, small-office
     multi-storey/         office-tower, government-block, harbour-hotel, apartment-tower
-    index.js              the catalogue (add a line here for a new model)
+    index.js              the catalogue by storeys (add a line here for a new model)
+    suva/                 Suva's named places, one folder each: the model and site.js, which sets it on its real outline
+      hotels/             holiday-inn-suva, grand-pacific-hotel (VR scene only so far)
+      hospitals/          cwm-hospital
+      sport/              hfc-bank-stadium
+      shopping/           damodar-city
+      transport/          suva-bus-station (the shelters follow their real outlines)
+      parks/              albert-park, sukuna-park, thurston-gardens
+      schools/            one folder per school
+      index.js            every Suva place's build function, loaded by main.js
   characters/
     uniformed/police/            police-officer-man, police-officer-woman
     uniformed/civil-servants/    civil-servant-man, civil-servant-woman
@@ -52,8 +60,7 @@ city/
   trees/                  one folder per variety: coconut-palm, mango, breadfruit, rain-tree, banyan,
                           frangipani, flame-tree, african-tulip; shared/canopy.js
   props/                  bus-stop-sign, bean-cart, speed-hump, traffic-light, zebra-crossing
-  map/                    the maps: data/places/<id>/map.json, data/global/highways/ and data/areas.json, roads, street names, building placement, planting,
-                          bus-stand.js (the Suva Bus Station's bays, buses and passengers)
+  map/                    the maps: data/places/<id>/map.json, data/global/highways/ and data/areas.json, roads, street names, building placement, planting
   world/                  ground, sea, sky and sun, countryside (the land along the highways)
     terrain/              the island's real ground heights (heights, mesh, tint, drape), see below
   life/                   traffic (keeps LEFT, as in Fiji) and people on the footpaths
