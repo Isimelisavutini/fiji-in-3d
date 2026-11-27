@@ -14,6 +14,8 @@ import { Grid } from './grid.js';
 import { ribbon, wall, dashes, solid, roundCorners, cutNear, arrow, disc, offsetLine, densify } from './road-geometry.js';
 import { findRoundabouts, buildRoundaboutIslands } from './roundabouts.js';
 import { drape, seat, seatAll } from '../world/terrain/drape.js';
+import { GLOBAL_LOOK } from '../styles/global.js';
+import { asphaltTexture, pavingTexture, worldUV } from '../styles/textures.js';
 
 const DRIVE = new Set(['trunk', 'trunk_link', 'primary', 'primary_link', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'busway']);
 const MAIN = new Set(['trunk', 'primary', 'secondary', 'tertiary']);
@@ -25,7 +27,8 @@ export { ribbon };
 
 const flatMat = (color, order) => new THREE.MeshStandardMaterial({ color, roughness: 0.95, side: THREE.DoubleSide, shadowSide: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -2 - order, polygonOffsetUnits: -2 - order });
 
-export function buildRoads(scene, map) {
+export function buildRoads(scene, map, look = GLOBAL_LOOK) {
+  const R = look.roads;
   const town = map.kind !== 'highways';
   const asphalt = [], service = [], footpaths = [], kerbs = [], paths = [], lines = [];
   const network = [];                       // drivable roads with their points, for traffic
@@ -126,13 +129,19 @@ export function buildRoads(scene, map) {
     }
   }
   const group = new THREE.Group(); group.name = 'roads';
-  const add = (geos, mat, name) => { if (!geos.length) return; const m = new THREE.Mesh(drape(mergeGeometries(geos)), mat); m.receiveShadow = true; m.name = name; group.add(m); };
-  add(footpaths, flatMat('#cbc6bb', 4), 'footpaths');
-  add(kerbs, new THREE.MeshStandardMaterial({ color: '#dcd8ce', roughness: 0.9, side: THREE.DoubleSide }), 'kerbs');
-  add(paths, flatMat('#d8cfb6', 0), 'paths');
-  add(service, flatMat('#6a6d70', 1), 'service-roads');
-  add(asphalt, flatMat('#3d4146', 2), 'roads');
-  add(lines, flatMat('#f1efe6', 3), 'centre-lines');
+  // surface textures when the look asks for them (styles/), laid on by world position so they keep their size
+  const textured = (mat, tex, metres) => { if (R.textures && tex) { mat.map = tex; mat.userData.uvMetres = metres; } return mat; };
+  const add = (geos, mat, name) => {
+    if (!geos.length) return;
+    const geo = drape(mergeGeometries(geos)); if (mat.userData.uvMetres) worldUV(geo, mat.userData.uvMetres);
+    const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.name = name; group.add(m);
+  };
+  add(footpaths, textured(flatMat(R.footpath, 4), pavingTexture(), 6), 'footpaths');
+  add(kerbs, new THREE.MeshStandardMaterial({ color: R.kerb, roughness: 0.9, side: THREE.DoubleSide }), 'kerbs');
+  add(paths, flatMat(R.path, 0), 'paths');
+  add(service, textured(flatMat(R.service, 1), asphaltTexture(), 8), 'service-roads');
+  add(asphalt, textured(flatMat(R.asphalt, 2), asphaltTexture(), 8), 'roads');
+  add(lines, flatMat(R.lines, 3), 'centre-lines');
   group.add(seatAll(buildRoundaboutIslands(roundabouts)));
   scene.add(group);
 

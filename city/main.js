@@ -4,6 +4,7 @@
     world/      land and sea, sky and sun; terrain/ the real ground heights (Copernicus DEM)
     buildings/  characters/  vehicles/  trees/   the models, one file each; buildings/suva/ Suva's named places
     life/       traffic (keeping left) and people on the footpaths
+    styles/     the look: global.js for every city, cities/<id>.js for one city's own (Suva), global.css for the page
   Detail follows the camera: the whole city shows as simple blocks, and the 200 m tiles near the
   camera are rebuilt with the real models and trees, a few tiles per frame.
 */
@@ -21,11 +22,12 @@ import { buildStreetNames, pointAt } from './map/street-names.js';
 import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
 import { buildTreesTile, prepareAreas } from './map/planting.js';
 import { TILE, tileOf } from './map/grid.js';
-import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildSchools, SCHOOLS } from './buildings/suva/index.js';
+import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS } from './buildings/suva/index.js';
 import { buildCrossings } from './map/crossings.js';
 import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
 import { createTraffic } from './life/traffic.js';
 import { createPeople } from './life/people.js';
+import { lookFor } from './styles/global.js';
 
 const $ = id => document.getElementById(id);
 const status = t => { $('status').textContent = t; };
@@ -34,7 +36,7 @@ const nextFrame = () => new Promise(res => requestAnimationFrame(res));
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, logarithmicDepthBuffer: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;     // exposure comes from the look (styles/)
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 12000);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -46,7 +48,7 @@ addEventListener('resize', resize); resize();
 
 status('Loading the Suva map…');
 const map = await loadMap();
-const sky = buildSky(scene, renderer);
+const sky = buildSky(scene, renderer, lookFor('suva'));
 const island = await (await fetch(new URL('./map/data/global/island.json', import.meta.url))).json();
 const sea = buildSea(scene, island);
 buildIsland(scene, island);
@@ -63,14 +65,15 @@ const MANIFEST = await (await fetch(new URL('./map/data/areas.json', import.meta
 async function setupArea(m, { busStand = false } = {}) {
   if (land3d && m.bounds) await land3d.pin(m.bounds);      // fine heights first, so everything below sits on them
   if (m.kind === 'highways') {
-    const roads = buildRoads(scene, m);
+    const roads = buildRoads(scene, m, lookFor(m.id));
     buildCrossings(scene, m, roads);
     const area = { id: m.id, map: m, roads, names: buildStreetNames(scene, roads), countryside: buildCountryside(scene, roads), traffic: createTraffic(scene, roads, { count: 30, radius: 900, seed: 21 }) };
     areas.push(area); return area;
   }
-  buildGround(scene, m, land3d);
+  const look = lookFor(m.id || 'suva');
+  buildGround(scene, m, land3d, look);
   status('Laying the roads…'); await nextFrame();
-  const roads = buildRoads(scene, m);
+  const roads = buildRoads(scene, m, look);
   const names = buildStreetNames(scene, roads);
   status('Placing ' + m.buildings.length.toLocaleString() + ' buildings…'); await nextFrame();
   const buildings = planBuildings(m, roads);
@@ -104,10 +107,11 @@ async function setupArea(m, { busStand = false } = {}) {
   const cwm = m.buildings.some(b => b.v === 'cwm') ? buildCWM(scene, m) : null;
   const holidayInn = m.buildings.some(b => b.v === 'holiday-inn') ? buildHolidayInn(scene, m) : null;
   const gph = m.buildings.some(b => b.v === 'gph') ? buildGPH(scene, m) : null;
+  const government = m.buildings.some(b => b.v === 'government-buildings') ? buildGovernmentBuildings(scene, m) : null;
   const schools = m.areas.some(a => a.k === 'campus' && SCHOOLS.some(s => s.osm === a.n)) ? buildSchools(scene, m, roads) : null;
   let signs = null;
   if (m.businesses) { status('Putting up ' + m.businesses.length + ' business signs…'); await nextFrame(); signs = buildBusinessSigns(scene, m, buildings, roads); }
-  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, schools, signs,
+  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, schools, signs,
     traffic: createTraffic(scene, roads), people: createPeople(scene, roads, buildings) };
   areas.push(area);
   applyToggles();
@@ -285,6 +289,12 @@ suva.traffic.start(controls.target); suva.people.start(controls.target);
 status('');
 $('hud').classList.add('ready');
 
+/* the id of the town or city whose map holds a point (the highways and countryside use the global look) */
+function areaAt(p) {
+  for (const a of areas) { const b = a.map.bounds; if (a.map.kind !== 'highways' && b && p.x >= b[0] && p.x <= b[2] && p.z >= b[1] && p.z <= b[3]) return a.id; }
+  return '';
+}
+
 const clock = new THREE.Clock(); let t = 0, frames = 0;
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1); t += dt;
@@ -292,6 +302,7 @@ renderer.setAnimationLoop(() => {
   followGround(dt);
   controls.update();
   if (land3d && frames % 3 === 0) land3d.update(controls.target);
+  if (frames % 20 === 0) sky.setLook(lookFor(areaAt(controls.target)));   // each city's own sky and light
   sky.follow(controls.target); sea.tick(t);
   updateDetail(controls.target);
   if (frames % 30 === 0) loadNearby(controls.target);

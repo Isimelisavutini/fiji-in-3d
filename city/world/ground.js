@@ -9,6 +9,7 @@ import * as THREE from '../shared/three.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 import { points } from '../map/projection.js';
 import { drape } from './terrain/drape.js';
+import { GLOBAL_LOOK } from '../styles/global.js';
 
 const COVER = {
   residential: ['#c9cfa9', 0.01], commercial: ['#cfc7b8', 0.01], industrial: ['#c2bdb2', 0.01], campus: ['#cfd3a4', 0.015],
@@ -27,17 +28,19 @@ function shapeGeo(flat, y) {
 
 const TINTED = new Set(['residential', 'commercial', 'industrial', 'campus']);
 
-export function buildGround(scene, map, land3d = null) {
+export function buildGround(scene, map, land3d = null, look = GLOBAL_LOOK) {
+  const cover = k => look.ground.cover[k] || COVER[k][0];           // colours from the look, heights from COVER
+  const landColour = map.kind === 'town' ? look.ground.town : look.ground.city;
   const group = new THREE.Group(); group.name = 'ground';
   if (land3d) {
-    const layers = [{ rings: map.land, colour: map.kind === 'town' ? '#8fab62' : '#c3c9a0' }];
-    for (const k of TINTED) layers.push({ rings: map.areas.filter(a => a.k === k).map(a => a.p), colour: COVER[k][0] });
+    const layers = [{ rings: map.land, colour: landColour }];
+    for (const k of TINTED) layers.push({ rings: map.areas.filter(a => a.k === k).map(a => a.p), colour: cover(k) });
     land3d.tint(map.bounds, layers);
   }
   const land = land3d ? [] : map.land.map(r => shapeGeo(r, 0)).filter(Boolean);
   // country towns sit on the island's green; Suva's peninsula keeps its paler built-up ground
   if (land.length) {
-  const landMesh = new THREE.Mesh(mergeGeometries(land), new THREE.MeshStandardMaterial({ color: map.kind === 'town' ? '#8fab62' : '#c3c9a0', roughness: 1 }));
+  const landMesh = new THREE.Mesh(mergeGeometries(land), new THREE.MeshStandardMaterial({ color: landColour, roughness: 1 }));
   landMesh.receiveShadow = true; group.add(landMesh);
   }
   const byKind = {};
@@ -46,7 +49,7 @@ export function buildGround(scene, map, land3d = null) {
     const g = shapeGeo(a.p, c[1]); if (g) (byKind[a.k] ||= []).push(g);
   }
   for (const [k, geos] of Object.entries(byKind)) {
-    const m = new THREE.MeshStandardMaterial({ color: COVER[k][0], roughness: k === 'water' || k === 'pool' ? 0.3 : 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    const m = new THREE.MeshStandardMaterial({ color: cover(k), roughness: k === 'water' || k === 'pool' ? 0.3 : 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     const mesh = new THREE.Mesh(drape(mergeGeometries(geos)), m); mesh.receiveShadow = true; mesh.name = 'cover-' + k;
     group.add(mesh);
   }

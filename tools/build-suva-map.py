@@ -313,6 +313,19 @@ if dm:
 hi = next((nds for nds, t in ways.values() if t.get('tourism') == 'hotel' and t.get('name') == 'Holiday Inn Suva' and 'building' not in t), None)
 if hi: venues['holiday-inn'] = {'n': 'Holiday Inn Suva', 'p': flat(pts(hi)[:-1])}
 
+# Government Buildings (Parliament and the High Court), Victoria Parade: OSM has the outline as an unnamed
+# government building, so take the largest government building whose box holds the complex's centre
+GOV_CENTRE = xy(-18.14586, 178.42442)
+def box_holds(b, q):
+    xs, zs = b['p'][0::2], b['p'][1::2]
+    return min(xs) <= q[0] <= max(xs) and min(zs) <= q[1] <= max(zs)
+def box_area(b):
+    xs, zs = b['p'][0::2], b['p'][1::2]
+    return (max(xs) - min(xs)) * (max(zs) - min(zs))
+gov = [b for b in buildings if b.get('k') == 'g' and not b.get('v') and box_holds(b, GOV_CENTRE)]
+if gov:
+    g = max(gov, key=box_area); g['v'] = 'government-buildings'; g['n'] = 'Government Buildings'
+
 out = {
     'source': 'OpenStreetMap, central Suva, downloaded 26 Nov 2026',
     'attribution': 'Map data © OpenStreetMap contributors, ODbL',
