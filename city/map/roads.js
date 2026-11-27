@@ -13,6 +13,7 @@ import { points } from './projection.js';
 import { Grid } from './grid.js';
 import { ribbon, wall, dashes, solid, roundCorners, cutNear, arrow, disc, offsetLine, densify } from './road-geometry.js';
 import { findRoundabouts, buildRoundaboutIslands } from './roundabouts.js';
+import { drape, seat, seatAll } from '../world/terrain/drape.js';
 
 const DRIVE = new Set(['trunk', 'trunk_link', 'primary', 'primary_link', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'busway']);
 const MAIN = new Set(['trunk', 'primary', 'secondary', 'tertiary']);
@@ -125,14 +126,14 @@ export function buildRoads(scene, map) {
     }
   }
   const group = new THREE.Group(); group.name = 'roads';
-  const add = (geos, mat, name) => { if (!geos.length) return; const m = new THREE.Mesh(mergeGeometries(geos), mat); m.receiveShadow = true; m.name = name; group.add(m); };
+  const add = (geos, mat, name) => { if (!geos.length) return; const m = new THREE.Mesh(drape(mergeGeometries(geos)), mat); m.receiveShadow = true; m.name = name; group.add(m); };
   add(footpaths, flatMat('#cbc6bb', 4), 'footpaths');
   add(kerbs, new THREE.MeshStandardMaterial({ color: '#dcd8ce', roughness: 0.9, side: THREE.DoubleSide }), 'kerbs');
   add(paths, flatMat('#d8cfb6', 0), 'paths');
   add(service, flatMat('#6a6d70', 1), 'service-roads');
   add(asphalt, flatMat('#3d4146', 2), 'roads');
   add(lines, flatMat('#f1efe6', 3), 'centre-lines');
-  group.add(buildRoundaboutIslands(roundabouts));
+  group.add(seatAll(buildRoundaboutIslands(roundabouts)));
   scene.add(group);
 
   // where roads meet: points shared by two or more roads (OSM roads share their junction nodes)

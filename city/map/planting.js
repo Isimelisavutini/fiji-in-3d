@@ -12,6 +12,7 @@ import { TILE } from './grid.js';
 import { nearestRoad } from './roads.js';
 import { onLand } from '../world/ground.js';
 import { points } from './projection.js';
+import { terrain } from '../world/terrain/heights.js';
 
 const BY_ID = Object.fromEntries(TREES.map(t => [t.meta.id, t]));
 
@@ -47,7 +48,7 @@ export function buildTreesTile(tx, tz, ctx) {
     ctx.keepOut = { all: shapes.map(P => ({ P, box: box(P) })), laid: grounds.map(P => ({ P, box: box(P) })) };
   }
   const outOf = (list, x, z) => !list.some(o => x >= o.box[0] && x <= o.box[2] && z >= o.box[1] && z <= o.box[3] && inPoly(o.P, x, z));
-  const plant = (id, x, z, scale = 1) => { const t = BY_ID[id].build({ seed: Math.floor(r() * 1e6), scale }); t.position.set(x, 0, z); t.rotation.y = r() * 6.28; root.add(t); };
+  const plant = (id, x, z, scale = 1) => { const t = BY_ID[id].build({ seed: Math.floor(r() * 1e6), scale }); t.position.set(x, terrain.ground(x, z), z); t.rotation.y = r() * 6.28; root.add(t); };
 
   // mapped trees
   for (let i = 0; i < map.trees.length; i += 2) {

@@ -9,6 +9,7 @@ import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 import { TREES } from '../trees/index.js';
 import { batch } from '../shared/batch.js';
 import { rng } from '../shared/rng.js';
+import { terrain } from './terrain/heights.js';
 
 const HALF = 260;                              // metres of land either side of the road
 const BY_ID = Object.fromEntries(TREES.map(t => [t.meta.id, t]));
@@ -30,11 +31,12 @@ export function buildCountryside(scene, roads, { seed = 3 } = {}) {
         if (r() < 0.35) continue;
         const off = road.width / 2 + 12 + r() * 120, x = a.x + ux * t - uz * off * s, z = a.z + uz * t + ux * off * s;
         const m = BY_ID[MIX[Math.floor(r() * MIX.length)]]; if (!m) continue;
-        const tree = m.build({ seed: 1 + Math.floor(r() * 1e6) }); tree.position.set(x, 0, z); tree.rotation.y = r() * 6.28; trees.add(tree);
+        const tree = m.build({ seed: 1 + Math.floor(r() * 1e6) }); tree.position.set(x, terrain.ground(x, z), z); tree.rotation.y = r() * 6.28; trees.add(tree);
       }
     }
   }
-  if (geos.length) {
+  // with the island's terrain loaded the hills are the land; the band is only the flat fallback
+  if (geos.length && !terrain.index) {
     const land = new THREE.Mesh(mergeGeometries(geos), new THREE.MeshStandardMaterial({ color: '#7fa45a', roughness: 1 }));
     land.receiveShadow = true; land.name = 'countryside-land'; group.add(land);
   }

@@ -2,6 +2,7 @@
   Street name signs floating over Suva's real streets, from the names in OpenStreetMap. One label per
   stretch of road (repeated about every 300 m on long roads), shown only near the camera.
 */
+import { terrain } from '../world/terrain/heights.js';
 import * as THREE from '../shared/three.js';
 
 function labelTexture(text, main) {
@@ -31,7 +32,7 @@ export function buildStreetNames(scene, roads) {
       let tex = textures.get(road.name + main); if (!tex) textures.set(road.name + main, tex = labelTexture(road.name, main));
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.t, depthTest: true, fog: false }));
       const h = main ? 5 : 4; s.scale.set(h * tex.aspect, h, 1);
-      s.position.set(p.x, main ? 16 : 12, p.z); s.renderOrder = 10; s.name = road.name;
+      s.position.set(p.x, (main ? 16 : 12) + terrain.ground(p.x, p.z), p.z); s.renderOrder = 10; s.name = road.name;
       group.add(s); labels.push(s);
     }
   }

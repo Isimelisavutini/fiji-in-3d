@@ -13,6 +13,7 @@
 import * as THREE from '../shared/three.js';
 import { batch } from '../shared/batch.js';
 import * as trafficLight from '../props/traffic-light.js';
+import { seat } from '../world/terrain/drape.js';
 import * as zebraCrossing from '../props/zebra-crossing.js';
 
 const MAIN = new Set(['trunk', 'trunk_link', 'primary', 'primary_link']);
@@ -47,8 +48,8 @@ function nearestSeg(roads, x, z) {
 
 export function buildCrossings(scene, map, roads, { centre = null, radius = 450 } = {}) {
   const root = new THREE.Group(); let n = 0, lights = 0, zebras = 0;
-  const light = (x, z, fx, fz, lit) => { const g = trafficLight.build({ lit }); g.position.set(x, 0, z); g.rotation.y = Math.atan2(fx, fz); root.add(g); lights++; };
-  const zebra = (x, z, dx, dz, w) => { const g = zebraCrossing.build({ w }); g.position.set(x, 0.02, z); g.rotation.y = Math.atan2(dx, dz); root.add(g); zebras++; };
+  const light = (x, z, fx, fz, lit) => { const g = trafficLight.build({ lit }); g.position.set(x, 0, z); g.rotation.y = Math.atan2(fx, fz); seat(g); root.add(g); lights++; };
+  const zebra = (x, z, dx, dz, w) => { const g = zebraCrossing.build({ w }); g.position.set(x, 0.02, z); g.rotation.y = Math.atan2(dx, dz); seat(g, { tilt: true }); root.add(g); zebras++; };
 
   const signalJunction = (k, i) => {
     const arms = armsAt(roads, k).filter(a => a.road.type !== 'service');

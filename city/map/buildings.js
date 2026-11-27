@@ -16,6 +16,7 @@ import { rng } from '../shared/rng.js';
 import { points } from './projection.js';
 import { tileKey, Grid } from './grid.js';
 import { nearestRoad } from './roads.js';
+import { drape, seat, seatAll, groundRange } from '../world/terrain/drape.js';
 
 const MODELS = Object.fromEntries(Object.values(BUILDINGS).flat().map(m => [m.meta.id, m]));
 
@@ -108,6 +109,8 @@ export function planBuildings(map, roads) {
       for (const [ux, uz, w, d] of axes) { const fx = -uz, fz = ux, dot = fx * tx + fz * tz; if (dot > bestDot) { bestDot = dot; face = { fx, fz, w, d }; } }
     }
     const item = { i, P, name: b.n, x: rect.x, z: rect.z, w: face.w, d: face.d, yaw: Math.atan2(face.fx, face.fz), area, ...choice, h: heightOf(choice.id, choice.storeys) };
+    // on a slope: stand a little above the lowest corner, on a concrete base (y0) down to the ground
+    const [lo, hi] = groundRange(P); item.y = lo + Math.min(1.5, (hi - lo) * 0.5); item.y0 = lo - 0.3;
     plan.push(item); grid.add(item.x, item.z, item);
   });
   return { plan, grid };
@@ -119,10 +122,10 @@ export function buildFarTile(items) {
   const pos = [], col = [], cw = new THREE.Color(), cr = new THREE.Color();
   for (const b of items) {
     const [wall, roof] = FAR[b.id] || FAR.shed; cw.set(wall); cr.set(roof);
-    const P = b.P, h = b.h;
+    const P = b.P, y0 = b.y0 || 0, h = (b.y || 0) + b.h;
     for (let i = 0; i < P.length; i++) {
       const a = P[i], c = P[(i + 1) % P.length];
-      pos.push(a.x, 0, a.z, c.x, 0, c.z, c.x, h, c.z, a.x, 0, a.z, c.x, h, c.z, a.x, h, a.z);
+      pos.push(a.x, y0, a.z, c.x, y0, c.z, c.x, h, c.z, a.x, y0, a.z, c.x, h, c.z, a.x, h, a.z);
       for (let k = 0; k < 6; k++) col.push(cw.r * 0.92, cw.g * 0.92, cw.b * 0.92);
     }
     const tri = THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p.x, p.z)), []);
@@ -139,6 +142,8 @@ export function buildFarTile(items) {
   return m;
 }
 
+const BASE = new THREE.MeshStandardMaterial({ color: '#b9b4a8', roughness: 0.95 });
+
 /* near view for one tile: the real models, built and merged */
 export function buildNearTile(items) {
   const root = new THREE.Group();
@@ -149,8 +154,11 @@ export function buildNearTile(items) {
     const c = Math.cos(b.yaw), s = Math.sin(b.yaw);
     const outline = model.meta.id === 'bus-terminal-shelter' ? b.P.map(p => { const dx = p.x - b.x, dz = p.z - b.z; return { x: dx * c - dz * s, z: dx * s + dz * c }; }) : null;
     const g = model.build({ w: b.w, d: b.d, seed: b.i + 1, storeys: b.storeys, outline, name: b.name });
-    g.position.set(b.x, 0, b.z); g.rotation.y = b.yaw;
+    g.position.set(b.x, b.y || 0, b.z); g.rotation.y = b.yaw;
     root.add(g);
+    if ((b.y || 0) - (b.y0 || 0) > 0.5) {               // the base under a building on a slope
+      const f = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.y - b.y0, b.d), BASE); f.position.set(b.x, (b.y + b.y0) / 2, b.z); f.rotation.y = b.yaw; root.add(f);
+    }
   }
   const merged = batch(root, 'near-buildings');
   const sheds = items.filter(b => !MODELS[b.id]);

@@ -7,6 +7,7 @@
 import * as THREE from '../shared/three.js';
 import { VEHICLES, TRAFFIC_MIX } from '../vehicles/index.js';
 import { compact } from '../shared/compact.js';
+import { terrain } from '../world/terrain/heights.js';
 import { rng } from '../shared/rng.js';
 
 const BY_ID = Object.fromEntries(VEHICLES.map(v => [v.meta.id, v]));
@@ -80,7 +81,10 @@ export function createTraffic(scene, roads, { count = 45, radius = 420, seed = 5
         let dx = b.x - a.x, dz = b.z - a.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
         const lane = car.road.oneway ? 0 : car.road.width / 4;
         const x = a.x + (b.x - a.x) * car.t + dz * lane, z = a.z + (b.z - a.z) * car.t - dx * lane;   // left of the direction of travel
-        car.g.position.set(x, 0.06, z);
+        // on the hills: at the road's height, nose up or down with the slope
+        const hb = terrain.ground(x - dx * 2, z - dz * 2), hf = terrain.ground(x + dx * 2, z + dz * 2);
+        car.g.position.set(x, (hb + hf) / 2 + 0.06, z);
+        car.g.rotation.order = 'YXZ'; car.g.rotation.x = -Math.atan2(hf - hb, 4);
         const yaw = Math.atan2(dx, dz); let dy = yaw - car.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
         car.g.rotation.y += dy * Math.min(1, dt * 6);
         for (const w of car.g.userData.wheels || []) w.rotation.x += d / (car.g.userData.wheelRadius || 0.33);

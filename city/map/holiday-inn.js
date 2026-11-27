@@ -16,6 +16,7 @@ import { C, mat } from '../shared/materials.js';
 import { inside } from '../shared/outline.js';
 import { points } from './projection.js';
 import { BUILDINGS } from '../buildings/index.js';
+import { seatAll } from '../world/terrain/drape.js';
 import { TREES } from '../trees/index.js';
 
 const HOTEL = BUILDINGS['double-storey'].find(m => m.meta.id === 'resort-hotel');
@@ -116,7 +117,7 @@ export function buildHolidayInn(scene, map) {
     }
   }
 
-  const out = batch(root, 'holiday-inn-suva');
+  const out = batch(seatAll(root), 'holiday-inn-suva');
   scene.add(out);
   return { group: out, name: b.n, storeys: b.l || 2, front, grounds: !!G };
 }
