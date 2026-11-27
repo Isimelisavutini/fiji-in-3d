@@ -6,19 +6,22 @@
   Damodar Car Park, its one-way aisles, the cinema and the named shops (Sports World, Gloria Jean's,
   Jack's of Fiji, Courts CyberCity).
   Laid out here: the cinema block (the part of the outline within 24 m of the mapped cinema, raised),
-  which walls face the car park (shopfronts and canopies), parking bays along each aisle and parked
-  cars in most of them. Bay size is the usual 2.5 x 5 m; the bay count is a best fit, not counted.
+  which walls face the car park (shopfronts and canopies), parking bays along each aisle (kept off
+  the walkway in front of the shops), parked cars in about three in five, and the car park's trees,
+  lamp posts and trolley shelters (carpark.js). Bay size is the usual 2.5 x 5 m; the bay count is a best fit, not counted.
 */
 import * as THREE from '../../../../shared/three.js';
 import { batch } from '../../../../shared/batch.js';
 import { rng, pick } from '../../../../shared/rng.js';
-import { inside } from '../../../../shared/outline.js';
+import { inside, offsetOutline } from '../../../../shared/outline.js';
 import { box } from '../../../../shared/parts.js';
 import { C } from '../../../../shared/materials.js';
 import { points } from '../../../../map/projection.js';
 import { BUILDINGS } from '../../../index.js';
 import { seatAll } from '../../../../world/terrain/drape.js';
 import { VEHICLES } from '../../../../vehicles/index.js';
+import { furnish } from './carpark.js';
+import { CANOPY_D } from './palette.js';
 
 const MODEL = BUILDINGS['double-storey'].find(m => m.meta.id === 'damodar-city');
 const CARS = VEHICLES.filter(v => ['hatchback', 'taxi-sedan', 'suv-4x4', 'double-cab-ute', 'minivan'].includes(v.meta.id));
@@ -60,7 +63,7 @@ export function buildDamodar(scene, map, roads) {
   // parking bays along the aisles that run through the car park, cars in about two in three
   const cars = new THREE.Group(), lines = [];
   let bays = 0, parked = 0;
-  const taken = [], segs = [];
+  const taken = [], segs = [], walk = offsetOutline(P, CANOPY_D + 0.8);
   for (const rd of roads.network || roads) if (rd.type === 'service' && lot.length && rd.P.some(p => inside(lot, p.x, p.z))) for (let i = 1; i < rd.P.length; i++) segs.push([rd.P[i - 1], rd.P[i], (rd.width || 4.5) / 2]);
   const clearance = (x, z) => Math.min(...segs.map(([a, b, hw]) => {
     const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
@@ -76,21 +79,22 @@ export function buildDamodar(scene, map, roads) {
         const off = (rd.width || 4.5) / 2 + 0.6 + BAY_D / 2;
         const x = a.x + hx * t + nx * s * off, z = a.z + hz * t + nz * s * off;
         const far = { x: x + nx * s * BAY_D / 2, z: z + nz * s * BAY_D / 2 };
-        if (!inside(lot, x, z) || !inside(lot, far.x, far.z) || inside(P, far.x, far.z) || inside(P, x, z)) continue;
+        if (!inside(lot, x, z) || !inside(lot, far.x, far.z) || inside(walk, far.x, far.z) || inside(walk, x, z)) continue;
         if (taken.some(q => Math.hypot(q.x - x, q.z - z) < BAY_W * 0.95)) continue;
         const tip = { x: x + nx * s * (BAY_D / 2 + 0.3), z: z + nz * s * (BAY_D / 2 + 0.3) };
         if (clearance(x, z) < BAY_D / 2 + 0.3 || clearance(tip.x, tip.z) < 0.2) continue;   // keep off the other aisles
         taken.push({ x, z }); bays++;
         const yaw = Math.atan2(nx * s, nz * s);
         const ln = box(root, 0.12, 0.02, BAY_D, C.paint, x + hx * BAY_W / 2, 0.065, z + hz * BAY_W / 2); ln.rotation.y = yaw; lines.push(ln);
-        if (r() < 0.68) {
+        if (r() < 0.6) {
           const car = pick(r, CARS).build({ seed: bays }); car.position.set(x, 0.06, z); car.rotation.y = yaw + (r() < 0.5 ? Math.PI : 0); cars.add(car); parked++;
         }
       }
     }
   }
   root.add(cars);
+  const furniture = lot.length > 2 ? furnish(root, lot, P, taken, segs.length ? clearance : () => 99, r) : null;
   const out = batch(seatAll(root), 'damodar-city');
   scene.add(out);
-  return { group: out, center: c, bays, parked, fronts: faces.filter(Boolean).length, cinema: !!(cin && cin.length > 2), name: v.n };
+  return { group: out, center: c, bays, parked, fronts: faces.filter(Boolean).length, cinema: !!(cin && cin.length > 2), furniture, name: v.n };
 }

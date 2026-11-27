@@ -9,7 +9,7 @@
     the building's front, the side facing the nearest road.
   - A business with no building mapped gets a board on a post where OpenStreetMap puts it.
   - Big places people find their way by (hospitals, hotels, the market, malls, bus stations) also get
-    a floating label, like the street names.
+    a floating label, like the street names. Venues with their own signs hide it when you are close.
   Damodar City, the stadium and CWM Hospital put up their own signs, so their businesses are left to them.
 */
 import * as THREE from '../shared/three.js';
@@ -87,7 +87,7 @@ export function buildBusinessSigns(scene, map, buildings, roads) {
       const tex = labelTexture(biz.n, biz.k === 'amenity:hospital' ? '#b3261e' : '#7a1f2b');
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.t, fog: false }));
       const c = own ? centre(points(fp.p)) : item || biz, top = own ? (fp.l || 2) * 3.6 : item ? item.h : 4, hh = 4.5;
-      sp.scale.set(hh * tex.aspect, hh, 1); sp.position.set(c.x, top + 9 + (own ? terrain.ground(c.x, c.z) : item ? item.y || 0 : terrain.ground(c.x, c.z)), c.z); sp.renderOrder = 10; sp.name = biz.n;
+      sp.scale.set(hh * tex.aspect, hh, 1); sp.position.set(c.x, top + 9 + (own ? terrain.ground(c.x, c.z) : item ? item.y || 0 : terrain.ground(c.x, c.z)), c.z); sp.renderOrder = 10; sp.name = biz.n; sp.userData.own = !!own;
       labels.add(sp);
     }
   }
@@ -97,7 +97,10 @@ export function buildBusinessSigns(scene, map, buildings, roads) {
       const far = Math.max(300, camera.position.distanceTo(target) * 0.9);
       for (const s of group.children) s.visible = Math.abs(s.position.x - target.x) < far && Math.abs(s.position.z - target.z) < far;
       const lf = Math.max(600, camera.position.distanceTo(target) * 1.4);
-      for (const s of labels.children) s.visible = Math.hypot(s.position.x - target.x, s.position.z - target.z) < lf;
+      // a venue that carries its own name (Damodar City, the stadium) drops its floating label up close,
+      // where its signs can be read and the label would only hide the building
+      for (const s of labels.children) s.visible = Math.hypot(s.position.x - target.x, s.position.z - target.z) < lf
+        && !(s.userData.own && camera.position.distanceTo(s.position) < 260);
     }
   };
 }
