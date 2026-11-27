@@ -38,17 +38,27 @@ export function buildTreesTile(tx, tz, ctx) {
     for (const b of buildings.grid.near(x, z, 30)) if (Math.hypot(b.x - x, b.z - z) < Math.max(b.w, b.d) / 2 + gap) return false;
     return onLand(map, x, z);
   };
+  // landmarks built by their own layer (venues, CWM, Holiday Inn): nothing on their buildings, and
+  // no extra planting in grounds that are laid out by hand (the Holiday Inn lawn)
+  if (!ctx.keepOut) {
+    const box = P => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const p of P) { a = Math.min(a, p.x); c = Math.max(c, p.x); b = Math.min(b, p.z); d = Math.max(d, p.z); } return [a, b, c, d]; };
+    const shapes = map.buildings.filter(b => b.v).map(b => points(b.p));
+    const grounds = map.venues && map.venues['holiday-inn'] ? [points(map.venues['holiday-inn'].p)] : [];
+    ctx.keepOut = { all: shapes.map(P => ({ P, box: box(P) })), laid: grounds.map(P => ({ P, box: box(P) })) };
+  }
+  const outOf = (list, x, z) => !list.some(o => x >= o.box[0] && x <= o.box[2] && z >= o.box[1] && z <= o.box[3] && inPoly(o.P, x, z));
   const plant = (id, x, z, scale = 1) => { const t = BY_ID[id].build({ seed: Math.floor(r() * 1e6), scale }); t.position.set(x, 0, z); t.rotation.y = r() * 6.28; root.add(t); };
 
   // mapped trees
   for (let i = 0; i < map.trees.length; i += 2) {
     const x = map.trees[i], z = map.trees[i + 1];
-    if (x >= x0 && x < x0 + TILE && z >= z0 && z < z0 + TILE) plant(weighted(r, PLANTING.street), x, z);
+    if (x >= x0 && x < x0 + TILE && z >= z0 && z < z0 + TILE && outOf(ctx.keepOut.all, x, z)) plant(weighted(r, PLANTING.street), x, z);
   }
   // planting by place
   const tries = 90;
   for (let i = 0; i < tries; i++) {
     const x = x0 + r() * TILE, z = z0 + r() * TILE;
+    if (!outOf(ctx.keepOut.all, x, z) || !outOf(ctx.keepOut.laid, x, z)) continue;
     let place = null;
     if (coastNear(x, z)) place = 'seafront';
     else for (const a of areas) {

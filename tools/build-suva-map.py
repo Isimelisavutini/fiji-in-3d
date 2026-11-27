@@ -150,6 +150,7 @@ ZONE = {'commercial': 'c', 'industrial': 'i', 'residential': 'r', 'market': 'm',
 def is_bus_shelter(t):
     return t.get('amenity') == 'bus_station' or 'bus station' in t.get('name', '').lower()
 def is_damodar(t): return 'building' in t and t.get('name', '').lower() == 'damodar city'
+def is_holiday_inn(t): return 'building' in t and t.get('brand:wikidata') == 'Q2717882'   # the Holiday Inn Suva building
 def is_stadium(t): return t.get('leisure') == 'stadium' and (t.get('wikidata') == 'Q998980' or 'National Stadium' in t.get('name', '') or 'HFC' in t.get('name', ''))
 # CWM Hospital: OSM has no levels for its two named blocks; these are best guesses from photos in news reports
 CWM_LEVELS = {'505953624': 4, '505953621': 3}
@@ -168,6 +169,7 @@ for wid, (nds, t) in ways.items():
     if is_bus_shelter(t): b['k'] = 'b'; b['n'] = t['name']
     if is_damodar(t): b['v'] = 'damodar'; b['n'] = t['name']
     elif STADIUM and t['building'] in ('stadium', 'grandstand') and pip(centroid(p), STADIUM): b['v'] = 'stadium'
+    if is_holiday_inn(t): b['v'] = 'holiday-inn'; b['n'] = 'Holiday Inn Suva'
     if wid in CWM_LEVELS: b['l'] = CWM_LEVELS[wid]; b['n'] = t['name']; b['v'] = 'cwm'
     bway[wid] = len(buildings)
     c = centroid(p)
@@ -305,6 +307,9 @@ if dm:
         if t.get('amenity') == 'cinema' and 'damodar city' in t.get('name', '').lower(): v['cinema'] = list(xy(la, lo))
         elif 'damodar city' in t.get('branch', '').lower() and t.get('name'): v['shops'].append({'n': t['name'], 'x': xy(la, lo)[0], 'z': xy(la, lo)[1]})
     venues['damodar'] = v
+# Holiday Inn Suva: its grounds (the tourism=hotel area); the building is tagged above
+hi = next((nds for nds, t in ways.values() if t.get('tourism') == 'hotel' and t.get('name') == 'Holiday Inn Suva' and 'building' not in t), None)
+if hi: venues['holiday-inn'] = {'n': 'Holiday Inn Suva', 'p': flat(pts(hi)[:-1])}
 
 out = {
     'source': 'OpenStreetMap, central Suva, downloaded 26 Nov 2026',

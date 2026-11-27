@@ -26,6 +26,7 @@ import { buildStadium } from './map/stadium.js';
 import { buildDamodar } from './map/damodar.js';
 import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
 import { buildCWM } from './map/cwm.js';
+import { buildHolidayInn } from './map/holiday-inn.js';
 import { createTraffic } from './life/traffic.js';
 import { createPeople } from './life/people.js';
 
@@ -99,9 +100,10 @@ async function setupArea(m, { busStand = false } = {}) {
     stadium = buildStadium(scene, m); damodar = buildDamodar(scene, m, roads);
   }
   const cwm = m.buildings.some(b => b.v === 'cwm') ? buildCWM(scene, m) : null;
+  const holidayInn = m.buildings.some(b => b.v === 'holiday-inn') ? buildHolidayInn(scene, m) : null;
   let signs = null;
   if (m.businesses) { status('Putting up ' + m.businesses.length + ' business signs…'); await nextFrame(); signs = buildBusinessSigns(scene, m, buildings, roads); }
-  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, signs,
+  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, signs,
     traffic: createTraffic(scene, roads), people: createPeople(scene, roads, buildings) };
   areas.push(area);
   applyToggles();
@@ -185,6 +187,7 @@ const PLACES = [
   ['HFC Bank Stadium', null, 'venue:stadium'],
   ['Damodar City', null, 'venue:damodar'],
   ['CWM Hospital', null, 'biz:Colonial War Memorial Hospital'],
+  ['Holiday Inn Suva', null, 'biz:Holiday Inn Suva'],
   ['University of the South Pacific', null, 'University of the South Pacific'],
   ['Suva Point', null, 'Suva Point Park'],
   ['Ratu Sukuna Road', 'Ratu Sukuna Road']

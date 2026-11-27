@@ -13,7 +13,7 @@ export function buildSky(scene, renderer) {
     vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform vec3 top; uniform vec3 bottom; varying float h; void main(){ gl_FragColor = vec4(mix(bottom, top, smoothstep(0.0, 0.5, h)), 1.0); }'
   }));
-  dome.name = 'sky'; scene.add(dome);
+  dome.name = 'sky'; dome.renderOrder = -2; scene.add(dome);          // drawn before the sea (world/sea.js)
 
   const hemi = new THREE.HemisphereLight('#cfe8ff', '#6d7f4a', 1.1); scene.add(hemi);
   const sun = new THREE.DirectionalLight('#fff1d6', 2.4);
