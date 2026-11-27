@@ -16,6 +16,7 @@ import * as damodarCity from './suva/shopping/damodar-city/model.js';
 import * as walkUpFlats from './double-storey/walk-up-flats.js';
 import * as smallOffice from './double-storey/small-office.js';
 import * as resortHotel from './suva/hotels/holiday-inn-suva/model.js';
+import * as heritageHotel from './suva/hotels/grand-pacific-hotel/model.js';
 import * as officeTower from './multi-storey/office-tower.js';
 import * as governmentBlock from './multi-storey/government-block.js';
 import * as harbourHotel from './multi-storey/harbour-hotel.js';
@@ -25,7 +26,7 @@ import * as hospitalBlock from './suva/hospitals/cwm-hospital/model.js';
 
 export const BUILDINGS = {
   'single-storey': [raisedTimberHouse, concreteBlockHouse, cornerShop, bure, warehouse, marketShed, busTerminalShelter],
-  'double-storey': [verandahShophouse, colonialVilla, walkUpFlats, smallOffice, damodarCity, resortHotel],
+  'double-storey': [verandahShophouse, colonialVilla, walkUpFlats, smallOffice, damodarCity, resortHotel, heritageHotel],
   'multi-storey': [officeTower, governmentBlock, harbourHotel, apartmentTower, stadiumGrandstand, hospitalBlock]
 };
 export const ALL_BUILDINGS = Object.values(BUILDINGS).flat();

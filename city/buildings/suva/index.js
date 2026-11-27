@@ -2,7 +2,7 @@
   Suva's named places, one folder each, grouped by kind:
 
     hotels/holiday-inn-suva/        model.js (the resort hotel) + site.js (grounds, pool, palms)
-    hotels/grand-pacific-hotel/     not in the city game yet (only in the VR scene, src/components/suva/)
+    hotels/grand-pacific-hotel/     model.js (the heritage hotel) + site.js (portico facing Victoria Parade)
     hospitals/cwm-hospital/         model.js (hospital block) + site.js (main block, maternity unit)
     sport/hfc-bank-stadium/         grandstand.js + site.js (track, pitch, terraces, floodlights)
     shopping/damodar-city/          model.js + site.js (car park, cinema, shops)
@@ -15,6 +15,7 @@
   outline in the Suva map. Shared parts (props, vehicles, characters, trees) stay in their own folders.
 */
 export { buildHolidayInn } from './hotels/holiday-inn-suva/site.js';
+export { buildGPH } from './hotels/grand-pacific-hotel/site.js';
 export { buildCWM } from './hospitals/cwm-hospital/site.js';
 export { buildStadium } from './sport/hfc-bank-stadium/site.js';
 export { buildDamodar } from './shopping/damodar-city/site.js';

@@ -8,12 +8,13 @@ import { SuvaCityHolidayInnMount, gpsToSuvaWorld, localCompoundToCityWorld, HOLI
 import { HolidayInnSuvaVR, VRPlayerRig, type TeleportAnchor } from './hotels/holiday-inn-suva/HolidayInnSuvaVR';
 import { HolidayInnParcelGrounds } from './hotels/holiday-inn-suva/HolidayInnParcelGrounds';
 import { GrandPacificHotel } from './hotels/grand-pacific-hotel/GrandPacificHotel';
+import { GovernmentBuildingsSuva } from './government/government-buildings/GovernmentBuildingsSuva';
 import { SuvaCoastlineAndSeawall } from './waterfront/SuvaCoastlineAndSeawall';
 import { SuvaPeninsulaHarbourWater } from './waterfront/SuvaPeninsulaHarbourWater';
 
 /*
-  Suva City VR scene: Holiday Inn Suva, the Grand Pacific Hotel, the peninsula seawall and the
-  harbour water, all in one tangent-plane frame centred on Albert Park (lat -18.1419, lon 178.4265),
+  Suva City VR scene: Holiday Inn Suva, the Grand Pacific Hotel, Government Buildings, the peninsula
+  seawall and the harbour water, all in one tangent-plane frame centred on Albert Park (lat -18.1419, lon 178.4265),
   1 unit = 1 m, East = +X, North = -Z, Up = +Y (see gpsToSuvaWorld).
 
   One XR store and one player rig serve every component, so every <TeleportTarget> and every
@@ -94,8 +95,8 @@ export function SuvaCityScene({ initialDusk = false }: SceneProps) {
     teleportTo(world.position, world.rotationY, anchor.id);
   };
 
-  // Grand Pacific Hotel pads already give world-space positions
-  const handleGphAnchor = (worldPos: [number, number, number], worldRotY: number, id: string) =>
+  // Grand Pacific Hotel and Government Buildings pads already give world-space positions
+  const handleWorldAnchor = (worldPos: [number, number, number], worldRotY: number, id: string) =>
     teleportTo(worldPos, worldRotY, id);
 
   return (
@@ -176,7 +177,15 @@ export function SuvaCityScene({ initialDusk = false }: SceneProps) {
           <GrandPacificHotel
             isDusk={isDusk}
             onTeleport={handleTeleport}
-            onSelectAnchor={handleGphAnchor}
+            onSelectAnchor={handleWorldAnchor}
+            activeAnchorId={activeAnchorId ?? undefined}
+          />
+
+          {/* 5. Government Buildings, across Victoria Parade to the east */}
+          <GovernmentBuildingsSuva
+            isDusk={isDusk}
+            onTeleport={handleTeleport}
+            onSelectAnchor={handleWorldAnchor}
             activeAnchorId={activeAnchorId ?? undefined}
           />
 

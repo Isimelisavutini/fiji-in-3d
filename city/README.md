@@ -40,7 +40,7 @@ city/
     multi-storey/         office-tower, government-block, harbour-hotel, apartment-tower
     index.js              the catalogue by storeys (add a line here for a new model)
     suva/                 Suva's named places, one folder each: the model and site.js, which sets it on its real outline
-      hotels/             holiday-inn-suva, grand-pacific-hotel (VR scene only so far)
+      hotels/             holiday-inn-suva, grand-pacific-hotel
       hospitals/          cwm-hospital
       sport/              hfc-bank-stadium
       shopping/           damodar-city

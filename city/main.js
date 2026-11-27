@@ -21,7 +21,7 @@ import { buildStreetNames, pointAt } from './map/street-names.js';
 import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
 import { buildTreesTile, prepareAreas } from './map/planting.js';
 import { TILE, tileOf } from './map/grid.js';
-import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildSchools, SCHOOLS } from './buildings/suva/index.js';
+import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildSchools, SCHOOLS } from './buildings/suva/index.js';
 import { buildCrossings } from './map/crossings.js';
 import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
 import { createTraffic } from './life/traffic.js';
@@ -103,10 +103,11 @@ async function setupArea(m, { busStand = false } = {}) {
   }
   const cwm = m.buildings.some(b => b.v === 'cwm') ? buildCWM(scene, m) : null;
   const holidayInn = m.buildings.some(b => b.v === 'holiday-inn') ? buildHolidayInn(scene, m) : null;
+  const gph = m.buildings.some(b => b.v === 'gph') ? buildGPH(scene, m) : null;
   const schools = m.areas.some(a => a.k === 'campus' && SCHOOLS.some(s => s.osm === a.n)) ? buildSchools(scene, m, roads) : null;
   let signs = null;
   if (m.businesses) { status('Putting up ' + m.businesses.length + ' business signs…'); await nextFrame(); signs = buildBusinessSigns(scene, m, buildings, roads); }
-  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, schools, signs,
+  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, schools, signs,
     traffic: createTraffic(scene, roads), people: createPeople(scene, roads, buildings) };
   areas.push(area);
   applyToggles();
@@ -191,6 +192,7 @@ const PLACES = [
   ['Damodar City', null, 'venue:damodar'],
   ['CWM Hospital', null, 'biz:Colonial War Memorial Hospital'],
   ['Holiday Inn Suva', null, 'biz:Holiday Inn Suva'],
+  ['Grand Pacific Hotel', null, 'biz:Grand Pacific Hotel'],
   ['University of the South Pacific', null, 'University of the South Pacific'],
   ['Suva Point', null, 'Suva Point Park'],
   ['Ratu Sukuna Road', 'Ratu Sukuna Road']
