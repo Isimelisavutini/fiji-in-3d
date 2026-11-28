@@ -180,8 +180,37 @@ const { buildGovernmentBuildings } = await imp('buildings/suva/government/govern
 const gov = buildGovernmentBuildings(new THREE.Scene(), map), govB = map.buildings.find(b => b.v === 'government-buildings');
 ok('Government Buildings on its real outline (' + (gov && gov.storeys) + ' storeys), entrance facing the grounds and clock tower in the Southern Cross Road wing', gov && gov.facesGrounds && gov.clockInSouthWing && gov.group.children.length > 0 && govB && govB.n === 'Government Buildings' && !plan.plan.some(b => map.buildings[b.i] === govB));
 const { buildGPH } = await imp('buildings/suva/hotels/grand-pacific-hotel/site.js');
+const { build: buildGPHModel, VERANDAH_DEPTH } = await imp('buildings/suva/hotels/grand-pacific-hotel/model.js');
+const { hotelLayout } = await imp('buildings/suva/hotels/grand-pacific-hotel/layout.js');
+const { hotelPlanting } = await imp('buildings/suva/hotels/grand-pacific-hotel/planting.js');
+const { hotelGrounds } = await imp('buildings/suva/hotels/grand-pacific-hotel/grounds.js');
 const gph = buildGPH(new THREE.Scene(), map), gphB = map.buildings.find(b => b.v === 'gph');
 ok('Grand Pacific Hotel on its real outline (' + (gph && gph.storeys) + ' storeys), portico facing Victoria Parade', gph && gph.facesRoad && gph.group.children.length > 0 && gphB && gphB.n === 'Grand Pacific Hotel' && !plan.plan.some(b => map.buildings[b.i] === gphB));
+const gphLayout = hotelLayout(map);
+const gphModel = buildGPHModel({
+  outline: gphLayout.outline.map(p => ({ x: p.x - gphLayout.centre.x, z: p.z - gphLayout.centre.z })),
+  storeys: gphB.l,
+  entrance: gphLayout.entrance,
+  name: gphB.n,
+});
+ok('Grand Pacific Hotel has an entrance portico and two modern wings',
+  !!gphModel.getObjectByName('heritage-portico') && gphModel.children.filter(c => c.name === 'modern-wing').length === 2);
+const veranda = gphModel.getObjectByName('heritage-verandah-base')?.geometry.attributes.position;
+const gphFront = gphLayout.entrance;
+const gphDepth = (x, z) => (x - gphFront.x) * Math.sin(gphFront.yaw) + (z - gphFront.z) * Math.cos(gphFront.yaw);
+let frontDeck = -Infinity;
+for (let i = 0; i < (veranda?.count || 0); i++) frontDeck = Math.max(frontDeck, gphDepth(veranda.getX(i), veranda.getZ(i)));
+ok('Grand Pacific Hotel has its four metre heritage verandah', VERANDAH_DEPTH === 4 && Math.abs(frontDeck - VERANDAH_DEPTH) < 0.05);
+const gphPlanting = hotelPlanting(gphLayout);
+ok('Grand Pacific Hotel frontage holds ten palms',
+  gphPlanting.palms.length === 10 && gphPlanting.palms.every(p => {
+    const road = nearestRoad(roads, p.x, p.z, 30);
+    return gphPlanting.hotelFrontage(p.x, p.z) && (!road || road.dist >= road.road.width / 2 + 1.5);
+  }));
+const gphGrounds = hotelGrounds(map, gphLayout);
+ok('Grand Pacific Hotel uses its mapped pool and lawn', gphGrounds.pool.length === 4 && gphGrounds.lawn.length > 4);
+const hotelHeight = new THREE.Box3().setFromObject(gphModel).getSize(new THREE.Vector3()).y;
+ok('Grand Pacific Hotel model height remains between 3 and 70 metres', hotelHeight >= 3 && hotelHeight <= 70);
 const bs = buildBusinessSigns(new THREE.Scene(), map, plan, roads);
 ok(bs.signs + ' signboards put up, none on Damodar City, the stadium, CWM, Holiday Inn or the GPH (they sign their own)', bs.signs >= biz.length * 0.9 && bs.group.children.every(s => !s.userData.biz || s.userData.biz.b < 0 || !map.buildings[s.userData.biz.b].v));
 

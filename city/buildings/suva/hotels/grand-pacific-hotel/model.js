@@ -380,7 +380,7 @@ export function build({ outline = null, storeys = 2, w = 80, d = 30, name = 'Hot
 
   const split = entrance?.frontage ? splitFootprint(P, entrance) : null;
   const H = split && split.heritage.length >= 3 ? split.heritage : P;
-  slab(g, offsetOutline(H, VERANDAH_DEPTH), 0, PLINTH_H, PLINTH);
+  slab(g, offsetOutline(H, VERANDAH_DEPTH), 0, PLINTH_H, PLINTH).name = 'heritage-verandah-base';
   heritageBlock(g, H, n);
   const eaves = PLINTH_H + n * FLOOR_H;
   verandah(g, H, n);
