@@ -14,7 +14,7 @@ const BY_ID = Object.fromEntries(VEHICLES.map(v => [v.meta.id, v]));
 const MAIN = new Set(['trunk', 'primary', 'secondary', 'tertiary', 'trunk_link', 'primary_link']);
 const SPEED = { trunk: 15, trunk_link: 10, primary: 12, primary_link: 9, secondary: 11, tertiary: 10, unclassified: 9, residential: 8, living_street: 5, service: 5, busway: 10 };
 
-export function createTraffic(scene, roads, { count = 45, radius = 420, seed = 5 } = {}) {
+export function createTraffic(scene, roads, { count = 45, radius = 420, seed = 5, chooseTurn = null } = {}) {
   const r = rng(seed), group = new THREE.Group(); group.name = 'traffic'; scene.add(group);
   const mix = Object.entries(TRAFFIC_MIX), total = mix.reduce((s, [, w]) => s + w, 0);
   const pickKind = road => {
@@ -30,7 +30,11 @@ export function createTraffic(scene, roads, { count = 45, radius = 420, seed = 5
 
   function place(car, target) {
     const near = roads.grid.near(target.x, target.z, radius).filter(e => !roads.network[e.ri].station && (roads.network[e.ri].type !== 'service' || r() < 0.15));
-    if (!near.length) { if (car.g) car.g.visible = false; return; }
+    if (!near.length) {
+      if (car.g) car.g.visible = false;
+      if (chooseTurn) car.dead = true;
+      return;
+    }
     const e = near[Math.floor(r() * near.length)], road = roads.network[e.ri];
     car.road = road; car.i = Math.min(e.pi, road.P.length - 2); car.t = r(); car.dir = road.oneway ? 1 : (r() < 0.5 ? 1 : -1);
     if (car.dir < 0) { car.i = Math.max(1, car.i + 1); }
@@ -47,7 +51,7 @@ export function createTraffic(scene, roads, { count = 45, radius = 420, seed = 5
   // a vehicle sits on segment i -> i + dir of its road, a fraction t of the way
   function step(car, dist) {
     let guard = 0;
-    while (dist > 0 && guard++ < 20) {
+    while (dist > 0 && !(chooseTurn && car.dead) && guard++ < 20) {
       const P = car.road.P, a = P[car.i], b = P[car.i + car.dir];
       if (!b) { turn(car); continue; }
       const L = Math.hypot(b.x - a.x, b.z - a.z) || 0.001, left = (1 - car.t) * L;
@@ -57,13 +61,21 @@ export function createTraffic(scene, roads, { count = 45, radius = 420, seed = 5
   }
   function turn(car) {
     const p = car.road.P[car.i], key = p.x.toFixed(1) + ',' + p.z.toFixed(1);
-    const options = (roads.junctions.get(key) || []).filter(o => roads.network[o.ri] !== car.road || true).flatMap(o => {
+    const options = (roads.junctions.get(key) || []).flatMap(o => {
       const road = roads.network[o.ri], out = [];
       if (o.pi + 1 < road.P.length) out.push({ road, i: o.pi, dir: 1 });
       if (o.pi > 0 && !road.oneway) out.push({ road, i: o.pi, dir: -1 });
       return out;
     }).filter(o => !(o.road === car.road && o.dir === -car.dir) && !o.road.station && (o.road.type !== 'service' || r() < 0.2));
-    if (options.length) { const o = options[Math.floor(r() * options.length)]; car.road = o.road; car.i = o.i; car.dir = o.dir; car.t = 0; car.speed = (SPEED[o.road.type] || 8) * (0.75 + r() * 0.4); }
+    const next = chooseTurn
+      ? chooseTurn(car.road, car.i, car.dir, options, r)
+      : options.length ? options[Math.floor(r() * options.length)] : undefined;
+    if (next) {
+      const sameCorridor = chooseTurn && (next.road === car.road ||
+        (car.road.name && car.road.name === next.road.name && car.road.type === next.road.type));
+      car.road = next.road; car.i = next.i; car.dir = next.dir; car.t = 0;
+      if (!sameCorridor) car.speed = (SPEED[next.road.type] || 8) * (0.75 + r() * 0.4);
+    }
     else if (!car.road.oneway && car.road.P[car.i - car.dir]) { car.dir = -car.dir; car.t = 0; }   // dead end: turn round
     else { car.dead = true; }
   }
@@ -75,8 +87,9 @@ export function createTraffic(scene, roads, { count = 45, radius = 420, seed = 5
     update(dt, target) {
       if (!group.visible) return;
       for (const car of cars) {
-        if (!car.road || car.dead) { car.dead = false; place(car, target); if (!car.road) continue; }
+        if (!car.road || car.dead) { car.dead = false; place(car, target); if (!car.road || (chooseTurn && car.dead)) continue; }
         const d = car.speed * dt; step(car, d);
+        if (chooseTurn && car.dead) { car.g.visible = false; continue; }
         const P = car.road.P, a = P[car.i], b = P[car.i + car.dir] || a;
         let dx = b.x - a.x, dz = b.z - a.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
         const lane = car.road.oneway ? 0 : car.road.width / 4;
