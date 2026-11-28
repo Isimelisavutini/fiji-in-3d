@@ -83,9 +83,9 @@ export function buildDamodar(scene, map, roads) {
         if (taken.some(q => Math.hypot(q.x - x, q.z - z) < BAY_W * 0.95)) continue;
         const tip = { x: x + nx * s * (BAY_D / 2 + 0.3), z: z + nz * s * (BAY_D / 2 + 0.3) };
         if (clearance(x, z) < BAY_D / 2 + 0.3 || clearance(tip.x, tip.z) < 0.2) continue;   // keep off the other aisles
-        taken.push({ x, z }); bays++;
+        taken.push({ x, z, nx: nx * s, nz: nz * s }); bays++;
         const yaw = Math.atan2(nx * s, nz * s);
-        const ln = box(root, 0.12, 0.02, BAY_D, C.paint, x + hx * BAY_W / 2, 0.065, z + hz * BAY_W / 2); ln.rotation.y = yaw; lines.push(ln);
+        const ln = box(root, 0.12, 0.02, BAY_D, C.yellowLine, x + hx * BAY_W / 2, 0.065, z + hz * BAY_W / 2); ln.rotation.y = yaw; lines.push(ln);
         if (r() < 0.6) {
           const car = pick(r, CARS).build({ seed: bays }); car.position.set(x, 0.06, z); car.rotation.y = yaw + (r() < 0.5 ? Math.PI : 0); cars.add(car); parked++;
         }

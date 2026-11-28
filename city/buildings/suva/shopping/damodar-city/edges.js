@@ -46,3 +46,12 @@ export function spaced(t0, t1, step) {
   for (let k = 0; k <= n; k++) out.push(t0 + (t1 - t0) * k / n);
   return out;
 }
+
+/* a round tube from point p to point q ({x,y,z}), r thick */
+export function tube(g, p, q, r, material) {
+  const a = new THREE.Vector3(p.x, p.y, p.z), b = new THREE.Vector3(q.x, q.y, q.z), L = a.distanceTo(b);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 8), material);
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+  m.castShadow = true; g.add(m); return m;
+}

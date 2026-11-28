@@ -7,20 +7,19 @@
   cinema and two commercial ones), a supermarket and shops. From OpenStreetMap: the outline, where
   the cinema is, and where the named shops are.
   Guessed: the two-storey height of the shopping wings, the colours, the glass shopfronts and
-  canopies on the car park side, the entrance portal, the rooftop plant and the cinema block's shape
+  canopies on the car park side, the rooftop plant and the cinema block's shape
   (the part of the outline round the mapped cinema point, raised to about 17 m).
 
   The parts each have their own file in this folder: palette.js (colours, heights), edges.js (walls
-  along the outline), facade.js (shopfronts, canopy, back walls), entrance.js, cinema.js, roof.js.
+  along the outline), facade.js (shopfronts, canopy, back walls), cinema.js, mural.js, roof.js.
 */
 import { group } from '../../../../shared/parts.js';
 import { signBoard } from '../../../../shared/sign.js';
 import { rng } from '../../../../shared/rng.js';
 import { rectOutline, slab } from '../../../../shared/outline.js';
 import { edges, ring } from './edges.js';
-import { P, H } from './palette.js';
+import { P, H, CANOPY_Y, CANOPY_D } from './palette.js';
 import { shopfront, backWall } from './facade.js';
-import { entrance } from './entrance.js';
 import { cinema as cinemaBlock } from './cinema.js';
 import { roof } from './roof.js';
 
@@ -39,11 +38,10 @@ export function build({ outline = null, cinema = null, front = null, shops = [],
   ring(g, O, 0.32, 0.1, H + 0.95, 0.1, P.cap);                        // capping on top of it
   roof(g, O, cinema, r);
 
-  // the main entrance in the middle of the longest car park wall, the shopfronts either side of it
+  // two-storey shop galleries on the car park walls, plain walls behind
   const fronts = E.filter(e => isFront(e.i));
-  const main = fronts.reduce((m, e) => (!m || e.L > m.L ? e : m), null);
   for (const e of E) {
-    if (isFront(e.i)) shopfront(g, e, e === main && e.L > 24 ? [entrance(g, e, e.L / 2, name)] : []);
+    if (isFront(e.i)) shopfront(g, e);
     else backWall(g, e, r);
   }
 
@@ -55,7 +53,7 @@ export function build({ outline = null, cinema = null, front = null, shops = [],
   const ends = E.filter(e => !isFront(e.i) && e.L > 12 && e.L < 30);
   for (const e of ends.slice(0, 3)) {
     const w = Math.min(e.L * 0.75, 15), m = { x: (e.a.x + e.b.x) / 2 + e.o.x * 0.32, z: (e.a.z + e.b.z) / 2 + e.o.z * 0.32 };
-    signBoard(g, name.toUpperCase(), w, 1.7, m.x, H - 2.7, m.z, Math.atan2(e.o.x, e.o.z), '#7d1d2a', '#ffffff');
+    signBoard(g, name.toUpperCase(), w, 1.7, m.x, H - 2.7, m.z, Math.atan2(e.o.x, e.o.z), '#c4262e', '#ffffff');
   }
   // shop name boards on the cladding over the canopy, on the car park wall nearest each mapped shop,
   // nudged along the wall so neighbouring boards never overlap
@@ -76,7 +74,7 @@ export function build({ outline = null, cinema = null, front = null, shops = [],
     }
     if (t < w / 2 || t > e.L - w / 2) continue;
     list.push({ t, w }); placed.set(e, list);
-    signBoard(g, sh.n, w, 0.85, e.a.x + e.d.x * t + e.o.x * 0.42, 4.2, e.a.z + e.d.z * t + e.o.z * 0.42, Math.atan2(e.o.x, e.o.z), '#ffffff', '#1b2a3a');
+    signBoard(g, sh.n, w, 0.7, e.a.x + e.d.x * t + e.o.x * (CANOPY_D + 0.1), CANOPY_Y - 0.5, e.a.z + e.d.z * t + e.o.z * (CANOPY_D + 0.1), Math.atan2(e.o.x, e.o.z), '#ffffff', '#1b2a3a');
   }
   return g;
 }
