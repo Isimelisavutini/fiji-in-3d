@@ -75,7 +75,39 @@ if MODE == 'highways':
                 run = []
             else: run.append(q)
 
-    # traffic lights and pedestrian crossings mapped as points on the roads
+    # Denarau's mapped resorts and marina are its Go to landmarks.
+if ID == 'denarau':
+    aliases = {
+        "Sheraton Fiji Resort": "Sheraton Fiji Golf & Beach Resort",
+        "Raddison Blu": "Radisson Blu Resort Fiji Denarau Island",
+        "Wyndham Resort Denarau Island": "Club Wyndham Denarau Island",
+        "Hilton Fiji Beach Resort and Spa": "Hilton Fiji Beach Resort & Spa",
+        "The Westin Denarau Island Resort & Spa, Fiji": "Former Westin site (JW Marriott redevelopment)"
+    }
+    def landmark(t):
+        name = t.get('name', '')
+        return name and not name.isupper() and (
+            t.get('tourism') in ('hotel', 'resort', 'apartment')
+            or t.get('leisure') == 'marina' or name == 'Port Denarau Marina'
+        )
+    candidates = [(t, xy(la, lo)) for la, lo, t in nodes.values() if landmark(t)]
+    for nds, t in ways.values():
+        if landmark(t):
+            p = pts(nds)
+            if len(p) >= 3 and inside_box(p):
+                candidates.append((t, centroid(p)))
+    seen = {p['n'].casefold() for p in places}
+    featured = []
+    for t, (x, z) in candidates:
+        name = aliases.get(t['name'], t['name'])
+        if inb((x, z)) and name.casefold() not in seen:
+            seen.add(name.casefold())
+            featured.append({'n': name, 'x': round(x, 1), 'z': round(z, 1)})
+            if name == 'Port Denarau Marina':
+                centre = (x, z)
+    places = featured + places
+
+# traffic lights and pedestrian crossings mapped as points on the roads
     signals, crossings = [], []
     for la, lo, t in nodes.values():
         h = t.get('highway'); q = xy(la, lo)
@@ -317,7 +349,7 @@ for la, lo, t in nodes.values():
         if k in ('zebra', 'marked', 'traffic_signals') or t.get('crossing_ref') == 'zebra' or t.get('crossing:markings') not in (None, 'no'): c['m'] = 1
         crossings.append(c)
 
-out = {'id': ID, 'name': NAME, 'kind': 'town', 'source': 'OpenStreetMap, ' + NAME + ', downloaded 26 Nov 2026',
+out = {'id': ID, 'name': NAME, 'kind': 'town', 'source': 'OpenStreetMap, ' + NAME + (', downloaded 28 Nov 2026' if ID == 'denarau' else ', downloaded 26 Nov 2026'),
        'attribution': 'Map data © OpenStreetMap contributors, ODbL', 'origin': [LAT0, LON0],
        'bounds': [XMIN, ZMIN, XMAX, ZMAX], 'land': land, 'roads': roads, 'areas': areas, 'buildings': buildings,
        'piers': piers, 'trees': trees, 'busStops': [], 'places': places, 'centre': {'x': round(centre[0], 1), 'z': round(centre[1], 1)}, 'signals': signals, 'crossings': crossings}

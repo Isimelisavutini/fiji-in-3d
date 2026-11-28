@@ -195,14 +195,34 @@ ok('towns listed: ' + townList.map(a => a.name).join(', '), townList.length >= 1
 const island = JSON.parse(readFileSync(join(CITY, 'map/data/global/island.json'), 'utf8'));
 const onIsland = (x, z) => island.land.some(r => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > z) !== (r[j + 1] > z) && x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; });
 const [ix0, iz0, ix1, iz1] = island.bounds;
-ok('Viti Levu outline: ' + Math.round((ix1 - ix0) / 1000) + ' x ' + Math.round((iz1 - iz0) / 1000) + ' km, every town centre on it', ix1 - ix0 > 130000 && ix1 - ix0 < 160000 && townList.every(a => onIsland(a.centre.x, a.centre.z)), townList.filter(a => !onIsland(a.centre.x, a.centre.z)).map(a => a.id).join(', '));
+ok('Viti Levu outline: ' + Math.round((ix1 - ix0) / 1000) + ' x ' + Math.round((iz1 - iz0) / 1000) + ' km, every mainland town centre on it', ix1 - ix0 > 130000 && ix1 - ix0 < 160000 && townList.every(a => a.id === 'denarau' || onIsland(a.centre.x, a.centre.z)), townList.filter(a => a.id !== 'denarau' && !onIsland(a.centre.x, a.centre.z)).map(a => a.id).join(', '));
 for (const { file } of townList) {
   const m = JSON.parse(readFileSync(join(CITY, 'map/data', file), 'utf8'));
   const [bx0, bz0, bx1, bz1] = m.bounds, cx = (bx0 + bx1) / 2, cz = (bz0 + bz1) / 2;
   const r = buildRoads(new THREE.Scene(), m), pl = planBuildings(m, r);
   const tall = pl.plan.filter(b => b.storeys > 2 && !m.buildings[b.i].l).length;
   ok(m.name + ': ' + m.roads.length + ' roads, ' + m.buildings.length + ' buildings, credited, in its true place (' + Math.round(Math.hypot(cx, cz) / 1000) + ' km from Suva)',
-    /OpenStreetMap/.test(m.attribution) && m.roads.length > 50 && m.buildings.length > 500 && m.land.length && pl.plan.length === m.buildings.length && Math.hypot(cx, cz) > 8000 && !tall, tall + ' guessed towers');
+    /OpenStreetMap/.test(m.attribution) && m.roads.length > 50 && m.buildings.length > (m.id === 'denarau' ? 300 : 500) && m.land.length && pl.plan.length === m.buildings.length && Math.hypot(cx, cz) > 8000 && !tall, tall + ' guessed towers');
+}
+const denarau = townList.find(a => a.id === 'denarau');
+if (denarau) {
+  const nadi = townList.find(a => a.id === 'nadi');
+  const dm = JSON.parse(readFileSync(join(CITY, 'map/data', denarau.file), 'utf8'));
+  const { x, z } = denarau.centre;
+  const onLocalLand = dm.land.some(r => {
+    let inside = false;
+    for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+      if ((r[i + 1] > z) !== (r[j + 1] > z) &&
+        x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) inside = !inside;
+    }
+    return inside;
+  });
+  ok('Denarau: the marina is on local land and the Go to list includes Radisson Blu',
+    onLocalLand && denarau.places.some(([label]) => label === 'Denarau: Port Denarau Marina') &&
+    denarau.places.some(([label]) => label.startsWith('Denarau: Radisson Blu')));
+  ok('Denarau borders Nadi and Narewa Road crosses the map boundary',
+    !!nadi && dm.bounds[2] === nadi.bounds[0] &&
+    dm.roads.some(r => r.n === 'Narewa Road' && r.p.some((x, i) => i % 2 === 0 && x >= nadi.bounds[0])));
 }
 const hwAreas = manifest.filter(a => a.kind === 'highways');
 if (hwAreas.length) {
@@ -210,7 +230,7 @@ const hwRoads = hwAreas.flatMap(a => JSON.parse(readFileSync(join(CITY, 'map/dat
 const hnames = new Set(hwRoads.map(r => r.n));
 const km = hwRoads.reduce((s, r) => { for (let i = 2; i < r.p.length; i += 2) s += Math.hypot(r.p[i] - r.p[i - 2], r.p[i + 1] - r.p[i - 1]); return s; }, 0) / 1000;
 ok('highways: Queens Road and the King\'s Highway, ' + km.toFixed(0) + ' km in ' + hwAreas.length + ' squares of 10 km, loaded as you go', hnames.has('Queens Road') && hnames.has("King's Highway") && km > (Object.keys(townBoxes).every(id => id === 'suva' || TOWN_IDS.includes(id)) ? 400 : 40) && hwAreas.every(a => a.bounds[2] - a.bounds[0] <= 13000 && a.bounds[3] - a.bounds[1] <= 13000));
-const towns = { suva: map.bounds, ...Object.fromEntries(townList.map(a => [a.id, a.bounds])) };
+const towns = { suva: map.bounds, ...Object.fromEntries(townList.filter(a => a.id !== 'denarau').map(a => [a.id, a.bounds])) };
 const ends = hwRoads.flatMap(r => [[r.p[0], r.p[1]], [r.p[r.p.length - 2], r.p[r.p.length - 1]]]);
 const gap = b => Math.min(...ends.map(([x, z]) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - z, 0, z - b[3]))));
 ok('the highways reach every town (gaps ' + Object.entries(towns).map(([k, b]) => k + ' ' + Math.round(gap(b)) + ' m').join(', ') + ')', Object.values(towns).every(b => gap(b) < 300));
