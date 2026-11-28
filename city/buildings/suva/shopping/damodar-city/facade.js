@@ -27,18 +27,14 @@ export function shopfront(g, e, gaps = []) {
   const t0 = END, t1 = e.L - END; if (t1 - t0 < 3) return;
   const open = t => !gaps.some(([a, b]) => t > a - 0.5 && t < b + 0.5);
   const D = CANOPY_D;
-  // walkway paving, a step up from the car park, with a yellow-painted kerb
-  strip(g, e, 0.2, e.L - 0.2, D / 2 + 0.1, 0, 0.16, D + 0.2, P.paving);
-  strip(g, e, 0.2, e.L - 0.2, D + 0.25, 0, 0.18, 0.3, P.kerbYellow);
   // shops on both floors, rendered piers between them
   const piers = spaced(t0, t1, 9);
   for (let k = 0; k < piers.length - 1; k++) {
     const a = piers[k] + 0.35, b = piers[k + 1] - 0.35;
-    if (!open((a + b) / 2)) continue;
     shops(g, e, a, b, 0.16, SHOP_H - 0.16);
     shops(g, e, a, b, CANOPY_Y + 0.35, 3.2);
   }
-  for (const t of piers) if (open(t)) strip(g, e, t - 0.35, t + 0.35, 0.12, 0, EAVE_Y, 0.26, P.wallShade);
+  for (const t of piers) strip(g, e, t - 0.35, t + 0.35, 0.12, 0, EAVE_Y, 0.26, P.wallShade);
   strip(g, e, t0, t1, 0.05, CANOPY_Y + 3.55, EAVE_Y - CANOPY_Y - 3.55, 0.1, P.clad);
   // runs of wall without gaps, for the balcony, rail and roof edge
   let run = null; const runs = [];
@@ -46,6 +42,9 @@ export function shopfront(g, e, gaps = []) {
   if (run) runs.push(run);
   for (const [a, b] of runs) {
     if (b - a < 2) continue;
+    // walkway paving, a step up from the car park, with a yellow-painted kerb
+    strip(g, e, a, b, D / 2 + 0.1, 0, 0.16, D + 0.2, P.paving);
+    strip(g, e, a, b, D + 0.25, 0, 0.18, 0.3, P.kerbYellow);
     // the balcony floor and its white fascia with a red line
     strip(g, e, a, b, D / 2, CANOPY_Y - 0.35, 0.35, D, P.canopy);
     strip(g, e, a, b, D - 0.04, CANOPY_Y - 0.55, 0.7, 0.1, P.column);

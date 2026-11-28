@@ -152,6 +152,7 @@ const pitchSide = (() => { const P = V.stadium.pitch, L = []; for (let i = 0; i 
 ok('pitch is rugby sized (' + pitchSide.join(' x ') + ' m)', Math.max(...pitchSide) >= 94 && Math.max(...pitchSide) <= 106 && Math.min(...pitchSide) >= 60 && Math.min(...pitchSide) <= 72);
 ok('Damodar City from the map: outline, car park, cinema and named shops (' + V.damodar.shops.map(s => s.n).join(', ') + ')', V.damodar && V.damodar.carpark && V.damodar.cinema && V.damodar.shops.length >= 3);
 const dam = buildDamodar(scene, map, roads);
+ok('Damodar City leaves gallery openings over mapped parking aisles', dam.drivewayGaps > 0);
 ok('Damodar City: cinema block, ' + dam.fronts + ' shopfronts on the car park, ' + dam.bays + ' bays with ' + dam.parked + ' parked cars', dam.cinema && dam.fronts >= 3 && dam.bays >= 40 && dam.parked > dam.bays / 2);
 
 

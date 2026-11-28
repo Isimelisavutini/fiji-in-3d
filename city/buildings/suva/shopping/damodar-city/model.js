@@ -27,7 +27,7 @@ export const meta = { id: 'damodar-city', name: 'Damodar City', storeys: 2, size
 
 /* outline: {x,z} points in the model frame; cinema: the cinema block's footprint; front(i): true
    when edge i faces the car park; shops: [{ n, x, z }] name boards on the nearest facade */
-export function build({ outline = null, cinema = null, front = null, shops = [], faceTo = null, name = 'Damodar City' } = {}) {
+export function build({ outline = null, cinema = null, front = null, galleryGaps = [], shops = [], faceTo = null, name = 'Damodar City' } = {}) {
   const g = group(meta.name), r = rng(2013);
   const O = outline && outline.length >= 3 ? outline : rectOutline(80, 24);
   const isFront = front || (i => i === 0);
@@ -41,7 +41,7 @@ export function build({ outline = null, cinema = null, front = null, shops = [],
   // two-storey shop galleries on the car park walls, plain walls behind
   const fronts = E.filter(e => isFront(e.i));
   for (const e of E) {
-    if (isFront(e.i)) shopfront(g, e);
+    if (isFront(e.i)) shopfront(g, e, galleryGaps[e.i]);
     else backWall(g, e, r);
   }
 
@@ -74,7 +74,9 @@ export function build({ outline = null, cinema = null, front = null, shops = [],
     }
     if (t < w / 2 || t > e.L - w / 2) continue;
     list.push({ t, w }); placed.set(e, list);
-    signBoard(g, sh.n, w, 0.7, e.a.x + e.d.x * t + e.o.x * (CANOPY_D + 0.1), CANOPY_Y - 0.5, e.a.z + e.d.z * t + e.o.z * (CANOPY_D + 0.1), Math.atan2(e.o.x, e.o.z), '#ffffff', '#1b2a3a');
+    const aboveDrive = galleryGaps[e.i]?.some(([a, b]) => t + w / 2 >= a - 0.5 && t - w / 2 <= b + 0.5);
+    const signDepth = aboveDrive ? 0.27 : CANOPY_D + 0.1;
+    signBoard(g, sh.n, w, 0.7, e.a.x + e.d.x * t + e.o.x * signDepth, CANOPY_Y - 0.5, e.a.z + e.d.z * t + e.o.z * signDepth, Math.atan2(e.o.x, e.o.z), '#ffffff', '#1b2a3a');
   }
   return g;
 }

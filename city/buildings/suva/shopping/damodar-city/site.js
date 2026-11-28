@@ -57,18 +57,35 @@ export function buildDamodar(scene, map, roads) {
     const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
     return lot.length > 2 && [4, 8, 14].some(d => inside(lot, mx + ox * d, mz + oz * d));
   });
-  const cin = v.cinema ? clipBox(P, v.cinema[0], v.cinema[1], 24) : null;
-  const g = MODEL.build({ outline: P.map(local), cinema: cin && cin.length > 2 ? cin.map(local) : null, front: i => faces[i], shops: (v.shops || []).map(s => ({ n: s.n, ...local(s) })), faceTo: lot.length ? local({ x: lot.reduce((s, p) => s + p.x, 0) / lot.length, z: lot.reduce((s, p) => s + p.z, 0) / lot.length }) : null, name: v.n });
-  g.position.set(c.x, 0, c.z); root.add(g);
-  // parking bays along the aisles that run through the car park, cars in about two in three
-  const cars = new THREE.Group(), lines = [];
-  let bays = 0, parked = 0;
   const taken = [], segs = [], walk = offsetOutline(P, CANOPY_D + 0.8);
   for (const rd of roads.network || roads) if (rd.type === 'service' && lot.length && rd.P.some(p => inside(lot, p.x, p.z))) for (let i = 1; i < rd.P.length; i++) segs.push([rd.P[i - 1], rd.P[i], (rd.width || 4.5) / 2]);
   const clearance = (x, z) => Math.min(...segs.map(([a, b, hw]) => {
     const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
     return Math.hypot(x - a.x - dx * t, z - a.z - dz * t) - hw;
   }));
+  // Where mapped aisles run close to the facade, leave the driveway open.
+  // The samples cover the full gallery width, including its outer fascia and kerb.
+  const gaps = P.map((a, i) => {
+    if (!faces[i]) return [];
+    const b = P[(i + 1) % P.length], length = Math.hypot(b.x - a.x, b.z - a.z);
+    const dx = (b.x - a.x) / length, dz = (b.z - a.z) / length;
+    const intervals = [];
+    let start = null;
+    for (let t = 0; t <= length + 0.001; t += 0.5) {
+      const blocked = [0, 1, 2, 3, CANOPY_D + 0.46].some(depth =>
+        clearance(a.x + dx * t + sg * dz * depth, a.z + dz * t - sg * dx * depth) < 1);
+      if (blocked && start === null) start = t;
+      if (!blocked && start !== null) { intervals.push([start, t]); start = null; }
+    }
+    if (start !== null) intervals.push([start, length]);
+    return intervals;
+  });
+  const cin = v.cinema ? clipBox(P, v.cinema[0], v.cinema[1], 24) : null;
+  const g = MODEL.build({ outline: P.map(local), cinema: cin && cin.length > 2 ? cin.map(local) : null, front: i => faces[i], galleryGaps: gaps, shops: (v.shops || []).map(s => ({ n: s.n, ...local(s) })), faceTo: lot.length ? local({ x: lot.reduce((s, p) => s + p.x, 0) / lot.length, z: lot.reduce((s, p) => s + p.z, 0) / lot.length }) : null, name: v.n });
+  g.position.set(c.x, 0, c.z); root.add(g);
+  // Parking bays use the whole stall rectangle, including the painted lines.
+  const cars = new THREE.Group();
+  let bays = 0, parked = 0;
   for (const rd of roads.network || roads) {
     if (rd.type !== 'service' || !lot.length) continue;
     const Q = rd.P; if (!Q || Q.length < 2 || !Q.some(p => inside(lot, p.x, p.z))) continue;
@@ -78,14 +95,18 @@ export function buildDamodar(scene, map, roads) {
       for (const s of [1, -1]) for (let t = BAY_W / 2; t <= L - BAY_W / 2; t += BAY_W) {
         const off = (rd.width || 4.5) / 2 + 0.6 + BAY_D / 2;
         const x = a.x + hx * t + nx * s * off, z = a.z + hz * t + nz * s * off;
-        const far = { x: x + nx * s * BAY_D / 2, z: z + nz * s * BAY_D / 2 };
-        if (!inside(lot, x, z) || !inside(lot, far.x, far.z) || inside(walk, far.x, far.z) || inside(walk, x, z)) continue;
+        const corners = [-1, 1].flatMap(side => [-1, 1].map(end => ({
+          x: x + hx * side * BAY_W / 2 + nx * end * BAY_D / 2,
+          z: z + hz * side * BAY_W / 2 + nz * end * BAY_D / 2,
+        })));
+        if (!inside(lot, x, z) || inside(walk, x, z) || corners.some(q =>
+          !inside(lot, q.x, q.z) || inside(walk, q.x, q.z) || clearance(q.x, q.z) < 0.15)) continue;
         if (taken.some(q => Math.hypot(q.x - x, q.z - z) < BAY_W * 0.95)) continue;
         const tip = { x: x + nx * s * (BAY_D / 2 + 0.3), z: z + nz * s * (BAY_D / 2 + 0.3) };
         if (clearance(x, z) < BAY_D / 2 + 0.3 || clearance(tip.x, tip.z) < 0.2) continue;   // keep off the other aisles
         taken.push({ x, z, nx: nx * s, nz: nz * s }); bays++;
         const yaw = Math.atan2(nx * s, nz * s);
-        const ln = box(root, 0.12, 0.02, BAY_D, C.yellowLine, x + hx * BAY_W / 2, 0.065, z + hz * BAY_W / 2); ln.rotation.y = yaw; lines.push(ln);
+        const ln = box(root, 0.12, 0.02, BAY_D, C.yellowLine, x + hx * BAY_W / 2, 0.065, z + hz * BAY_W / 2); ln.rotation.y = yaw;
         if (r() < 0.6) {
           const car = pick(r, CARS).build({ seed: bays }); car.position.set(x, 0.06, z); car.rotation.y = yaw + (r() < 0.5 ? Math.PI : 0); cars.add(car); parked++;
         }
@@ -96,5 +117,5 @@ export function buildDamodar(scene, map, roads) {
   const furniture = lot.length > 2 ? furnish(root, lot, P, taken, segs.length ? clearance : () => 99, r) : null;
   const out = batch(seatAll(root), 'damodar-city');
   scene.add(out);
-  return { group: out, center: c, bays, parked, fronts: faces.filter(Boolean).length, cinema: !!(cin && cin.length > 2), furniture, name: v.n };
+  return { group: out, center: c, drivewayGaps: gaps.flat().length, bays, parked, fronts: faces.filter(Boolean).length, cinema: !!(cin && cin.length > 2), furniture, name: v.n };
 }
