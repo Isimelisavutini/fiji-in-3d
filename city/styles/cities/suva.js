@@ -1,6 +1,6 @@
 /*
   Suva's look: only what differs from the global look (../global.js).
-  Aim: a real tropical harbour city in the late afternoon, not a bright toy town:
+  Aim: a real tropical harbour city in the morning, not a bright toy town:
     - a little more exposure, a deeper blue sky fading to a warm, humid haze over the hills
     - warmer, stronger sun; sky light from above and a dull olive bounce from the ground
     - sky reflections on office glass, car paint and the harbour
@@ -14,7 +14,8 @@ export const SUVA = {
     fog: { color: '#cfdfe4', near: 800, far: 5200 },
     dome: { top: '#2f7cc4', bottom: '#e3eef0' },
     hemi: { sky: '#d6ecff', ground: '#77704f', intensity: 0.85 },
-    sun: { color: '#ffe8c4', intensity: 2.65, offset: [-510, 420, 270] }
+    // Morning light reaches the east-facing Victoria Parade frontage.
+    sun: { color: '#ffe8c4', intensity: 2.65, offset: [430, 520, 270] }
   },
   reflections: { on: true, intensity: 0.55 },
   ground: {
