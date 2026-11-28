@@ -19,16 +19,36 @@ export const meta = { id: 'civic-stone-block', name: 'Civic stone block', storey
 const STONE = '#e9e1cc', BASE = '#a9a397', TRIM = '#f4efe2', GLASS = mat('#2c3a44', 'glass'), ROOF = '#8d8a84';
 const FLOOR = 5.0, PLINTH = 1.2;
 
-/* flat pilasters every `step` metres round the outline, standing just proud of the wall */
-function pilasters(g, P, y, h, step) {
-  const B = offsetOutline(P, 0.25);
-  for (let i = 0; i < B.length; i++) {
-    const a = B[i], b = B[(i + 1) % B.length], L = Math.hypot(b.x - a.x, b.z - a.z);
-    if (L < 3) continue;                                  // skip the outline's small notches
-    const k = Math.max(1, Math.round(L / step)), yaw = Math.atan2(b.x - a.x, b.z - a.z);
-    for (let s = 0; s <= k; s++) {
-      const t = s / k, m = box(g, 0.9, h, 0.5, TRIM, a.x + (b.x - a.x) * t, y, a.z + (b.z - a.z) * t);
-      m.rotation.y = yaw;
+function addFacade(g, outline, floors) {
+  const outer = offsetOutline(outline, 0.30);
+  for (let i = 0; i < outline.length; i++) {
+    const a = outline[i], b = outline[(i + 1) % outline.length];
+    const dx = b.x - a.x, dz = b.z - a.z;
+    const length = Math.hypot(dx, dz);
+    if (length < 3) continue;
+    let nx = -dz / length, nz = dx / length;
+    if (nx * (outer[i].x - a.x) + nz * (outer[i].z - a.z) < 0) {
+      nx = -nx;
+      nz = -nz;
+    }
+    const wall = new THREE.Group();
+    wall.position.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2);
+    wall.rotation.y = Math.atan2(nx, nz);
+    g.add(wall);
+    const bays = Math.max(1, Math.round(length / 4.2));
+    const spacing = length / bays;
+    for (let bay = 0; bay < bays; bay++) {
+      const x = (bay + 0.5) * spacing - length / 2;
+      box(wall, 0.54, floors * FLOOR, 0.34, TRIM, x - spacing / 2 + 0.28, PLINTH, 0.13);
+      for (let floor = 0; floor < floors; floor++) {
+        const y = PLINTH + floor * FLOOR + 0.92;
+        box(wall, 1.80, 3.05, 0.10, BASE, x, y, 0.055);
+        box(wall, 1.53, 2.82, 0.07, GLASS, x, y + 0.12, 0.12);
+        box(wall, 0.08, 2.82, 0.06, TRIM, x, y + 0.12, 0.18);
+        box(wall, 1.53, 0.08, 0.06, TRIM, x, y + 2.06, 0.18);
+        box(wall, 1.98, 0.14, 0.33, TRIM, x, y - 0.1, 0.13);
+        box(wall, 2.02, 0.18, 0.26, TRIM, x, y + 3.05, 0.11);
+      }
     }
   }
 }
@@ -38,16 +58,13 @@ export function build({ outline = null, storeys = 2, w = 160, d = 40, name = 'Go
   const P = outline && outline.length >= 3 ? outline : rectOutline(w, d);
   const n = Math.max(1, Math.min(storeys, 3));
 
-  // grey stone base, then each floor: a stone band, tall dark windows, stone above
-  slab(g, offsetOutline(P, 0.3), 0, PLINTH, BASE);
-  for (let f = 0; f < n; f++) {
-    const y = PLINTH + f * FLOOR;
-    slab(g, P, y, 0.9, STONE);
-    slab(g, offsetOutline(P, -0.05), y + 0.9, 3.0, GLASS);
-    slab(g, P, y + 3.9, FLOOR - 3.9, STONE);
-  }
   const top = PLINTH + n * FLOOR;
-  pilasters(g, P, PLINTH, top - PLINTH, 4.2);
+  slab(g, offsetOutline(P, 0.3), 0, PLINTH, BASE);
+  slab(g, P, PLINTH, n * FLOOR, STONE);
+  addFacade(g, P, n);
+  for (let floor = 1; floor < n; floor++) {
+    slab(g, offsetOutline(P, 0.16), PLINTH + floor * FLOOR - 0.16, 0.16, TRIM);
+  }
 
   // cornice, parapet and the low roofs behind it
   slab(g, offsetOutline(P, 0.7), top, 0.5, TRIM);
@@ -58,7 +75,14 @@ export function build({ outline = null, storeys = 2, w = 160, d = 40, name = 'Go
   if (entrance) {
     const e = new THREE.Group(); e.position.set(entrance.x, 0, entrance.z); e.rotation.y = entrance.yaw; g.add(e);
     box(e, 18, PLINTH, 8, BASE, 0, 0, 4);                                      // steps
-    for (const sx of [-7, -3.5, 0, 3.5, 7]) cyl(e, 0.55, 0.5, FLOOR * 1.6, TRIM, sx, PLINTH, 7, 14);
+    for (let step = 0; step < 5; step++) {
+      box(e, 11, PLINTH * (5 - step) / 6, 0.34, BASE, 0, 0, 8.17 + step * 0.34);
+    }
+    for (const x of [-7, -3.5, 3.5, 7]) {
+      box(e, 1.30, 0.36, 1.30, TRIM, x, PLINTH, 7);
+      box(e, 0.97, FLOOR * 1.6 - 0.70, 0.95, STONE, x, PLINTH + 0.36, 7);
+      box(e, 1.28, 0.34, 1.25, TRIM, x, PLINTH + FLOOR * 1.6 - 0.34, 7);
+    }
     box(e, 18, 1.4, 8.6, STONE, 0, PLINTH + FLOOR * 1.6, 4);                   // porch roof and frieze
     box(e, 4, 4.2, 0.2, mat('#3b2a1e'), 0, PLINTH, 0.2);                        // the front doors
     signBoard(e, name.toUpperCase(), 12, 1.0, 0, PLINTH + FLOOR * 1.6 + 0.2, 8.35, 0, '#f4efe2', '#2b2b2b');
@@ -67,15 +91,44 @@ export function build({ outline = null, storeys = 2, w = 160, d = 40, name = 'Go
     const T = 8, base = top + 1.8, shaft = 12;
     box(e, T, shaft + (base - PLINTH), T, STONE, 0, PLINTH, -T / 2 + 1);
     box(e, T + 1, 0.6, T + 1, TRIM, 0, base + shaft, -T / 2 + 1);
-    for (const r of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
-      const face = new THREE.Group(); face.rotation.y = r; face.position.set(0, 0, -T / 2 + 1); e.add(face);
-      const c = cyl(face, 2.0, 2.0, 0.15, mat('#fbf8ef', 'satin'), 0, 0, 0, 24);
-      c.rotation.x = Math.PI / 2; c.position.set(0, base + shaft - 3, T / 2 + 0.08);
-      box(face, 0.18, 1.5, 0.05, '#222', 0, base + shaft - 3, T / 2 + 0.2);    // hour and minute hands
-      const hand = box(face, 0.14, 1.9, 0.05, '#222', 0, base + shaft - 3, T / 2 + 0.22); hand.rotation.z = 1.9;
+    const clockY = base + shaft - 3;
+    for (const angle of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+      const face = new THREE.Group();
+      face.rotation.y = angle;
+      face.position.set(0, clockY, -T / 2 + 1);
+      e.add(face);
+      box(face, 5.3, 5.3, 0.32, TRIM, 0, -2.65, T / 2);
+      for (const [radius, color, z] of [[1.95, '#77756c', 0.21], [1.78, '#fbf8ef', 0.3]]) {
+        const dial = cyl(face, radius, radius, 0.10, color, 0, 0, 0, 32);
+        dial.rotation.x = Math.PI / 2;
+        dial.position.set(0, 0, T / 2 + z);
+      }
+      for (let hour = 0; hour < 12; hour++) {
+        const a = hour * Math.PI / 6;
+        const tick = box(face, 0.09, 0.19, 0.04, '#2b2e30',
+          Math.sin(a) * 1.46, Math.cos(a) * 1.46 - 0.095, T / 2 + 0.37);
+        tick.rotation.z = -a;
+      }
+      for (const [length, angle] of [[0.94, -Math.PI / 3], [1.3, Math.PI / 3]]) {
+        const pivot = new THREE.Group();
+        pivot.position.z = T / 2 + 0.43;
+        pivot.rotation.z = angle;
+        box(pivot, 0.12, length, 0.06, '#2b2e30');
+        face.add(pivot);
+      }
     }
-    box(e, T - 2, 3, T - 2, STONE, 0, base + shaft + 0.6, -T / 2 + 1);
-    cyl(e, 3.2, 0.3, 4, mat('#6e7c7a', 'satin'), 0, base + shaft + 3.6, -T / 2 + 1, 4).rotation.y = Math.PI / 4;
+    const crown = base + shaft + 0.6;
+    box(e, T - 1.3, 0.42, T - 1.3, TRIM, 0, crown, -T / 2 + 1);
+    box(e, T - 2, 2.5, T - 2, STONE, 0, crown + 0.42, -T / 2 + 1);
+    box(e, T - 1.3, 0.31, T - 1.3, TRIM, 0, crown + 2.92, -T / 2 + 1);
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(3, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+      mat('#596e67', 'satin')
+    );
+    dome.position.set(0, crown + 3.23, -T / 2 + 1);
+    dome.castShadow = dome.receiveShadow = true;
+    e.add(dome);
+    cyl(e, 0.30, 0.12, 0.72, TRIM, 0, crown + 6.19, -T / 2 + 1, 12);
   }
   return g;
 }
