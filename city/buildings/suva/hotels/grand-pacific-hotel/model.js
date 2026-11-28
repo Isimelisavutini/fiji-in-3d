@@ -19,7 +19,11 @@ export const meta = { id: 'heritage-hotel', name: 'Heritage hotel', storeys: 2, 
 
 const WALL = '#f5f2e9', TRIM = '#e0dbcf', ROOF = mat('#6f777d', 'satin');
 const SHUTTER = '#344b44', LOUVRE = '#465b50', GLASS = mat('#34464a', 'glass');
-const FLOOR = 4.4, VER = 3.2;
+const FLOOR_H = 4.4;
+const VERANDAH_DEPTH = 3.2;
+const BAY_W = 3.6;
+const COLUMN_R = 0.225;
+const PLINTH_H = 0.6;
 
 function ring(g, P, out, inn, y, h, color) {
   const v = Q => Q.map(p => new THREE.Vector2(p.x, -p.z));
@@ -78,9 +82,9 @@ function addFacade(g, outline, storeys) {
     wall.position.set(x, 0, z);
     wall.rotation.y = Math.atan2(nx, nz);
     g.add(wall);
-    const bays = Math.max(1, Math.floor(length / 3.6));
+    const bays = Math.max(1, Math.floor(length / BAY_W));
     for (let floor = 0; floor < storeys; floor++) {
-      const sill = 1.36 + floor * FLOOR;
+      const sill = 1.36 + floor * FLOOR_H;
       for (let bay = 0; bay < bays; bay++) {
         const u = ((bay + 0.5) / bays - 0.5) * length;
         box(wall, 1.38, 2.24, 0.14, TRIM, u, sill - 0.06, 0.07);
@@ -118,7 +122,7 @@ function addEntryPlanter(g, x) {
 function addPorticoArch(g, x, radius) {
   const halfBay = 1.88;
   const spring = 2.27;
-  const top = 0.6 + FLOOR;
+  const top = PLINTH_H + FLOOR_H;
   const front = 6.78;
   const shape = new THREE.Shape();
   shape.moveTo(-halfBay, 0.6);
@@ -148,69 +152,94 @@ function addPorticoArch(g, x, radius) {
   }
 }
 
+function heritageBlock(g, outline, storeys) {
+  slab(g, outline, PLINTH_H, storeys * FLOOR_H, WALL);
+  addFacade(g, outline, storeys);
+}
+
+function verandah(g, P, n, eaves) {
+  // deep verandahs on every floor: a floor deck, a rail and white columns every 3.6 m
+  for (let f = 1; f < n; f++) {
+    const y = PLINTH_H + f * FLOOR_H;
+    ring(g, P, VERANDAH_DEPTH, 0, y - 0.3, 0.3, WALL);
+    addVerandahRails(g, offsetOutline(P, VERANDAH_DEPTH - 0.14), y);
+  }
+  const B = offsetOutline(P, VERANDAH_DEPTH - 0.25);
+  for (let i = 0; i < B.length; i++) {
+    const a = B[i], b = B[(i + 1) % B.length], L = Math.hypot(b.x - a.x, b.z - a.z), k = Math.max(1, Math.round(L / BAY_W));
+    for (let s = 0; s < k; s++) {
+      const t = s / k;
+      box(g, 2 * COLUMN_R, eaves - PLINTH_H, 2 * COLUMN_R, WALL,
+        a.x + (b.x - a.x) * t, PLINTH_H, a.z + (b.z - a.z) * t);
+    }
+  }
+}
+
+function wings(g, P, eaves) {
+  for (const r of coverRects(P)) {
+    const m = hip(g, r.w + 2 * VERANDAH_DEPTH, r.d + 2 * VERANDAH_DEPTH, Math.min(r.w, r.d) * 0.22 + 1.5, ROOF, eaves + 0.35, 0.6, r.x, r.z);
+    m.rotation.y = r.yaw;
+  }
+}
+
+function roof(g, P, eaves) {
+  // roof: a deck over the outline and verandahs, then a low grey hipped roof over each wing
+  ring(g, P, VERANDAH_DEPTH + 0.51, VERANDAH_DEPTH - 0.12, eaves - 0.16, 0.16, TRIM);
+  slab(g, offsetOutline(P, VERANDAH_DEPTH + 0.6), eaves, 0.35, WALL);
+  wings(g, P, eaves);
+}
+
+function signage(g, name, storeys, eaves) {
+  if (storeys > 1) {
+    signBoard(g, name.toUpperCase(), 8.4, 0.42, 0, eaves + 0.70, 7.28, 0, '#f5f2e9', '#34464a');
+  } else {
+    signBoard(g, name.toUpperCase(), 8.1, 0.38, 0, 4.66, 6.97, 0, '#f4efe3', '#34464a');
+  }
+}
+
+function portico(g, entrance, n, eaves, name) {
+  const e = new THREE.Group();
+  e.position.set(entrance.x, 0, entrance.z);
+  e.rotation.y = entrance.yaw;
+  g.add(e);
+  box(e, 12, 0.6, 7, TRIM, 0, 0, 3.5);
+  for (let step = 0; step < 3; step++) {
+    box(e, 5.6, (3 - step) * 0.15, 0.32, TRIM, 0, 0, 7.16 + step * 0.32);
+  }
+  addEntryPlanter(e, -4.3);
+  addEntryPlanter(e, 4.3);
+  for (const x of [-3.76, 0, 3.76]) addPorticoArch(e, x, x === 0 ? 1.43 : 1.32);
+  for (const x of [-5.54, 5.54]) {
+    box(e, 0.58, 0.33, 6.28, WALL, x, 4.67, 3.14);
+    box(e, 0.58, 4.07, 0.58, WALL, x, 0.6, 3.1);
+  }
+  box(e, 12, 0.5, 7.4, WALL, 0, 0.6 + FLOOR_H, 3.5);                             // balcony floor
+  addBalustrade(e, 11.9, 1.1 + FLOOR_H, 7.1);
+  if (n > 1) {
+    const balcony = 1.1 + FLOOR_H;
+    for (const x of [-5.54, -1.88, 1.88, 5.54]) {
+      box(e, 0.52, 0.19, 0.53, TRIM, x, balcony, 6.56);
+      box(e, 0.37, eaves - balcony - 0.38, 0.38, WALL, x, balcony + 0.19, 6.56);
+      box(e, 0.56, 0.19, 0.57, TRIM, x, eaves - 0.19, 6.56);
+    }
+    box(e, 12.1, 0.24, 3.95, WALL, 0, eaves, 5.28);
+    box(e, 12.3, 0.18, 0.37, TRIM, 0, eaves + 0.24, 7.18);
+    box(e, 8.7, 0.56, 0.28, WALL, 0, eaves + 0.42, 7.12);
+  }
+  signage(e, name, n, eaves);
+  box(e, 3.2, 3.2, 0.12, mat('#3b2a1e'), 0, 0.6, 0.3);                         // the front door
+}
+
 export function build({ outline = null, storeys = 2, w = 80, d = 30, name = 'Hotel', entrance = null } = {}) {
   const g = group(meta.name);
   const P = outline && outline.length >= 3 ? outline : rectOutline(w, d);
   const n = Math.max(1, Math.min(storeys, 3));
 
-  // Pale plaster walls on a raised verandah, with individually framed windows.
-  slab(g, offsetOutline(P, VER), 0, 0.6, TRIM);                                   // the verandah floor
-  slab(g, P, 0.6, n * FLOOR, WALL);
-  addFacade(g, P, n);
-  const eaves = 0.6 + n * FLOOR;
-
-  // deep verandahs on every floor: a floor deck, a rail and white columns every 3.6 m
-  for (let f = 1; f < n; f++) {
-    const y = 0.6 + f * FLOOR;
-    ring(g, P, VER, 0, y - 0.3, 0.3, WALL);
-    addVerandahRails(g, offsetOutline(P, VER - 0.14), y);
-  }
-  const B = offsetOutline(P, VER - 0.25);
-  for (let i = 0; i < B.length; i++) {
-    const a = B[i], b = B[(i + 1) % B.length], L = Math.hypot(b.x - a.x, b.z - a.z), k = Math.max(1, Math.round(L / 3.6));
-    for (let s = 0; s < k; s++) { const t = s / k; box(g, 0.45, eaves - 0.6, 0.45, WALL, a.x + (b.x - a.x) * t, 0.6, a.z + (b.z - a.z) * t); }
-  }
-
-  // roof: a deck over the outline and verandahs, then a low grey hipped roof over each wing
-  ring(g, P, VER + 0.51, VER - 0.12, eaves - 0.16, 0.16, TRIM);
-  slab(g, offsetOutline(P, VER + 0.6), eaves, 0.35, WALL);
-  for (const r of coverRects(P)) {
-    const m = hip(g, r.w + 2 * VER, r.d + 2 * VER, Math.min(r.w, r.d) * 0.22 + 1.5, ROOF, eaves + 0.35, 0.6, r.x, r.z);
-    m.rotation.y = r.yaw;
-  }
-
-  // front portico: columns, a balcony on top and the name over the door
-  if (entrance) {
-    const e = new THREE.Group(); e.position.set(entrance.x, 0, entrance.z); e.rotation.y = entrance.yaw; g.add(e);
-    box(e, 12, 0.6, 7, TRIM, 0, 0, 3.5);
-    for (let step = 0; step < 3; step++) {
-      box(e, 5.6, (3 - step) * 0.15, 0.32, TRIM, 0, 0, 7.16 + step * 0.32);
-    }
-    addEntryPlanter(e, -4.3);
-    addEntryPlanter(e, 4.3);
-    for (const x of [-3.76, 0, 3.76]) addPorticoArch(e, x, x === 0 ? 1.43 : 1.32);
-    for (const x of [-5.54, 5.54]) {
-      box(e, 0.58, 0.33, 6.28, WALL, x, 4.67, 3.14);
-      box(e, 0.58, 4.07, 0.58, WALL, x, 0.6, 3.1);
-    }
-    box(e, 12, 0.5, 7.4, WALL, 0, 0.6 + FLOOR, 3.5);                             // balcony floor
-    addBalustrade(e, 11.9, 1.1 + FLOOR, 7.1);
-    if (n > 1) {
-      const balcony = 1.1 + FLOOR;
-      for (const x of [-5.54, -1.88, 1.88, 5.54]) {
-        box(e, 0.52, 0.19, 0.53, TRIM, x, balcony, 6.56);
-        box(e, 0.37, eaves - balcony - 0.38, 0.38, WALL, x, balcony + 0.19, 6.56);
-        box(e, 0.56, 0.19, 0.57, TRIM, x, eaves - 0.19, 6.56);
-      }
-      box(e, 12.1, 0.24, 3.95, WALL, 0, eaves, 5.28);
-      box(e, 12.3, 0.18, 0.37, TRIM, 0, eaves + 0.24, 7.18);
-      box(e, 8.7, 0.56, 0.28, WALL, 0, eaves + 0.42, 7.12);
-      signBoard(e, name.toUpperCase(), 8.4, 0.42, 0, eaves + 0.70, 7.28, 0, '#f5f2e9', '#34464a');
-    } else {
-      signBoard(e, name.toUpperCase(), 8.1, 0.38, 0, 4.66, 6.97, 0, '#f4efe3', '#34464a');
-    }
-    box(e, 3.2, 3.2, 0.12, mat('#3b2a1e'), 0, 0.6, 0.3);                         // the front door
-
-  }
+  slab(g, offsetOutline(P, VERANDAH_DEPTH), 0, PLINTH_H, TRIM);
+  heritageBlock(g, P, n);
+  const eaves = PLINTH_H + n * FLOOR_H;
+  verandah(g, P, n, eaves);
+  roof(g, P, eaves);
+  if (entrance) portico(g, entrance, n, eaves, name);
   return g;
 }
