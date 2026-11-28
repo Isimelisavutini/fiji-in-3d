@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { TeleportTarget } from '@react-three/xr';
+import { mappedBuildingHeight } from '../../../../city/map/mapped-building-heights.js';
 import { gpsToSuvaWorld } from '../SuvaCityHolidayInnMount';
 
 export interface OsmRoad {
@@ -23,6 +24,7 @@ export interface OsmBuilding {
 }
 
 export interface PlaceMapJson {
+  id?: string;
   origin: [number, number];
   centre?: { x: number; z: number };
   bounds?: [number, number, number, number];
@@ -69,8 +71,9 @@ function isInsideHeroZone(x: number, z: number): boolean {
   return HERO_EXCLUSION_ZONES.some((zone) => Math.hypot(x - zone.x, z - zone.z) < zone.r);
 }
 
-function estimateHeight(b: OsmBuilding, area: number): number {
-  if (typeof b.h === 'number' && b.h >= 2 && b.h <= 250) return b.h;
+function estimateHeight(b: OsmBuilding, area: number, placeId?: string): number {
+  const mapped = mappedBuildingHeight(b, placeId);
+  if (mapped !== null) return mapped;
   if (b.l && b.l > 0) return b.l * 3.5 + 1.5;
   if (b.k === 'i' || b.z === 'i') return 7.5;
   if (b.k === 't') return 18.0;
@@ -201,7 +204,7 @@ export function SuvaOsmCityLayer({
       const area = Math.abs(area2) * 0.5;
       if (area < 12) continue;
 
-      const h = estimateHeight(b, area);
+      const h = estimateHeight(b, area, mapData.id);
       const [wHex, rHex] = BUILDING_PALETTE[b.k || b.z || 'default'] || BUILDING_PALETTE.default;
       wallColor.set(wHex);
       roofColor.set(rHex);

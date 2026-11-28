@@ -13,6 +13,7 @@ import * as THREE from '../shared/three.js';
 import { BUILDINGS } from '../buildings/index.js';
 import { batch } from '../shared/batch.js';
 import { rng } from '../shared/rng.js';
+import { mappedBuildingHeight } from './mapped-building-heights.js';
 import { points } from './projection.js';
 import { tileKey, Grid } from './grid.js';
 import { nearestRoad } from './roads.js';
@@ -108,7 +109,7 @@ export function planBuildings(map, roads) {
       let bestDot = -Infinity;
       for (const [ux, uz, w, d] of axes) { const fx = -uz, fz = ux, dot = fx * tx + fz * tz; if (dot > bestDot) { bestDot = dot; face = { fx, fz, w, d }; } }
     }
-    const mappedHeight = Number.isFinite(b.h) && b.h >= 2 && b.h <= 250 ? b.h : null;
+    const mappedHeight = mappedBuildingHeight(b, map.id);
     const item = { i, P, mappedHeight, name: b.n, x: rect.x, z: rect.z, w: face.w, d: face.d, yaw: Math.atan2(face.fx, face.fz), area, ...choice, h: mappedHeight ?? heightOf(choice.id, choice.storeys) };
     // on a slope: stand a little above the lowest corner, on a concrete base (y0) down to the ground
     const [lo, hi] = groundRange(P); item.y = lo + Math.min(1.5, (hi - lo) * 0.5); item.y0 = lo - 0.3;

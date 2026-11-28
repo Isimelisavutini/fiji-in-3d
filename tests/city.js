@@ -230,6 +230,16 @@ if (denarau) {
     !!nadi && dm.bounds[2] === nadi.bounds[0] &&
     dm.roads.some(r => r.n === 'Narewa Road' && r.p.some((x, i) => i % 2 === 0 && x >= nadi.bounds[0])));
 }
+const { MAPPED_BUILDING_HEIGHTS, mappedBuildingHeight } = await imp('map/mapped-building-heights.js');
+for (const [id, heights] of Object.entries(MAPPED_BUILDING_HEIGHTS)) {
+  const place = id === 'suva' ? map : JSON.parse(readFileSync(join(CITY, 'map/data/places', id, 'map.json'), 'utf8'));
+  const byFootprint = new Map(place.buildings.map(building => [building.p.join(','), building]));
+  ok(id + ': every published metre height matches a non-landmark footprint',
+    Object.entries(heights).every(([key, height]) => {
+      const building = byFootprint.get(key);
+      return building && !building.v && mappedBuildingHeight(building, id) === height;
+    }));
+}
 const hwAreas = manifest.filter(a => a.kind === 'highways');
 if (hwAreas.length) {
 const hwRoads = hwAreas.flatMap(a => JSON.parse(readFileSync(join(CITY, 'map/data', a.file), 'utf8')).roads);

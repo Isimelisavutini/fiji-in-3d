@@ -46,3 +46,7 @@ python3 tools/import-opengeoworld.py denarau /path/to/denarau.geojson --write
 Use any place ID from `tools/towns.json`. The importer reports coverage before writing. It imports only OpenStreetMap-sourced mapped or measured heights on uniquely matching full building outlines and skips estimates, raised parts, conflicts, and venue footprints. Keep a record of the exports used and rerun the import after regenerating the maps. Send multiple overlapping exports in one command so conflicts are detected together.
 
 Use the city and WebXR views to check the chosen neighborhood. Virtual City continues to provide its own roads, terrain, landmark models, and facade materials. This workflow does not import aerial imagery or OpenGeoWorld's generated facades.
+
+### First height release
+
+The 28 November 2026 audit checked all 13 place bounds against OpenStreetMap. It published 51 explicit metre heights on uniquely matching existing footprints: 9 in Suva, 41 in Sigatoka, and 1 in Lautoka. Other towns keep their existing heights and storey data. The published values live in `city/map/mapped-building-heights.js`; both the city and WebXR read them. This batch used the OpenStreetMap API directly and the same matching rules as the OpenGeoWorld importer. Storey counts were not converted into new metre heights.
