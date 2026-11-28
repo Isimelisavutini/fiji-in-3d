@@ -21,6 +21,7 @@ import { buildRoads } from './map/roads.js';
 import { buildStreetNames, pointAt } from './map/street-names.js';
 import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
 import { buildTreesTile, prepareAreas } from './map/planting.js';
+import { buildRadissonBlu, isRadissonFootprint } from './buildings/denarau/hotels/radisson-blu-resort-fiji-denarau-island/site.js';
 import { TILE, tileOf } from './map/grid.js';
 import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS } from './buildings/suva/index.js';
 import { buildCrossings } from './map/crossings.js';
@@ -69,6 +70,10 @@ async function setupArea(m, { busStand = false } = {}) {
     buildCrossings(scene, m, roads);
     const area = { id: m.id, map: m, roads, names: buildStreetNames(scene, roads), countryside: buildCountryside(scene, roads), traffic: createTraffic(scene, roads, { count: 30, radius: 900, seed: 21 }) };
     areas.push(area); return area;
+  }
+  if (m.id === 'denarau') {
+    m = { ...m, buildings: m.buildings.filter(b => !isRadissonFootprint(b)) };
+    buildRadissonBlu(scene);
   }
   const look = lookFor(m.id || 'suva');
   buildGround(scene, m, land3d, look);

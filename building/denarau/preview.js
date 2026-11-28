@@ -17,15 +17,15 @@ try {
   sun.position.set(-85, 115, 55);
   scene.add(sun);
   box(scene, 600, 1, 600, '#258d9b', 0, -1.2);
-  scene.add(build());
+  scene.add(build({ preview: true }));
 
   const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 700);
-  let angle = 0.43;
+  let angle = 1.12;
   function draw() {
     renderer.setSize(host.clientWidth, host.clientHeight);
     camera.aspect = host.clientWidth / host.clientHeight;
     camera.updateProjectionMatrix();
-    camera.position.set(Math.sin(angle) * 170, 88, Math.cos(angle) * 170);
+    camera.position.set(Math.sin(angle) * 250, 165, Math.cos(angle) * 250);
     camera.lookAt(0, 0, 0);
     renderer.render(scene, camera);
   }
