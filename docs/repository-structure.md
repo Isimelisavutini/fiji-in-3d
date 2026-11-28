@@ -33,3 +33,16 @@ Watch two maintenance points as coverage grows. Failed area loads are cached in 
 Use `town/<id>` for work specific to one place. The thirteen current IDs are `suva`, `navua`, `nausori`, `pacificharbour`, `sigatoka`, `nadi`, `denarau`, `lautoka`, `ba`, `tavua`, `vatukoula`, `rakiraki` and `korovou`. Keep place content and generated maps in that place's folder. Open a pull request to `main` after testing the place. Regenerate the shared area manifest when a map changes its bounds, centre or listed landmarks.
 
 Keep shared geography in `city/map/data/global/`. Changes to this folder can affect every place. Review global work separately on a branch from `main`, merge it into `main`, then merge `main` into the active branches so they inherit the approved global folder and any loader or generator changes it needs. Merge without force so branch-specific work is preserved. After syncing, compare `git rev-parse main:city/map/data/global` with `git rev-parse HEAD:city/map/data/global` on the target branch. Equal Git tree IDs confirm the entire folder matches.
+
+## Enrich a place with OpenGeoWorld
+
+[OpenGeoWorld](https://github.com/perezjoan/opengeoworld) can export local areas as GeoJSON. Build one or more areas for a place, export their GeoJSON, then run:
+
+```sh
+python3 tools/import-opengeoworld.py denarau /path/to/denarau.geojson
+python3 tools/import-opengeoworld.py denarau /path/to/denarau.geojson --write
+```
+
+Use any place ID from `tools/towns.json`. The importer reports coverage before writing. It imports only OpenStreetMap-sourced mapped or measured heights on uniquely matching full building outlines and skips estimates, raised parts, conflicts, and venue footprints. Keep a record of the exports used and rerun the import after regenerating the maps. Send multiple overlapping exports in one command so conflicts are detected together.
+
+Use the city and WebXR views to check the chosen neighborhood. Virtual City continues to provide its own roads, terrain, landmark models, and facade materials. This workflow does not import aerial imagery or OpenGeoWorld's generated facades.

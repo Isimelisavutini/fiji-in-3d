@@ -108,7 +108,8 @@ export function planBuildings(map, roads) {
       let bestDot = -Infinity;
       for (const [ux, uz, w, d] of axes) { const fx = -uz, fz = ux, dot = fx * tx + fz * tz; if (dot > bestDot) { bestDot = dot; face = { fx, fz, w, d }; } }
     }
-    const item = { i, P, name: b.n, x: rect.x, z: rect.z, w: face.w, d: face.d, yaw: Math.atan2(face.fx, face.fz), area, ...choice, h: heightOf(choice.id, choice.storeys) };
+    const mappedHeight = Number.isFinite(b.h) && b.h >= 2 && b.h <= 250 ? b.h : null;
+    const item = { i, P, mappedHeight, name: b.n, x: rect.x, z: rect.z, w: face.w, d: face.d, yaw: Math.atan2(face.fx, face.fz), area, ...choice, h: mappedHeight ?? heightOf(choice.id, choice.storeys) };
     // on a slope: stand a little above the lowest corner, on a concrete base (y0) down to the ground
     const [lo, hi] = groundRange(P); item.y = lo + Math.min(1.5, (hi - lo) * 0.5); item.y0 = lo - 0.3;
     plan.push(item); grid.add(item.x, item.z, item);
@@ -154,6 +155,10 @@ export function buildNearTile(items) {
     const c = Math.cos(b.yaw), s = Math.sin(b.yaw);
     const outline = model.meta.id === 'bus-terminal-shelter' ? b.P.map(p => { const dx = p.x - b.x, dz = p.z - b.z; return { x: dx * c - dz * s, z: dx * s + dz * c }; }) : null;
     const g = model.build({ w: b.w, d: b.d, seed: b.i + 1, storeys: b.storeys, outline, name: b.name });
+    if (b.mappedHeight !== null && b.mappedHeight !== undefined) {
+      const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3());
+      if (size.y > 0) g.scale.y *= b.mappedHeight / size.y;
+    }
     g.position.set(b.x, b.y || 0, b.z); g.rotation.y = b.yaw;
     root.add(g);
     if ((b.y || 0) - (b.y0 || 0) > 0.5) {               // the base under a building on a slope

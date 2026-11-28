@@ -13,6 +13,7 @@ export interface OsmRoad {
 }
 
 export interface OsmBuilding {
+  h?: number;
   p: number[];
   k?: string;
   z?: string;
@@ -69,6 +70,7 @@ function isInsideHeroZone(x: number, z: number): boolean {
 }
 
 function estimateHeight(b: OsmBuilding, area: number): number {
+  if (typeof b.h === 'number' && b.h >= 2 && b.h <= 250) return b.h;
   if (b.l && b.l > 0) return b.l * 3.5 + 1.5;
   if (b.k === 'i' || b.z === 'i') return 7.5;
   if (b.k === 't') return 18.0;
