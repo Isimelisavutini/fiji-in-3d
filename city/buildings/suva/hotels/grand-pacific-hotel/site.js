@@ -30,7 +30,12 @@ export function buildGPH(scene, map) {
     const w = nearestOn(P, vp), a = P[w.i], bb = P[(w.i + 1) % P.length];
     let nx = -(bb.z - a.z), nz = bb.x - a.x; const L = Math.hypot(nx, nz) || 1; nx /= L; nz /= L;
     if (nx * (vp.x - w.x) + nz * (vp.z - w.z) < 0) { nx = -nx; nz = -nz; }
-    entrance = { x: w.x - c.x, z: w.z - c.z, yaw: Math.atan2(nx, nz) };
+    entrance = {
+      x: (a.x + bb.x) / 2 - c.x,
+      z: (a.z + bb.z) / 2 - c.z,
+      yaw: Math.atan2(nx, nz),
+      frontage: L,
+    };
   }
   const root = new THREE.Group();
   const hotel = MODEL.build({ outline: P.map(p => ({ x: p.x - c.x, z: p.z - c.z })), storeys: b.l || 2, name: b.n || 'Grand Pacific Hotel', entrance });

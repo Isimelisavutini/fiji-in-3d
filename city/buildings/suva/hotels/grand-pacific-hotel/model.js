@@ -24,6 +24,12 @@ const VERANDAH_DEPTH = 3.2;
 const BAY_W = 3.6;
 const COLUMN_R = 0.225;
 const PLINTH_H = 0.6;
+const HERITAGE_SIDE_RETURN = 2.5;
+const WING_FLOOR_H = 3.55;
+const WING_BALCONY_D = 1.15;
+const WING_WINDOW_BAY = 4.6;
+const WING_WALL = '#e8e7e0';
+const WING_GLAZING = mat('#536c72', 'glass');
 
 function ring(g, P, out, inn, y, h, color) {
   const v = Q => Q.map(p => new THREE.Vector2(p.x, -p.z));
@@ -175,7 +181,84 @@ function verandah(g, P, n, eaves) {
   }
 }
 
-function wings(g, P, eaves) {
+// Clip the traced hotel footprint along the two joins behind the heritage front.
+function clipOutline(outline, distance) {
+  const result = [];
+  for (let i = 0; i < outline.length; i++) {
+    const a = outline[i];
+    const b = outline[(i + 1) % outline.length];
+    const da = distance(a);
+    const db = distance(b);
+    if (da >= 0) result.push(a);
+    if ((da < 0 && db > 0) || (da > 0 && db < 0)) {
+      const t = da / (da - db);
+      result.push({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t });
+    }
+  }
+  return result;
+}
+
+function splitFootprint(outline, entrance) {
+  const cos = Math.cos(entrance.yaw), sin = Math.sin(entrance.yaw);
+  const along = p => (p.x - entrance.x) * cos - (p.z - entrance.z) * sin;
+  const half = entrance.frontage / 2 + HERITAGE_SIDE_RETURN;
+  return {
+    heritage: clipOutline(clipOutline(outline, p => along(p) + half), p => half - along(p)),
+    leftJoin: p => -half - along(p),
+    rightJoin: p => along(p) - half,
+  };
+}
+
+function modernFacade(g, outline, storeys, distanceFromJoin) {
+  const outer = offsetOutline(outline, 0.18);
+  for (let i = 0; i < outline.length; i++) {
+    const a = outline[i], b = outline[(i + 1) % outline.length];
+    const dx = b.x - a.x, dz = b.z - a.z;
+    const length = Math.hypot(dx, dz);
+    const atJoin = Math.abs(distanceFromJoin(a)) < 0.05 && Math.abs(distanceFromJoin(b)) < 0.05;
+    if (length < 3 || atJoin) continue;
+    const normal = Math.sign(-dz * (outer[i].x - a.x) + dx * (outer[i].z - a.z)) || 1;
+    const wall = new THREE.Group();
+    wall.position.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2);
+    wall.rotation.y = Math.atan2(-dz * normal, dx * normal);
+    g.add(wall);
+    const bays = Math.max(1, Math.round(length / WING_WINDOW_BAY));
+    for (let f = 0; f < storeys; f++) {
+      const y = PLINTH_H + f * WING_FLOOR_H;
+      const span = length - 0.8;
+      box(wall, span, 1.95, 0.09, WING_GLAZING, 0, y + 0.78, 0.045);
+      for (let bay = 1; bay < bays; bay++) {
+        const x = (bay / bays - 0.5) * span;
+        box(wall, 0.10, 1.98, 0.14, WING_WALL, x, y + 0.77, 0.075);
+      }
+      if (f === 0 || length < 9) continue;
+      box(wall, span, 0.2, WING_BALCONY_D, WING_WALL, 0, y - 0.13, WING_BALCONY_D / 2);
+      box(wall, span, 0.62, 0.07, WING_GLAZING, 0, y + 0.12, WING_BALCONY_D - 0.08);
+      box(wall, span, 0.065, 0.115, TRIM, 0, y + 0.74, WING_BALCONY_D - 0.08);
+    }
+  }
+}
+
+function wings(g, outline, joins, storeys) {
+  for (const join of joins) {
+    const footprint = clipOutline(outline, join);
+    if (footprint.length < 3) continue;
+    const wing = group('modern-wing');
+    const height = storeys * WING_FLOOR_H;
+    slab(wing, footprint, 0, PLINTH_H, TRIM);
+    slab(wing, footprint, PLINTH_H, height, WING_WALL);
+    modernFacade(wing, footprint, storeys, join);
+    const eaves = PLINTH_H + height;
+    slab(wing, offsetOutline(footprint, 0.38), eaves, 0.24, WING_WALL);
+    for (const r of coverRects(footprint, 8)) {
+      const panel = hip(wing, r.w + 0.52, r.d + 0.52, 1.1, ROOF, eaves + 0.24, 0.7, r.x, r.z);
+      panel.rotation.y = r.yaw;
+    }
+    g.add(wing);
+  }
+}
+
+function heritageRoofPanels(g, P, eaves) {
   for (const r of coverRects(P)) {
     const m = hip(g, r.w + 2 * VERANDAH_DEPTH, r.d + 2 * VERANDAH_DEPTH, Math.min(r.w, r.d) * 0.22 + 1.5, ROOF, eaves + 0.35, 0.6, r.x, r.z);
     m.rotation.y = r.yaw;
@@ -186,7 +269,7 @@ function roof(g, P, eaves) {
   // roof: a deck over the outline and verandahs, then a low grey hipped roof over each wing
   ring(g, P, VERANDAH_DEPTH + 0.51, VERANDAH_DEPTH - 0.12, eaves - 0.16, 0.16, TRIM);
   slab(g, offsetOutline(P, VERANDAH_DEPTH + 0.6), eaves, 0.35, WALL);
-  wings(g, P, eaves);
+  heritageRoofPanels(g, P, eaves);
 }
 
 function signage(g, name, storeys, eaves) {
@@ -235,11 +318,14 @@ export function build({ outline = null, storeys = 2, w = 80, d = 30, name = 'Hot
   const P = outline && outline.length >= 3 ? outline : rectOutline(w, d);
   const n = Math.max(1, Math.min(storeys, 3));
 
-  slab(g, offsetOutline(P, VERANDAH_DEPTH), 0, PLINTH_H, TRIM);
-  heritageBlock(g, P, n);
+  const split = entrance?.frontage ? splitFootprint(P, entrance) : null;
+  const H = split && split.heritage.length >= 3 ? split.heritage : P;
+  slab(g, offsetOutline(H, VERANDAH_DEPTH), 0, PLINTH_H, TRIM);
+  heritageBlock(g, H, n);
   const eaves = PLINTH_H + n * FLOOR_H;
-  verandah(g, P, n, eaves);
-  roof(g, P, eaves);
+  verandah(g, H, n, eaves);
+  roof(g, H, eaves);
+  if (H !== P) wings(g, P, [split.leftJoin, split.rightJoin], n);
   if (entrance) portico(g, entrance, n, eaves, name);
   return g;
 }
