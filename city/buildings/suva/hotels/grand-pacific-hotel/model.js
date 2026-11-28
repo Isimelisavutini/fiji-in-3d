@@ -20,10 +20,14 @@ export const meta = { id: 'heritage-hotel', name: 'Heritage hotel', storeys: 2, 
 const WALL = '#f5f2e9', TRIM = '#e0dbcf', ROOF = mat('#6f777d', 'satin');
 const SHUTTER = '#344b44', LOUVRE = '#465b50', GLASS = mat('#34464a', 'glass');
 const FLOOR_H = 4.4;
-const VERANDAH_DEPTH = 3.2;
+export const VERANDAH_DEPTH = 4.0;
 const BAY_W = 3.6;
 const COLUMN_R = 0.225;
 const PLINTH_H = 0.6;
+const IRON = mat('#2a2d2a', 'satin');
+const IRON_BAR_W = 0.02;
+const IRON_BAR_SPACING = 0.12;
+const IRON_RAIL_H = 0.96;
 const HERITAGE_SIDE_RETURN = 2.5;
 const WING_FLOOR_H = 3.55;
 const WING_BALCONY_D = 1.15;
@@ -55,6 +59,16 @@ function addBalustrade(g, width, y, z) {
   }
 }
 
+function addIronRail(g, width, y, z) {
+  box(g, width, 0.048, 0.055, IRON, 0, y + IRON_RAIL_H - 0.048, z);
+  box(g, width, 0.028, 0.032, IRON, 0, y + 0.09, z);
+  const count = Math.max(1, Math.round(width / IRON_BAR_SPACING));
+  for (let i = 0; i < count; i++) {
+    const x = ((i + 0.5) / count - 0.5) * width;
+    box(g, IRON_BAR_W, IRON_RAIL_H - 0.11, IRON_BAR_W, IRON, x, y + 0.07, z);
+  }
+}
+
 function addVerandahRails(g, outline, y) {
   for (let i = 0; i < outline.length; i++) {
     const a = outline[i], b = outline[(i + 1) % outline.length];
@@ -64,7 +78,7 @@ function addVerandahRails(g, outline, y) {
     const rail = new THREE.Group();
     rail.position.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2);
     rail.rotation.y = Math.atan2(-dz, dx);
-    addBalustrade(rail, width, y, 0);
+    addIronRail(rail, width, y, 0);
     g.add(rail);
   }
 }
