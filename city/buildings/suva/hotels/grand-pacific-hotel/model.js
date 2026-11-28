@@ -26,6 +26,11 @@ const COLUMN_R = 0.24;
 const COLUMN_BASE_H = 0.22;
 const COLUMN_CAP_H = 0.18;
 const PLINTH_H = 0.6;
+const PORTICO_DEPTH = 7.0;
+const PORTICO_ARCH_FRONT = PORTICO_DEPTH - 0.22;
+const PEDIMENT_W = 16.2;
+const PEDIMENT_RISE = 2.1;
+const SIGN_PLAQUE_W = 5.4;
 const IRON = mat('#2a2d2a', 'satin');
 const IRON_BAR_W = 0.02;
 const IRON_BAR_SPACING = 0.12;
@@ -42,23 +47,6 @@ function ring(g, P, out, inn, y, h, color) {
   const s = new THREE.Shape(v(offsetOutline(P, out))); s.holes.push(new THREE.Path(v(offsetOutline(P, inn))));
   const geo = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }); geo.rotateX(-Math.PI / 2); geo.translate(0, y, 0);
   const m = new THREE.Mesh(geo, typeof color === 'string' ? mat(color) : color); m.castShadow = m.receiveShadow = true; g.add(m); return m;
-}
-
-// Reuse one turned baluster profile; the site batches all repeats by material.
-const baluster = new THREE.LatheGeometry([
-  [0.072, 0], [0.050, 0.12], [0.074, 0.27], [0.038, 0.53], [0.070, 0.73]
-].map(([x, y]) => new THREE.Vector2(x, y)), 4);
-
-function addBalustrade(g, width, y, z) {
-  box(g, width, 0.14, 0.25, WALL, 0, y, z);
-  box(g, width, 0.13, 0.27, TRIM, 0, y + 0.87, z);
-  const count = Math.round(width / 0.48);
-  for (let i = 0; i < count; i++) {
-    const post = new THREE.Mesh(baluster, mat(WALL));
-    post.position.set(((i + 0.5) / count - 0.5) * width, y + 0.14, z);
-    post.castShadow = post.receiveShadow = true;
-    g.add(post);
-  }
 }
 
 function addIronRail(g, width, y, z) {
@@ -145,7 +133,7 @@ function addPorticoArch(g, x, radius) {
   const halfBay = 1.88;
   const spring = 2.27;
   const top = PLINTH_H + FLOOR_H;
-  const front = 6.78;
+  const front = PORTICO_ARCH_FRONT;
   const shape = new THREE.Shape();
   shape.moveTo(-halfBay, 0.6);
   shape.lineTo(-radius, 0.6);
@@ -299,20 +287,46 @@ function roof(g, P, eaves) {
   heritageRoofPanels(g, P, eaves);
 }
 
+function segmentalPanel(g, width, rise, height, depth, y, z, colour) {
+  const outline = new THREE.Shape();
+  outline.moveTo(-width / 2, 0);
+  outline.quadraticCurveTo(0, rise * 2, width / 2, 0);
+  outline.lineTo(width / 2, -height);
+  outline.lineTo(-width / 2, -height);
+  outline.closePath();
+  const panel = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(outline, { depth, bevelEnabled: false, curveSegments: 24 }),
+    mat(colour)
+  );
+  panel.position.set(0, y, z - depth);
+  panel.castShadow = panel.receiveShadow = true;
+  g.add(panel);
+}
+
 function signage(g, name, storeys, eaves) {
-  if (storeys > 1) {
-    signBoard(g, name.toUpperCase(), 8.4, 0.42, 0, eaves + 0.70, 7.28, 0, '#f5f2e9', '#34464a');
+  if (storeys === 1) {
+    signBoard(g, name.toUpperCase(), 8.1, 0.38, 0, 4.66, PORTICO_DEPTH, 0, WALL, '#34464a');
+    return;
+  }
+  const y = eaves + PEDIMENT_RISE + 0.48;
+  const z = VERANDAH_DEPTH + 0.64;
+  segmentalPanel(g, SIGN_PLAQUE_W, 0.52, 0.9, 0.52, y, z, TRIM);
+  segmentalPanel(g, SIGN_PLAQUE_W - 0.28, 0.37, 0.76, 0.30, y - 0.06, z + 0.03, WALL);
+  const text = name.toUpperCase();
+  if (text === 'GRAND PACIFIC HOTEL') {
+    signBoard(g, 'GRAND', 2.15, 0.36, 0, y - 0.11, z + 0.077, 0, WALL, '#34464a');
+    signBoard(g, 'PACIFIC HOTEL', 3.75, 0.38, 0, y - 0.55, z + 0.077, 0, WALL, '#34464a');
   } else {
-    signBoard(g, name.toUpperCase(), 8.1, 0.38, 0, 4.66, 6.97, 0, '#f4efe3', '#34464a');
+    signBoard(g, text, 4.65, 0.46, 0, y - 0.40, z + 0.077, 0, WALL, '#34464a');
   }
 }
 
 function portico(g, entrance, n, eaves, name) {
-  const e = new THREE.Group();
+  const e = group('heritage-portico');
   e.position.set(entrance.x, 0, entrance.z);
   e.rotation.y = entrance.yaw;
   g.add(e);
-  box(e, 12, 0.6, 7, TRIM, 0, 0, 3.5);
+  box(e, 12, PLINTH_H, PORTICO_DEPTH, TRIM, 0, 0, PORTICO_DEPTH / 2);
   for (let step = 0; step < 3; step++) {
     box(e, 5.6, (3 - step) * 0.15, 0.32, TRIM, 0, 0, 7.16 + step * 0.32);
   }
@@ -323,18 +337,26 @@ function portico(g, entrance, n, eaves, name) {
     box(e, 0.58, 0.33, 6.28, WALL, x, 4.67, 3.14);
     box(e, 0.58, 4.07, 0.58, WALL, x, 0.6, 3.1);
   }
-  box(e, 12, 0.5, 7.4, WALL, 0, 0.6 + FLOOR_H, 3.5);                             // balcony floor
-  addBalustrade(e, 11.9, 1.1 + FLOOR_H, 7.1);
+  const balcony = PLINTH_H + FLOOR_H + 0.42;
+  box(e, 12.15, 0.42, PORTICO_DEPTH + 0.24, WALL, 0, PLINTH_H + FLOOR_H, PORTICO_DEPTH / 2);
+  box(e, 12.32, 0.11, PORTICO_DEPTH + 0.38, TRIM, 0, balcony - 0.14, PORTICO_DEPTH / 2);
+  addIronRail(e, 11.9, balcony, PORTICO_DEPTH);
+  for (const x of [-5.88, 5.88]) {
+    const side = group('balcony-return');
+    side.position.set(x, 0, (VERANDAH_DEPTH + PORTICO_DEPTH) / 2);
+    side.rotation.y = Math.PI / 2;
+    addIronRail(side, PORTICO_DEPTH - VERANDAH_DEPTH, balcony, 0);
+    e.add(side);
+  }
   if (n > 1) {
-    const balcony = 1.1 + FLOOR_H;
-    for (const x of [-5.54, -1.88, 1.88, 5.54]) {
-      box(e, 0.52, 0.19, 0.53, TRIM, x, balcony, 6.56);
-      box(e, 0.37, eaves - balcony - 0.38, 0.38, WALL, x, balcony + 0.19, 6.56);
-      box(e, 0.56, 0.19, 0.57, TRIM, x, eaves - 0.19, 6.56);
+    const front = VERANDAH_DEPTH + 0.61;
+    segmentalPanel(e, PEDIMENT_W, PEDIMENT_RISE, 0.18, 0.67, eaves + 0.2, front, TRIM);
+    segmentalPanel(e, PEDIMENT_W - 0.50, PEDIMENT_RISE - 0.20, 0.10, 0.42,
+      eaves + 0.23, front + 0.035, WALL);
+    box(e, PEDIMENT_W + 0.46, 0.15, 0.28, TRIM, 0, eaves + 0.08, front - 0.06);
+    for (const x of [-5.5, 5.5]) {
+      classicalColumn(e, x, VERANDAH_DEPTH - 0.12, balcony, eaves - balcony, 0.19);
     }
-    box(e, 12.1, 0.24, 3.95, WALL, 0, eaves, 5.28);
-    box(e, 12.3, 0.18, 0.37, TRIM, 0, eaves + 0.24, 7.18);
-    box(e, 8.7, 0.56, 0.28, WALL, 0, eaves + 0.42, 7.12);
   }
   signage(e, name, n, eaves);
   box(e, 3.2, 3.2, 0.12, mat('#3b2a1e'), 0, 0.6, 0.3);                         // the front door
