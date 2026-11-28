@@ -65,6 +65,14 @@ const MANIFEST = await (await fetch(new URL('./map/data/areas.json', import.meta
 
 /* build one area (a town, or the highways between towns) into the scene and the shared tiles */
 async function setupArea(m, { busStand = false } = {}) {
+  if (land3d && m.id === 'denarau') {
+    try {
+      const bounds = await land3d.pinDenarau(new URL('./map/data/places/denarau/terrain.png', import.meta.url));
+      sea.addShoreSurface(bounds);
+    } catch (error) {
+      console.warn('Denarau terrain unavailable, using regional elevations', error);
+    }
+  }
   if (land3d && m.bounds) await land3d.pin(m.bounds);      // fine heights first, so everything below sits on them
   if (m.kind === 'highways') {
     const roads = buildRoads(scene, m, lookFor(m.id));

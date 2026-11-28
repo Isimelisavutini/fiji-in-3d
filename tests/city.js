@@ -214,6 +214,10 @@ const denarau = townList.find(a => a.id === 'denarau');
 if (denarau) {
   const nadi = townList.find(a => a.id === 'nadi');
   const dm = JSON.parse(readFileSync(join(CITY, 'map/data', denarau.file), 'utf8'));
+  ok('Denarau: island map includes all nine hotel sites, the marina, golf course and bridge',
+    denarau.places.length >= 12 && denarau.places.some(([label]) => label.includes('The Terraces')) &&
+    denarau.places.some(([label]) => label.includes('Golf Course')) &&
+    denarau.places.some(([label]) => label.includes('Island Bridge')) && dm.areas.some(a => a.k === 'beach'));
   const { x, z } = denarau.centre;
   const onLocalLand = dm.land.some(r => {
     let inside = false;

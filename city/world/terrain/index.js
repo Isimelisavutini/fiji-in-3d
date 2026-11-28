@@ -9,7 +9,7 @@
   grid. Far squares are dropped again to keep phones light.
 */
 import * as THREE from '../../shared/three.js';
-import { terrain, loadTerrain, loadFine, fineKey } from './heights.js';
+import { terrain, loadTerrain, loadFine, fineKey, loadDenarauTerrain } from './heights.js';
 import { terrainGeometry, terrainMaterial } from './mesh.js';
 import { addTint, painter } from './tint.js';
 
@@ -22,6 +22,39 @@ export async function createTerrain(scene, base) {
   await loadTerrain(base);
   const ix = terrain.index, T = ix.fine.tile, Cc = ix.coarse;
   const group = new THREE.Group(); group.name = 'terrain'; scene.add(group);
+  let denarauMesh, denarauLoad;
+  const replacement = { value: new THREE.Vector4(1, 1, 0, 0) };
+  const baseMaterial = terrainMaterial.clone();
+  const localMaterial = terrainMaterial.clone();
+  // The terrain geometry uses absolute X/Z coordinates and identity transforms.
+  function clipMaterial(material, id, clause) {
+    material.customProgramCacheKey = () => id;
+    material.onBeforeCompile = shader => {
+      shader.uniforms.uDenarauBounds = replacement;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTerrainPosition;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTerrainPosition = position;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTerrainPosition;\nuniform vec4 uDenarauBounds;')
+        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + clause);
+    };
+  }
+  clipMaterial(baseMaterial, 'denarau-cutout', `
+    if (vTerrainPosition.x >= uDenarauBounds.x && vTerrainPosition.z >= uDenarauBounds.y &&
+        vTerrainPosition.x <= uDenarauBounds.z && vTerrainPosition.z <= uDenarauBounds.w) discard;
+  `);
+  clipMaterial(localMaterial, 'denarau-coast', 'if (vTerrainPosition.y < 0.0) discard;');
+
+  function drawDenarau() {
+    const { h, size, cell, bounds: [x0, z0] } = terrain.denarau;
+    if (denarauMesh) { group.remove(denarauMesh); denarauMesh.geometry.dispose(); }
+    denarauMesh = new THREE.Mesh(terrainGeometry(h, size, x0, z0, cell,
+      { skirt: 0, paint: painter(size, x0, z0, cell) }), localMaterial);
+    denarauMesh.name = 'denarau-local-terrain';
+    denarauMesh.receiveShadow = true;
+    group.add(denarauMesh);
+  }
+
   const squares = new Map();             // key -> { tx, tz, coarse: mesh|null, fine: mesh|null, pinned }
   for (const [tx, tz] of ix.fine.tiles) squares.set(fineKey(tx, tz), { tx, tz, coarse: null, fine: null, pinned: false, building: false });
   const dist = (s, p) => Math.hypot(Math.max(s.tx * T - p.x, 0, p.x - (s.tx + 1) * T), Math.max(s.tz * T - p.z, 0, p.z - (s.tz + 1) * T));
@@ -29,12 +62,12 @@ export async function createTerrain(scene, base) {
   function coarseMesh(s) {
     const n = T / Cc.cell + 1, ci = (s.tx * T - Cc.x0) / Cc.cell, cj = (s.tz * T - Cc.z0) / Cc.cell, h = new Float32Array(n * n);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) h[j * n + i] = terrain.coarse[Math.min(Cc.h - 1, cj + j) * Cc.w + Math.min(Cc.w - 1, ci + i)];
-    const m = new THREE.Mesh(terrainGeometry(h, n, s.tx * T, s.tz * T, Cc.cell, { skirt: 60 }), terrainMaterial);
+    const m = new THREE.Mesh(terrainGeometry(h, n, s.tx * T, s.tz * T, Cc.cell, { skirt: 60 }), baseMaterial);
     m.receiveShadow = true; m.name = 'terrain-coarse'; m.matrixAutoUpdate = false; return m;
   }
   function fineMesh(s) {
     const t = terrain.fine.get(fineKey(s.tx, s.tz)), S = ix.fine.size, x0 = s.tx * T, z0 = s.tz * T;
-    const m = new THREE.Mesh(terrainGeometry(t.h, S, x0, z0, ix.fine.cell, { skirt: 20, paint: painter(S, x0, z0, ix.fine.cell) }), terrainMaterial);
+    const m = new THREE.Mesh(terrainGeometry(t.h, S, x0, z0, ix.fine.cell, { skirt: 20, paint: painter(S, x0, z0, ix.fine.cell) }), baseMaterial);
     m.receiveShadow = true; m.name = 'terrain-fine'; m.matrixAutoUpdate = false; return m;
   }
   const drop = (s, k) => { if (s[k]) { group.remove(s[k]); s[k].geometry.dispose(); s[k] = null; } };
@@ -66,9 +99,19 @@ export async function createTerrain(scene, base) {
       // drawn straight away, so the place never shows the flat sheet under it while the rest catches up
       for (const t of tiles) if (t) { const s = squares.get(fineKey(t.tx, t.tz)); if (s) { s.pinned = true; if (!s.fine) { s.fine = fineMesh(s); group.add(s.fine); } if (s.coarse) s.coarse.visible = false; } }
     },
+    async pinDenarau(url) {
+      if (!denarauLoad) denarauLoad = loadDenarauTerrain(url).then(region => {
+        drawDenarau();
+        replacement.value.set(...region.bounds);
+        return region.bounds;
+      }).catch(error => { denarauLoad = null; throw error; });
+      return denarauLoad;
+    },
     /* paint a place's town ground; squares already drawn are repainted */
     tint(box, layers) {
       addTint(box, layers);
+      if (terrain.denarau && terrain.denarau.bounds[0] <= box[2] && terrain.denarau.bounds[2] >= box[0] &&
+          terrain.denarau.bounds[1] <= box[3] && terrain.denarau.bounds[3] >= box[1]) drawDenarau();
       for (const s of squares.values()) if (s.fine && s.tx * T <= box[2] && (s.tx + 1) * T >= box[0] && s.tz * T <= box[3] && (s.tz + 1) * T >= box[1]) { const v = s.fine.visible; drop(s, 'fine'); s.fine = fineMesh(s); s.fine.visible = v; group.add(s.fine); }
     }
   };

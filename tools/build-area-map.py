@@ -75,39 +75,7 @@ if MODE == 'highways':
                 run = []
             else: run.append(q)
 
-    # Denarau's mapped resorts and marina are its Go to landmarks.
-if ID == 'denarau':
-    aliases = {
-        "Sheraton Fiji Resort": "Sheraton Fiji Golf & Beach Resort",
-        "Raddison Blu": "Radisson Blu Resort Fiji Denarau Island",
-        "Wyndham Resort Denarau Island": "Club Wyndham Denarau Island",
-        "Hilton Fiji Beach Resort and Spa": "Hilton Fiji Beach Resort & Spa",
-        "The Westin Denarau Island Resort & Spa, Fiji": "Former Westin site (JW Marriott redevelopment)"
-    }
-    def landmark(t):
-        name = t.get('name', '')
-        return name and not name.isupper() and (
-            t.get('tourism') in ('hotel', 'resort', 'apartment')
-            or t.get('leisure') == 'marina' or name == 'Port Denarau Marina'
-        )
-    candidates = [(t, xy(la, lo)) for la, lo, t in nodes.values() if landmark(t)]
-    for nds, t in ways.values():
-        if landmark(t):
-            p = pts(nds)
-            if len(p) >= 3 and inside_box(p):
-                candidates.append((t, centroid(p)))
-    seen = {p['n'].casefold() for p in places}
-    featured = []
-    for t, (x, z) in candidates:
-        name = aliases.get(t['name'], t['name'])
-        if inb((x, z)) and name.casefold() not in seen:
-            seen.add(name.casefold())
-            featured.append({'n': name, 'x': round(x, 1), 'z': round(z, 1)})
-            if name == 'Port Denarau Marina':
-                centre = (x, z)
-    places = featured + places
-
-# traffic lights and pedestrian crossings mapped as points on the roads
+    # traffic lights and pedestrian crossings mapped as points on the roads
     signals, crossings = [], []
     for la, lo, t in nodes.values():
         h = t.get('highway'); q = xy(la, lo)
@@ -257,6 +225,8 @@ roads = [road_of(t, pts(nds)) for nds, t in ways.values() if t.get('highway') in
 
 # --- areas, including rivers drawn as multipolygons
 def area_kind(t):
+    if ID == 'denarau' and t.get('natural') in ('beach', 'sand'): return 'beach'
+    if ID == 'denarau' and (t.get('name') == 'Denarau Golf Course' or t.get('leisure') == 'golf_course' or t.get('golf') in ('green', 'fairway', 'driving_range')): return 'grass'
     if t.get('natural') == 'water' or t.get('water') or t.get('waterway') == 'riverbank': return 'water'
     if t.get('natural') == 'reef': return 'reef'
     if t.get('natural') in ('wood', 'scrub') or t.get('landuse') in ('forest', 'orchard', 'plantation'): return 'wood'
@@ -335,6 +305,46 @@ for rank in (('place', ('city', 'town')), ('amenity', ('townhall',)), ('amenity'
         if t.get(rank[0]) in rank[1] and p and inside_box(p): centre = centroid(p); break
     if centre: break
 if not centre: centre = ((XMIN + XMAX) / 2, (ZMIN + ZMAX) / 2)
+
+# Denarau's mapped resorts and marina are its Go to landmarks.
+if ID == 'denarau':
+    aliases = {
+        "The PALMS": "The Palms Denarau",
+        "Sofitel Resort": "Sofitel Fiji Resort & Spa",
+        "Sheraton Fiji Resort": "Sheraton Fiji Golf & Beach Resort",
+        "Raddison Blu": "Radisson Blu Resort Fiji Denarau Island",
+        "Wyndham Resort Denarau Island": "Club Wyndham Denarau Island",
+        "Hilton Fiji Beach Resort and Spa": "Hilton Fiji Beach Resort & Spa",
+        "The Westin Denarau Island Resort & Spa, Fiji": "Former Westin site (JW Marriott redevelopment)"
+    }
+    def landmark(t):
+        name = t.get('name', '')
+        return name and not name.isupper() and (
+            t.get('tourism') in ('hotel', 'resort', 'apartment')
+            or t.get('leisure') == 'marina'
+            or name in ('Port Denarau Marina', 'Denarau Golf Course', 'The PALMS',
+                        'Denarau Island Bridge', 'Sofitel Resort')
+        )
+    candidates = [(t, xy(la, lo)) for la, lo, t in nodes.values() if landmark(t)]
+    for nds, t in ways.values():
+        if landmark(t):
+            p = pts(nds)
+            if len(p) >= 2 and inside_box(p):
+                candidates.append((t, centroid(p[:-1] if p[0] == p[-1] else p)))
+    seen = {p['n'].casefold() for p in places}
+    featured = []
+    for t, (x, z) in candidates:
+        name = aliases.get(t['name'], t['name'])
+        if inb((x, z)) and name.casefold() not in seen:
+            seen.add(name.casefold())
+            featured.append({'n': name, 'x': round(x, 1), 'z': round(z, 1)})
+            if name == 'Port Denarau Marina':
+                centre = (x, z)
+    # Visitor waypoint at the apartment complex next to the marina; approximate entrance.
+    if 'the terraces apartments denarau' not in seen:
+        x, z = xy(-17.773679, 177.379686)
+        featured.append({'n': 'The Terraces Apartments Denarau', 'x': x, 'z': z})
+    places = featured + places
 
 # traffic lights and pedestrian crossings mapped as points on the roads
 signals, crossings = [], []

@@ -88,3 +88,13 @@ Branches: each town has its own branch (`town/suva`, `town/navua`, `town/lautoka
 ## How it runs smoothly
 The whole city is drawn as simple blocks. The 200 m squares near the camera are rebuilt with the real models and trees,
 merged into a few meshes each, and dropped again when you move away. Traffic and people are only kept near the camera.
+
+### Denarau shoreline and elevations
+
+Denarau's map includes the resort island, marina, beaches, golf course, residential waterways, and the bridge to Nadi. The city uses a Denarau-only render grid sampled every 15 m from Copernicus GLO-30 (about 30 m source resolution), clipped to the mapped OpenStreetMap shore. The local sea surface sits at model zero. The land heights are approximate EGM2008 orthometric elevations from a surface model with isolated peaks filtered out; they are not surveyed terrain, a tide forecast, or nautical depths.
+
+To regenerate the terrain, use the S18 E177 Copernicus source tile from the terrain guide and the four surrounding fine terrain tiles already in this repository:
+
+```sh
+python3 tools/build-denarau-terrain.py <Copernicus tile.tif> city/map/data/places/denarau/map.json city/map/data/global/terrain city/map/data/places/denarau/terrain.png
+```

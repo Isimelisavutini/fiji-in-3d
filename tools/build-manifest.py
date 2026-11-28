@@ -23,7 +23,7 @@ for tid, (name, box) in towns.items():
         n = p['n'].strip()
         if n.lower() in seen or n.isupper(): continue
         seen.add(n.lower()); places.append([name + ': ' + n, p['x'], p['z']])
-    out.append({'id': tid, 'name': name, 'file': relative_path, 'kind': 'town', 'bounds': m['bounds'], 'centre': centre, 'places': places[:8]})
+    out.append({'id': tid, 'name': name, 'file': relative_path, 'kind': 'town', 'bounds': m['bounds'], 'centre': centre, 'places': places if tid == 'denarau' else places[:8]})
 for f in sorted(glob.glob(os.path.join(DATA, 'global', 'highways', '*.json'))):
     m = json.load(open(f))
     out.append({'id': m['id'], 'name': m['name'], 'file': 'global/highways/' + os.path.basename(f), 'kind': 'highways', 'bounds': m['bounds']})

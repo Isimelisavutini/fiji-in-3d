@@ -37,6 +37,16 @@ export function buildSea(scene, map) {
   scene.add(sea);
   return {
     mesh: sea,
+    addShoreSurface([x0, z0, x1, z1]) {
+      const geometry = new THREE.PlaneGeometry(x1 - x0, z1 - z0);
+      geometry.rotateX(-Math.PI / 2);
+      const water = new THREE.Mesh(geometry, material);
+      water.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
+      water.renderOrder = -0.9;
+      water.receiveShadow = true;
+      water.name = 'denarau-sea-level';
+      scene.add(water);
+    },
     tick(t) { uTime.value = t; material.color.setHSL(0.55, 0.62, 0.38 + Math.sin(t * 0.4) * 0.01); }
   };
 }

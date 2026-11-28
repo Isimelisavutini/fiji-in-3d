@@ -1,7 +1,6 @@
 /*
   Lay flat geometry (roads, markings, footpaths, parks, car parks) over the hills.
-  Each triangle is cut along the terrain mesh's own grid lines (x = 30k, z = 30k and the cell
-  diagonals x + z = 30k), so every piece lies on one flat terrain triangle, then every vertex is
+  Each triangle is cut along the terrain mesh's own grid lines (30 m regionally and 15 m in Denarau), so every piece lies on one flat terrain triangle, then every vertex is
   raised by the ground height under it. The geometry's own heights (a road at 0.06, a kerb from 0
   to 0.14) are kept as heights above the ground, so the layers stay in the same order on a slope.
   Upward-facing surfaces take the slope's normal so they light like the hill under them.
@@ -50,13 +49,23 @@ function planar(tri, cell) {
 
 export function drape(geo, { cell } = {}) {
   if (!terrain.index) return geo;                         // flat world (tests, or no terrain data)
-  cell = cell || terrain.index.fine.cell;
+  const regionalCell = cell || terrain.index.fine.cell;
+  const local = !cell && terrain.denarau;
+  function cellFor(triangle) {
+    if (!local) return regionalCell;
+    const [x0, z0, x1, z1] = local.bounds;
+    const [a, b, c] = triangle;
+    return Math.min(a[0], b[0], c[0]) <= x1 && Math.max(a[0], b[0], c[0]) >= x0 &&
+      Math.min(a[2], b[2], c[2]) <= z1 && Math.max(a[2], b[2], c[2]) >= z0
+      ? local.cell : regionalCell;
+  }
   const src = geo.index ? geo.toNonIndexed() : geo;
   const P = src.attributes.position.array, N = src.attributes.normal ? src.attributes.normal.array : null;
   const pos = [], nrm = [], n = { x: 0, y: 1, z: 0 };
   for (let t = 0; t < P.length; t += 9) {
     let pieces = [[0, 3, 6].map(o => [P[t + o], P[t + o + 1], P[t + o + 2], N ? N[t + o] : 0, N ? N[t + o + 1] : 1, N ? N[t + o + 2] : 0])];
-    if (planar(pieces[0], cell)) { emit(pieces[0]); continue; }       // on flat or evenly sloping ground: no cuts needed
+    const cell = cellFor(pieces[0]);
+    if (cell === regionalCell && planar(pieces[0], cell)) { emit(pieces[0]); continue; }       // on flat or evenly sloping ground: no cuts needed
     for (const f of FAMILIES) {
       const next = [];
       for (let poly of pieces) {

@@ -14,7 +14,7 @@ export const fineKey = (tx, tz) => tx + ',' + tz;
 const tileName = n => (n < 0 ? 'm' + -n : '' + n);
 
 export const terrain = {
-  index: null, coarse: null, fine: new Map(), loading: new Map(), base: null,
+  index: null, coarse: null, denarau: null, fine: new Map(), loading: new Map(), base: null,
   heightAt, ground, normalAt, ensure, tilesIn, fineKey
 };
 
@@ -27,6 +27,12 @@ function sample(h, w, rows, u, v) {
 }
 
 function heightAt(x, z) {
+  const region = terrain.denarau;
+  if (region && x >= region.bounds[0] && z >= region.bounds[1] &&
+      x <= region.bounds[2] && z <= region.bounds[3]) {
+    const { bounds, h, size, cell } = region;
+    return sample(h, size, size, (x - bounds[0]) / cell, (z - bounds[1]) / cell);
+  }
   const ix = terrain.index; if (!ix) return 0;
   const F = ix.fine, tx = Math.floor(x / F.tile), tz = Math.floor(z / F.tile), t = terrain.fine.get(fineKey(tx, tz));
   if (t) return sample(t.h, F.size, F.size, (x - tx * F.tile) / F.cell, (z - tz * F.tile) / F.cell);
@@ -53,7 +59,9 @@ function tilesIn([x0, z0, x1, z1]) {
 }
 
 async function decode(url) {
-  const blob = await (await fetch(url)).blob();
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Terrain HTTP ' + response.status);
+  const blob = await response.blob();
   const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(bmp.width, bmp.height) : Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height });
   const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0);
@@ -87,4 +95,13 @@ export function loadFine(tx, tz) {
 async function ensure(bounds, margin = 200) {
   const [x0, z0, x1, z1] = bounds;
   return Promise.all(tilesIn([x0 - margin, z0 - margin, x1 + margin, z1 + margin]).map(([tx, tz]) => loadFine(tx, tz)));
+}
+
+export async function loadDenarauTerrain(url) {
+  if (terrain.denarau) return terrain.denarau;
+  const h = await decode(url);
+  const size = 301, cell = 15, bounds = [-114540, -42510, -110040, -38010];
+  if (h.length !== size * size) throw new Error('Unexpected Denarau terrain grid size');
+  terrain.denarau = { h, size, cell, bounds };
+  return terrain.denarau;
 }

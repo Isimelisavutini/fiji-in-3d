@@ -159,14 +159,14 @@
   "file": "places/denarau/map.json",
   "kind": "town",
   "bounds": [
-   -113403.9,
-   -42018.1,
+   -114540,
+   -42510,
    -110018.7,
-   -38479.8
+   -38010
   ],
   "centre": {
-   "x": -111487.9,
-   "z": -40556.5
+   "x": -111489.9,
+   "z": -40556.9
   },
   "places": [
    [
@@ -190,19 +190,44 @@
     -40648
    ],
    [
+    "Denarau: Denarau Golf Course",
+    -112254.3,
+    -40557.3
+   ],
+   [
+    "Denarau: Denarau Island Bridge",
+    -111418.8,
+    -39860.2
+   ],
+   [
+    "Denarau: Sofitel Fiji Resort & Spa",
+    -112311.5,
+    -40963.9
+   ],
+   [
     "Denarau: Club Wyndham Denarau Island",
-    -112976.4,
-    -40113
+    -112950.9,
+    -40096.1
+   ],
+   [
+    "Denarau: The Palms Denarau",
+    -111662.1,
+    -40526
    ],
    [
     "Denarau: Hilton Fiji Beach Resort & Spa",
-    -111525.4,
-    -41247.3
+    -111494.8,
+    -41253.2
    ],
    [
     "Denarau: Port Denarau Marina",
-    -111487.9,
-    -40556.5
+    -111489.9,
+    -40556.9
+   ],
+   [
+    "Denarau: The Terraces Apartments Denarau",
+    -111638.8,
+    -40505.6
    ]
   ]
  },

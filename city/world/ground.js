@@ -12,6 +12,7 @@ import { drape } from './terrain/drape.js';
 import { GLOBAL_LOOK } from '../styles/global.js';
 
 const COVER = {
+  beach: ['#d8c39a', 0.025],
   residential: ['#c9cfa9', 0.01], commercial: ['#cfc7b8', 0.01], industrial: ['#c2bdb2', 0.01], campus: ['#cfd3a4', 0.015],
   park: ['#6e9b4c', 0.02], grass: ['#86ad5a', 0.02], pitch: ['#5f9e46', 0.025], wood: ['#3f6f37', 0.02], wetland: ['#6f8f6a', 0.02],
   parking: ['#9b9b97', 0.03], busyard: ['#5a5e63', 0.03], market: ['#b8aa92', 0.03], water: ['#2a86ad', 0.035], pool: ['#3fb6d6', 0.04], reef: ['#4fb8b8', -0.45]
@@ -33,7 +34,7 @@ export function buildGround(scene, map, land3d = null, look = GLOBAL_LOOK) {
   const landColour = map.kind === 'town' ? look.ground.town : look.ground.city;
   const group = new THREE.Group(); group.name = 'ground';
   if (land3d) {
-    const layers = [{ rings: map.land, colour: landColour }];
+    const layers = map.id === 'denarau' && land3d.terrain.denarau ? [] : [{ rings: map.land, colour: landColour }];
     for (const k of TINTED) layers.push({ rings: map.areas.filter(a => a.k === k).map(a => a.p), colour: cover(k) });
     land3d.tint(map.bounds, layers);
   }
