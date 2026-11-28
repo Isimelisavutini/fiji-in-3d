@@ -13,3 +13,7 @@ Building asset folders for the nine property sites in the [Denarau Island hotel 
 - [The Terraces Apartments Denarau](the-terraces-apartments-denarau/)
 
 Use `references/` for reference photos and plans, `models/` for 3D building files, and `textures/` for surface images. Add subfolders under `models/` when a property needs separate models for structures like its lobby or villas.
+
+## 3D preview
+
+Serve the repository over HTTP and open [the Denarau preview](index.html). The first model is a stylized Radisson Blu resort blockout. Its building dimensions and layout are illustrative.
