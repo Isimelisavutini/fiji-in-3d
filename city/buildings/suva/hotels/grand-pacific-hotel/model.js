@@ -83,6 +83,40 @@ function addEntryPlanter(g, x) {
   }
 }
 
+// The Victoria Parade portico has three open masonry arches under the balcony.
+function addPorticoArch(g, x, radius) {
+  const halfBay = 1.88;
+  const spring = 2.27;
+  const top = 0.6 + FLOOR;
+  const front = 6.78;
+  const shape = new THREE.Shape();
+  shape.moveTo(-halfBay, 0.6);
+  shape.lineTo(-radius, 0.6);
+  shape.lineTo(-radius, spring);
+  shape.absarc(0, spring, radius, Math.PI, 0, true);
+  shape.lineTo(radius, 0.6);
+  shape.lineTo(halfBay, 0.6);
+  shape.lineTo(halfBay, top);
+  shape.lineTo(-halfBay, top);
+  shape.closePath();
+  const arch = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(shape, { depth: 0.56, bevelEnabled: false, curveSegments: 16 }),
+    mat(WALL)
+  );
+  arch.position.set(x, 0, front - 0.56);
+  arch.castShadow = arch.receiveShadow = true;
+  g.add(arch);
+
+  const trim = new THREE.Mesh(new THREE.RingGeometry(radius, radius + 0.16, 32, 1, 0, Math.PI), mat(TRIM));
+  trim.position.set(x, spring, front + 0.025);
+  trim.receiveShadow = true;
+  g.add(trim);
+  for (const side of [-1, 1]) {
+    box(g, 0.16, spring - 0.6, 0.055, TRIM, x + side * (radius + 0.08), 0.6, front);
+    box(g, 0.32, 0.11, 0.09, TRIM, x + side * (radius + 0.08), spring - 0.1, front);
+  }
+}
+
 export function build({ outline = null, storeys = 2, w = 80, d = 30, name = 'Hotel', entrance = null } = {}) {
   const g = group(meta.name);
   const P = outline && outline.length >= 3 ? outline : rectOutline(w, d);
@@ -122,10 +156,10 @@ export function build({ outline = null, storeys = 2, w = 80, d = 30, name = 'Hot
     }
     addEntryPlanter(e, -4.3);
     addEntryPlanter(e, 4.3);
-    for (const x of [-5, -1.7, 1.7, 5]) {
-      box(e, 0.82, 0.26, 0.82, TRIM, x, 0.6, 6.5);
-      box(e, 0.58, FLOOR - 0.48, 0.58, WALL, x, 0.86, 6.5);
-      box(e, 0.78, 0.22, 0.78, TRIM, x, FLOOR + 0.38, 6.5);
+    for (const x of [-3.76, 0, 3.76]) addPorticoArch(e, x, x === 0 ? 1.43 : 1.32);
+    for (const x of [-5.54, 5.54]) {
+      box(e, 0.58, 0.33, 6.28, WALL, x, 4.67, 3.14);
+      box(e, 0.58, 4.07, 0.58, WALL, x, 0.6, 3.1);
     }
     box(e, 12, 0.5, 7.4, WALL, 0, 0.6 + FLOOR, 3.5);                             // balcony floor
     box(e, 12, 0.12, 0.20, TRIM, 0, 1.98 + FLOOR, 7.1);
@@ -133,7 +167,8 @@ export function build({ outline = null, storeys = 2, w = 80, d = 30, name = 'Hot
       box(e, 0.10, 0.88, 0.12, WALL, post * 0.5, 1.1 + FLOOR, 7.1);
     }
     box(e, 3.2, 3.2, 0.12, mat('#3b2a1e'), 0, 0.6, 0.3);                         // the front door
-    signBoard(e, name.toUpperCase(), 10, 0.9, 0, 0.6 + FLOOR - 1.1, 7.2, 0, '#ffffff', '#1d3c5a');
+    box(e, 8.4, 0.48, 0.18, WALL, 0, 4.42, 6.86);
+    signBoard(e, name.toUpperCase(), 8.1, 0.38, 0, 4.66, 6.97, 0, '#f4efe3', '#34464a');
   }
   return g;
 }
