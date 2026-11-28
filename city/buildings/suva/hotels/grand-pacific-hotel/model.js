@@ -4,9 +4,8 @@
   harbour behind.
 
   From OpenStreetMap: the outline and 2 levels.
-  Guessed from photos: tall floors, white walls with tall shuttered windows, deep verandahs on both
-  floors with white columns and rails, low grey hipped roofs over each wing, and a columned portico
-  with a balcony over the front door. No logo: the sign carries the name only.
+  Reference photographs show the restored white heritage front, three entry arches, a segmental
+  pediment and the name plaque. The dividing lines, heights and roof profiles are modelling estimates.
 */
 import * as THREE from '../../../../shared/three.js';
 import { ball, box, cyl, hip, group } from '../../../../shared/parts.js';
@@ -17,7 +16,11 @@ import { coverRects } from '../holiday-inn-suva/model.js';
 
 export const meta = { id: 'heritage-hotel', name: 'Heritage hotel', storeys: 2, size: [100, 150] };
 
-const WALL = '#f5f2e9', TRIM = '#e0dbcf';
+const WALL = '#f3ede2';
+const UPPER_STUCCO = '#f7f3ea';
+const TRIM = '#e7e1d4';
+const EAVE_BAND = '#ded9ce';
+const PLINTH = '#ddd7ca';
 const ROOF_COLOUR = '#a7b2b5';
 const ROOF = mat(ROOF_COLOUR, 'satin');
 const HERITAGE_ROOF_RISE = 2.15;
@@ -168,7 +171,8 @@ function addPorticoArch(g, x, radius) {
 }
 
 function heritageBlock(g, outline, storeys) {
-  slab(g, outline, PLINTH_H, storeys * FLOOR_H, WALL);
+  slab(g, outline, PLINTH_H, FLOOR_H, WALL);
+  if (storeys > 1) slab(g, outline, PLINTH_H + FLOOR_H, (storeys - 1) * FLOOR_H, UPPER_STUCCO);
   addFacade(g, outline, storeys);
 }
 
@@ -287,7 +291,7 @@ function heritageRoofPanels(g, P, eaves) {
 
 function roof(g, P, eaves) {
   // A low metal roof sits behind the verandah parapet.
-  ring(g, P, VERANDAH_DEPTH + 0.51, VERANDAH_DEPTH - 0.12, eaves - 0.16, 0.16, TRIM);
+  ring(g, P, VERANDAH_DEPTH + 0.51, VERANDAH_DEPTH - 0.12, eaves - 0.16, 0.16, EAVE_BAND);
   slab(g, offsetOutline(P, VERANDAH_DEPTH + 0.6), eaves, 0.35, WALL);
   ring(g, P, VERANDAH_DEPTH + 0.57, VERANDAH_DEPTH + 0.30, eaves + 0.35, PARAPET_H, WALL);
   ring(g, P, VERANDAH_DEPTH + 0.62, VERANDAH_DEPTH + 0.25, eaves + 0.35 + PARAPET_H, 0.09, TRIM);
@@ -376,7 +380,7 @@ export function build({ outline = null, storeys = 2, w = 80, d = 30, name = 'Hot
 
   const split = entrance?.frontage ? splitFootprint(P, entrance) : null;
   const H = split && split.heritage.length >= 3 ? split.heritage : P;
-  slab(g, offsetOutline(H, VERANDAH_DEPTH), 0, PLINTH_H, TRIM);
+  slab(g, offsetOutline(H, VERANDAH_DEPTH), 0, PLINTH_H, PLINTH);
   heritageBlock(g, H, n);
   const eaves = PLINTH_H + n * FLOOR_H;
   verandah(g, H, n);
