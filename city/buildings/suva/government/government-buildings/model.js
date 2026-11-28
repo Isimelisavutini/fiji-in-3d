@@ -5,8 +5,8 @@
 
   From OpenStreetMap: the outline and 2 levels.
   Guessed from photos: tall floors, pale cream stone walls on a grey base, regular tall dark windows
-  between flat pilasters, a parapet with a cornice hiding low roofs, and a square clock tower over a
-  columned entrance on the side facing the road. No coat of arms or flag: the sign carries the name only.
+  between flat pilasters, a parapet with a cornice hiding low roofs, and a square clock tower in the east wing and a separate
+  columned entrance facing the grounds. No coat of arms or flag: the sign carries the name only.
 */
 import * as THREE from '../../../../shared/three.js';
 import { box, cyl, group } from '../../../../shared/parts.js';
@@ -53,7 +53,7 @@ function addFacade(g, outline, floors) {
   }
 }
 
-export function build({ outline = null, storeys = 2, w = 160, d = 40, name = 'Government Buildings', entrance = null } = {}) {
+export function build({ outline = null, storeys = 2, w = 160, d = 40, name = 'Government Buildings', entrance = null, clockTower = entrance } = {}) {
   const g = group(meta.name);
   const P = outline && outline.length >= 3 ? outline : rectOutline(w, d);
   const n = Math.max(1, Math.min(storeys, 3));
@@ -71,8 +71,9 @@ export function build({ outline = null, storeys = 2, w = 160, d = 40, name = 'Go
   slab(g, P, top + 0.5, 1.3, STONE);
   slab(g, offsetOutline(P, -1.2), top + 0.5, 0.9, ROOF);
 
-  // the entrance facing the road: steps, a columned porch and the clock tower above it
+  // the grounds entrance: low portico with stairs under the canopy
   if (entrance) {
+    const porchHeight = 3.35;
     const e = new THREE.Group(); e.position.set(entrance.x, 0, entrance.z); e.rotation.y = entrance.yaw; g.add(e);
     box(e, 18, PLINTH, 8, BASE, 0, 0, 4);                                      // steps
     for (let step = 0; step < 5; step++) {
@@ -80,22 +81,29 @@ export function build({ outline = null, storeys = 2, w = 160, d = 40, name = 'Go
     }
     for (const x of [-7, -3.5, 3.5, 7]) {
       box(e, 1.30, 0.36, 1.30, TRIM, x, PLINTH, 7);
-      box(e, 0.97, FLOOR * 1.6 - 0.70, 0.95, STONE, x, PLINTH + 0.36, 7);
-      box(e, 1.28, 0.34, 1.25, TRIM, x, PLINTH + FLOOR * 1.6 - 0.34, 7);
+      box(e, 0.97, porchHeight - 0.70, 0.95, STONE, x, PLINTH + 0.36, 7);
+      box(e, 1.28, 0.34, 1.25, TRIM, x, PLINTH + porchHeight - 0.34, 7);
     }
-    box(e, 18, 1.4, 8.6, STONE, 0, PLINTH + FLOOR * 1.6, 4);                   // porch roof and frieze
-    box(e, 4, 4.2, 0.2, mat('#3b2a1e'), 0, PLINTH, 0.2);                        // the front doors
-    signBoard(e, name.toUpperCase(), 12, 1.0, 0, PLINTH + FLOOR * 1.6 + 0.2, 8.35, 0, '#f4efe2', '#2b2b2b');
+    box(e, 18, 1.4, 8.6, STONE, 0, PLINTH + porchHeight, 4);                   // porch roof and frieze
+    box(e, 4, 3.05, 0.2, mat('#3b2a1e'), 0, PLINTH, 0.2);                        // the front doors
+    signBoard(e, name.toUpperCase(), 12, 1.0, 0, PLINTH + porchHeight + 0.68, 8.35, 0, '#f4efe2', '#2b2b2b');
 
-    // clock tower: a square stone shaft set back over the entrance, clock faces, a small cupola
+  }
+
+  if (clockTower) {
+    const e = new THREE.Group();
+    e.position.set(clockTower.x, 0, clockTower.z);
+    e.rotation.y = clockTower.yaw;
+    g.add(e);
+    // Clock tower is offset from the grounds-facing entrance.
     const T = 8, base = top + 1.8, shaft = 12;
-    box(e, T, shaft + (base - PLINTH), T, STONE, 0, PLINTH, -T / 2 + 1);
-    box(e, T + 1, 0.6, T + 1, TRIM, 0, base + shaft, -T / 2 + 1);
+    box(e, T, shaft + (base - PLINTH), T, STONE, 0, PLINTH, 0);
+    box(e, T + 1, 0.6, T + 1, TRIM, 0, base + shaft, 0);
     const clockY = base + shaft - 3;
     for (const angle of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
       const face = new THREE.Group();
       face.rotation.y = angle;
-      face.position.set(0, clockY, -T / 2 + 1);
+      face.position.set(0, clockY, 0);
       e.add(face);
       box(face, 5.3, 5.3, 0.32, TRIM, 0, -2.65, T / 2);
       for (const [radius, color, z] of [[1.95, '#77756c', 0.21], [1.78, '#fbf8ef', 0.3]]) {
@@ -118,17 +126,17 @@ export function build({ outline = null, storeys = 2, w = 160, d = 40, name = 'Go
       }
     }
     const crown = base + shaft + 0.6;
-    box(e, T - 1.3, 0.42, T - 1.3, TRIM, 0, crown, -T / 2 + 1);
-    box(e, T - 2, 2.5, T - 2, STONE, 0, crown + 0.42, -T / 2 + 1);
-    box(e, T - 1.3, 0.31, T - 1.3, TRIM, 0, crown + 2.92, -T / 2 + 1);
+    box(e, T - 1.3, 0.42, T - 1.3, TRIM, 0, crown, 0);
+    box(e, T - 2, 2.5, T - 2, STONE, 0, crown + 0.42, 0);
+    box(e, T - 1.3, 0.31, T - 1.3, TRIM, 0, crown + 2.92, 0);
     const dome = new THREE.Mesh(
       new THREE.SphereGeometry(3, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2),
       mat('#596e67', 'satin')
     );
-    dome.position.set(0, crown + 3.23, -T / 2 + 1);
+    dome.position.set(0, crown + 3.23, 0);
     dome.castShadow = dome.receiveShadow = true;
     e.add(dome);
-    cyl(e, 0.30, 0.12, 0.72, TRIM, 0, crown + 6.19, -T / 2 + 1, 12);
+    cyl(e, 0.30, 0.12, 0.72, TRIM, 0, crown + 6.19, 0, 12);
   }
   return g;
 }
