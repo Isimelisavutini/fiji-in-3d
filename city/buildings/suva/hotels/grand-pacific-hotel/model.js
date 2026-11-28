@@ -22,7 +22,9 @@ const SHUTTER = '#344b44', LOUVRE = '#465b50', GLASS = mat('#34464a', 'glass');
 const FLOOR_H = 4.4;
 export const VERANDAH_DEPTH = 4.0;
 const BAY_W = 3.6;
-const COLUMN_R = 0.225;
+const COLUMN_R = 0.24;
+const COLUMN_BASE_H = 0.22;
+const COLUMN_CAP_H = 0.18;
 const PLINTH_H = 0.6;
 const IRON = mat('#2a2d2a', 'satin');
 const IRON_BAR_W = 0.02;
@@ -177,7 +179,15 @@ function heritageBlock(g, outline, storeys) {
   addFacade(g, outline, storeys);
 }
 
-function verandah(g, P, n, eaves) {
+function classicalColumn(g, x, z, y, height, radius = COLUMN_R) {
+  box(g, radius * 2.7, COLUMN_BASE_H, radius * 2.7, TRIM, x, y, z);
+  cyl(g, radius * 0.92, radius, height - COLUMN_BASE_H - COLUMN_CAP_H, WALL,
+    x, y + COLUMN_BASE_H, z, 12);
+  cyl(g, radius * 1.25, radius * 1.06, COLUMN_CAP_H, TRIM,
+    x, y + height - COLUMN_CAP_H, z, 12);
+}
+
+function verandah(g, P, n) {
   // deep verandahs on every floor: a floor deck, a rail and white columns every 3.6 m
   for (let f = 1; f < n; f++) {
     const y = PLINTH_H + f * FLOOR_H;
@@ -189,8 +199,11 @@ function verandah(g, P, n, eaves) {
     const a = B[i], b = B[(i + 1) % B.length], L = Math.hypot(b.x - a.x, b.z - a.z), k = Math.max(1, Math.round(L / BAY_W));
     for (let s = 0; s < k; s++) {
       const t = s / k;
-      box(g, 2 * COLUMN_R, eaves - PLINTH_H, 2 * COLUMN_R, WALL,
-        a.x + (b.x - a.x) * t, PLINTH_H, a.z + (b.z - a.z) * t);
+      const x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t;
+      for (let f = 0; f < n; f++) {
+        const height = FLOOR_H - (f < n - 1 ? 0.30 : 0);
+        classicalColumn(g, x, z, PLINTH_H + f * FLOOR_H, height);
+      }
     }
   }
 }
@@ -337,7 +350,7 @@ export function build({ outline = null, storeys = 2, w = 80, d = 30, name = 'Hot
   slab(g, offsetOutline(H, VERANDAH_DEPTH), 0, PLINTH_H, TRIM);
   heritageBlock(g, H, n);
   const eaves = PLINTH_H + n * FLOOR_H;
-  verandah(g, H, n, eaves);
+  verandah(g, H, n);
   roof(g, H, eaves);
   if (H !== P) wings(g, P, [split.leftJoin, split.rightJoin], n);
   if (entrance) portico(g, entrance, n, eaves, name);
