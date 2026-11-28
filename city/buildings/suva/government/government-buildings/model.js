@@ -4,8 +4,8 @@
   Parliament of Fiji and the courts, facing Albert Park across the road.
 
   From OpenStreetMap: the outline and 2 levels.
-  Guessed from photos: tall floors, pale cream stone walls on a grey base, regular tall dark windows
-  between flat pilasters, a parapet with a cornice hiding low roofs, and a square clock tower in the east wing and a separate
+  Guessed from photos: tall floors, weathered grey stone walls on a darker base, regular tall dark windows
+  between flat pilasters, a parapet with a cornice hiding low roofs, and a square clock tower in the south wing and a separate
   columned entrance facing the grounds. No coat of arms or flag: the sign carries the name only.
 */
 import * as THREE from '../../../../shared/three.js';
@@ -16,7 +16,8 @@ import { rectOutline, offsetOutline, slab } from '../../../../shared/outline.js'
 
 export const meta = { id: 'civic-stone-block', name: 'Civic stone block', storeys: 2, size: [170, 110] };
 
-const STONE = '#e9e1cc', BASE = '#a9a397', TRIM = '#f4efe2', GLASS = mat('#2c3a44', 'glass'), ROOF = '#8d8a84';
+const STONE = '#b9b9af', BASE = '#8b8c83', TRIM = '#c5c5b9';
+const GLASS = mat('#4b5a5f', 'glass'), ROOF = '#766e60', DOME = '#aaa18a';
 const FLOOR = 5.0, PLINTH = 1.2;
 
 function addFacade(g, outline, floors) {
@@ -35,6 +36,11 @@ function addFacade(g, outline, floors) {
     wall.position.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2);
     wall.rotation.y = Math.atan2(nx, nz);
     g.add(wall);
+    // Shallow horizontal joints break up the large stone walls without a photo texture.
+    for (let course = 1; course < floors * 10; course++) {
+      box(wall, length - 0.18, 0.022, 0.018, '#a9aaa0', 0,
+        PLINTH + course * FLOOR / 10, 0.012);
+    }
     const bays = Math.max(1, Math.round(length / 4.2));
     const spacing = length / bays;
     for (let bay = 0; bay < bays; bay++) {
@@ -105,7 +111,7 @@ export function build({ outline = null, storeys = 2, w = 160, d = 40, name = 'Go
       face.rotation.y = angle;
       face.position.set(0, clockY, 0);
       e.add(face);
-      box(face, 5.3, 5.3, 0.32, TRIM, 0, -2.65, T / 2);
+      box(face, 5.3, 5.3, 0.32, BASE, 0, -2.65, T / 2);
       for (const [radius, color, z] of [[1.95, '#77756c', 0.21], [1.78, '#fbf8ef', 0.3]]) {
         const dial = cyl(face, radius, radius, 0.10, color, 0, 0, 0, 32);
         dial.rotation.x = Math.PI / 2;
@@ -131,7 +137,7 @@ export function build({ outline = null, storeys = 2, w = 160, d = 40, name = 'Go
     box(e, T - 1.3, 0.31, T - 1.3, TRIM, 0, crown + 2.92, 0);
     const dome = new THREE.Mesh(
       new THREE.SphereGeometry(3, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-      mat('#596e67', 'satin')
+      mat(DOME, 'satin')
     );
     dome.position.set(0, crown + 3.23, 0);
     dome.castShadow = dome.receiveShadow = true;
