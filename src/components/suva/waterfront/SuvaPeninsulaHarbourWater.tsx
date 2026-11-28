@@ -6,14 +6,18 @@ import { gpsToSuvaWorld } from '../SuvaCityHolidayInnMount';
 
 interface SuvaPeninsulaHarbourWaterProps {
   isDusk: boolean;
+  /** Additional water level offset in meters (0 = normal tide, +0.5 to +4.0 = storm surge simulation) */
+  tideOffsetM?: number;
 }
 
 /**
  * Synchronized directly with the exact 10 GPS waypoints in SUVA_COASTLINE_WAYPOINTS
- * from SuvaCoastlineAndSeawall.tsx so surf foam breaks flush against the concrete seawall.
+ * from SuvaCoastlineAndSeawall.tsx so surf foam breaks flush against the concrete seawall,
+ * and allows inland overtopping when tideOffsetM exceeds seawall crest height (~1.25m).
  */
 export function SuvaPeninsulaHarbourWater({
   isDusk,
+  tideOffsetM = 0,
 }: SuvaPeninsulaHarbourWaterProps) {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
 
@@ -27,6 +31,7 @@ export function SuvaPeninsulaHarbourWater({
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
+      uTideOffset: { value: 0 },
       uShallowColor: { value: new THREE.Color('#0ea5e9') },
       uMidColor: { value: new THREE.Color('#0284c7') },
       uDeepColor: { value: new THREE.Color('#03395e') },
@@ -53,6 +58,12 @@ export function SuvaPeninsulaHarbourWater({
     );
   }, [isDusk]);
 
+  useEffect(() => {
+    if (materialRef.current) {
+      materialRef.current.uniforms.uTideOffset.value = tideOffsetM;
+    }
+  }, [tideOffsetM]);
+
   useFrame((_, delta) => {
     if (materialRef.current) {
       materialRef.current.uniforms.uTime.value += delta;
@@ -63,8 +74,7 @@ export function SuvaPeninsulaHarbourWater({
     <mesh
       name="suva-peninsula-harbour-water"
       rotation={[-Math.PI / 2, 0, 0]}
-      // Centred on the peninsula in the Albert Park frame: covers Suva Harbour, Suva Point and Laucala Bay
-      position={[1000, -0.22, 650]}
+      position={[1000, -0.22 + tideOffsetM, 650]}
       receiveShadow
     >
       <planeGeometry args={[3600, 3800, 240, 240]} />
@@ -91,6 +101,7 @@ export function SuvaPeninsulaHarbourWater({
         `}
         fragmentShader={`
           uniform float uTime;
+          uniform float uTideOffset;
           uniform vec3 uShallowColor;
           uniform vec3 uMidColor;
           uniform vec3 uDeepColor;
@@ -107,8 +118,6 @@ export function SuvaPeninsulaHarbourWater({
             return length(pa - ba * h);
           }
 
-          // Exact signed distance to the 9 seawall segments connecting uCoastPoints[0..9]
-          // Negative = inland of seawall; Positive = seaward in Suva Harbour / Laucala Bay
           float sdSuvaCoastline(vec2 p) {
             float minDist = 1e9;
             float sideSign = 1.0;
@@ -120,11 +129,6 @@ export function SuvaPeninsulaHarbourWater({
 
               if (d < minDist) {
                 minDist = d;
-                // Along the southbound-to-eastbound seawall polyline (Walu Bay -> Suva Point -> Laucala Bay),
-                // local inland normal (+Z in SuvaCoastlineAndSeawall.tsx) is to the left of (b - a) in XZ:
-                // cross2D(b - a, p - a) = (b.x - a.x)*(p.y - a.y) - (b.y - a.y)*(p.x - a.x)
-                // Because Three.js +Z points South (downward in 2D XZ), cross2D < 0 is inland (+Z local)
-                // and cross2D > 0 is seaward (-Z local).
                 vec2 ab = b - a;
                 vec2 ap = p - a;
                 float crossVal = ab.x * ap.y - ab.y * ap.x;
@@ -132,7 +136,6 @@ export function SuvaPeninsulaHarbourWater({
               }
             }
 
-            // Peninsula interior polygon fill check so deep inland areas are cleanly discarded
             bool insidePeninsula = false;
             int j = 9;
             for (int i = 0; i < 10; i++) {
@@ -153,16 +156,15 @@ export function SuvaPeninsulaHarbourWater({
 
           void main() {
             float coastDist = sdSuvaCoastline(vWorldPos.xz);
-            // Seawall footing extends 0.36m inland from centerline; discard behind the concrete wall
-            if (coastDist < -0.35) discard;
+            // When storm surge exceeds seawall crest (~1.25m), allow water to overtop inland
+            float inlandAllowance = uTideOffset > 1.25 ? (uTideOffset - 1.25) * 140.0 : 0.35;
+            if (coastDist < -inlandAllowance) discard;
 
-            // Depth-based coastal colour ramp (shallow reef -> harbour channel -> deep ocean)
-
-            float shallowFactor = clamp(coastDist / 65.0, 0.0, 1.0);
+            float shallowFactor = clamp((coastDist + inlandAllowance) / 65.0, 0.0, 1.0);
             float deepFactor    = clamp((coastDist - 65.0) / 280.0, 0.0, 1.0);
             vec3 waterCol = mix(uShallowColor, uMidColor, shallowFactor);
             waterCol      = mix(waterCol, uDeepColor, deepFactor);
-            // Procedural multi-scale wave normals
+
             float nx = cos(vWorldPos.x * 0.85 + uTime * 2.0) * 0.13
                      + sin(vWorldPos.z * 1.35 - uTime * 1.6) * 0.09
                      + cos((vWorldPos.x + vWorldPos.z) * 2.8 + uTime * 2.6) * 0.04;
@@ -170,7 +172,7 @@ export function SuvaPeninsulaHarbourWater({
                      + cos(vWorldPos.x * 1.45 - uTime * 2.1) * 0.09
                      + sin((vWorldPos.x - vWorldPos.z) * 2.6 - uTime * 2.4) * 0.04;
             vec3 normal = normalize(vec3(nx, 1.0, nz));
-            // Fresnel sky reflection & sun glint across Suva Harbour
+
             vec3 viewDir = normalize(cameraPosition - vWorldPos);
             float fresnel = pow(1.0 - max(dot(viewDir, normal), 0.0), 3.6);
             vec3 halfVec = normalize(uSunDir + viewDir);
@@ -178,14 +180,14 @@ export function SuvaPeninsulaHarbourWater({
 
             waterCol = mix(waterCol, uSunColor * 0.65, fresnel * 0.36);
             waterCol += uSunColor * spec * 0.85;
-            // Surf foam breaking directly against the concrete seawall & basalt toe (0.0m to 4.5m offshore)
-            float wallContact = 1.0 - smoothstep(-0.35, 1.15, coastDist);
+
+            float wallContact = 1.0 - smoothstep(-inlandAllowance, 1.15, coastDist);
             float surfZone    = 1.0 - smoothstep(0.0, 4.8, coastDist);
             float surfWave    = sin(coastDist * 2.4 - uTime * 3.2 + sin(vWorldPos.x * 0.18 + vWorldPos.z * 0.18) * 2.2) * 0.5 + 0.5;
             float foamMask    = clamp(wallContact * 0.85 + smoothstep(0.42, 0.86, surfZone * (0.55 + 0.45 * surfWave)) * 0.75, 0.0, 1.0);
             waterCol = mix(waterCol, vec3(0.95, 0.98, 1.0), foamMask * 0.82);
 
-            gl_FragColor = vec4(waterCol, 1.0);
+            gl_FragColor = vec4(waterCol, uTideOffset > 1.25 && coastDist < 0.0 ? 0.78 : 1.0);
           }
         `}
       />
