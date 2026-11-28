@@ -59,6 +59,41 @@ function addFacade(g, outline, floors) {
   }
 }
 
+// Street-side entrance directly below the clock, separate from the garden portico.
+function addClockEntrance(g, top) {
+  const front = 5.2; // just beyond the south wall, measured from the tower centre
+  const canopy = PLINTH + 3.6;
+  box(g, 15.2, top + 0.35, 2, STONE, 0, 0, front - 0.65);
+  for (const x of [-6.8, 6.8]) {
+    box(g, 1.35, top + 0.65, 2.45, TRIM, x, 0, front - 0.6);
+  }
+  for (const x of [-4.2, 0, 4.2]) {
+    box(g, 1.4, 2.65, 0.08, GLASS, x, PLINTH + FLOOR + 0.95, front + 0.39);
+    box(g, 1.58, 0.12, 0.28, TRIM, x, PLINTH + FLOOR + 0.83, front + 0.45);
+  }
+  box(g, 3.65, 2.95, 0.12, mat('#343735'), 0, PLINTH, front + 0.42);
+  box(g, 6.1, 0.4, 1.15, TRIM, 0, PLINTH + FLOOR + 0.43, front + 0.85);
+
+  const depth = 6.4, centre = front + depth / 2;
+  box(g, 14.8, PLINTH, depth, BASE, 0, 0, centre);
+  for (let tread = 0; tread < 5; tread++) {
+    box(g, 7.6, PLINTH * (5 - tread) / 6, 0.29, TRIM,
+      0, 0, front + depth + 0.145 + tread * 0.29);
+  }
+  for (const x of [-6.4, -3.25, 3.25, 6.4]) {
+    for (const z of [front + 0.65, front + depth - 0.55]) {
+      box(g, 0.82, 3.6, 0.82, STONE, x, PLINTH, z);
+    }
+  }
+  box(g, 15.5, 0.42, depth + 0.64, STONE, 0, canopy, centre);
+  box(g, 15.8, 0.16, depth + 0.83, TRIM, 0, canopy + 0.42, centre);
+  box(g, 14.95, 0.08, depth + 0.18, ROOF, 0, canopy + 0.58, centre);
+  box(g, 15.4, 0.38, 0.26, STONE, 0, canopy + 0.58, front + depth + 0.17);
+  for (const x of [-7.56, 7.56]) {
+    box(g, 0.26, 0.38, depth + 0.4, STONE, x, canopy + 0.58, centre);
+  }
+}
+
 export function build({ outline = null, storeys = 2, w = 160, d = 40, name = 'Government Buildings', entrance = null, clockTower = entrance } = {}) {
   const g = group(meta.name);
   const P = outline && outline.length >= 3 ? outline : rectOutline(w, d);
@@ -101,11 +136,13 @@ export function build({ outline = null, storeys = 2, w = 160, d = 40, name = 'Go
     e.position.set(clockTower.x, 0, clockTower.z);
     e.rotation.y = clockTower.yaw;
     g.add(e);
+    addClockEntrance(e, top);
     // Clock tower is offset from the grounds-facing entrance.
     const T = 8, base = top + 1.8, shaft = 12;
     box(e, T, shaft + (base - PLINTH), T, STONE, 0, PLINTH, 0);
     box(e, T + 1, 0.6, T + 1, TRIM, 0, base + shaft, 0);
     const clockY = base + shaft - 3;
+    box(e, 0.34, 2.3, 0.08, BASE, 0, clockY - 6.1, T / 2 + 0.05);
     for (const angle of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
       const face = new THREE.Group();
       face.rotation.y = angle;
