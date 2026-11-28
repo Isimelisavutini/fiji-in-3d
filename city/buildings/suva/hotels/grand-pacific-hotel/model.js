@@ -17,7 +17,12 @@ import { coverRects } from '../holiday-inn-suva/model.js';
 
 export const meta = { id: 'heritage-hotel', name: 'Heritage hotel', storeys: 2, size: [100, 150] };
 
-const WALL = '#f5f2e9', TRIM = '#e0dbcf', ROOF = mat('#6f777d', 'satin');
+const WALL = '#f5f2e9', TRIM = '#e0dbcf';
+const ROOF_COLOUR = '#a7b2b5';
+const ROOF = mat(ROOF_COLOUR, 'satin');
+const HERITAGE_ROOF_RISE = 2.15;
+const HERITAGE_HIP_SLOPE = 0.093;
+const PARAPET_H = 0.48;
 const SHUTTER = '#344b44', LOUVRE = '#465b50', GLASS = mat('#34464a', 'glass');
 const FLOOR_H = 4.4;
 export const VERANDAH_DEPTH = 4.0;
@@ -275,15 +280,17 @@ function wings(g, outline, joins, storeys) {
 
 function heritageRoofPanels(g, P, eaves) {
   for (const r of coverRects(P)) {
-    const m = hip(g, r.w + 2 * VERANDAH_DEPTH, r.d + 2 * VERANDAH_DEPTH, Math.min(r.w, r.d) * 0.22 + 1.5, ROOF, eaves + 0.35, 0.6, r.x, r.z);
+    const m = hip(g, r.w + 0.55, r.d + 0.55, Math.min(HERITAGE_ROOF_RISE, Math.min(r.w, r.d) * HERITAGE_HIP_SLOPE), ROOF, eaves + 0.35, 0.6, r.x, r.z);
     m.rotation.y = r.yaw;
   }
 }
 
 function roof(g, P, eaves) {
-  // roof: a deck over the outline and verandahs, then a low grey hipped roof over each wing
+  // A low metal roof sits behind the verandah parapet.
   ring(g, P, VERANDAH_DEPTH + 0.51, VERANDAH_DEPTH - 0.12, eaves - 0.16, 0.16, TRIM);
   slab(g, offsetOutline(P, VERANDAH_DEPTH + 0.6), eaves, 0.35, WALL);
+  ring(g, P, VERANDAH_DEPTH + 0.57, VERANDAH_DEPTH + 0.30, eaves + 0.35, PARAPET_H, WALL);
+  ring(g, P, VERANDAH_DEPTH + 0.62, VERANDAH_DEPTH + 0.25, eaves + 0.35 + PARAPET_H, 0.09, TRIM);
   heritageRoofPanels(g, P, eaves);
 }
 
