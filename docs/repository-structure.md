@@ -9,6 +9,7 @@ The project has two browser entry points. Vercel redirects the site root to `/ci
 | `city/map/data/areas.json` | Generated lookup for lazily loaded towns and highway tiles |
 | `city/map/data/global/highways/`, `city/map/data/global/island.json` | Shared geographic layers |
 | `city/map/`, `city/world/`, `city/life/` | Map rendering, environment, traffic and pedestrians |
+| [`city/bridges/<id>/`](../city/bridges/) | Bridge inventory and dedicated bridge models by location |
 | `city/buildings/`, `city/characters/`, `city/vehicles/`, `city/trees/`, `city/props/` | Reusable model catalogues, previewed in `city/showroom.html` |
 | `city/buildings/suva/<kind>/<place>/` | One folder per named Suva place (hotels, hospitals, sport, shopping, transport, parks, schools): its model and the `site.js` that sets it on its real outline. Other towns will follow the same pattern under `city/buildings/<id>/` |
 | `journey/` | Separate landscape, timeline, route and content |
