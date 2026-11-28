@@ -14,7 +14,9 @@ import { onLand } from '../world/ground.js';
 import { points } from './projection.js';
 import { terrain } from '../world/terrain/heights.js';
 
-import { hotelFrontage, hotelPalms } from '../buildings/suva/hotels/grand-pacific-hotel/planting.js';
+import { hotelLayout } from '../buildings/suva/hotels/grand-pacific-hotel/layout.js';
+import { hotelPlanting } from '../buildings/suva/hotels/grand-pacific-hotel/planting.js';
+import { hotelGrounds } from '../buildings/suva/hotels/grand-pacific-hotel/grounds.js';
 
 const BY_ID = Object.fromEntries(TREES.map(t => [t.meta.id, t]));
 
@@ -47,14 +49,21 @@ export function buildTreesTile(tx, tz, ctx) {
     const box = P => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const p of P) { a = Math.min(a, p.x); c = Math.max(c, p.x); b = Math.min(b, p.z); d = Math.max(d, p.z); } return [a, b, c, d]; };
     const shapes = map.buildings.filter(b => b.v).map(b => points(b.p));
     const grounds = map.venues && map.venues['holiday-inn'] ? [points(map.venues['holiday-inn'].p)] : [];
-    ctx.keepOut = { hotelFrontage: map.buildings.some(b => b.v === 'gph'), all: shapes.map(P => ({ P, box: box(P) })), laid: grounds.map(P => ({ P, box: box(P) })) };
+    const hotel = hotelLayout(map);
+    const harbour = hotelGrounds(map, hotel);
+    if (harbour) grounds.push(...[harbour.lawn, harbour.pool].filter(Boolean));
+    ctx.keepOut = {
+      hotel: hotelPlanting(hotel),
+      all: shapes.map(P => ({ P, box: box(P) })),
+      laid: grounds.map(P => ({ P, box: box(P) })),
+    };
   }
   const outOf = (list, x, z) => !list.some(o => x >= o.box[0] && x <= o.box[2] && z >= o.box[1] && z <= o.box[3] && inPoly(o.P, x, z));
-  const hasHotelFrontage = ctx.keepOut.hotelFrontage;
+  const hotel = ctx.keepOut.hotel;
   const inTile = (x, z) => x >= x0 && x < x0 + TILE && z >= z0 && z < z0 + TILE;
   const plant = (id, x, z, scale = 1, arranged = false) => {
     const seed = Math.floor(r() * 1e6), yaw = r() * 6.28;
-    if (!arranged && hasHotelFrontage && hotelFrontage(x, z)) return;
+    if (!arranged && hotel?.hotelFrontage(x, z)) return;
     const tree = BY_ID[id].build({ seed, scale });
     tree.position.set(x, terrain.ground(x, z), z);
     tree.rotation.y = yaw;
@@ -85,8 +94,8 @@ export function buildTreesTile(tx, tz, ctx) {
     if (!clearOf(x, z, place === 'park' ? 4 : 2.5)) continue;
     plant(weighted(r, PLANTING[place]), x, z, place === 'yard' ? 0.8 : 1);
   }
-  if (hasHotelFrontage) {
-    for (const { x, z, scale } of hotelPalms) {
+  if (hotel) {
+    for (const { x, z, scale } of hotel.palms) {
       if (inTile(x, z) && outOf(ctx.keepOut.all, x, z) && clearOf(x, z, 1.5)) {
         plant('coconut-palm', x, z, scale, true);
       }
