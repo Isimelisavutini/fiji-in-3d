@@ -9,7 +9,7 @@
   with a balcony over the front door. No logo: the sign carries the name only.
 */
 import * as THREE from '../../../../shared/three.js';
-import { box, hip, group } from '../../../../shared/parts.js';
+import { ball, box, cyl, hip, group } from '../../../../shared/parts.js';
 import { mat } from '../../../../shared/materials.js';
 import { signBoard } from '../../../../shared/sign.js';
 import { rectOutline, offsetOutline, slab } from '../../../../shared/outline.js';
@@ -17,7 +17,9 @@ import { coverRects } from '../holiday-inn-suva/model.js';
 
 export const meta = { id: 'heritage-hotel', name: 'Heritage hotel', storeys: 2, size: [100, 150] };
 
-const WALL = '#fbfaf6', TRIM = '#e4e1d8', ROOF = mat('#6f777d', 'satin'), SHUTTER = '#2f4f4a', FLOOR = 4.4, VER = 3.2;
+const WALL = '#f4efe3', TRIM = '#dbd5c8', ROOF = mat('#6f777d', 'satin');
+const SHUTTER = '#344b44', LOUVRE = '#465b50', GLASS = mat('#34464a', 'glass');
+const FLOOR = 4.4, VER = 3.2;
 
 function ring(g, P, out, inn, y, h, color) {
   const v = Q => Q.map(p => new THREE.Vector2(p.x, -p.z));
@@ -26,19 +28,70 @@ function ring(g, P, out, inn, y, h, color) {
   const m = new THREE.Mesh(geo, typeof color === 'string' ? mat(color) : color); m.castShadow = m.receiveShadow = true; g.add(m); return m;
 }
 
+function addFacade(g, outline, storeys) {
+  // Offset the outline once to determine which way each wall faces, for either winding.
+  const outer = offsetOutline(outline, 0.25);
+  for (let i = 0; i < outline.length; i++) {
+    const j = (i + 1) % outline.length;
+    const a = outline[i], b = outline[j];
+    const dx = b.x - a.x, dz = b.z - a.z;
+    const length = Math.hypot(dx, dz);
+    if (length < 3) continue;
+    const x = (a.x + b.x) / 2, z = (a.z + b.z) / 2;
+    let nx = -dz / length, nz = dx / length;
+    if (nx * (outer[i].x - a.x) + nz * (outer[i].z - a.z) < 0) {
+      nx = -nx;
+      nz = -nz;
+    }
+    const wall = new THREE.Group();
+    wall.position.set(x, 0, z);
+    wall.rotation.y = Math.atan2(nx, nz);
+    g.add(wall);
+    const bays = Math.max(1, Math.floor(length / 3.6));
+    for (let floor = 0; floor < storeys; floor++) {
+      const sill = 1.36 + floor * FLOOR;
+      for (let bay = 0; bay < bays; bay++) {
+        const u = ((bay + 0.5) / bays - 0.5) * length;
+        box(wall, 1.38, 2.24, 0.14, TRIM, u, sill - 0.06, 0.07);
+        box(wall, 1.12, 1.98, 0.05, GLASS, u, sill + 0.07, 0.16);
+        box(wall, 0.045, 1.98, 0.045, TRIM, u, sill + 0.07, 0.19);
+        box(wall, 1.12, 0.045, 0.045, TRIM, u, sill + 1.06, 0.19);
+        box(wall, 1.55, 0.11, 0.25, TRIM, u, sill - 0.1, 0.13);
+        for (const side of [-1, 1]) {
+          const shutter = u + side * 0.94;
+          box(wall, 0.46, 2.05, 0.1, SHUTTER, shutter, sill, 0.065);
+          // Street-level shutters have extra relief. Upper floors use a simpler profile.
+          for (const height of floor === 0 ? [0.38, 0.93, 1.48] : []) {
+            box(wall, 0.35, 0.055, 0.025, LOUVRE, shutter, sill + height, 0.125);
+          }
+        }
+      }
+    }
+  }
+}
+
+function addEntryPlanter(g, x) {
+  cyl(g, 0.28, 0.37, 0.53, '#925d45', x, 0.60, 5.3, 12);
+  cyl(g, 0.36, 0.38, 0.08, '#ab7658', x, 1.09, 5.3, 12);
+  for (let i = 0; i < 7; i++) {
+    const angle = i * Math.PI * 2 / 7;
+    const leaf = ball(g, 0.29, i % 2 ? '#486b39' : '#648448',
+      x + Math.cos(angle) * 0.22, 1.38 + (i % 3) * 0.08, 5.3 + Math.sin(angle) * 0.22,
+      1.5, 0.22, 0.52, 8);
+    leaf.rotation.y = -angle;
+    leaf.rotation.z = 0.38;
+  }
+}
+
 export function build({ outline = null, storeys = 2, w = 80, d = 30, name = 'Hotel', entrance = null } = {}) {
   const g = group(meta.name);
   const P = outline && outline.length >= 3 ? outline : rectOutline(w, d);
   const n = Math.max(1, Math.min(storeys, 3));
 
-  // walls: a raised plinth, then each floor's wall with a band of tall dark-green shuttered windows
+  // Pale plaster walls on a raised verandah, with individually framed windows.
   slab(g, offsetOutline(P, VER), 0, 0.6, TRIM);                                   // the verandah floor
-  for (let f = 0; f < n; f++) {
-    const y = 0.6 + f * FLOOR;
-    slab(g, P, y, 0.5, WALL);
-    slab(g, offsetOutline(P, 0.04), y + 0.5, 2.9, mat(SHUTTER));
-    slab(g, P, y + 3.4, FLOOR - 3.4, WALL);
-  }
+  slab(g, P, 0.6, n * FLOOR, WALL);
+  addFacade(g, P, n);
   const eaves = 0.6 + n * FLOOR;
 
   // deep verandahs on every floor: a floor deck, a rail and white columns every 3.6 m
@@ -63,10 +116,22 @@ export function build({ outline = null, storeys = 2, w = 80, d = 30, name = 'Hot
   // front portico: columns, a balcony on top and the name over the door
   if (entrance) {
     const e = new THREE.Group(); e.position.set(entrance.x, 0, entrance.z); e.rotation.y = entrance.yaw; g.add(e);
-    box(e, 12, 0.6, 7, TRIM, 0, 0, 3.5);                                         // steps
-    for (const sx of [-5, -1.7, 1.7, 5]) box(e, 0.7, FLOOR, 0.7, WALL, sx, 0.6, 6.5);
+    box(e, 12, 0.6, 7, TRIM, 0, 0, 3.5);
+    for (let step = 0; step < 3; step++) {
+      box(e, 5.6, (3 - step) * 0.15, 0.32, TRIM, 0, 0, 7.16 + step * 0.32);
+    }
+    addEntryPlanter(e, -4.3);
+    addEntryPlanter(e, 4.3);
+    for (const x of [-5, -1.7, 1.7, 5]) {
+      box(e, 0.82, 0.26, 0.82, TRIM, x, 0.6, 6.5);
+      box(e, 0.58, FLOOR - 0.48, 0.58, WALL, x, 0.86, 6.5);
+      box(e, 0.78, 0.22, 0.78, TRIM, x, FLOOR + 0.38, 6.5);
+    }
     box(e, 12, 0.5, 7.4, WALL, 0, 0.6 + FLOOR, 3.5);                             // balcony floor
-    box(e, 12, 1.0, 0.15, WALL, 0, 1.1 + FLOOR, 7.1);                            // balcony rail
+    box(e, 12, 0.12, 0.20, TRIM, 0, 1.98 + FLOOR, 7.1);
+    for (let post = -11; post <= 11; post++) {
+      box(e, 0.10, 0.88, 0.12, WALL, post * 0.5, 1.1 + FLOOR, 7.1);
+    }
     box(e, 3.2, 3.2, 0.12, mat('#3b2a1e'), 0, 0.6, 0.3);                         // the front door
     signBoard(e, name.toUpperCase(), 10, 0.9, 0, 0.6 + FLOOR - 1.1, 7.2, 0, '#ffffff', '#1d3c5a');
   }

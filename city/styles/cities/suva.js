@@ -14,7 +14,7 @@ export const SUVA = {
     fog: { color: '#cfdfe4', near: 800, far: 5200 },
     dome: { top: '#2f7cc4', bottom: '#e3eef0' },
     hemi: { sky: '#d6ecff', ground: '#77704f', intensity: 0.85 },
-    sun: { color: '#ffeccc', intensity: 2.8 }
+    sun: { color: '#ffe8c4', intensity: 2.65, offset: [-510, 420, 270] }
   },
   reflections: { on: true, intensity: 0.55 },
   ground: {
