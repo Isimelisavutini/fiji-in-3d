@@ -1,12 +1,13 @@
 /*
-  Open-sided bus: the iconic Fiji commuter bus (10.5 m long, 2.45 m wide, 3.18 m tall, 5.9 m
-  wheelbase on 22.5" commercial wheels with dual rear tyres).
+  Open-sided bus: the iconic Fiji commuter bus (10.5 m long, 2.45 m wide, 3.22 m tall, 5.9 m
+  wheelbase on 22.5" commercial wheels with single wide fronts and genuine dual rear tyres).
 
-  Modeled on modern Fiji open-sided buses: white body with sweeping red, yellow and black livery
-  curves, crimson roof brow, horn-style overhead mirrors, black windscreen stone guard, left-side
-  open boarding stepwell with yellow handrails, open side bays with rolled-up canvas rain blinds,
-  visible passenger seating & RHD driver cockpit, louvered rear engine hatch, and vertical 4-ring
-  LED tail light clusters.
+  Modeled on modern Fiji open-sided buses: white body with wheel-arch-cutout sweeping red, yellow
+  and black livery, crimson roof brow, horn-style overhead mirrors, black windscreen stone guard,
+  twin pantograph wipers, left-side open boarding stepwell with yellow safety nosing and handrails,
+  open side bays with rolled-up canvas rain blinds, visible passenger seating, overhead ceiling
+  hand-straps, RHD driver cockpit, roof escape hatches, luggage hatches, louvered rear engine bay,
+  vertical 4-ring LED tail light clusters, rubber arch flares, and mudflaps.
 */
 import * as THREE from '../shared/three.js';
 import { mergeGeometries, toCreasedNormals } from '../vendor/BufferGeometryUtils.js';
@@ -17,9 +18,12 @@ import { rng, pick } from '../shared/rng.js';
 export const meta = { id: 'open-sided-bus', name: 'Open-sided bus', length: 10.5 };
 
 const HALF = 1.225;                     // half body width (2.45 m)
-const L = 10.5;                         // total length
 const WB = [3.15, -2.75];               // front and rear axle (z)
-const R = 0.50;                         // commercial bus wheel radius
+const R = 0.58;                         // 22.5" commercial bus wheel radius
+const AR = 0.67;                        // wheel-arch cutout radius
+const LOW = 0.38;                       // lower body skirt height
+const BELT = 1.48;                      // side window sill height
+const ARCH_A = Math.asin((R - LOW) / AR);
 
 // Seeded Fiji bus liveries (default seed=1 uses the iconic crimson/yellow/black/white scheme)
 const LIVERIES = [
@@ -29,7 +33,7 @@ const LIVERIES = [
   { base: '#f7f7f2', roof: '#1b6b3a', accent1: '#f4a21d', accent2: '#15171a', blind: '#243b2c', route: 'SUVA • LAMI • DELAINAVESI', plate: 'JV 884' }
 ];
 
-function prism(pts, x0, x1, bevel = 0, curveSegments = 12, bevelSegments = 4) {
+function prism(pts, x0, x1, bevel = 0, curveSegments = 16, bevelSegments = 4) {
   const shape = pts instanceof THREE.Shape ? pts : new THREE.Shape(pts.map(([z, y]) => new THREE.Vector2(z, y)));
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: x1 - x0 - 2 * bevel,
@@ -71,21 +75,73 @@ function add(g, geos, material, crease = 0.35, cast = true) {
   return m;
 }
 
-/* lower bus body profile with wheel arches cut out and sloped modern front nose */
+/* lower bus body profile with deep 0.67 m wheel arches cut out */
 function lowerBodyShape() {
-  const s = new THREE.Shape(), ar = 0.58, low = 0.38, a = Math.asin((R - low) / ar);
-  s.moveTo(-5.18, low);
-  s.lineTo(WB[1] - ar * Math.cos(a), low);
-  s.absarc(WB[1], R, ar, Math.PI + a, -a, true);
-  s.lineTo(WB[0] - ar * Math.cos(a), low);
-  s.absarc(WB[0], R, ar, Math.PI + a, -a, true);
-  s.lineTo(5.12, low);
-  s.quadraticCurveTo(5.24, low, 5.25, 0.54);         // front lower bumper
-  s.lineTo(5.23, 1.48);                              // front nose up to windscreen base
-  s.lineTo(-5.20, 1.48);                             // window sill beltline
-  s.lineTo(-5.24, 0.52);                             // rear engine bay
-  s.quadraticCurveTo(-5.24, low, -5.18, low);
+  const s = new THREE.Shape(), dx = AR * Math.cos(ARCH_A);
+  s.moveTo(-5.18, LOW);
+  s.lineTo(WB[1] - dx, LOW);
+  s.absarc(WB[1], R, AR, Math.PI + ARCH_A, -ARCH_A, true);
+  s.lineTo(WB[0] - dx, LOW);
+  s.absarc(WB[0], R, AR, Math.PI + ARCH_A, -ARCH_A, true);
+  s.lineTo(5.12, LOW);
+  s.quadraticCurveTo(5.24, LOW, 5.25, 0.54);          // front lower bumper
+  s.lineTo(5.23, BELT);                               // front nose up to windscreen base
+  s.lineTo(-5.20, BELT);                              // window sill beltline
+  s.lineTo(-5.24, 0.52);                              // rear engine bay
+  s.quadraticCurveTo(-5.24, LOW, -5.18, LOW);
   return s;
+}
+
+/* wheel-arch-cutout ShapeGeometry for side livery decals (zero triangles over tyres) */
+function makeSideLiveryGeo(zMin, zMax, side) {
+  const s = new THREE.Shape();
+  const dx = AR * Math.cos(ARCH_A);
+
+  if (side > 0) {
+    // left (+x) side: rotated +90 deg around Y -> local x = -world z
+    const xStart = -zMax, xEnd = -zMin;
+    const cFront = -WB[0], cRear = -WB[1];
+    s.moveTo(xStart, LOW);
+    s.lineTo(cFront - dx, LOW);
+    s.absarc(cFront, R, AR, Math.PI + ARCH_A, -ARCH_A, true);
+    s.lineTo(cRear - dx, LOW);
+    s.absarc(cRear, R, AR, Math.PI + ARCH_A, -ARCH_A, true);
+    s.lineTo(xEnd, LOW);
+    s.lineTo(xEnd, BELT);
+    s.lineTo(xStart, BELT);
+    s.closePath();
+
+    const geo = new THREE.ShapeGeometry(s, 20);
+    const pos = geo.attributes.position;
+    const uv = geo.attributes.uv;
+    for (let i = 0; i < pos.count; i++) {
+      uv.setXY(i, (pos.getX(i) - xStart) / (xEnd - xStart), (pos.getY(i) - LOW) / (BELT - LOW));
+    }
+    geo.rotateY(Math.PI / 2);
+    return geo;
+  } else {
+    // right (-x) side: rotated -90 deg around Y -> local x = +world z
+    const xStart = zMin, xEnd = zMax;
+    const cRear = WB[1], cFront = WB[0];
+    s.moveTo(xStart, LOW);
+    s.lineTo(cRear - dx, LOW);
+    s.absarc(cRear, R, AR, Math.PI + ARCH_A, -ARCH_A, true);
+    s.lineTo(cFront - dx, LOW);
+    s.absarc(cFront, R, AR, Math.PI + ARCH_A, -ARCH_A, true);
+    s.lineTo(xEnd, LOW);
+    s.lineTo(xEnd, BELT);
+    s.lineTo(xStart, BELT);
+    s.closePath();
+
+    const geo = new THREE.ShapeGeometry(s, 20);
+    const pos = geo.attributes.position;
+    const uv = geo.attributes.uv;
+    for (let i = 0; i < pos.count; i++) {
+      uv.setXY(i, (pos.getX(i) - xStart) / (xEnd - xStart), (pos.getY(i) - LOW) / (BELT - LOW));
+    }
+    geo.rotateY(-Math.PI / 2);
+    return geo;
+  }
 }
 
 /* sweeping Fiji bus side livery canvas texture (white base + black, yellow & red swooshes) */
@@ -101,11 +157,10 @@ function makeSideLiveryMat(liv, flip = false) {
     ctx.scale(-1, 1);
   }
 
-  // white base
   ctx.fillStyle = liv.base;
   ctx.fillRect(0, 0, w, h);
 
-  // lower golden-yellow skirt band sweeping up at the rear
+  // golden-yellow lower skirt sweeping upward at the rear
   ctx.fillStyle = liv.accent1;
   ctx.beginPath();
   ctx.moveTo(0, h * 0.78);
@@ -116,7 +171,7 @@ function makeSideLiveryMat(liv, flip = false) {
   ctx.closePath();
   ctx.fill();
 
-  // sweeping black dynamic swoosh
+  // dynamic black swoosh
   ctx.fillStyle = liv.accent2;
   ctx.beginPath();
   ctx.moveTo(0, h * 0.72);
@@ -128,7 +183,7 @@ function makeSideLiveryMat(liv, flip = false) {
   ctx.closePath();
   ctx.fill();
 
-  // bold crimson-red rear flare wave
+  // crimson rear wave
   ctx.fillStyle = liv.roof;
   ctx.beginPath();
   ctx.moveTo(w * 0.62, h);
@@ -186,27 +241,38 @@ function makeTextMat(text, bg, fg, w = 512, h = 128, font = 'bold 64px "Arial Na
   return new THREE.MeshStandardMaterial({ map, roughness: 0.35, metalness: 0.08 });
 }
 
-/* commercial 22.5" bus wheel (single front, dual rear) with protruding chrome lug ring */
-function busWheel(g, x, z, side, isRear, rimMat, tyreMat, darkMat, chromeMat) {
-  const width = isRear ? 0.46 : 0.28;
-  const t = new THREE.Mesh(new THREE.CylinderGeometry(R, R, width, 28).rotateZ(Math.PI / 2), tyreMat);
+/* lathe-profiled commercial 22.5" bus tyre with rounded shoulders */
+function makeBusTyreGeo(width) {
+  const hw = width / 2;
+  const pts = [
+    new THREE.Vector2(0.31, -hw * 0.94),
+    new THREE.Vector2(0.45, -hw * 1.02),
+    new THREE.Vector2(0.54, -hw * 0.96),
+    new THREE.Vector2(0.57, -hw * 0.78),
+    new THREE.Vector2(R,    -hw * 0.55),
+    new THREE.Vector2(R,     hw * 0.55),
+    new THREE.Vector2(0.57,  hw * 0.78),
+    new THREE.Vector2(0.54,  hw * 0.96),
+    new THREE.Vector2(0.45,  hw * 1.02),
+    new THREE.Vector2(0.31,  hw * 0.94)
+  ];
+  return new THREE.LatheGeometry(pts, 30).rotateZ(Math.PI / 2);
+}
+
+/* commercial 22.5" bus wheel: single wide front (0.32 m) or genuine dual rear (2 x 0.25 m + air gap),
+   10-lug chrome nut ring, central hub cap, and hanging rubber mudflap with reflective strip */
+function busWheel(g, x, z, side, isRear, rimMat, tyreMat, darkMat, chromeMat, trimMat) {
+  const t = new THREE.Group();
   t.position.set(x, R, z);
-  t.castShadow = true;
-  t.receiveShadow = true;
   t.userData.keep = true;
 
-  const parts = [], dark = [], lugs = [];
-  dark.push(new THREE.CylinderGeometry(0.29, 0.29, width + 0.004, 22).rotateZ(Math.PI / 2));
-  const outX = side * (width / 2);
-  parts.push(new THREE.TorusGeometry(0.285, 0.022, 6, 26).rotateY(Math.PI / 2).translate(outX, 0, 0));
-  parts.push(new THREE.CylinderGeometry(0.11, 0.125, 0.06, 16).rotateZ(Math.PI / 2).translate(outX + side * 0.015, 0, 0));
-  for (let i = 0; i < 8; i++) {
-    const a = (i * Math.PI * 2) / 8;
-    lugs.push(
-      new THREE.CylinderGeometry(0.013, 0.013, 0.03, 8)
-        .rotateZ(Math.PI / 2)
-        .translate(outX + side * 0.02, Math.cos(a) * 0.165, Math.sin(a) * 0.165)
-    );
+  const tyreGeos = [];
+  if (isRear) {
+    // two distinct side-by-side rear tyres with center air gap (total width 0.54 m)
+    tyreGeos.push(makeBusTyreGeo(0.25).translate(-0.145, 0, 0));
+    tyreGeos.push(makeBusTyreGeo(0.25).translate(0.145, 0, 0));
+  } else {
+    tyreGeos.push(makeBusTyreGeo(0.32));
   }
 
   const tidyW = p => {
@@ -214,12 +280,43 @@ function busWheel(g, x, z, side, isRear, rimMat, tyreMat, darkMat, chromeMat) {
     return p.index ? p.toNonIndexed() : p;
   };
 
+  const tyreMesh = new THREE.Mesh(mergeGeometries(tyreGeos.map(tidyW)), tyreMat);
+  tyreMesh.castShadow = tyreMesh.receiveShadow = true;
+  t.add(tyreMesh);
+
+  const totalW = isRear ? 0.54 : 0.32;
+  const outX = side * (totalW / 2);
+  const parts = [], dark = [], lugs = [];
+
+  dark.push(new THREE.CylinderGeometry(0.315, 0.315, totalW - 0.02, 24).rotateZ(Math.PI / 2));
+  parts.push(new THREE.TorusGeometry(0.31, 0.024, 8, 28).rotateY(Math.PI / 2).translate(outX - side * 0.015, 0, 0));
+  parts.push(new THREE.CylinderGeometry(0.125, 0.14, 0.075, 18).rotateZ(Math.PI / 2).translate(outX + side * 0.01, 0, 0));
+
+  // 10-lug commercial chrome nut ring
+  for (let i = 0; i < 10; i++) {
+    const a = (i * Math.PI * 2) / 10;
+    lugs.push(
+      new THREE.CylinderGeometry(0.014, 0.014, 0.036, 8)
+        .rotateZ(Math.PI / 2)
+        .translate(outX + side * 0.012, Math.cos(a) * 0.19, Math.sin(a) * 0.19)
+    );
+  }
+
   t.add(new THREE.Mesh(mergeGeometries(parts.map(tidyW)), rimMat));
   t.add(new THREE.Mesh(mergeGeometries(dark.map(tidyW)), darkMat));
   t.add(new THREE.Mesh(mergeGeometries(lugs.map(tidyW)), chromeMat));
 
   g.add(t);
   g.userData.wheels.push(t);
+
+  // stationary hanging rubber mudflap with reflective silver strip behind each wheel
+  const flapW = isRear ? 0.52 : 0.34;
+  const flapZ = z - 0.65;
+  const flap = new THREE.Mesh(boxGeo(flapW, 0.34, 0.02, x, 0.24, flapZ), trimMat);
+  flap.castShadow = true;
+  g.add(flap);
+  const reflector = new THREE.Mesh(boxGeo(flapW * 0.82, 0.035, 0.024, x, 0.14, flapZ - 0.004), chromeMat);
+  g.add(reflector);
 }
 
 export function build({ seed = 1 } = {}) {
@@ -229,7 +326,7 @@ export function build({ seed = 1 } = {}) {
   g.userData.wheels = [];
   g.userData.wheelRadius = R;
 
-  // materials
+  // physically based & accent materials
   const basePaint = new THREE.MeshPhysicalMaterial({ color: liv.base, metalness: 0.1, roughness: 0.22, clearcoat: 0.85, clearcoatRoughness: 0.1 });
   const roofPaint = new THREE.MeshPhysicalMaterial({ color: liv.roof, metalness: 0.12, roughness: 0.2, clearcoat: 0.9, clearcoatRoughness: 0.08 });
   const yellowPaint = new THREE.MeshPhysicalMaterial({ color: liv.accent1, metalness: 0.1, roughness: 0.22, clearcoat: 0.8 });
@@ -237,8 +334,8 @@ export function build({ seed = 1 } = {}) {
 
   const trim = mat('#15171a', 'satin');
   const blindMat = mat(liv.blind, 'satin');
-  const railMat = mat('#eab308', 'metal');              // yellow interior grab rails
-  const seatMat = mat('#2a4365', 'satin');              // blue/vinyl commuter bench seats
+  const railMat = mat('#eab308', 'metal');
+  const seatMat = mat('#2a4365', 'satin');
   const floorMat = mat('#2c3035', 'satin');
   const chrome = mat(C.chrome, 'metal');
   const silver = mat('#cfd3d7', 'metal');
@@ -251,20 +348,48 @@ export function build({ seed = 1 } = {}) {
   const BASE = [], ROOF = [], YELLOW = [], TRIM = [], GLASS = [], BLIND = [], RAIL = [];
   const SEAT = [], FLOOR = [], CHROME = [], SILVER = [], LAMP = [], DRL = [], BRAKE = [], AMBER = [], HOUSING = [];
 
-  // 1. Lower body, roof band, crowned roof, and rear body pillar shell
+  // 1. Lower body, roof band, crowned roof, roof escape hatches & corner clearance lights
   BASE.push(prism(lowerBodyShape(), -HALF, HALF, 0.05));
   ROOF.push(prism([[5.02, 2.74], [-5.14, 2.74], [-5.20, 3.04], [4.90, 3.06]], -HALF, HALF, 0.06));
-  BASE.push(boxGeo(2.26, 0.08, 9.9, 0, 3.12, -0.14));                                 // roof crown
-  // rear corner pillars (black lower + yellow upper accent wrap like HC 271)
+  BASE.push(boxGeo(2.26, 0.08, 9.9, 0, 3.12, -0.14));
+  // dual roof emergency escape hatches
+  for (const hz of [1.4, -2.2]) {
+    BASE.push(boxGeo(0.76, 0.06, 0.68, 0, 3.19, hz));
+    TRIM.push(boxGeo(0.80, 0.03, 0.72, 0, 3.165, hz));
+  }
+  // roof corner clearance LEDs (amber front, red rear)
   for (const s of [-1, 1]) {
+    AMBER.push(boxGeo(0.08, 0.035, 0.04, s * 1.06, 3.01, 4.96));
+    BRAKE.push(boxGeo(0.08, 0.035, 0.04, s * 1.06, 3.01, -5.20));
+    // rear corner pillars (black lower + yellow upper accent wrap)
     TRIM.push(boxGeo(0.28, 1.15, 0.24, s * 1.09, 0.96, -5.14));
     YELLOW.push(boxGeo(0.28, 0.56, 0.24, s * 1.09, 2.48, -5.14));
     TRIM.push(boxGeo(0.28, 0.72, 0.24, s * 1.09, 1.84, -5.14));
+    // rubber wheel-arch flares framing all four arches
+    for (const z of WB) {
+      TRIM.push(
+        new THREE.TorusGeometry(AR + 0.01, 0.045, 8, 28, Math.PI + 2 * ARCH_A)
+          .rotateZ(-ARCH_A)
+          .rotateY(Math.PI / 2)
+          .translate(s * (HALF + 0.005), R, z)
+      );
+    }
+    // side luggage/battery compartment seams, chrome latches & amber side markers
+    for (const lz of [1.3, 0.1, -1.1]) {
+      TRIM.push(boxGeo(0.015, 0.62, 0.015, s * (HALF + 0.012), 0.72, lz));
+      CHROME.push(boxGeo(0.02, 0.03, 0.07, s * (HALF + 0.014), 0.58, lz + 0.55));
+    }
+    for (const mz of [4.1, 0.6, -1.6, -4.4]) {
+      AMBER.push(boxGeo(0.02, 0.032, 0.08, s * (HALF + 0.014), 0.48, mz));
+    }
   }
-  // dark inner wheel wells
-  for (const z of WB) {
-    TRIM.push(new THREE.CylinderGeometry(0.56, 0.56, 2.15, 20, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).translate(0, R, z));
-  }
+  // fuel filler cap (right side) & chrome rear exhaust pipe
+  TRIM.push(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 14).rotateZ(Math.PI / 2).translate(-HALF - 0.01, 0.88, -0.45));
+  CHROME.push(new THREE.CylinderGeometry(0.055, 0.055, 0.24, 14).rotateX(Math.PI / 2).translate(-0.78, 0.34, -5.28));
+
+  // inset dark inner wheel wells (1.76 m front, 1.32 m rear to cleanly clear inner dual tyres)
+  TRIM.push(new THREE.CylinderGeometry(AR - 0.01, AR - 0.01, 1.76, 20, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).translate(0, R, WB[0]));
+  TRIM.push(new THREE.CylinderGeometry(AR - 0.01, AR - 0.01, 1.32, 20, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).translate(0, R, WB[1]));
 
   // 2. Open-sided window bay posts, rolled-up canvas rain blinds & interior yellow grab rails
   const bayCount = 7;
@@ -272,12 +397,10 @@ export function build({ seed = 1 } = {}) {
   for (let i = 0; i <= bayCount; i++) {
     const z = zStart + (i * (zEnd - zStart)) / bayCount;
     for (const s of [-1, 1]) {
-      // leave front-left doorway open (s = +1, i = 0)
-      if (s === 1 && i === 0) continue;
+      if (s === 1 && i === 0) continue; // leave front-left boarding doorway open
       TRIM.push(boxGeo(0.07, 1.28, 0.09, s * (HALF - 0.045), 2.11, z));
     }
   }
-  // rolled-up canvas rain blinds tucked under roof eaves + horizontal safety bars
   for (const s of [-1, 1]) {
     const zBlindStart = s === 1 ? 2.4 : 3.55;
     const blindLen = zBlindStart - zEnd;
@@ -285,43 +408,52 @@ export function build({ seed = 1 } = {}) {
     BLIND.push(new THREE.CylinderGeometry(0.075, 0.075, blindLen, 10).rotateX(Math.PI / 2).translate(s * (HALF - 0.08), 2.66, zMid));
     RAIL.push(new THREE.CylinderGeometry(0.016, 0.016, blindLen, 8).rotateX(Math.PI / 2).translate(s * (HALF - 0.08), 1.62, zMid));
     RAIL.push(new THREE.CylinderGeometry(0.016, 0.016, blindLen, 8).rotateX(Math.PI / 2).translate(s * (HALF - 0.08), 1.76, zMid));
+    // overhead ceiling standing rails + hanging yellow hand-straps
+    RAIL.push(new THREE.CylinderGeometry(0.016, 0.016, 7.6, 8).rotateX(Math.PI / 2).translate(s * 0.42, 2.62, -0.8));
+    for (let k = 0; k < 8; k++) {
+      const sz = 2.4 - k * 0.92;
+      TRIM.push(boxGeo(0.018, 0.14, 0.025, s * 0.42, 2.54, sz));
+      RAIL.push(new THREE.TorusGeometry(0.045, 0.01, 6, 12).rotateY(Math.PI / 2).translate(s * 0.42, 2.44, sz));
+    }
   }
 
-  // 3. Left-side open boarding stepwell (+x in Fiji LHD boarding) with silver steps & yellow handrails
-  FLOOR.push(boxGeo(0.7, 0.95, 0.95, 0.88, 0.92, 4.32));                              // recessed stepwell cavity
-  SILVER.push(boxGeo(0.45, 0.04, 0.88, 1.02, 0.44, 4.32));                            // lower aluminium step
-  SILVER.push(boxGeo(0.45, 0.04, 0.88, 0.86, 0.72, 4.32));                            // middle step
-  RAIL.push(new THREE.CylinderGeometry(0.018, 0.018, 1.55, 8).translate(1.16, 1.45, 3.88)); // boarding handrail
+  // 3. Left-side open boarding stepwell (+x) with silver steps, yellow safety nosing & handrails
+  FLOOR.push(boxGeo(0.7, 0.95, 0.95, 0.88, 0.92, 4.32));
+  SILVER.push(boxGeo(0.45, 0.04, 0.88, 1.02, 0.44, 4.32));
+  YELLOW.push(boxGeo(0.05, 0.044, 0.88, 1.22, 0.44, 4.32));                           // lower step safety nosing
+  SILVER.push(boxGeo(0.45, 0.04, 0.88, 0.86, 0.72, 4.32));
+  YELLOW.push(boxGeo(0.05, 0.044, 0.88, 1.06, 0.72, 4.32));                           // middle step safety nosing
+  RAIL.push(new THREE.CylinderGeometry(0.018, 0.018, 1.55, 8).translate(1.16, 1.45, 3.88));
   RAIL.push(new THREE.CylinderGeometry(0.018, 0.018, 1.55, 8).translate(1.16, 1.45, 4.74));
 
-  // 4. Visible interior: floor, 2x2 passenger seat rows, RHD driver seat & steering wheel
+  // 4. Visible interior: floor, 2x2 commuter seat rows, RHD driver cockpit
   FLOOR.push(boxGeo(2.26, 0.08, 9.6, 0, 1.05, -0.25));
   for (let i = 0; i < 9; i++) {
     const z = 2.6 - i * 0.84;
     for (const s of [-1, 1]) {
-      SEAT.push(boxGeo(0.84, 0.1, 0.44, s * 0.68, 1.42, z));                          // cushion
-      SEAT.push(boxGeo(0.84, 0.56, 0.1, s * 0.68, 1.72, z - 0.2, -0.14));             // backrest
-      RAIL.push(boxGeo(0.82, 0.024, 0.024, s * 0.68, 2.02, z - 0.24));                // top seat grab rail
+      SEAT.push(boxGeo(0.84, 0.1, 0.44, s * 0.68, 1.42, z));
+      SEAT.push(boxGeo(0.84, 0.56, 0.1, s * 0.68, 1.72, z - 0.2, -0.14));
+      RAIL.push(boxGeo(0.82, 0.024, 0.024, s * 0.68, 2.02, z - 0.24));
     }
   }
-  // RHD driver cockpit (-x side)
   TRIM.push(boxGeo(1.05, 0.34, 0.52, -0.58, 1.42, 4.72));
   SEAT.push(boxGeo(0.52, 0.62, 0.14, -0.68, 1.65, 3.92, -0.12));
   TRIM.push(new THREE.TorusGeometry(0.22, 0.025, 8, 20).rotateX(0.55).translate(-0.68, 1.68, 4.42));
 
-  // 5. Front fascia: curved windscreen, red brow, black stone guard, twin wipers, horn mirrors
-  GLASS.push(boxGeo(2.26, 1.28, 0.05, 0, 2.12, 5.14, -0.12));                         // sloped panoramic windscreen
-  TRIM.push(boxGeo(2.38, 0.1, 0.12, 0, 1.49, 5.20));                                  // windscreen rubber sill
-  // iconic black metal windscreen stone guard / lower cage
-  TRIM.push(boxGeo(2.16, 0.035, 0.035, 0, 1.98, 5.30));                               // top bar
-  TRIM.push(boxGeo(2.16, 0.035, 0.035, 0, 1.56, 5.34));                               // bottom bar
+  // 5. Front fascia: panoramic windscreen, black stone guard, twin pantograph wipers, horn mirrors
+  GLASS.push(boxGeo(2.26, 1.28, 0.05, 0, 2.12, 5.14, -0.12));
+  TRIM.push(boxGeo(2.38, 0.1, 0.12, 0, 1.49, 5.20));
+  TRIM.push(boxGeo(2.16, 0.035, 0.035, 0, 1.98, 5.30));
+  TRIM.push(boxGeo(2.16, 0.035, 0.035, 0, 1.56, 5.34));
   for (let i = -5; i <= 5; i++) {
-    TRIM.push(boxGeo(0.024, 0.44, 0.024, i * 0.21, 1.77, 5.32, -0.1));                // vertical bars
+    TRIM.push(boxGeo(0.024, 0.44, 0.024, i * 0.21, 1.77, 5.32, -0.1));
   }
-  // twin heavy-duty wipers
-  for (const x of [-0.45, 0.22]) TRIM.push(boxGeo(0.025, 0.85, 0.025, x, 1.96, 5.21, -0.12, 0, 0.22));
-
-  // iconic red & white horn-style overhead bus mirrors
+  // twin pantograph wipers
+  for (const x of [-0.46, 0.24]) {
+    TRIM.push(boxGeo(0.022, 0.86, 0.022, x, 1.96, 5.21, -0.12, 0, 0.22));
+    TRIM.push(boxGeo(0.018, 0.56, 0.018, x + 0.06, 1.82, 5.22, -0.12, 0, 0.22));
+  }
+  // red & white horn-style overhead bus mirrors
   for (const s of [-1, 1]) {
     const arm = new THREE.CatmullRomCurve3([
       new THREE.Vector3(s * 1.14, 2.84, 5.02),
@@ -329,37 +461,35 @@ export function build({ seed = 1 } = {}) {
       new THREE.Vector3(s * 1.48, 2.66, 5.44)
     ]);
     TRIM.push(new THREE.TubeGeometry(arm, 12, 0.032, 8));
-    ROOF.push(boxGeo(0.18, 0.46, 0.12, s * 1.48, 2.48, 5.44, 0, s * -0.18));          // red mirror shell
-    BASE.push(boxGeo(0.11, 0.24, 0.03, s * 1.49, 2.58, 5.50, 0, s * -0.18));          // white accent cap
+    ROOF.push(boxGeo(0.18, 0.46, 0.12, s * 1.48, 2.48, 5.44, 0, s * -0.18));
+    BASE.push(boxGeo(0.11, 0.24, 0.03, s * 1.49, 2.58, 5.50, 0, s * -0.18));
   }
 
-  // front grille, red accent smile, golden-yellow lower bumper & black swoosh
+  // front grille, red accent smile, golden-yellow bumper, tow eye & swept headlights
   const grillePts = [[-0.58, 1.38], [0.58, 1.38], [0.46, 1.04], [-0.46, 1.04]];
   TRIM.push(plaque(grillePts, 5.24, 0.06));
-  CHROME.push(boxGeo(0.86, 0.035, 0.04, 0, 1.24, 5.28));                              // chrome grille bar
-  ROOF.push(boxGeo(1.16, 0.045, 0.03, 0, 0.99, 5.27));                                // red under-grille accent
-  YELLOW.push(boxGeo(2.42, 0.34, 0.12, 0, 0.56, 5.25));                               // golden-yellow front bumper
-  TRIM.push(boxGeo(2.44, 0.08, 0.13, 0, 0.76, 5.25));                                 // black bumper divider stripe
+  CHROME.push(boxGeo(0.86, 0.035, 0.04, 0, 1.24, 5.28));
+  ROOF.push(boxGeo(1.16, 0.045, 0.03, 0, 0.99, 5.27));
+  YELLOW.push(boxGeo(2.42, 0.34, 0.12, 0, 0.56, 5.25));
+  TRIM.push(boxGeo(2.44, 0.08, 0.13, 0, 0.76, 5.25));
+  TRIM.push(new THREE.TorusGeometry(0.045, 0.016, 6, 12).rotateX(Math.PI / 2).translate(0.55, 0.44, 5.32)); // front tow eye
 
-  // swept modern projector headlights & lower fog lamps
   for (const s of [-1, 1]) {
     const hl = [[0.58, 0.98], [1.14, 1.06], [1.16, 1.24], [0.64, 1.14]].map(([x, y]) => [s * x, y]);
     HOUSING.push(plaque(hl, 5.24, 0.08));
     LAMP.push(new THREE.CylinderGeometry(0.065, 0.065, 0.03, 14).rotateX(Math.PI / 2).translate(s * 0.96, 1.12, 5.285));
     LAMP.push(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 14).rotateX(Math.PI / 2).translate(s * 0.76, 1.08, 5.285));
     DRL.push(boxGeo(0.46, 0.025, 0.02, s * 0.88, 1.01, 5.29, 0, 0, s * 0.16));
-    LAMP.push(boxGeo(0.22, 0.075, 0.03, s * 0.86, 0.58, 5.315));                      // bumper fog lamps
+    LAMP.push(boxGeo(0.22, 0.075, 0.03, s * 0.86, 0.58, 5.315));
   }
 
   // 6. Rear fascia: black-framed rear window, white louvered engine hatch, 4-ring stacked LED tail lights
-  GLASS.push(boxGeo(1.76, 0.78, 0.05, 0, 2.48, -5.24));                               // rear window
-  TRIM.push(boxGeo(1.94, 0.92, 0.04, 0, 2.48, -5.22));                                // black rear window surround
-  TRIM.push(boxGeo(2.44, 0.28, 0.12, 0, 0.52, -5.24));                                // black rear bumper
-  // horizontal engine cooling louvers on white rear hatch
+  GLASS.push(boxGeo(1.76, 0.78, 0.05, 0, 2.48, -5.24));
+  TRIM.push(boxGeo(1.94, 0.92, 0.04, 0, 2.48, -5.22));
+  TRIM.push(boxGeo(2.44, 0.28, 0.12, 0, 0.52, -5.24));
   for (const y of [1.46, 1.54, 1.62]) {
     for (const x of [-0.54, -0.18, 0.18, 0.54]) TRIM.push(boxGeo(0.28, 0.028, 0.03, x, y, -5.25));
   }
-  // 4-ring stacked circular LED tail light clusters
   for (const s of [-1, 1]) {
     TRIM.push(boxGeo(0.24, 0.86, 0.06, s * 1.08, 1.24, -5.24));
     BRAKE.push(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 14).rotateX(Math.PI / 2).translate(s * 1.08, 1.54, -5.275));
@@ -367,11 +497,10 @@ export function build({ seed = 1 } = {}) {
     AMBER.push(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 14).rotateX(Math.PI / 2).translate(s * 1.08, 1.14, -5.275));
     DRL.push(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 14).rotateX(Math.PI / 2).translate(s * 1.08, 0.94, -5.275));
   }
-  // roof-mounted rear camera / high brake pod
   TRIM.push(boxGeo(0.18, 0.09, 0.12, 0, 3.08, -5.18));
   BRAKE.push(boxGeo(0.12, 0.04, 0.02, 0, 3.08, -5.245));
 
-  // merge & add all geometry groups
+  // merge & add geometry groups
   add(g, BASE, basePaint);
   add(g, ROOF, roofPaint);
   add(g, YELLOW, yellowPaint);
@@ -389,18 +518,16 @@ export function build({ seed = 1 } = {}) {
   add(g, AMBER, amber, 0.35, false);
   add(g, HOUSING, housing);
 
-  // 7. Sweeping side livery decals (left & right panels)
-  const leftSide = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 1.06), makeSideLiveryMat(liv, false));
-  leftSide.position.set(HALF + 0.008, 0.94, -0.68);
-  leftSide.rotation.y = Math.PI / 2;
+  // 7. Wheel-arch-cutout side livery decals (left stops at z=3.82 ahead of open stepwell)
+  const leftSide = new THREE.Mesh(makeSideLiveryGeo(-5.16, 3.82, 1), makeSideLiveryMat(liv, false));
+  leftSide.position.x = HALF + 0.008;
   g.add(leftSide);
 
-  const rightSide = new THREE.Mesh(new THREE.PlaneGeometry(9.9, 1.06), makeSideLiveryMat(liv, true));
-  rightSide.position.set(-HALF - 0.008, 0.94, -0.14);
-  rightSide.rotation.y = -Math.PI / 2;
+  const rightSide = new THREE.Mesh(makeSideLiveryGeo(-5.16, 5.10, -1), makeSideLiveryMat(liv, true));
+  rightSide.position.x = -HALF - 0.008;
   g.add(rightSide);
 
-  // 8. Destination route board inside front windscreen & Fiji license plates
+  // 8. Destination route board & Fiji license plates
   const routeBoard = new THREE.Mesh(
     new THREE.PlaneGeometry(1.5, 0.24),
     makeTextMat(liv.route, '#111316', '#facc15', 512, 96, 'bold 42px Arial, sans-serif')
@@ -419,12 +546,12 @@ export function build({ seed = 1 } = {}) {
   rearPlate.rotation.y = Math.PI;
   g.add(rearPlate);
 
-  // 9. Commercial bus wheels (single front, dual rear)
+  // 9. Flush 22.5" commercial wheels (single wide fronts, genuine dual rears) + mudflaps
   const tyreMat = mat(C.tyre);
   const rimDark = mat('#2a2e33', 'satin');
   for (const s of [-1, 1]) {
-    busWheel(g, s * 1.04, WB[0], s, false, silver, tyreMat, rimDark, chrome);
-    busWheel(g, s * 0.96, WB[1], s, true, silver, tyreMat, rimDark, chrome);
+    busWheel(g, s * 1.06, WB[0], s, false, silver, tyreMat, rimDark, chrome, trim);
+    busWheel(g, s * 0.95, WB[1], s, true, silver, tyreMat, rimDark, chrome, trim);
   }
 
   return g;
