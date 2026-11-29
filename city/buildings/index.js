@@ -24,10 +24,11 @@ import * as harbourHotel from './multi-storey/harbour-hotel/model.js';
 import * as apartmentTower from './multi-storey/apartment-tower/model.js';
 import * as stadiumGrandstand from './suva/sport/hfc-bank-stadium/grandstand.js';
 import * as hospitalBlock from './suva/hospitals/cwm-hospital/model.js';
+import * as tappooCity from './suva/shopping/tappoocity/model.js';
 
 export const BUILDINGS = {
   'single-storey': [raisedTimberHouse, concreteBlockHouse, cornerShop, bure, warehouse, marketShed, busTerminalShelter],
   'double-storey': [verandahShophouse, colonialVilla, walkUpFlats, smallOffice, damodarCity, resortHotel, heritageHotel, civicStoneBlock],
-  'multi-storey': [officeTower, governmentBlock, harbourHotel, apartmentTower, stadiumGrandstand, hospitalBlock]
+  'multi-storey': [officeTower, governmentBlock, harbourHotel, apartmentTower, stadiumGrandstand, hospitalBlock, tappooCity]
 };
 export const ALL_BUILDINGS = Object.values(BUILDINGS).flat();

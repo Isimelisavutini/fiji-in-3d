@@ -220,6 +220,19 @@ ok('Grand Pacific Hotel model height remains between 3 and 70 metres', hotelHeig
 const bs = buildBusinessSigns(new THREE.Scene(), map, plan, roads);
 ok(bs.signs + ' signboards put up, none on Damodar City, the stadium, CWM, Holiday Inn or the GPH (they sign their own)', bs.signs >= biz.length * 0.9 && bs.group.children.every(s => !s.userData.biz || s.userData.biz.b < 0 || !map.buildings[s.userData.biz.b].v));
 
+const { reserveTappooCity, buildTappooCity, TAPPOO_BUSINESS } = await imp('buildings/suva/shopping/tappoocity/site.js');
+const tappooBusiness = map.businesses.find(b => b.n === TAPPOO_BUSINESS);
+const tappooMap = { ...map, buildings: map.buildings.slice() };
+tappooMap.buildings[tappooBusiness.b] = { ...tappooMap.buildings[tappooBusiness.b] };
+const tappooSite = reserveTappooCity(tappooMap);
+const tappoo = buildTappooCity(new THREE.Scene(), tappooSite);
+ok('TappooCity uses the mall footprint and is built only by its dedicated site',
+  tappoo.index === tappooBusiness.b && tappoo.group.name === 'tappoocity' &&
+  !planBuildings(tappooMap, roads).plan.some(b => b.i === tappoo.index));
+ok('TappooCity map model has separate signage and a multi-level exterior',
+  tappoo.group.children.filter(o => o.userData.sign).length === 2 &&
+  new THREE.Box3().setFromObject(tappoo.group).getSize(new THREE.Vector3()).y > 25);
+
 console.log('\nCity 8. The towns of Viti Levu and the highways');
 const manifest = JSON.parse(readFileSync(join(CITY, 'map/data/areas.json'), 'utf8'));
 // each town has its own branch (town/<id>); main has them all, so check whichever towns this branch lists

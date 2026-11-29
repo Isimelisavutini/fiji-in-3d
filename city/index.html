@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="styles/global.css">
 </head>
 <body>
-<canvas id="view" aria-label="3D view of Suva and the towns of Viti Levu, Fiji"></canvas>
+<canvas id="view" tabindex="-1" aria-label="3D view of Suva and the towns of Viti Levu, Fiji"></canvas>
 <div id="hud">
   <h1>Virtual City · Viti Levu</h1>
   <p>Real streets and building footprints of Suva and the towns of Viti Levu, joined by Queens Road and the King's Highway right round the island, built with original 3D models.</p>
@@ -24,6 +24,12 @@
   <div id="help">Drag to turn · right-drag or WASD to move · scroll to zoom. Traffic drives on the left, as in Fiji.</div>
 </div>
 <div id="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, ODbL · Heights: <a href="https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model" target="_blank" rel="noopener">Copernicus DEM</a> © DLR e.V., Airbus DS, EU/ESA · <a href="showroom.html">Model showroom</a></div>
+<dialog id="tappoo-showcase" aria-label="TappooCity 3D showcase">
+  <div class="tappoo-showcase-toolbar">
+    <button type="button" autofocus>Close showcase</button>
+  </div>
+  <div class="tappoo-showcase-frame"></div>
+</dialog>
 <script type="module" src="main.js"></script>
 </body>
 </html>

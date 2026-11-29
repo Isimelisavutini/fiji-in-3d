@@ -22,6 +22,8 @@ import { buildStreetNames, pointAt } from './map/street-names.js';
 import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
 import { buildTreesTile, prepareAreas } from './map/planting.js';
 import { buildRadissonBlu, isRadissonFootprint } from './buildings/denarau/hotels/radisson-blu-resort-fiji-denarau-island/site.js';
+import { reserveTappooCity, buildTappooCity, TAPPOO_BUSINESS } from './buildings/suva/shopping/tappoocity/site.js';
+import { connectTappooShowcase } from './buildings/suva/shopping/tappoocity/showcase.js';
 import { TILE, tileOf } from './map/grid.js';
 import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS } from './buildings/suva/index.js';
 import { buildCrossings } from './map/crossings.js';
@@ -90,6 +92,7 @@ async function setupArea(m, { busStand = false } = {}) {
   const roads = buildRoads(scene, m, look);
   const names = buildStreetNames(scene, roads);
   status('Placing ' + m.buildings.length.toLocaleString() + ' buildings…'); await nextFrame();
+  const tappooPlacement = busStand ? reserveTappooCity(m) : null;
   const buildings = planBuildings(m, roads);
   // coast test for planting palms: within 60 m of the sea
   const coastPts = [];
@@ -121,11 +124,12 @@ async function setupArea(m, { busStand = false } = {}) {
   const cwm = m.buildings.some(b => b.v === 'cwm') ? buildCWM(scene, m) : null;
   const holidayInn = m.buildings.some(b => b.v === 'holiday-inn') ? buildHolidayInn(scene, m) : null;
   const gph = m.buildings.some(b => b.v === 'gph') ? buildGPH(scene, m) : null;
+  const tappoo = tappooPlacement ? buildTappooCity(scene, tappooPlacement) : null;
   const government = m.buildings.some(b => b.v === 'government-buildings') ? buildGovernmentBuildings(scene, m) : null;
   const schools = m.areas.some(a => a.k === 'campus' && SCHOOLS.some(s => s.osm === a.n)) ? buildSchools(scene, m, roads) : null;
   let signs = null;
   if (m.businesses) { status('Putting up ' + m.businesses.length + ' business signs…'); await nextFrame(); signs = buildBusinessSigns(scene, m, buildings, roads); }
-  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, schools, signs,
+  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, schools, tappoo, signs,
     traffic: createTraffic(scene, roads, (m.id || 'suva') === 'suva' ? { chooseTurn: chooseSuvaTurn } : {}), people: createPeople(scene, roads, buildings) };
   areas.push(area);
   applyToggles();
@@ -229,6 +233,11 @@ function findPlace(street, area) {
   return null;
 }
 const select = $('goto');
+const tappooDialog = $('tappoo-showcase');
+const openTappoo = suva.tappoo && connectTappooShowcase({
+  dialog: tappooDialog, canvas: renderer.domElement, camera, site: suva.tappoo,
+});
+if (openTappoo) select.add(new Option('TappooCity · 3D showcase', 'showcase:tappoocity'));
 for (const [label, street, area] of PLACES) { if (findPlace(street, area)) { const o = document.createElement('option'); o.textContent = label; o.value = label; select.appendChild(o); } }
 // the towns along the highways: loaded when you go there
 const TOWNS = MANIFEST.filter(a => a.kind === 'town');
@@ -257,6 +266,12 @@ function flyTo(p, dist = 160) {
 }
 select.onchange = () => {
   const v = select.value; let p = null;
+  if (v === 'showcase:tappoocity' && openTappoo) {
+    flyTo(suva.tappoo, 92);
+    select.value = '';
+    openTappoo(select);
+    return;
+  }
   if (v.startsWith('town:')) {
     const [, id, x, z] = v.split(':'); flyTo({ x: +x, z: +z }, 220);
     loadArea(id).then(a => { a.traffic.start(controls.target); a.people.start(controls.target); });
@@ -311,7 +326,9 @@ function areaAt(p) {
 
 const clock = new THREE.Clock(); let t = 0, frames = 0;
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.1); t += dt;
+  const dt = Math.min(clock.getDelta(), 0.1);
+  if (tappooDialog.open) { keys.clear(); return; }
+  t += dt;
   keyMove(dt);
   followGround(dt);
   controls.update();
