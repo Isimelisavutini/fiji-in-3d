@@ -27,6 +27,7 @@ export function connectTappooShowcase({ dialog, canvas, camera, site }) {
     if (event.target === dialog) dialog.close();
   });
   dialog.addEventListener('close', () => {
+    if (dialog.open) return;
     frameHost.replaceChildren(); // Releases the showcase's separate WebGL context.
     trigger?.focus();
     trigger = null;
@@ -36,6 +37,11 @@ export function connectTappooShowcase({ dialog, canvas, camera, site }) {
   const pointer = new THREE.Vector2();
   canvas.addEventListener('pointerdown', event => {
     press = event.isPrimary && event.button === 0 ? { id: event.pointerId, x: event.clientX, y: event.clientY } : null;
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (press?.id === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) > MAX_TAP_DISTANCE) {
+      press = null;
+    }
   });
   canvas.addEventListener('pointercancel', () => { press = null; });
   canvas.addEventListener('pointerup', event => {
