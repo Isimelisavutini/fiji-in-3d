@@ -31,6 +31,7 @@ import { createTraffic } from './life/traffic.js';
 import { chooseSuvaTurn } from './life/suva-routing.js';
 import { createPeople } from './life/people.js';
 import { lookFor } from './styles/global.js';
+import { buildTappooCity } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/model.js';
 import { tappooSite, connectTappooShowcase } from '../Divisions/central/city/suva/index.js';
 import { PLACES as DIVISION_OF, DIVISIONS, placeLabel } from '../Divisions/index.js';
 
@@ -103,7 +104,10 @@ async function setupArea(m, { busStand = false } = {}) {
   const coastNear = (x, z) => { for (let i = 0; i < coastPts.length; i += 2) if (Math.abs(coastPts[i] - x) < 60 && Math.abs(coastPts[i + 1] - z) < 60 && Math.hypot(coastPts[i] - x, coastPts[i + 1] - z) < 60) return true; return false; };
   const ctx = { map: m, roads, buildings, areas: prepareAreas(m), coastNear };
   // tiles: far blocks for all, near detail around the camera
-  for (const [key, items] of buildings.grid.cells) {
+  for (const [key, cellItems] of buildings.grid.cells) {
+    const mall = cellItems.find(item => item.landmark === 'tappoo-city');
+    if (mall) scene.add(buildTappooCity(mall));
+    const items = mall ? cellItems.filter(item => item !== mall) : cellItems;
     const [tx, tz] = key.split(',').map(Number);
     const far = buildFarTile(items); scene.add(far);
     tiles.set(key, { tx, tz, items, far, near: null, trees: null, ctx });
