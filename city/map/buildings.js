@@ -95,6 +95,8 @@ const heightOf = (id, s) => id === 'warehouse' ? 8 : id === 'market-shed' ? 7 : 
 /* analyse every footprint once; returns the plan the tiles are built from */
 export function planBuildings(map, roads) {
   const plan = [], grid = new Grid(), clearance = createRoadClearance(map.roads), stats = { clipped: 0, skipped: 0, unchanged: 0 };
+  // The mall name is stored in the business layer, not on its OSM footprint.
+  const tappoo = (map.businesses || []).find(b => b.n === 'Tappoo City Mall' && b.b >= 0);
   map.buildings.forEach((b, i) => {
     if (b.v) return;                                    // venues (stadium, Damodar City) are built by their own layer
     const original = points(b.p);
@@ -118,8 +120,9 @@ export function planBuildings(map, roads) {
     const mappedHeight = mappedBuildingHeight(b, map.id);
     const corners = [-1,1].flatMap(a=>[-1,1].map(c=>({x:rect.x+a*rect.ux*rect.w/2-c*rect.uz*rect.d/2,z:rect.z+a*rect.uz*rect.w/2+c*rect.ux*rect.d/2})));
     [corners[2],corners[3]]=[corners[3],corners[2]];
-    const outlineOnly = result.status === 'clipped' || clearance.intersects(corners);
-    const item = { i, P, parts, outlineOnly, mappedHeight, name: b.n, x: rect.x, z: rect.z, w: face.w, d: face.d, yaw: Math.atan2(face.fx, face.fz), area, ...choice, h: mappedHeight ?? heightOf(choice.id, choice.storeys) };
+    const landmark = i === tappoo?.b ? 'tappoo-city' : null;
+    const outlineOnly = !!landmark || result.status === 'clipped' || clearance.intersects(corners);
+    const item = { i, P, parts, outlineOnly, landmark, mappedHeight, name: landmark ? tappoo.n : b.n, x: rect.x, z: rect.z, w: face.w, d: face.d, yaw: Math.atan2(face.fx, face.fz), area, ...choice, h: mappedHeight ?? heightOf(choice.id, choice.storeys) };
     // on a slope: stand a little above the lowest corner, on a concrete base (y0) down to the ground
     const [lo, hi] = groundRange(parts.flat()); item.y = lo + Math.min(1.5, (hi - lo) * 0.5); item.y0 = lo - 0.3;
     plan.push(item); grid.add(item.x, item.z, item);
@@ -132,13 +135,26 @@ const farMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0
 export function buildFarTile(items) {
   const pos = [], col = [], cw = new THREE.Color(), cr = new THREE.Color();
   for (const b of items) {
-    const [wall, roof] = FAR[b.id] || FAR.shed; cw.set(wall); cr.set(roof);
+    const [wall, roof] = b.landmark === 'tappoo-city' ? ['#d9dce0', '#a7adb5'] : FAR[b.id] || FAR.shed; cw.set(wall); cr.set(roof);
     for (const P of b.parts || [b.P]) {
     const y0 = b.y0 || 0, h = (b.y || 0) + b.h;
     for (let i = 0; i < P.length; i++) {
       const a = P[i], c = P[(i + 1) % P.length];
-      pos.push(a.x, y0, a.z, c.x, y0, c.z, c.x, h, c.z, a.x, y0, a.z, c.x, h, c.z, a.x, h, a.z);
-      for (let k = 0; k < 6; k++) col.push(cw.r * 0.92, cw.g * 0.92, cw.b * 0.92);
+      const face = (low, high, color) => {
+        pos.push(a.x, low, a.z, c.x, low, c.z, c.x, high, c.z, a.x, low, a.z, c.x, high, c.z, a.x, high, a.z);
+        for (let k = 0; k < 6; k++) col.push(color.r * 0.92, color.g * 0.92, color.b * 0.92);
+      };
+      if (b.landmark === 'tappoo-city') {
+        // Storey bands sit exactly on the cleared footprint, never beyond its edge.
+        const glass = new THREE.Color('#526b7e'), base = b.y || 0;
+        if (base > y0) face(y0, base, cw);
+        for (let level = 0; level < b.storeys; level++) {
+          const low = base + (h - base) * level / b.storeys, high = base + (h - base) * (level + 1) / b.storeys;
+          face(low, low + (high-low)*0.22, cw);
+          face(low + (high-low)*0.22, low + (high-low)*0.78, glass);
+          face(low + (high-low)*0.78, high, cw);
+        }
+      } else face(y0, h, cw);
     }
     const tri = THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p.x, p.z)), []);
     for (const t of tri) for (const k of t) { pos.push(P[k].x, h, P[k].z); col.push(cr.r, cr.g, cr.b); }
