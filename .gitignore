@@ -2,3 +2,10 @@ node_modules/
 .DS_Store
 *.log
 vr/
+
+# Geospatial source and intermediate data
+data/raw/
+data/processed/
+*.tif
+*.tiff
+data/**/*.zip
