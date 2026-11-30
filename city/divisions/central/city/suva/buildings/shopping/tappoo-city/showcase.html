@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TappooCity Suva, Fiji — Interactive 3D Architectural Experience</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Import Map for Three.js ES Modules -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b1220;
+      color: #f8fafc;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* Glassmorphism Panels */
+    .glass-panel {
+      background: rgba(12, 19, 34, 0.58);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .glass-btn.active {
+      background: rgba(56, 189, 248, 0.26);
+      border-color: rgba(56, 189, 248, 0.72);
+      color: #e0f2fe;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Custom Time-of-Day Range Slider */
+    input[type="range"].time-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1e293b 0%, #f59e0b 18%, #38bdf8 48%, #fb923c 76%, #312e81 88%, #0f172a 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].time-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #0ea5e9;
+      box-shadow: 0 0 10px rgba(14, 165, 233, 0.65);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].time-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    input[type="range"].time-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #0ea5e9;
+      box-shadow: 0 0 10px rgba(14, 165, 233, 0.65);
+      cursor: pointer;
+    }
+
+    /* 3D Hotspot Markers */
+    #hotspots-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .hotspot-marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px 5px 7px;
+      border-radius: 999px;
+      background: rgba(12, 19, 34, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.25s ease;
+    }
+
+    .hotspot-marker:hover {
+      background: rgba(14, 165, 233, 0.85);
+      border-color: rgba(255, 255, 255, 0.8);
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    .hotspot-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+    }
+
+    /* UI Visibility Transition */
+    .ui-fade {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .ui-hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(10px);
+    }
+
+    /* Loading Overlay */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at 50% 40%, #15253f 0%, #090f1c 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #loading-screen.loaded {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-ring {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px solid rgba(56, 189, 248, 0.18);
+      border-top-color: #38bdf8;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading-screen">
+    <div class="loader-ring mb-4"></div>
+    <h1 class="text-lg font-semibold tracking-wide text-white">TAPPOOCITY SUVA</h1>
+    <p class="text-xs text-sky-300/80 mt-1 tracking-wider uppercase">Generating 3D Architecture &amp; Tropical Environment...</p>
+  </div>
+
+  <!-- 3D WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Projected 3D Architectural Hotspots -->
+  <div id="hotspots-layer"></div>
+
+  <!-- Top-Left Title Badge -->
+  <header id="ui-header" class="ui-fade fixed top-4 left-4 z-20 pointer-events-auto max-w-[calc(100vw-6rem)]">
+    <div class="glass-panel rounded-2xl px-4 py-3 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-lg shrink-0">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">TappooCity</h1>
+          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/30">SUVA, FIJI</span>
+        </div>
+        <p class="text-[11px] text-slate-300/85 truncate">Interactive 3D Architectural Showcase • Nubukalou Creek</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top-Right Quick Action Toggles -->
+  <div class="fixed top-4 right-4 z-30 flex items-center gap-2">
+    <div id="ui-top-actions" class="ui-fade flex items-center gap-2">
+      <button id="btn-orbit" class="glass-panel glass-btn rounded-xl px-3 py-2 text-xs font-medium text-slate-100 flex items-center gap-1.5" title="Toggle Auto-Orbit">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span class="hidden sm:inline">Auto-Orbit</span>
+      </button>
+      <button id="btn-hotspots" class="glass-panel glass-btn active rounded-xl px-3 py-2 text-xs font-medium text-slate-100 flex items-center gap-1.5" title="Toggle Architectural Hotspots">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="hidden sm:inline">Hotspots</span>
+      </button>
+    </div>
+    <button id="btn-toggle-ui" class="glass-panel glass-btn rounded-xl p-2 text-slate-100" title="Hide / Show Interface">
+      <svg id="icon-eye-open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+      </svg>
+      <svg id="icon-eye-closed" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Compact Hotspot Info Card -->
+  <aside id="hotspot-card" class="hidden fixed right-4 top-20 z-20 w-72 sm:w-80 glass-panel rounded-2xl p-4 transition-all duration-300">
+    <div class="flex items-start justify-between gap-2 mb-2">
+      <div>
+        <span id="hc-tag" class="text-[10px] font-semibold uppercase tracking-wider text-sky-300">Architecture</span>
+        <h2 id="hc-title" class="text-sm font-bold text-white mt-0.5">Feature Title</h2>
+      </div>
+      <button id="hc-close" class="p-1 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <p id="hc-desc" class="text-xs leading-relaxed text-slate-200/90"></p>
+  </aside>
+
+  <!-- Bottom Control Dock -->
+  <footer id="ui-controls" class="ui-fade fixed bottom-4 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-4xl">
+    <div class="glass-panel rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+      <!-- Row 1: Camera Views + Lighting Presets -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Camera Presets -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mr-1 hidden sm:inline">View</span>
+          <button data-cam="cornerHero" class="cam-btn glass-btn active rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-100">Corner Hero</button>
+          <button data-cam="creekAtrium" class="cam-btn glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-100">Creek Atrium</button>
+          <button data-cam="signageStreet" class="cam-btn glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-100">Signage &amp; Street</button>
+          <button data-cam="aerial" class="cam-btn glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-100">Aerial View</button>
+        </div>
+
+        <!-- Lighting Presets -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mr-1 hidden sm:inline">Mood</span>
+          <button data-light="day" class="light-btn glass-btn active rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-100">Tropical Day</button>
+          <button data-light="overcast" class="light-btn glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-100">Overcast</button>
+          <button data-light="blueHour" class="light-btn glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-100">Blue Hour</button>
+          <button data-light="night" class="light-btn glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-100">Night</button>
+        </div>
+      </div>
+
+      <!-- Row 2: Continuous Time-of-Day Scrubber -->
+      <div class="flex items-center gap-3 pt-1 border-t border-white/10">
+        <div class="flex items-center gap-1.5 shrink-0 min-w-[78px]">
+          <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <span id="time-label" class="text-xs font-semibold tabular-nums text-sky-100">13:30</span>
+        </div>
+        <input id="time-slider" type="range" min="5.5" max="23.0" step="0.05" value="13.5" class="time-slider flex-1" aria-label="Time of Day" />
+        <span class="hidden sm:inline text-[10px] text-slate-400 shrink-0">Drag to orbit • Scroll to zoom • Right-click to pan</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Main Three.js Application Module -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. GLOBAL STATE & CONFIGURATION
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const hotspotsLayer = document.getElementById('hotspots-layer');
+    const loadingScreen = document.getElementById('loading-screen');
+
+    const STATE = {
+      timeOfDay: 13.5,        // Hours (5.5 to 23.0)
+      overcastAmount: 0.0,    // 0 = clear tropical sky, 1 = overcast Suva sky
+      autoOrbit: false,
+      showHotspots: true,
+      uiVisible: true,
+      activePreset: 'day',
+      pmremDirty: true,
+      lastPmremUpdate: 0,
+      camTransition: null     // { startPos, endPos, startTarget, endTarget, startTime, duration }
+    };
+
+    // Camera presets carefully framed to match real-world photography of TappooCity
+    const CAMERA_PRESETS = {
+      cornerHero: {
+        pos: new THREE.Vector3(-42, 16.5, 42),
+        target: new THREE.Vector3(-1, 11.5, 1)
+      },
+      creekAtrium: {
+        pos: new THREE.Vector3(1.5, 12.5, 52),
+        target: new THREE.Vector3(1.5, 12.0, 2)
+      },
+      signageStreet: {
+        pos: new THREE.Vector3(38, 9.0, 39),
+        target: new THREE.Vector3(6, 12.5, 2)
+      },
+      aerial: {
+        pos: new THREE.Vector3(-44, 46, 54),
+        target: new THREE.Vector3(0, 8, 4)
+      }
+    };
+
+    // Architectural hotspots for interactive exploration
+    const HOTSPOTS_DATA = [
+      {
+        id: 'sails',
+        label: 'Alucobond Sail Walls',
+        tag: 'Signature Cladding',
+        pos: new THREE.Vector3(14.5, 17.5, 13.6),
+        camPos: new THREE.Vector3(34, 15, 34),
+        camTarget: new THREE.Vector3(10, 14, 6),
+        desc: 'Sculptural curved exterior shells clad in staggered silver-white aluminum composite (Alucobond) panels. Inspired by Pacific sails, the overlapping double-sail corner shields the building from intense tropical sun while housing the iconic illuminated TAPPOOCITY sign.'
+      },
+      {
+        id: 'louvers',
+        label: 'Brise-Soleil & Fins',
+        tag: 'Tropical Climate Design',
+        pos: new THREE.Vector3(-19.8, 16.0, 1.5),
+        camPos: new THREE.Vector3(-40, 16, 22),
+        camTarget: new THREE.Vector3(-14, 14, 0),
+        desc: 'Tall curved architectural fin blades frame recessed teal-green curtain wall bays along the street facades. Horizontal slatted aluminum sun-shading louvers (brise-soleil) project at every floor to reduce solar heat gain, accented by a vibrant cobalt-blue vertical bay.'
+      },
+      {
+        id: 'atrium',
+        label: '6-Story Glass Atrium',
+        tag: 'Central Retail Core',
+        pos: new THREE.Vector3(-1.5, 13.5, 11.2),
+        camPos: new THREE.Vector3(0, 12, 42),
+        camTarget: new THREE.Vector3(-1, 12, 6),
+        desc: 'A soaring six-story reflective teal-green glass curtain wall overlooks Nubukalou Creek. At dusk and night, warm interior lighting reveals the multi-level shopping galleries, crisscrossing escalators, and the twin triangular white steel entrance canopy trusses below.'
+      },
+      {
+        id: 'creek',
+        label: 'Nubukalou Creek Promenade',
+        tag: 'Urban Waterfront',
+        pos: new THREE.Vector3(-8.0, 1.8, 22.5),
+        camPos: new THREE.Vector3(-24, 9, 40),
+        camTarget: new THREE.Vector3(-6, 4, 18),
+        desc: 'TappooCity sits directly beside historic Nubukalou Creek in downtown Suva. The creekside boardwalk features outdoor cafe dining beneath a sweeping fabric awning, swaying tropical palms, concrete seawalls, and cascading magenta bougainvillea.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. RENDERER, SCENE, CAMERA & CONTROLS
+    // =========================================================================
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x9ec5e8, 0.0042);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 500);
+    camera.position.copy(CAMERA_PRESETS.cornerHero.pos);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(CAMERA_PRESETS.cornerHero.target);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 18;
+    controls.maxDistance = 115;
+    controls.maxPolarAngle = Math.PI * 0.485; // Prevent camera from clipping below ground
+    controls.minPolarAngle = 0.08;
+    controls.autoRotate = false;
+    controls.autoRotateSpeed = 0.65;
+    controls.update();
+
+    // Cancel camera preset interpolation if user manually interacts
+    controls.addEventListener('start', () => {
+      STATE.camTransition = null;
+    });
+
+    // =========================================================================
+    // 3. PROCEDURAL TEXTURE GENERATORS (NO EXTERNAL IMAGE URLS)
+    // =========================================================================
+
+    /**
+     * Generates high-resolution Albedo, Roughness, and Bump maps for the
+     * staggered horizontal rectangular silver-white Alucobond cladding panels.
+     */
+    function createAlucobondTextures() {
+      const size = 1024;
+      const cols = 4;
+      const rows = 14;
+      const panelW = size / cols;
+      const panelH = size / rows;
+      const seam = 4;
+
+      const albedoCanvas = document.createElement('canvas');
+      albedoCanvas.width = albedoCanvas.height = size;
+      const aCtx = albedoCanvas.getContext('2d');
+
+      const roughCanvas = document.createElement('canvas');
+      roughCanvas.width = roughCanvas.height = size;
+      const rCtx = roughCanvas.getContext('2d');
+
+      const bumpCanvas = document.createElement('canvas');
+      bumpCanvas.width = bumpCanvas.height = size;
+      const bCtx = bumpCanvas.getContext('2d');
+
+      // Base dark-grey seam background
+      aCtx.fillStyle = '#475569';
+      aCtx.fillRect(0, 0, size, size);
+
+      rCtx.fillStyle = '#d4d4d4'; // High roughness in seams
+      rCtx.fillRect(0, 0, size, size);
+
+      bCtx.fillStyle = '#202020'; // Deep groove in seams
+      bCtx.fillRect(0, 0, size, size);
+
+      // Deterministic pseudo-random helper for consistent realistic panel variation
+      let seed = 42;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+
+      for (let r = 0; r < rows; r++) {
+        const stagger = (r % 2 === 1) ? panelW * 0.5 : 0;
+        for (let c = -1; c <= cols; c++) {
+          const x = c * panelW + stagger;
+          const y = r * panelH;
+
+          // Subtle per-panel metallic tone variation
+          const shade = 216 + Math.floor(rand() * 18);
+          const coolBlue = Math.min(255, shade + 7);
+          const grad = aCtx.createLinearGradient(x, y, x, y + panelH);
+          grad.addColorStop(0, `rgb(${shade + 5}, ${shade + 7}, ${coolBlue + 6})`);
+          grad.addColorStop(1, `rgb(${shade - 6}, ${shade - 4}, ${coolBlue - 2})`);
+
+          aCtx.fillStyle = grad;
+          aCtx.fillRect(x + seam * 0.5, y + seam * 0.5, panelW - seam, panelH - seam);
+
+          // Subtle highlight line along top edge of each panel
+          aCtx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+          aCtx.fillRect(x + seam * 0.5, y + seam * 0.5, panelW - seam, 2);
+
+          // Roughness: smooth satin aluminum (darker = glossier in roughnessMap)
+          const rVal = 68 + Math.floor(rand() * 24);
+          rCtx.fillStyle = `rgb(${rVal}, ${rVal}, ${rVal})`;
+          rCtx.fillRect(x + seam * 0.5, y + seam * 0.5, panelW - seam, panelH - seam);
+
+          // Bump: raised flat panel surface
+          bCtx.fillStyle = '#e8e8e8';
+          bCtx.fillRect(x + seam * 0.5, y + seam * 0.5, panelW - seam, panelH - seam);
+        }
+      }
+
+      const setupTex = (canvas, isColor) => {
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      };
+
+      return {
+        map: setupTex(albedoCanvas, true),
+        roughnessMap: setupTex(roughCanvas, false),
+        bumpMap: setupTex(bumpCanvas, false)
+      };
+    }
+
+    /**
+     * Generates crisp "TAPPOOCITY" signage texture (color + emissive mask).
+     * "TAPPOO" in vibrant royal blue, "CITY" in deep navy/slate with silver outline.
+     */
+    function createSignageTextures() {
+      const w = 1024, h = 256;
+
+      const colorCanvas = document.createElement('canvas');
+      colorCanvas.width = w; colorCanvas.height = h;
+      const ctx = colorCanvas.getContext('2d');
+
+      const emCanvas = document.createElement('canvas');
+      emCanvas.width = w; emCanvas.height = h;
+      const eCtx = emCanvas.getContext('2d');
+
+      // Transparent background with subtle silver mounting rail
+      ctx.clearRect(0, 0, w, h);
+      eCtx.fillStyle = '#000000';
+      eCtx.fillRect(0, 0, w, h);
+
+      // Subtle silver architectural backing bar
+      ctx.fillStyle = 'rgba(205, 215, 226, 0.92)';
+      ctx.beginPath();
+      ctx.roundRect(24, 52, w - 48, h - 104, 12);
+      ctx.fill();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      const drawWord = (targetCtx, isEmissive) => {
+        targetCtx.font = '900 124px Inter, Arial, sans-serif';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.textAlign = 'left';
+
+        const startX = 64;
+        const centerY = h / 2 + 4;
+
+        // Drop shadow for depth
+        if (!isEmissive) {
+          targetCtx.save();
+          targetCtx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+          targetCtx.fillText('TAPPOOCITY', startX + 5, centerY + 6);
+          targetCtx.restore();
+        }
+
+        // "TAPPOO" in vibrant royal blue
+        targetCtx.lineWidth = 8;
+        targetCtx.strokeStyle = isEmissive ? '#60a5fa' : '#e2e8f0';
+        targetCtx.fillStyle = isEmissive ? '#3b82f6' : '#1155cc';
+        targetCtx.strokeText('TAPPOO', startX, centerY);
+        targetCtx.fillText('TAPPOO', startX, centerY);
+
+        const tappooWidth = targetCtx.measureText('TAPPOO').width - 2;
+
+        // "CITY" in deep navy/slate with silver trim
+        targetCtx.strokeStyle = isEmissive ? '#93c5fd' : '#e2e8f0';
+        targetCtx.fillStyle = isEmissive ? '#cbd5e1' : '#1e293b';
+        targetCtx.strokeText('CITY', startX + tappooWidth, centerY);
+        targetCtx.fillText('CITY', startX + tappooWidth, centerY);
+      };
+
+      drawWord(ctx, false);
+      drawWord(eCtx, true);
+
+      const map = new THREE.CanvasTexture(colorCanvas);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 8;
+
+      const emissiveMap = new THREE.CanvasTexture(emCanvas);
+      emissiveMap.colorSpace = THREE.SRGBColorSpace;
+
+      return { map, emissiveMap };
+    }
+
+    /**
+     * Generates a procedural asphalt road texture with lane markings.
+     */
+    function createAsphaltTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#2d323a';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Asphalt mineral grain
+      for (let i = 0; i < 16000; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const v = 35 + Math.floor(Math.random() * 34);
+        ctx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
+        ctx.fillRect(x, y, 2, 2);
+      }
+
+      // Center double white lines
+      ctx.fillStyle = 'rgba(235, 240, 245, 0.72)';
+      ctx.fillRect(248, 0, 5, 512);
+      ctx.fillRect(259, 0, 5, 512);
+
+      // Edge dashed lines
+      ctx.fillStyle = 'rgba(220, 226, 234, 0.45)';
+      for (let y = 0; y < 512; y += 64) {
+        ctx.fillRect(24, y, 6, 36);
+        ctx.fillRect(482, y, 6, 36);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 14);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    /**
+     * Generates subtle tiled concrete promenade sidewalk texture.
+     */
+    function createConcreteTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#9aa3ad';
+      ctx.fillRect(0, 0, 512, 512);
+
+      for (let i = 0; i < 9000; i++) {
+        const v = 138 + Math.floor(Math.random() * 32);
+        ctx.fillStyle = `rgb(${v},${v + 2},${v + 4})`;
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+      }
+
+      ctx.strokeStyle = 'rgba(70, 80, 92, 0.35)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i <= 512; i += 64) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(14, 14);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    /**
+     * Generates a soft radial glow sprite texture for streetlights and halos.
+     */
+    function createGlowTexture(colorStr = 'rgba(255, 224, 150, 1)') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128; canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 64);
+      grad.addColorStop(0, colorStr);
+      grad.addColorStop(0.28, colorStr.replace('1)', '0.45)'));
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 128, 128);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    /**
+     * Generates a procedural normal-like water ripple bump map.
+     */
+    function createWaterBumpTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, 512, 512);
+
+      for (let i = 0; i < 420; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const rx = 18 + Math.random() * 48;
+        const ry = 3 + Math.random() * 9;
+        const grad = ctx.createRadialGradient(x, y, 1, x, y, rx);
+        const bright = Math.random() > 0.5 ? 195 : 65;
+        grad.addColorStop(0, `rgba(${bright},${bright},${bright},0.35)`);
+        grad.addColorStop(1, 'rgba(128,128,128,0)');
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(1, ry / rx);
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(6, 3);
+      return tex;
+    }
+
+    const alucobondTex = createAlucobondTextures();
+    const signageTex = createSignageTextures();
+    const asphaltTex = createAsphaltTexture();
+    const concreteTex = createConcreteTexture();
+    const waterBumpTex = createWaterBumpTexture();
+    const warmGlowTex = createGlowTexture('rgba(255, 214, 130, 1)');
+
+    // =========================================================================
+    // 4. SHARED MATERIALS
+    // =========================================================================
+    const matAlucobond = new THREE.MeshStandardMaterial({
+      map: alucobondTex.map,
+      roughnessMap: alucobondTex.roughnessMap,
+      bumpMap: alucobondTex.bumpMap,
+      bumpScale: 0.08,
+      metalness: 0.48,
+      roughness: 0.42,
+      envMapIntensity: 1.15
+    });
+
+    const matAluFrame = new THREE.MeshStandardMaterial({
+      color: 0xd0d9e2,
+      metalness: 0.65,
+      roughness: 0.32,
+      envMapIntensity: 1.1
+    });
+
+    const matDarkAlu = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      metalness: 0.55,
+      roughness: 0.45
+    });
+
+    const matCobaltAccent = new THREE.MeshStandardMaterial({
+      color: 0x1668d4,
+      metalness: 0.35,
+      roughness: 0.35,
+      envMapIntensity: 1.0
+    });
+
+    const matTealGlass = new THREE.MeshPhysicalMaterial({
+      color: 0x1b7174,
+      metalness: 0.12,
+      roughness: 0.07,
+      transmission: 0.0,
+      transparent: true,
+      opacity: 0.58,
+      reflectivity: 0.92,
+      envMapIntensity: 1.55,
+      side: THREE.DoubleSide
+    });
+
+    const matInteriorGlow = new THREE.MeshStandardMaterial({
+      color: 0xfff3d6,
+      emissive: 0xffb85c,
+      emissiveIntensity: 0.2,
+      roughness: 0.8
+    });
+
+    const matLouverUplight = new THREE.MeshStandardMaterial({
+      color: 0xffe4b5,
+      emissive: 0xffae42,
+      emissiveIntensity: 0.0,
+      roughness: 0.5
+    });
+
+    const matCafeGlow = new THREE.MeshStandardMaterial({
+      color: 0xffe9c2,
+      emissive: 0xffa63d,
+      emissiveIntensity: 0.35,
+      roughness: 0.6
+    });
+
+    const matSignage = new THREE.MeshStandardMaterial({
+      map: signageTex.map,
+      emissiveMap: signageTex.emissiveMap,
+      emissive: new THREE.Color(0xffffff),
+      emissiveIntensity: 0.15,
+      transparent: true,
+      roughness: 0.3,
+      metalness: 0.25
+    });
+
+    const matWhiteSteel = new THREE.MeshStandardMaterial({
+      color: 0xf1f5f9,
+      metalness: 0.4,
+      roughness: 0.35
+    });
+
+    const matAwning = new THREE.MeshStandardMaterial({
+      color: 0xe8edf2,
+      roughness: 0.72,
+      metalness: 0.05,
+      side: THREE.DoubleSide
+    });
+
+    // =========================================================================
+    // 5. CUSTOM PARAMETRIC ARCHITECTURAL GEOMETRY HELPERS
+    // =========================================================================
+
+    /**
+     * Builds a thick, smooth, curved sail cladding shell with sloped top profile
+     * and clean world-scaled UVs so the Alucobond panels tile crisply.
+     */
+    function createCurvedSailWall({
+      width,
+      baseY = 4.2,
+      leftTopY,
+      rightTopY,
+      archHeight = 1.2,
+      horizontalBulge = 2.6,
+      verticalBulge = 1.4,
+      thickness = 0.65,
+      segU = 28,
+      segV = 22,
+      uvScale = 0.075
+    }) {
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+
+      const evalPoint = (u, v, isBack) => {
+        const x = (u - 0.5) * width;
+        const topY = THREE.MathUtils.lerp(leftTopY, rightTopY, u) + Math.sin(u * Math.PI) * archHeight;
+        const y = THREE.MathUtils.lerp(baseY, topY, v);
+
+        // Graceful double-curved sail bulge (outward in +Z)
+        const hCurve = Math.sin(u * Math.PI) * horizontalBulge;
+        const vCurve = Math.sin(v * Math.PI) * verticalBulge;
+        const z = hCurve + vCurve - (isBack ? thickness : 0);
+
+        return { x, y, z, topY };
+      };
+
+      const cols = segU + 1;
+      const rows = segV + 1;
+
+      // Front surface vertices (0 .. cols*rows - 1)
+      for (let j = 0; j <= segV; j++) {
+        const v = j / segV;
+        for (let i = 0; i <= segU; i++) {
+          const u = i / segU;
+          const p = evalPoint(u, v, false);
+          positions.push(p.x, p.y, p.z);
+          uvs.push(u * width * uvScale, (p.y - baseY) * uvScale);
+        }
+      }
+
+      // Back surface vertices (offset = cols*rows)
+      const backOffset = cols * rows;
+      for (let j = 0; j <= segV; j++) {
+        const v = j / segV;
+        for (let i = 0; i <= segU; i++) {
+          const u = i / segU;
+          const p = evalPoint(u, v, true);
+          positions.push(p.x, p.y, p.z);
+          uvs.push(u * width * uvScale, (p.y - baseY) * uvScale);
+        }
+      }
+
+      // Front faces
+      for (let j = 0; j < segV; j++) {
+        for (let i = 0; i < segU; i++) {
+          const a = j * cols + i;
+          const b = a + 1;
+          const c = (j + 1) * cols + i;
+          const d = c + 1;
+          indices.push(a, b, d, a, d, c);
+        }
+      }
+
+      // Back faces (reversed winding)
+      for (let j = 0; j < segV; j++) {
+        for (let i = 0; i < segU; i++) {
+          const a = backOffset + j * cols + i;
+          const b = a + 1;
+          const c = backOffset + (j + 1) * cols + i;
+          const d = c + 1;
+          indices.push(a, d, b, a, c, d);
+        }
+      }
+
+      // Stitch perimeter edges (top, bottom, left, right)
+      // Top edge (j = segV)
+      for (let i = 0; i < segU; i++) {
+        const f1 = segV * cols + i;
+        const f2 = f1 + 1;
+        const b1 = backOffset + f1;
+        const b2 = backOffset + f2;
+        indices.push(f1, f2, b2, f1, b2, b1);
+      }
+      // Bottom edge (j = 0)
+      for (let i = 0; i < segU; i++) {
+        const f1 = i;
+        const f2 = i + 1;
+        const b1 = backOffset + f1;
+        const b2 = backOffset + f2;
+        indices.push(f1, b2, f2, f1, b1, b2);
+      }
+      // Left edge (i = 0)
+      for (let j = 0; j < segV; j++) {
+        const f1 = j * cols;
+        const f2 = (j + 1) * cols;
+        const b1 = backOffset + f1;
+        const b2 = backOffset + f2;
+        indices.push(f1, f2, b2, f1, b2, b1);
+      }
+      // Right edge (i = segU)
+      for (let j = 0; j < segV; j++) {
+        const f1 = j * cols + segU;
+        const f2 = (j + 1) * cols + segU;
+        const b1 = backOffset + f1;
+        const b2 = backOffset + f2;
+        indices.push(f1, b2, f2, f1, b1, b2);
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+
+      const mesh = new THREE.Mesh(geo, matAlucobond);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    }
+
+    /**
+     * Builds a vertical projecting curved architectural fin blade for the
+     * street-facing side facades (bows outward and peaks above the roofline).
+     */
+    function createCurvedFinBlade(height = 26.5, maxDepth = 2.6, thickness = 0.42) {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0);
+      shape.lineTo(1.2, 0);
+
+      // Outer graceful bow curve rising to a sharp architectural spire
+      const steps = 18;
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const y = t * height;
+        const depth = 1.2 + Math.sin(t * Math.PI * 0.92) * (maxDepth - 0.9) * (1 - t * 0.22);
+        shape.lineTo(depth, y);
+      }
+      // Sloped top tip
+      shape.lineTo(0, height - 1.4);
+      shape.closePath();
+
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: thickness,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: 0.04,
+        bevelThickness: 0.04
+      });
+      geo.translate(0, 0, -thickness * 0.5);
+
+      const mesh = new THREE.Mesh(geo, matAlucobond);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    }
+
+    // =========================================================================
+    // 6. BUILD TAPPOOCITY MAIN BUILDING
+    // =========================================================================
+    const buildingGroup = new THREE.Group();
+    scene.add(buildingGroup);
+
+    const B_WIDTH = 38;     // X: -19 to +19
+    const B_DEPTH = 22;     // Z: -11 to +11
+    const FLOOR_H = 3.6;
+    const GROUND_H = 4.4;
+    const NUM_UPPER = 5;    // Ground + 5 upper = 6 stories
+    const ROOF_Y = GROUND_H + NUM_UPPER * FLOOR_H; // 22.4
+
+    const interiorPointLights = [];
+
+    // 6.1 Structural Core & Interior Floor Slabs (visible through glass atrium & bays)
+    const matSlab = new THREE.MeshStandardMaterial({ color: 0xd8dee6, roughness: 0.75 });
+    const matCoreWall = new THREE.MeshStandardMaterial({ color: 0x384454, roughness: 0.85 });
+
+    // Central interior core (recessed so atrium depth is genuinely visible)
+    const coreMesh = new THREE.Mesh(new THREE.BoxGeometry(B_WIDTH - 4.5, ROOF_Y - 0.5, B_DEPTH - 5.5), matCoreWall);
+    coreMesh.position.set(0, (ROOF_Y - 0.5) / 2, -1.2);
+    coreMesh.castShadow = true;
+    coreMesh.receiveShadow = true;
+    buildingGroup.add(coreMesh);
+
+    // Roof deck & mechanical penthouse
+    const roofDeck = new THREE.Mesh(new THREE.BoxGeometry(B_WIDTH - 0.6, 0.8, B_DEPTH - 0.6), matDarkAlu);
+    roofDeck.position.set(0, ROOF_Y + 0.2, 0);
+    roofDeck.castShadow = true;
+    roofDeck.receiveShadow = true;
+    buildingGroup.add(roofDeck);
+
+    const penthouse = new THREE.Mesh(new THREE.BoxGeometry(12, 2.8, 7), matAluFrame);
+    penthouse.position.set(2, ROOF_Y + 1.8, -3);
+    penthouse.castShadow = true;
+    buildingGroup.add(penthouse);
+
+    // 6 Interior Floor Slabs + Warm Glowing Ceiling Light Strips
+    for (let f = 0; f <= NUM_UPPER; f++) {
+      const y = f === 0 ? 0.2 : GROUND_H + (f - 1) * FLOOR_H;
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(B_WIDTH - 1.2, 0.42, B_DEPTH - 1.2), matSlab);
+      slab.position.set(0, y, 0);
+      slab.receiveShadow = true;
+      buildingGroup.add(slab);
+
+      if (f > 0) {
+        // Warm illuminated ceiling strips inside the glass atrium & side bays
+        const ceilStripFront = new THREE.Mesh(new THREE.BoxGeometry(15.5, 0.16, 2.6), matInteriorGlow);
+        ceilStripFront.position.set(-1.2, y - 0.28, 7.6);
+        buildingGroup.add(ceilStripFront);
+
+        const ceilStripLeft = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.16, B_DEPTH - 4.0), matInteriorGlow);
+        ceilStripLeft.position.set(-17.0, y - 0.28, 0);
+        buildingGroup.add(ceilStripLeft);
+
+        const ceilStripRight = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.16, B_DEPTH - 4.0), matInteriorGlow);
+        ceilStripRight.position.set(17.0, y - 0.28, 0);
+        buildingGroup.add(ceilStripRight);
+      }
+    }
+
+    // Interior Crisscrossing Escalators inside the 6-Story Creekside Glass Atrium
+    const matEscSide = new THREE.MeshStandardMaterial({ color: 0xb8c4d0, metalness: 0.7, roughness: 0.25 });
+    for (let f = 0; f < NUM_UPPER; f++) {
+      const yStart = (f === 0 ? 0.4 : GROUND_H + (f - 1) * FLOOR_H);
+      const yEnd = GROUND_H + f * FLOOR_H;
+      const midY = (yStart + yEnd) * 0.5;
+      const dir = f % 2 === 0 ? 1 : -1;
+      const spanX = 6.2;
+      const riseY = yEnd - yStart;
+      const length = Math.hypot(spanX, riseY);
+      const angle = Math.atan2(riseY, spanX) * dir;
+
+      const escGroup = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(length, 0.65, 1.35), matEscSide);
+      const glow = new THREE.Mesh(new THREE.BoxGeometry(length * 0.94, 0.12, 1.42), matInteriorGlow);
+      glow.position.y = -0.32;
+      escGroup.add(body, glow);
+
+      escGroup.position.set(-1.2, midY, 8.2 - (f % 2) * 1.1);
+      escGroup.rotation.z = angle;
+      buildingGroup.add(escGroup);
+    }
+
+    // Interior Warm Atrium PointLights (scaled by time of day)
+    const atriumLightPositions = [
+      [-1.2, 8.0, 9.5],
+      [-1.2, 16.5, 9.5],
+      [-15.5, 3.2, 9.5], // Corner cafe glow
+      [0.0, 3.2, 11.8]   // Entrance promenade glow
+    ];
+    atriumLightPositions.forEach(([x, y, z], idx) => {
+      const pLight = new THREE.PointLight(0xffb55a, 0.0, idx < 2 ? 28 : 20, 1.6);
+      pLight.position.set(x, y, z);
+      buildingGroup.add(pLight);
+      interiorPointLights.push(pLight);
+    });
+
+    // 6.2 Creekside Front Facade (+Z): 6-Story Recessed Teal-Green Glass Atrium
+    const atriumW = 16.8;
+    const atriumX = -1.2;
+    const atriumZ = B_DEPTH * 0.5 - 0.55; // 10.45
+
+    const atriumGlass = new THREE.Mesh(new THREE.PlaneGeometry(atriumW, ROOF_Y - 0.6), matTealGlass);
+    atriumGlass.position.set(atriumX, (ROOF_Y - 0.6) / 2 + 0.3, atriumZ);
+    buildingGroup.add(atriumGlass);
+
+    // Vertical & Horizontal Aluminum Mullions on Atrium Curtain Wall
+    const numVertMullions = 10;
+    for (let i = 0; i <= numVertMullions; i++) {
+      const mx = atriumX - atriumW / 2 + (i / numVertMullions) * atriumW;
+      const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.16, ROOF_Y - 0.4, 0.28), matAluFrame);
+      mullion.position.set(mx, ROOF_Y / 2, atriumZ + 0.06);
+      buildingGroup.add(mullion);
+    }
+    for (let f = 0; f <= NUM_UPPER; f++) {
+      const my = f === 0 ? GROUND_H : GROUND_H + f * FLOOR_H;
+      const transom = new THREE.Mesh(new THREE.BoxGeometry(atriumW + 0.2, 0.22, 0.32), matAluFrame);
+      transom.position.set(atriumX, my, atriumZ + 0.08);
+      buildingGroup.add(transom);
+    }
+
+    // Two Distinctive Triangular White Steel-Frame Entrance Canopy Trusses (/\ /\)
+    function createTriangularCanopyTruss(xPos) {
+      const truss = new THREE.Group();
+      const baseW = 5.4;
+      const peakH = 3.2;
+      const depth = 3.4;
+
+      const addBeam = (p1, p2, radius = 0.09) => {
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        const len = dir.length();
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 8), matWhiteSteel);
+        mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+        mesh.castShadow = true;
+        truss.add(mesh);
+      };
+
+      const fl = new THREE.Vector3(-baseW / 2, 0, depth);
+      const fr = new THREE.Vector3(baseW / 2, 0, depth);
+      const fp = new THREE.Vector3(0, peakH, depth * 0.72);
+      const bl = new THREE.Vector3(-baseW / 2, 0, 0);
+      const br = new THREE.Vector3(baseW / 2, 0, 0);
+      const bp = new THREE.Vector3(0, peakH, 0);
+
+      addBeam(fl, fp, 0.11); addBeam(fr, fp, 0.11); addBeam(fl, fr, 0.09);
+      addBeam(bl, bp, 0.09); addBeam(br, bp, 0.09);
+      addBeam(fl, bl, 0.09); addBeam(fr, br, 0.09); addBeam(fp, bp, 0.11);
+      // Cross-bracing struts
+      addBeam(fl, bp, 0.05); addBeam(fr, bp, 0.05);
+
+      truss.position.set(xPos, GROUND_H + 0.25, atriumZ + 0.2);
+      return truss;
+    }
+
+    buildingGroup.add(createTriangularCanopyTruss(atriumX - 3.6));
+    buildingGroup.add(createTriangularCanopyTruss(atriumX + 2.4));
+
+    // Long Overhanging Creekside Entrance Marquee
+    const creekMarquee = new THREE.Mesh(new THREE.BoxGeometry(B_WIDTH + 1.8, 0.36, 4.0), matAluFrame);
+    creekMarquee.position.set(0.4, GROUND_H + 0.1, B_DEPTH * 0.5 + 1.6);
+    creekMarquee.castShadow = true;
+    creekMarquee.receiveShadow = true;
+    buildingGroup.add(creekMarquee);
+
+    // 6.3 Signature Curved Sail Cladding Walls (Alucobond Shells)
+    // A) Creekside Left Sail Wall (tall sharp peak at -X corner, sloping gently toward atrium)
+    const leftFrontSail = createCurvedSailWall({
+      width: 11.4,
+      baseY: GROUND_H + 0.1,
+      leftTopY: 28.4,
+      rightTopY: 24.4,
+      archHeight: 0.9,
+      horizontalBulge: 2.3,
+      verticalBulge: 1.3,
+      thickness: 0.65
+    });
+    leftFrontSail.position.set(-14.1, 0, B_DEPTH * 0.5 - 0.1);
+    buildingGroup.add(leftFrontSail);
+
+    // B) Creekside Right INNER Sail Wall (dramatic tall peak adjacent to glass atrium, sloping down right)
+    const rightInnerSail = createCurvedSailWall({
+      width: 11.6,
+      baseY: GROUND_H + 0.1,
+      leftTopY: 28.6,
+      rightTopY: 24.2,
+      archHeight: 1.0,
+      horizontalBulge: 2.4,
+      verticalBulge: 1.4,
+      thickness: 0.68
+    });
+    rightInnerSail.position.set(11.4, 0, B_DEPTH * 0.5 + 0.2);
+    buildingGroup.add(rightInnerSail);
+
+    // C) Creekside Right OUTER Overlapping Sail Wall (slightly shorter, wraps the +X/+Z corner)
+    const rightOuterSail = createCurvedSailWall({
+      width: 10.6,
+      baseY: GROUND_H + 0.1,
+      leftTopY: 25.0,
+      rightTopY: 23.8,
+      archHeight: 1.1,
+      horizontalBulge: 2.5,
+      verticalBulge: 1.35,
+      thickness: 0.65
+    });
+    rightOuterSail.position.set(17.6, 0, B_DEPTH * 0.5 - 2.3);
+    rightOuterSail.rotation.y = 0.58; // Wraps gracefully around the right street corner
+    buildingGroup.add(rightOuterSail);
+
+    // D) Rear Sail Accents (-Z facade, completing the 360-degree architectural integrity)
+    const rearLeftSail = createCurvedSailWall({
+      width: 12.5,
+      baseY: GROUND_H + 0.1,
+      leftTopY: 24.2,
+      rightTopY: 26.8,
+      archHeight: 0.8,
+      horizontalBulge: 2.0,
+      verticalBulge: 1.1,
+      thickness: 0.6
+    });
+    rearLeftSail.position.set(-12.5, 0, -B_DEPTH * 0.5 + 0.1);
+    rearLeftSail.rotation.y = Math.PI;
+    buildingGroup.add(rearLeftSail);
+
+    const rearRightSail = createCurvedSailWall({
+      width: 12.5,
+      baseY: GROUND_H + 0.1,
+      leftTopY: 26.8,
+      rightTopY: 24.2,
+      archHeight: 0.8,
+      horizontalBulge: 2.0,
+      verticalBulge: 1.1,
+      thickness: 0.6
+    });
+    rearRightSail.position.set(12.5, 0, -B_DEPTH * 0.5 + 0.1);
+    rearRightSail.rotation.y = Math.PI;
+    buildingGroup.add(rearRightSail);
+
+    // Rear central glass wall
+    const rearGlass = new THREE.Mesh(new THREE.PlaneGeometry(14, ROOF_Y - 0.8), matTealGlass);
+    rearGlass.position.set(0, ROOF_Y / 2, -B_DEPTH * 0.5 + 0.3);
+    rearGlass.rotation.y = Math.PI;
+    buildingGroup.add(rearGlass);
+
+    // 6.4 Mount Crisp 3D "TAPPOOCITY" Signage on Curved Sail Facades
+    function createMountedSign(width, height) {
+      const group = new THREE.Group();
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.24), matSignage);
+      group.add(plate);
+      return group;
+    }
+
+    // Primary sign on the right-outer curved sail facing the street/corner (matches image 1 & 6)
+    const signRight = createMountedSign(7.4, 1.85);
+    signRight.position.set(19.5, 11.4, 10.6);
+    signRight.rotation.y = 0.58;
+    buildingGroup.add(signRight);
+
+    // Creekside sign on the inner-right sail (matches image 4)
+    const signCreek = createMountedSign(5.8, 1.45);
+    signCreek.position.set(13.2, 10.6, 14.3);
+    buildingGroup.add(signCreek);
+
+    // 6.5 Street-Facing Side Facades (-X and +X): Fins, Glass Bays, Louvers & Cobalt Strip
+    function buildSideFacade(sideSign) {
+      // sideSign = -1 for Left (-X) facade, +1 for Right (+X) facade
+      const sideGroup = new THREE.Group();
+      const xFace = sideSign * (B_WIDTH * 0.5 - 0.35);
+
+      // Recessed teal-green glass curtain wall spanning the side facade
+      const sideGlass = new THREE.Mesh(new THREE.PlaneGeometry(B_DEPTH - 2.2, ROOF_Y - 0.8), matTealGlass);
+      sideGlass.position.set(xFace, ROOF_Y / 2, -0.4);
+      sideGlass.rotation.y = sideSign > 0 ? Math.PI / 2 : -Math.PI / 2;
+      sideGroup.add(sideGlass);
+
+      // Signature Bright Cobalt-Blue Vertical Accent Cladding Strip running up one bay
+      const cobaltZ = sideSign < 0 ? -1.4 : -2.2;
+      const cobaltStrip = new THREE.Mesh(new THREE.BoxGeometry(0.45, ROOF_Y - 1.2, 2.5), matCobaltAccent);
+      cobaltStrip.position.set(xFace + sideSign * 0.15, ROOF_Y / 2 + 0.3, cobaltZ);
+      cobaltStrip.castShadow = true;
+      sideGroup.add(cobaltStrip);
+
+      // 5 Vertical Projecting Curved Architectural Fin Blades
+      const finZPositions = [7.8, 3.6, -0.6, -4.8, -9.0];
+      finZPositions.forEach((fz, idx) => {
+        const finHeight = 26.8 - idx * 0.55;
+        const fin = createCurvedFinBlade(finHeight, 2.55, 0.44);
+        fin.position.set(xFace, 0.2, fz);
+        if (sideSign < 0) {
+          fin.rotation.y = Math.PI; // Project outward toward -X
+        }
+        sideGroup.add(fin);
+      });
+
+      // Horizontal Slatted Aluminum Sun-Shading Louvers (Brise-Soleil) at every floor between fins
+      for (let b = 0; b < finZPositions.length - 1; b++) {
+        const zMid = (finZPositions[b] + finZPositions[b + 1]) * 0.5;
+        const bayW = Math.abs(finZPositions[b] - finZPositions[b + 1]) - 0.5;
+
+        for (let f = 1; f <= NUM_UPPER; f++) {
+          const ly = GROUND_H + (f - 0.12) * FLOOR_H;
+
+          // 4 horizontal slats per brise-soleil visor
+          for (let s = 0; s < 4; s++) {
+            const slat = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, bayW), matAluFrame);
+            slat.position.set(xFace + sideSign * (0.45 + s * 0.38), ly, zMid);
+            slat.castShadow = true;
+            sideGroup.add(slat);
+          }
+
+          // Subtle architectural uplight bar tucked beneath louvers (glows at Blue Hour & Night)
+          const uplightBar = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, bayW * 0.85), matLouverUplight);
+          uplightBar.position.set(xFace + sideSign * 0.42, ly - 0.14, zMid);
+          sideGroup.add(uplightBar);
+        }
+      }
+
+      // Street-side Ground Floor Overhanging Canopy
+      const sideCanopy = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.35, B_DEPTH + 1.0), matAluFrame);
+      sideCanopy.position.set(xFace + sideSign * 1.6, GROUND_H + 0.05, 0);
+      sideCanopy.castShadow = true;
+      sideGroup.add(sideCanopy);
+
+      return sideGroup;
+    }
+
+    buildingGroup.add(buildSideFacade(-1)); // Left (-X) street facade
+    buildingGroup.add(buildSideFacade(1));  // Right (+X) street facade
+
+    // 6.6 Ground Floor Promenade: Recessed Glowing Storefronts & Corner Cafe Awning
+    const storefrontFront = new THREE.Mesh(new THREE.BoxGeometry(B_WIDTH - 2.5, GROUND_H - 0.5, B_DEPTH - 2.2), matCafeGlow);
+    storefrontFront.position.set(0, (GROUND_H - 0.5) / 2 + 0.1, 0.5);
+    buildingGroup.add(storefrontFront);
+
+    // Sweeping Curved White/Light-Grey Corner Cafe Awning (-X, +Z corner)
+    const awningGeo = new THREE.CylinderGeometry(5.6, 6.4, 0.18, 24, 1, false, 0, Math.PI * 0.65);
+    const cornerAwning = new THREE.Mesh(awningGeo, matAwning);
+    cornerAwning.position.set(-14.2, 3.65, 11.4);
+    cornerAwning.rotation.y = Math.PI * 0.9;
+    cornerAwning.rotation.x = 0.08;
+    cornerAwning.castShadow = true;
+    cornerAwning.receiveShadow = true;
+    buildingGroup.add(cornerAwning);
+
+    // Steel support poles & outdoor cafe tables/chairs under the corner awning
+    const cafeOffsets = [
+      [-15.8, 13.8], [-13.0, 14.5], [-10.4, 14.2], [-17.4, 12.2]
+    ];
+    const matTable = new THREE.MeshStandardMaterial({ color: 0x3b2f2f, roughness: 0.6 });
+    const matChair = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5 });
+
+    cafeOffsets.forEach(([cx, cz]) => {
+      // Table
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.08, 12), matTable);
+      top.position.set(cx, 0.78, cz);
+      top.castShadow = true;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.76, 8), matDarkAlu);
+      leg.position.set(cx, 0.38, cz);
+      buildingGroup.add(top, leg);
+
+      // Two chairs per table
+      [-0.75, 0.75].forEach((dx) => {
+        const chair = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.45, 0.42), matChair);
+        chair.position.set(cx + dx, 0.28, cz);
+        chair.castShadow = true;
+        buildingGroup.add(chair);
+      });
+    });
+
+    // =========================================================================
+    // 7. REALISTIC SURROUNDING ENVIRONMENT (SUVA, FIJI)
+    // =========================================================================
+    const envGroup = new THREE.Group();
+    scene.add(envGroup);
+
+    // 7.1 Concrete Sidewalk Promenade & Ground Plane
+    const matConcrete = new THREE.MeshStandardMaterial({
+      map: concreteTex,
+      roughness: 0.85,
+      metalness: 0.05
+    });
+
+    // Main urban ground (north/building side of the creek, Z <= 18.2)
+    const mainGround = new THREE.Mesh(new THREE.BoxGeometry(240, 3.6, 138), matConcrete);
+    mainGround.position.set(0, -1.8, -50.8);
+    mainGround.receiveShadow = true;
+    envGroup.add(mainGround);
+
+    // Opposite bank across Nubukalou Creek (Z >= 37.5)
+    const southBank = new THREE.Mesh(new THREE.BoxGeometry(240, 3.6, 100), matConcrete);
+    southBank.position.set(0, -1.8, 87.5);
+    southBank.receiveShadow = true;
+    envGroup.add(southBank);
+
+    // Concrete Seawall Embankments along Nubukalou Creek
+    const matSeawall = new THREE.MeshStandardMaterial({ color: 0x6b727a, roughness: 0.92 });
+    const northSeawall = new THREE.Mesh(new THREE.BoxGeometry(240, 3.8, 1.2), matSeawall);
+    northSeawall.position.set(0, -1.75, 18.2);
+    northSeawall.receiveShadow = true;
+    envGroup.add(northSeawall);
+
+    const southSeawall = new THREE.Mesh(new THREE.BoxGeometry(240, 3.8, 1.2), matSeawall);
+    southSeawall.position.set(0, -1.75, 37.5);
+    southSeawall.receiveShadow = true;
+    envGroup.add(southSeawall);
+
+    // Metal Safety Railings along the Creekside Walkway
+    const railingGroup = new THREE.Group();
+    const railLength = 76;
+    const topRail = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, railLength, 8), matDarkAlu);
+    topRail.rotation.z = Math.PI / 2;
+    topRail.position.set(0, 1.05, 18.05);
+    const midRail = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, railLength, 8), matDarkAlu);
+    midRail.rotation.z = Math.PI / 2;
+    midRail.position.set(0, 0.58, 18.05);
+    railingGroup.add(topRail, midRail);
+
+    for (let rx = -railLength / 2; rx <= railLength / 2; rx += 2.6) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.08, 8), matDarkAlu);
+      post.position.set(rx, 0.54, 18.05);
+      railingGroup.add(post);
+    }
+    envGroup.add(railingGroup);
+
+    // 7.2 Nubukalou Creek: Animated Rippling Reflective Water
+    const waterGeo = new THREE.PlaneGeometry(240, 21, 72, 16);
+    waterGeo.rotateX(-Math.PI / 2);
+    const waterBaseY = waterGeo.attributes.position.array.slice();
+
+    const matWater = new THREE.MeshPhysicalMaterial({
+      color: 0x164242,
+      roughness: 0.14,
+      metalness: 0.22,
+      bumpMap: waterBumpTex,
+      bumpScale: 0.12,
+      reflectivity: 0.9,
+      envMapIntensity: 1.35
+    });
+
+    const waterMesh = new THREE.Mesh(waterGeo, matWater);
+    waterMesh.position.set(0, -1.95, 27.85);
+    waterMesh.receiveShadow = true;
+    envGroup.add(waterMesh);
+
+    // 7.3 Lush Tropical Greenery & Pink/Magenta Bougainvillea Cascading Over Seawall
+    const matFoliageDark = new THREE.MeshStandardMaterial({ color: 0x22543d, roughness: 0.85 });
+    const matFoliageBright = new THREE.MeshStandardMaterial({ color: 0x2f7a4b, roughness: 0.8 });
+    const matBougainvillea = new THREE.MeshStandardMaterial({ color: 0xd9388a, roughness: 0.75 });
+    const matBougainvilleaLight = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.75 });
+
+    const bushGeo = new THREE.DodecahedronGeometry(1, 1);
+
+    function addEmbankmentPlanter(xStart, xEnd, zEdge) {
+      for (let x = xStart; x <= xEnd; x += 2.3) {
+        const s = 0.85 + Math.random() * 0.75;
+        const bush = new THREE.Mesh(bushGeo, Math.random() > 0.45 ? matFoliageDark : matFoliageBright);
+        bush.position.set(x + (Math.random() - 0.5) * 0.8, -0.15 + Math.random() * 0.4, zEdge + 0.55);
+        bush.scale.set(s * 1.25, s * 0.85, s * 1.0);
+        bush.castShadow = true;
+        envGroup.add(bush);
+
+        // Cascading pink/magenta bougainvillea blooms
+        if (Math.random() > 0.25) {
+          const bloom = new THREE.Mesh(bushGeo, Math.random() > 0.4 ? matBougainvillea : matBougainvilleaLight);
+          bloom.position.set(x + (Math.random() - 0.5) * 0.9, -0.35 + Math.random() * 0.65, zEdge + 0.95);
+          bloom.scale.set(s * 0.75, s * 0.55, s * 0.65);
+          envGroup.add(bloom);
+        }
+      }
+    }
+
+    addEmbankmentPlanter(-22, 26, 18.2);
+    addEmbankmentPlanter(-36, 36, 36.8);
+
+    // 7.4 Procedurally Modeled Swaying Coconut & Royal Palm Trees
+    const palmCrowns = [];
+    const matTrunk = new THREE.MeshStandardMaterial({ color: 0x6f5d4d, roughness: 0.92 });
+    const matFrond = new THREE.MeshStandardMaterial({ color: 0x2d6a3e, roughness: 0.72, side: THREE.DoubleSide });
+
+    function createPalmTree(x, z, height = 10.5, leanX = 0.8, leanZ = 0.6) {
+      const tree = new THREE.Group();
+      tree.position.set(x, 0, z);
+
+      // Curved segmented trunk
+      const segs = 9;
+      let curX = 0, curZ = 0;
+      for (let i = 0; i < segs; i++) {
+        const t = i / segs;
+        const nextT = (i + 1) / segs;
+        const rBottom = 0.34 * (1 - t * 0.52);
+        const rTop = 0.34 * (1 - nextT * 0.52);
+        const segH = height / segs;
+
+        const seg = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBottom, segH + 0.08, 7), matTrunk);
+        const dx = leanX * (t * t);
+        const dz = leanZ * (t * t);
+        seg.position.set(dx, t * height + segH * 0.5, dz);
+        seg.rotation.z = -leanX * t * 0.14;
+        seg.rotation.x = leanZ * t * 0.14;
+        seg.castShadow = true;
+        tree.add(seg);
+        curX = dx;
+        curZ = dz;
+      }
+
+      // Layered curved palm fronds crown
+      const crown = new THREE.Group();
+      crown.position.set(curX, height, curZ);
+
+      const frondCount = 11;
+      for (let f = 0; f < frondCount; f++) {
+        const angle = (f / frondCount) * Math.PI * 2 + Math.random() * 0.25;
+        const frondGroup = new THREE.Group();
+        frondGroup.rotation.y = angle;
+
+        // Arching frond built from 3 tapered blade segments
+        for (let k = 0; k < 3; k++) {
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.42 - k * 0.1, 0.04, 1.45), matFrond);
+          blade.position.set(0, 0.35 - k * 0.32, 0.7 + k * 1.25);
+          blade.rotation.x = 0.22 + k * 0.34;
+          blade.castShadow = true;
+          frondGroup.add(blade);
+        }
+        crown.add(frondGroup);
+      }
+
+      tree.add(crown);
+      palmCrowns.push({ crown, phase: Math.random() * Math.PI * 2 });
+      return tree;
+    }
+
+    // Line the creekside boardwalk and street corners with swaying palms
+    const palmCoords = [
+      [-11.5, 16.5, 9.2, 0.5, 0.8],
+      [-5.5, 16.8, 8.4, -0.3, 0.6],
+      [2.5, 16.8, 8.8, 0.4, 0.7],
+      [9.5, 16.6, 9.5, -0.4, 0.8],
+      [25.5, 14.5, 14.2, 1.1, 0.9], // Tall iconic coconut palm by right street corner
+      [-23.5, 15.2, 11.8, -0.9, 0.7],
+      [-18.0, 39.2, 10.5, 0.6, -0.8],
+      [14.0, 39.5, 11.2, -0.5, -0.7]
+    ];
+    palmCoords.forEach(([x, z, h, lx, lz]) => envGroup.add(createPalmTree(x, z, h, lx, lz)));
+
+    // 7.5 Curving Asphalt City Street, Creek Bridge & Stylized Low-Poly Cars
+    const matRoad = new THREE.MeshStandardMaterial({
+      map: asphaltTex,
+      roughness: 0.88,
+      metalness: 0.05
+    });
+
+    // Build a smooth curving road path wrapping along the -X side and across the creek bridge on +X
+    const roadCurvePoints = [
+      new THREE.Vector3(-34, 0.06, -55),
+      new THREE.Vector3(-30, 0.06, -18),
+      new THREE.Vector3(-28, 0.06, 10),
+      new THREE.Vector3(-32, 0.06, 28),
+      new THREE.Vector3(-34, 0.06, 62)
+    ];
+    const roadCurve = new THREE.CatmullRomCurve3(roadCurvePoints);
+
+    function createRibbonRoad(curve, width, segments = 64) {
+      const pts = curve.getPoints(segments);
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+
+      for (let i = 0; i <= segments; i++) {
+        const p = pts[i];
+        const tangent = curve.getTangent(i / segments).normalize();
+        const right = new THREE.Vector3(-tangent.z, 0, tangent.x).multiplyScalar(width * 0.5);
+
+        positions.push(p.x - right.x, p.y, p.z - right.z);
+        positions.push(p.x + right.x, p.y, p.z + right.z);
+
+        const v = i / segments;
+        uvs.push(0, v);
+        uvs.push(1, v);
+
+        if (i < segments) {
+          const base = i * 2;
+          indices.push(base, base + 1, base + 3, base, base + 3, base + 2);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, matRoad);
+      mesh.receiveShadow = true;
+      return mesh;
+    }
+
+    envGroup.add(createRibbonRoad(roadCurve, 10.5, 64));
+
+    // Secondary cross street on the +X side leading to a subtle creek bridge
+    const eastRoadCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(34, 0.06, -45),
+      new THREE.Vector3(32, 0.06, -8),
+      new THREE.Vector3(33, 0.18, 28),
+      new THREE.Vector3(35, 0.06, 62)
+    ]);
+    envGroup.add(createRibbonRoad(eastRoadCurve, 9.5, 48));
+
+    // Concrete Creek Bridges (Left & Right crossings over Nubukalou Creek)
+    function createCreekBridge(xCenter, width) {
+      const bridge = new THREE.Group();
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(width + 1.6, 0.9, 21.0), matSeawall);
+      deck.position.set(xCenter, -0.45, 27.85);
+      deck.castShadow = true;
+      deck.receiveShadow = true;
+      bridge.add(deck);
+
+      // Bridge side parapets
+      [-width / 2 - 0.5, width / 2 + 0.5].forEach((dx) => {
+        const parapet = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.0, 21.0), matConcrete);
+        parapet.position.set(xCenter + dx, 0.45, 27.85);
+        parapet.castShadow = true;
+        bridge.add(parapet);
+      });
+      return bridge;
+    }
+    envGroup.add(createCreekBridge(-31.8, 10.8));
+    envGroup.add(createCreekBridge(33.2, 9.8));
+
+    // Contextual Background Suva Colonial Buildings (subtle framing, low visual noise)
+    const matColonial = new THREE.MeshStandardMaterial({ color: 0xddd4c3, roughness: 0.88 });
+    const matColonialRoof = new THREE.MeshStandardMaterial({ color: 0x5c6670, roughness: 0.85 });
+
+    const colonial1 = new THREE.Mesh(new THREE.BoxGeometry(22, 10.5, 14), matColonial);
+    colonial1.position.set(49, 5.25, -10);
+    colonial1.castShadow = true;
+    colonial1.receiveShadow = true;
+    envGroup.add(colonial1);
+
+    const colonial2 = new THREE.Mesh(new THREE.BoxGeometry(16, 8.5, 26), matColonial);
+    colonial2.position.set(-49, 4.25, -4);
+    colonial2.castShadow = true;
+    colonial2.receiveShadow = true;
+    envGroup.add(colonial2);
+
+    const colonial2Roof = new THREE.Mesh(new THREE.BoxGeometry(16.6, 0.8, 26.6), matColonialRoof);
+    colonial2Roof.position.set(-49, 8.8, -4);
+    envGroup.add(colonial2Roof);
+
+    // 7.6 Streetlights (turn on automatically at Blue Hour & Night)
+    const streetLightGlows = [];
+    const streetPointLights = [];
+    const matBulb = new THREE.MeshStandardMaterial({
+      color: 0xfff4d6,
+      emissive: 0xffc864,
+      emissiveIntensity: 0.0
+    });
+
+    function addStreetLight(x, z, rotY = 0) {
+      const lamp = new THREE.Group();
+      lamp.position.set(x, 0, z);
+      lamp.rotation.y = rotY;
+
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 6.8, 8), matDarkAlu);
+      pole.position.y = 3.4;
+      pole.castShadow = true;
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.1, 0.1), matDarkAlu);
+      arm.position.set(0.65, 6.7, 0);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.28), matBulb);
+      head.position.set(1.25, 6.62, 0);
+
+      // Soft radial glow sprite
+      const spriteMat = new THREE.SpriteMaterial({
+        map: warmGlowTex,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const sprite = new THREE.Sprite(spriteMat);
+      sprite.position.set(1.25, 6.5, 0);
+      sprite.scale.set(4.5, 4.5, 1);
+      streetLightGlows.push(spriteMat);
+
+      lamp.add(pole, arm, head, sprite);
+      envGroup.add(lamp);
+
+      // Add real PointLight to select key street lamps for ground illumination
+      if (streetPointLights.length < 4) {
+        const pl = new THREE.PointLight(0xffc970, 0.0, 22, 1.8);
+        pl.position.set(x, 6.2, z);
+        envGroup.add(pl);
+        streetPointLights.push(pl);
+      }
+    }
+
+    addStreetLight(-23.2, -12, Math.PI);
+    addStreetLight(-22.5, 6, Math.PI);
+    addStreetLight(-24.8, 17, Math.PI);
+    addStreetLight(26.5, -6, 0);
+    addStreetLight(26.5, 14, 0);
+    addStreetLight(0, 17.6, -Math.PI / 2);
+
+    // 7.7 Animated Stylized Low-Poly Cars Driving Along the Streets
+    const cars = [];
+    const carHeadlightMats = [];
+    const carTaillightMats = [];
+
+    function createStylizedCar(colorHex, curve, laneOffset, speed, initialT) {
+      const car = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.35, metalness: 0.4 });
+      const cabinMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.15, metalness: 0.6 });
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
+
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.62, 3.8), bodyMat);
+      chassis.position.y = 0.52;
+      chassis.castShadow = true;
+
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.56, 2.0), cabinMat);
+      cabin.position.set(0, 1.06, -0.15);
+      cabin.castShadow = true;
+
+      // Wheels
+      const wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.24, 10);
+      wheelGeo.rotateZ(Math.PI / 2);
+      [[-0.86, 1.15], [0.86, 1.15], [-0.86, -1.15], [0.86, -1.15]].forEach(([wx, wz]) => {
+        const w = new THREE.Mesh(wheelGeo, wheelMat);
+        w.position.set(wx, 0.32, wz);
+        car.add(w);
+      });
+
+      // Headlights & Taillights
+      const hlMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3c4, emissiveIntensity: 0.0 });
+      const tlMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0xff2222, emissiveIntensity: 0.0 });
+      carHeadlightMats.push(hlMat);
+      carTaillightMats.push(tlMat);
+
+      [-0.56, 0.56].forEach((lx) => {
+        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.16, 0.08), hlMat);
+        hl.position.set(lx, 0.58, 1.92);
+        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.16, 0.08), tlMat);
+        tl.position.set(lx, 0.58, -1.92);
+        car.add(hl, tl);
+      });
+
+      car.add(chassis, cabin);
+      envGroup.add(car);
+      cars.push({ mesh: car, curve, laneOffset, speed, t: initialT });
+    }
+
+    createStylizedCar(0xf8fafc, roadCurve, -2.2, 0.032, 0.12);
+    createStylizedCar(0xc81e1e, roadCurve, -2.2, 0.032, 0.58);
+    createStylizedCar(0x94a3b8, roadCurve, 2.2, -0.028, 0.35);
+    createStylizedCar(0x1d4ed8, roadCurve, 2.2, -0.028, 0.82);
+    createStylizedCar(0xe2e8f0, eastRoadCurve, -2.0, 0.026, 0.25);
+    createStylizedCar(0x334155, eastRoadCurve, 2.0, -0.025, 0.72);
+
+    // =========================================================================
+    // 8. PROCEDURAL SKY DOME, LIGHTING & PMREM ENVIRONMENT
+    // =========================================================================
+    const skyUniforms = {
+      uZenithColor: { value: new THREE.Color(0x1b66c9) },
+      uHorizonColor: { value: new THREE.Color(0xaed6f1) },
+      uSunDir: { value: new THREE.Vector3(0.4, 0.7, 0.5).normalize() },
+      uSunColor: { value: new THREE.Color(0xfff5d6) },
+      uCloudCover: { value: 0.35 },
+      uStarIntensity: { value: 0.0 },
+      uTime: { value: 0.0 }
+    };
+
+    const skyMat = new THREE.ShaderMaterial({
+      uniforms: skyUniforms,
+      side: THREE.BackSide,
+      depthWrite: false,
+      vertexShader: `
+        varying vec3 vWorldDir;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldDir = normalize(position);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uZenithColor;
+        uniform vec3 uHorizonColor;
+        uniform vec3 uSunDir;
+        uniform vec3 uSunColor;
+        uniform float uCloudCover;
+        uniform float uStarIntensity;
+        uniform float uTime;
+        varying vec3 vWorldDir;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          float a = hash(i);
+          float b = hash(i + vec2(1.0, 0.0));
+          float c = hash(i + vec2(0.0, 1.0));
+          float d = hash(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+        }
+
+        float fbm(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          for (int i = 0; i < 4; i++) {
+            v += a * noise(p);
+            p *= 2.04;
+            a *= 0.5;
+          }
+          return v;
+        }
+
+        void main() {
+          vec3 dir = normalize(vWorldDir);
+          float h = clamp(dir.y, 0.0, 1.0);
+          vec3 col = mix(uHorizonColor, uZenithColor, pow(h, 0.55));
+
+          // Sun disc & atmospheric halo
+          float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
+          float sunHalo = pow(sunDot, 12.0) * 0.35 + pow(sunDot, 220.0) * 1.4;
+          col += uSunColor * sunHalo * (1.0 - uCloudCover * 0.65);
+
+          // Procedural tropical clouds
+          if (dir.y > 0.02) {
+            vec2 cloudUV = dir.xz / (dir.y + 0.16) * 1.35 + vec2(uTime * 0.008, uTime * 0.004);
+            float c = fbm(cloudUV);
+            float cloudMask = smoothstep(0.58 - uCloudCover * 0.32, 0.85, c) * smoothstep(0.02, 0.25, dir.y);
+            vec3 cloudCol = mix(uHorizonColor * 1.12, vec3(1.0, 0.99, 0.96), 0.55);
+            col = mix(col, cloudCol, cloudMask * (0.45 + uCloudCover * 0.48));
+          }
+
+          // Subtle twinkling night stars
+          if (uStarIntensity > 0.01 && dir.y > 0.05) {
+            vec2 starGrid = floor(dir.xz / (dir.y + 0.25) * 180.0);
+            float s = hash(starGrid);
+            if (s > 0.993) {
+              float twinkle = 0.65 + 0.35 * sin(uTime * 2.5 + s * 100.0);
+              col += vec3(0.9, 0.95, 1.0) * uStarIntensity * twinkle * smoothstep(0.05, 0.35, dir.y);
+            }
+          }
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+
+    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(260, 32, 20), skyMat);
+    scene.add(skyDome);
+
+    // PMREM Environment Generator (renders sky dome into an environment map for realistic metallic & glass reflections)
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    pmremGenerator.compileEquirectangularShader();
+    const envScene = new THREE.Scene();
+    const envSkyMesh = new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), skyMat);
+    envScene.add(envSkyMesh);
+    let currentEnvRT = null;
+
+    function updateEnvironmentMap() {
+      if (currentEnvRT) currentEnvRT.dispose();
+      currentEnvRT = pmremGenerator.fromScene(envScene, 0.02);
+      scene.environment = currentEnvRT.texture;
+      STATE.pmremDirty = false;
+      STATE.lastPmremUpdate = performance.now();
+    }
+
+    // Scene Lights
+    const sunLight = new THREE.DirectionalLight(0xfff4e0, 2.4);
+    sunLight.position.set(38, 52, 42);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 160;
+    sunLight.shadow.camera.left = -52;
+    sunLight.shadow.camera.right = 52;
+    sunLight.shadow.camera.top = 48;
+    sunLight.shadow.camera.bottom = -42;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    const hemiLight = new THREE.HemisphereLight(0x8ec5fc, 0x3b4a59, 0.85);
+    scene.add(hemiLight);
+
+    const fillLight = new THREE.DirectionalLight(0x9bc4e8, 0.45);
+    fillLight.position.set(-40, 22, -30);
+    scene.add(fillLight);
+
+    // =========================================================================
+    // 9. CONTINUOUS TIME-OF-DAY & LIGHTING ENGINE
+    // =========================================================================
+    function formatHours(h) {
+      const hrs = Math.floor(h) % 24;
+      const mins = Math.floor((h - Math.floor(h)) * 60);
+      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+    }
+
+    function applyLightingState(hours, overcast = STATE.overcastAmount) {
+      STATE.timeOfDay = hours;
+      STATE.overcastAmount = overcast;
+
+      // Compute sun elevation & azimuth from hour (6:00 sunrise, 12:30 zenith, 18:15 sunset)
+      const dayProgress = (hours - 6.0) / 12.25; // 0..1 during daytime
+      const sunAngle = dayProgress * Math.PI;
+      const elevation = Math.sin(sunAngle); // >0 daytime, <=0 twilight/night
+      const azimuth = THREE.MathUtils.lerp(-0.9, 1.35, Math.min(Math.max(dayProgress, -0.2), 1.2));
+
+      const sunDir = new THREE.Vector3(
+        Math.cos(azimuth) * Math.max(Math.cos(Math.asin(THREE.MathUtils.clamp(elevation, -0.95, 0.95))), 0.15),
+        Math.max(elevation, -0.18),
+        0.55
+      ).normalize();
+
+      sunLight.position.copy(sunDir).multiplyScalar(75);
+      skyUniforms.uSunDir.value.copy(sunDir);
+
+      // Compute blend weights for Day, Golden Hour, Blue Hour, Night
+      const dayFactor = THREE.MathUtils.smoothstep(elevation, 0.02, 0.35);
+      const goldenFactor = Math.exp(-Math.pow((hours - 17.55) / 0.85, 2)) + Math.exp(-Math.pow((hours - 6.45) / 0.75, 2));
+      const blueHourFactor = Math.exp(-Math.pow((hours - 18.85) / 0.85, 2));
+      const nightFactor = THREE.MathUtils.smoothstep(hours, 18.2, 20.4) + (1 - THREE.MathUtils.smoothstep(hours, 5.5, 6.6));
+      const clampedNight = THREE.MathUtils.clamp(nightFactor, 0, 1);
+
+      // Sky Colors
+      const dayZenith = new THREE.Color(0x1664c4);
+      const dayHorizon = new THREE.Color(0xaad5f5);
+      const overcastZenith = new THREE.Color(0x7c8ea3);
+      const overcastHorizon = new THREE.Color(0xcbd5e1);
+      const goldenZenith = new THREE.Color(0x2c4b85);
+      const goldenHorizon = new THREE.Color(0xf6a468);
+      const blueZenith = new THREE.Color(0x1c2b59);
+      const blueHorizon = new THREE.Color(0x7189c4);
+      const nightZenith = new THREE.Color(0x060b18);
+      const nightHorizon = new THREE.Color(0x142038);
+
+      const zenith = dayZenith.clone().lerp(overcastZenith, overcast);
+      const horizon = dayHorizon.clone().lerp(overcastHorizon, overcast);
+
+      zenith.lerp(goldenZenith, Math.min(goldenFactor * 0.75, 0.85) * (1 - overcast * 0.7));
+      horizon.lerp(goldenHorizon, Math.min(goldenFactor * 0.85, 0.9) * (1 - overcast * 0.7));
+
+      zenith.lerp(blueZenith, Math.min(blueHourFactor * 0.9, 0.95));
+      horizon.lerp(blueHorizon, Math.min(blueHourFactor * 0.9, 0.95));
+
+      zenith.lerp(nightZenith, clampedNight * (1 - blueHourFactor * 0.65));
+      horizon.lerp(nightHorizon, clampedNight * (1 - blueHourFactor * 0.65));
+
+      skyUniforms.uZenithColor.value.copy(zenith);
+      skyUniforms.uHorizonColor.value.copy(horizon);
+      skyUniforms.uCloudCover.value = THREE.MathUtils.lerp(0.32, 0.94, overcast);
+      skyUniforms.uStarIntensity.value = clampedNight * (1 - overcast * 0.85) * (1 - blueHourFactor * 0.5);
+
+      scene.fog.color.copy(horizon);
+      scene.fog.density = THREE.MathUtils.lerp(0.0038, 0.0058, Math.max(overcast, clampedNight * 0.6));
+
+      // Sun & Hemisphere Lights
+      const sunCol = new THREE.Color(0xfff7e6)
+        .lerp(new THREE.Color(0xffa458), Math.min(goldenFactor, 1.0))
+        .lerp(new THREE.Color(0x6482b8), clampedNight);
+      sunLight.color.copy(sunCol);
+      skyUniforms.uSunColor.value.copy(sunCol);
+
+      const baseSunInt = THREE.MathUtils.lerp(2.75, 0.85, overcast);
+      sunLight.intensity = Math.max(0.18, baseSunInt * dayFactor + goldenFactor * 0.85 + clampedNight * 0.25);
+
+      hemiLight.color.copy(horizon);
+      hemiLight.groundColor.setHex(clampedNight > 0.5 ? 0x161d2b : 0x485666);
+      hemiLight.intensity = THREE.MathUtils.lerp(0.88, 1.15, overcast) * (0.32 + dayFactor * 0.68) + blueHourFactor * 0.25;
+
+      fillLight.intensity = 0.35 * (0.3 + dayFactor * 0.7);
+      renderer.toneMappingExposure = THREE.MathUtils.lerp(1.06, 1.18, clampedNight + blueHourFactor * 0.4);
+
+      // Architectural Interior, Atrium, Louver, Signage & Street Lighting (rises at Dusk/Blue Hour/Night)
+      const archGlow = THREE.MathUtils.clamp(blueHourFactor * 1.05 + clampedNight * 1.15 + goldenFactor * 0.35, 0, 1.2);
+
+      matInteriorGlow.emissiveIntensity = 0.12 + archGlow * 2.1;
+      matCafeGlow.emissiveIntensity = 0.22 + archGlow * 1.9;
+      matLouverUplight.emissiveIntensity = archGlow * 2.2;
+      matSignage.emissiveIntensity = 0.08 + archGlow * 1.15;
+      matBulb.emissiveIntensity = archGlow * 2.8;
+
+      // Make glass slightly clearer at dusk/night so the warm glowing atrium shines right through!
+      matTealGlass.opacity = THREE.MathUtils.lerp(0.60, 0.40, Math.min(archGlow, 1.0));
+      matTealGlass.envMapIntensity = THREE.MathUtils.lerp(1.55, 1.1, Math.min(archGlow, 1.0));
+
+      // Interior PointLights
+      interiorPointLights.forEach((pl, idx) => {
+        pl.intensity = archGlow * (idx < 2 ? 26.0 : 18.0);
+      });
+
+      // Streetlights & Halo Sprites
+      streetPointLights.forEach((pl) => {
+        pl.intensity = archGlow * 14.0;
+      });
+      streetLightGlows.forEach((sm) => {
+        sm.opacity = Math.min(archGlow * 0.85, 0.85);
+      });
+
+      // Car Headlights & Taillights
+      carHeadlightMats.forEach((m) => (m.emissiveIntensity = archGlow * 2.6));
+      carTaillightMats.forEach((m) => (m.emissiveIntensity = archGlow * 2.2));
+
+      // Water tint shifts slightly warmer/deeper at twilight & night
+      matWater.color.setHex(0x164242).lerp(new THREE.Color(0x0d2230), clampedNight * 0.7);
+
+      // Update UI readout
+      document.getElementById('time-label').textContent = formatHours(hours);
+      document.getElementById('time-slider').value = hours;
+
+      STATE.pmremDirty = true;
+    }
+
+    // =========================================================================
+    // 10. CAMERA TRANSITIONS & ARCHITECTURAL HOTSPOTS UI
+    // =========================================================================
+    function transitionCameraTo(targetPos, targetLookAt, duration = 1100) {
+      STATE.camTransition = {
+        startPos: camera.position.clone(),
+        endPos: targetPos.clone(),
+        startTarget: controls.target.clone(),
+        endTarget: targetLookAt.clone(),
+        startTime: performance.now(),
+        duration
+      };
+    }
+
+    // Build clickable 3D Hotspot DOM elements
+    const hotspotCard = document.getElementById('hotspot-card');
+    const hcTag = document.getElementById('hc-tag');
+    const hcTitle = document.getElementById('hc-title');
+    const hcDesc = document.getElementById('hc-desc');
+
+    document.getElementById('hc-close').addEventListener('click', () => {
+      hotspotCard.classList.add('hidden');
+    });
+
+    const hotspotNodes = HOTSPOTS_DATA.map((item) => {
+      const btn = document.createElement('button');
+      btn.className = 'hotspot-marker';
+      btn.innerHTML = `<span class="hotspot-dot"></span><span>${item.label}</span>`;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        hcTag.textContent = item.tag;
+        hcTitle.textContent = item.label;
+        hcDesc.textContent = item.desc;
+        hotspotCard.classList.remove('hidden');
+        transitionCameraTo(item.camPos, item.camTarget, 1000);
+      });
+      hotspotsLayer.appendChild(btn);
+      return { item, el: btn };
+    });
+
+    const tempProjVec = new THREE.Vector3();
+    function updateHotspotsProjection() {
+      if (!STATE.showHotspots || !STATE.uiVisible) {
+        hotspotsLayer.style.display = 'none';
+        return;
+      }
+      hotspotsLayer.style.display = 'block';
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      hotspotNodes.forEach(({ item, el }) => {
+        tempProjVec.copy(item.pos).project(camera);
+        const isBehind = tempProjVec.z > 1.0;
+        if (isBehind) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+        } else {
+          const sx = (tempProjVec.x * 0.5 + 0.5) * w;
+          const sy = (-tempProjVec.y * 0.5 + 0.5) * h;
+          el.style.left = `${sx}px`;
+          el.style.top = `${sy}px`;
+          el.style.opacity = '1';
+          el.style.pointerEvents = 'auto';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 11. UI EVENT LISTENERS
+    // =========================================================================
+    // Camera Preset Buttons
+    const camButtons = document.querySelectorAll('.cam-btn');
+    camButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.cam;
+        const preset = CAMERA_PRESETS[key];
+        if (!preset) return;
+        camButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        transitionCameraTo(preset.pos, preset.target, 1150);
+      });
+    });
+
+    // Lighting Preset Buttons
+    const lightButtons = document.querySelectorAll('.light-btn');
+    const LIGHT_PRESETS = {
+      day: { hours: 13.5, overcast: 0.0 },
+      overcast: { hours: 11.5, overcast: 0.95 },
+      blueHour: { hours: 18.85, overcast: 0.12 },
+      night: { hours: 21.6, overcast: 0.05 }
+    };
+
+    lightButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.light;
+        const cfg = LIGHT_PRESETS[key];
+        if (!cfg) return;
+        lightButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        STATE.activePreset = key;
+        applyLightingState(cfg.hours, cfg.overcast);
+      });
+    });
+
+    // Continuous Time-of-Day Slider
+    const timeSlider = document.getElementById('time-slider');
+    timeSlider.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      lightButtons.forEach((b) => b.classList.remove('active'));
+      applyLightingState(val, 0.0);
+    });
+
+    // Auto-Orbit Toggle
+    const btnOrbit = document.getElementById('btn-orbit');
+    btnOrbit.addEventListener('click', () => {
+      STATE.autoOrbit = !STATE.autoOrbit;
+      controls.autoRotate = STATE.autoOrbit;
+      btnOrbit.classList.toggle('active', STATE.autoOrbit);
+    });
+
+    // Hotspots Toggle
+    const btnHotspots = document.getElementById('btn-hotspots');
+    btnHotspots.addEventListener('click', () => {
+      STATE.showHotspots = !STATE.showHotspots;
+      btnHotspots.classList.toggle('active', STATE.showHotspots);
+      if (!STATE.showHotspots) hotspotCard.classList.add('hidden');
+    });
+
+    // Hide / Show UI Toggle
+    const btnToggleUI = document.getElementById('btn-toggle-ui');
+    const uiHeader = document.getElementById('ui-header');
+    const uiControls = document.getElementById('ui-controls');
+    const uiTopActions = document.getElementById('ui-top-actions');
+    const iconEyeOpen = document.getElementById('icon-eye-open');
+    const iconEyeClosed = document.getElementById('icon-eye-closed');
+
+    btnToggleUI.addEventListener('click', () => {
+      STATE.uiVisible = !STATE.uiVisible;
+      [uiHeader, uiControls, uiTopActions].forEach((el) => {
+        el.classList.toggle('ui-hidden', !STATE.uiVisible);
+      });
+      if (!STATE.uiVisible) hotspotCard.classList.add('hidden');
+      iconEyeOpen.classList.toggle('hidden', !STATE.uiVisible);
+      iconEyeClosed.classList.toggle('hidden', STATE.uiVisible);
+    });
+
+    // Responsive Resize Handler
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // 12. ANIMATION LOOP
+    // =========================================================================
+    const clock = new THREE.Clock();
+    const carPosVec = new THREE.Vector3();
+    const carTanVec = new THREE.Vector3();
+    const carRightVec = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      skyUniforms.uTime.value = elapsed;
+
+      // Throttled PMREM reflection update when lighting changes
+      if (STATE.pmremDirty && performance.now() - STATE.lastPmremUpdate > 120) {
+        updateEnvironmentMap();
+      }
+
+      // Smooth Cubic Ease-In-Out Camera Preset Interpolation
+      if (STATE.camTransition) {
+        const tr = STATE.camTransition;
+        const progress = Math.min((performance.now() - tr.startTime) / tr.duration, 1.0);
+        const ease = progress < 0.5
+          ? 4 * progress * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+        camera.position.lerpVectors(tr.startPos, tr.endPos, ease);
+        controls.target.lerpVectors(tr.startTarget, tr.endTarget, ease);
+
+        if (progress >= 1.0) {
+          STATE.camTransition = null;
+        }
+      }
+
+      // Animate Nubukalou Creek Water Ripples
+      waterBumpTex.offset.x = elapsed * 0.025;
+      waterBumpTex.offset.y = Math.sin(elapsed * 0.2) * 0.04;
+      const posAttr = waterGeo.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = waterBaseY[i * 3];
+        const vz = waterBaseY[i * 3 + 2];
+        posAttr.setY(i, Math.sin(vx * 0.25 + elapsed * 1.6) * 0.045 + Math.cos(vz * 0.35 + elapsed * 1.2) * 0.035);
+      }
+      posAttr.needsUpdate = true;
+
+      // Gentle Tropical Breeze Sway on Palm Tree Crowns
+      palmCrowns.forEach(({ crown, phase }) => {
+        crown.rotation.z = Math.sin(elapsed * 1.15 + phase) * 0.045;
+        crown.rotation.x = Math.cos(elapsed * 0.9 + phase) * 0.035;
+      });
+
+      // Smoothly Drive Stylized Cars Along the Curving Streets
+      cars.forEach((c) => {
+        c.t = (c.t + c.speed * dt + 1.0) % 1.0;
+        c.curve.getPointAt(c.t, carPosVec);
+        c.curve.getTangentAt(c.t, carTanVec).normalize();
+        carRightVec.set(-carTanVec.z, 0, carTanVec.x);
+
+        c.mesh.position.copy(carPosVec).addScaledVector(carRightVec, c.laneOffset);
+        const dirSign = c.speed >= 0 ? 1 : -1;
+        c.mesh.lookAt(
+          c.mesh.position.x + carTanVec.x * dirSign,
+          c.mesh.position.y,
+          c.mesh.position.z + carTanVec.z * dirSign
+        );
+      });
+
+      controls.update();
+      updateHotspotsProjection();
+      renderer.render(scene, camera);
+    }
+
+    // Initialize Lighting, PMREM Reflections & Start Animation on Window Load
+    window.addEventListener('load', () => {
+      try {
+        applyLightingState(13.5, 0.0);
+        updateEnvironmentMap();
+        animate();
+        setTimeout(() => {
+          loadingScreen.classList.add('loaded');
+        }, 250);
+      } catch (err) {
+        console.error('Error initializing TappooCity 3D scene:', err);
+        loadingScreen.classList.add('loaded');
+      }
+    });
+  </script>
+</body>
+</html>

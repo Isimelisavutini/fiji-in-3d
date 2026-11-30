@@ -220,6 +220,12 @@ ok('Grand Pacific Hotel model height remains between 3 and 70 metres', hotelHeig
 const bs = buildBusinessSigns(new THREE.Scene(), map, plan, roads);
 ok(bs.signs + ' signboards put up, none on Damodar City, the stadium, CWM, Holiday Inn or the GPH (they sign their own)', bs.signs >= biz.length * 0.9 && bs.group.children.every(s => !s.userData.biz || s.userData.biz.b < 0 || !map.buildings[s.userData.biz.b].v));
 
+const { tappooSite } = await imp('divisions/central/city/suva/buildings/shopping/tappoo-city/showcase.js');
+const tappooBiz = map.businesses.find(b => b.n === 'Tappoo City Mall');
+const tappooTap = tappooSite(plan.plan);
+ok('TappooCity showcase: the tap box sits on the mall footprint the city builds',
+  !!tappooTap && tappooTap.index === tappooBiz.b && new THREE.Raycaster(new THREE.Vector3(tappooTap.x, 200, tappooTap.z), new THREE.Vector3(0, -1, 0)).intersectObject(tappooTap.group, true).length > 0);
+
 console.log('\nCity 8. The towns of Viti Levu and the highways');
 const manifest = JSON.parse(readFileSync(join(CITY, 'map/data/areas.json'), 'utf8'));
 // each town has its own branch (town/<id>); main has them all, so check whichever towns this branch lists

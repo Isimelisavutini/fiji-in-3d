@@ -31,6 +31,7 @@ import { createTraffic } from './life/traffic.js';
 import { chooseSuvaTurn } from './life/suva-routing.js';
 import { createPeople } from './life/people.js';
 import { lookFor } from './styles/global.js';
+import { tappooSite, connectTappooShowcase } from './divisions/central/city/suva/buildings/shopping/tappoo-city/showcase.js';
 import { PLACES as DIVISION_OF, DIVISIONS, placeLabel } from './divisions/index.js';
 
 const $ = id => document.getElementById(id);
@@ -124,10 +125,11 @@ async function setupArea(m, { busStand = false } = {}) {
   const holidayInn = m.buildings.some(b => b.v === 'holiday-inn') ? buildHolidayInn(scene, m) : null;
   const gph = m.buildings.some(b => b.v === 'gph') ? buildGPH(scene, m) : null;
   const government = m.buildings.some(b => b.v === 'government-buildings') ? buildGovernmentBuildings(scene, m) : null;
+  const tappoo = busStand ? tappooSite(buildings.plan) : null;
   const schools = m.areas.some(a => a.k === 'campus' && SCHOOLS.some(s => s.osm === a.n)) ? buildSchools(scene, m, roads) : null;
   let signs = null;
   if (m.businesses) { status('Putting up ' + m.businesses.length + ' business signs…'); await nextFrame(); signs = buildBusinessSigns(scene, m, buildings, roads); }
-  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, schools, signs,
+  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, schools, tappoo, signs,
     traffic: createTraffic(scene, roads, (m.id || 'suva') === 'suva' ? { chooseTurn: chooseSuvaTurn } : {}), people: createPeople(scene, roads, buildings) };
   areas.push(area);
   applyToggles();
@@ -231,6 +233,11 @@ function findPlace(street, area) {
   return null;
 }
 const select = $('goto');
+const tappooDialog = $('tappoo-showcase');
+const openTappoo = suva.tappoo && connectTappooShowcase({
+  dialog: tappooDialog, canvas: renderer.domElement, camera, site: suva.tappoo,
+});
+if (openTappoo) select.add(new Option('TappooCity · 3D showcase', 'showcase:tappoocity'));
 for (const [label, street, area] of PLACES) { if (findPlace(street, area)) { const o = document.createElement('option'); o.textContent = label; o.value = label; select.appendChild(o); } }
 // the towns along the highways: loaded when you go there
 // grouped by division (Central, Western, ...), then city before towns
@@ -261,6 +268,12 @@ function flyTo(p, dist = 160) {
 }
 select.onchange = () => {
   const v = select.value; let p = null;
+  if (v === 'showcase:tappoocity' && openTappoo) {
+    flyTo(suva.tappoo, 92);
+    select.value = '';
+    openTappoo(select);
+    return;
+  }
   if (v.startsWith('town:')) {
     const [, id, x, z] = v.split(':'); flyTo({ x: +x, z: +z }, 220);
     loadArea(id).then(a => { a.traffic.start(controls.target); a.people.start(controls.target); });
@@ -315,7 +328,9 @@ function areaAt(p) {
 
 const clock = new THREE.Clock(); let t = 0, frames = 0;
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.1); t += dt;
+  const dt = Math.min(clock.getDelta(), 0.1);
+  if (tappooDialog.open) { keys.clear(); return; }
+  t += dt;
   keyMove(dt);
   followGround(dt);
   controls.update();
