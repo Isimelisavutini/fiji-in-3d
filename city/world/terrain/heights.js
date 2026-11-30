@@ -10,12 +10,34 @@
   Inside a grid cell the height is linear on two triangles split from (i+1, j) to (i, j+1), the same
   split the mesh uses, so objects sit exactly on what you see.
 */
+import { createTerrariumProvider } from './terrariumProvider.js';
+let outerProvider = null;
+// Explicit opt-in; callers must await prefetch before constructing outer-island geometry.
+export function enableOuterTerrain(options = {}) {
+  outerProvider = options.provider ?? createTerrariumProvider(options);
+}
+export function disableOuterTerrain() { outerProvider = null; }
+function localCoverage(x,z) {
+  const d = terrain.denarau;
+  if (d && x >= d.bounds[0] && z >= d.bounds[1] && x <= d.bounds[2] && z <= d.bounds[3]) return true;
+  const ix = terrain.index;
+  if (!ix) return true; // never override uninitialised local data
+  const F = ix.fine, key = fineKey(Math.floor(x/F.tile),Math.floor(z/F.tile));
+  if (ix.fineSet?.has(key) || terrain.fine.has(key)) return true;
+  const C = ix.coarse;
+  return x >= C.x0 && z >= C.z0 && x <= C.x0+(C.w-1)*C.cell && z <= C.z0+(C.h-1)*C.cell;
+}
+export async function prefetchOuterHeight(x,z) {
+  if (!outerProvider || localCoverage(x,z)) return heightAt(x,z);
+  await outerProvider.ensurePoint(x,z);
+  return heightAt(x,z);
+}
 export const fineKey = (tx, tz) => tx + ',' + tz;
 const tileName = n => (n < 0 ? 'm' + -n : '' + n);
 
 export const terrain = {
   index: null, coarse: null, denarau: null, fine: new Map(), loading: new Map(), base: null,
-  heightAt, ground, normalAt, ensure, tilesIn, fineKey
+  heightAt, ground, normalAt, ensure, tilesIn, fineKey, enableOuterTerrain, disableOuterTerrain, prefetchOuterHeight
 };
 
 /* triangle interpolation in a grid of h (row-major, w wide) at fractional cell coords (u, v) */
@@ -38,7 +60,10 @@ function heightAt(x, z) {
   if (t) return sample(t.h, F.size, F.size, (x - tx * F.tile) / F.cell, (z - tz * F.tile) / F.cell);
   const C = ix.coarse; if (!terrain.coarse) return 0;
   const u = (x - C.x0) / C.cell, v = (z - C.z0) / C.cell;
-  if (u < 0 || v < 0 || u > C.w - 1 || v > C.h - 1) return ix.seabed;
+  if (u < 0 || v < 0 || u > C.w - 1 || v > C.h - 1) {
+    if (outerProvider && !localCoverage(x,z)) return outerProvider.sample(x,z);
+    return ix.seabed;
+  }
   return sample(terrain.coarse, C.w, C.h, u, v);
 }
 
