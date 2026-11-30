@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MHCC Mall & Tower — Suva 3D Architectural Visualization</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: #cfe0ee;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+    .glass-hud {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.16);
+      transition: background 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+    }
+    .dark-hud .glass-hud {
+      background: rgba(15, 23, 42, 0.78);
+      border-color: rgba(148, 163, 184, 0.24);
+      color: #f1f5f9;
+      box-shadow: 0 12px 36px -6px rgba(0, 0, 0, 0.52);
+    }
+    .callout-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.25s ease;
+      z-index: 15;
+    }
+    .callout-pin:hover {
+      transform: translate(-50%, -106%) scale(1.05);
+      z-index: 25;
+    }
+    .callout-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+    }
+    .callout-stem {
+      width: 2px;
+      height: 14px;
+      margin: 0 auto;
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.85), rgba(220, 38, 38, 0.95));
+    }
+    .callout-dot {
+      width: 7px;
+      height: 7px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800">
+  <!-- 3D WebGL Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Projected 3D Callout Hotspots Layer -->
+  <div id="callouts-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+  <!-- Top-Left Architectural Header Card -->
+  <header class="fixed top-3.5 left-3.5 z-20 max-w-xs sm:max-w-sm pointer-events-auto">
+    <div class="glass-hud rounded-2xl px-4 py-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-red-700 text-white font-extrabold text-sm shadow-sm tracking-tight border border-white/30" style="font-family: 'Playfair Display', Georgia, serif;">
+          MH
+        </span>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight">
+            MHCC — Morris Hedstrom City Centre
+          </h1>
+          <p class="text-[11px] opacity-75 font-medium">
+            Nubukalou Creek &amp; Thomson St · Suva, Fiji
+          </p>
+        </div>
+      </div>
+      <div class="mt-2 pt-2 border-t border-slate-400/25 flex items-center justify-between text-[11px] opacity-85">
+        <span>Waterfront Podium + 14F Glass Tower</span>
+        <span id="cladding-badge" class="font-semibold text-sky-700 dark:text-sky-300">Modern Slate Blue</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top-Right Interactive Cladding, Lighting & Helper Controls -->
+  <aside class="fixed top-3.5 right-3.5 z-20 flex flex-col items-end gap-2 pointer-events-auto">
+    <!-- Facade Cladding Switcher -->
+    <div class="glass-hud rounded-2xl p-1.5 flex items-center gap-1" role="group" aria-label="Facade Cladding Style">
+      <span class="text-[10px] font-bold uppercase tracking-wider px-2 opacity-65 hidden sm:inline">Facade:</span>
+      <button data-clad="slate" class="clad-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-white shadow-sm">
+        Modern Slate Blue
+      </button>
+      <button data-clad="cream" class="clad-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all hover:bg-slate-500/10">
+        Classic Cream Stone
+      </button>
+    </div>
+
+    <!-- Lighting Mode Switcher -->
+    <div class="glass-hud rounded-2xl p-1.5 flex items-center gap-1" role="group" aria-label="Lighting Mode">
+      <button data-light="day" class="light-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-900 text-white shadow-sm">
+        ☀️ Suva Daylight
+      </button>
+      <button data-light="sunset" class="light-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all hover:bg-slate-500/10">
+        🌅 Golden Sunset
+      </button>
+      <button data-light="night" class="light-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all hover:bg-slate-500/10">
+        🌙 Night Lights
+      </button>
+    </div>
+
+    <!-- Pins & Auto-Orbit Toggles -->
+    <div class="glass-hud rounded-2xl p-1.5 flex items-center gap-1.5">
+      <button id="toggle-pins" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-red-700 text-white shadow-sm">
+        📍 Pins: ON
+      </button>
+      <button id="toggle-rotate" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all hover:bg-slate-500/10">
+        🔄 Auto-Orbit: OFF
+      </button>
+    </div>
+  </aside>
+
+  <!-- Bottom Camera Preset Dock -->
+  <nav class="fixed bottom-3.5 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-3xl pointer-events-auto">
+    <div class="glass-hud rounded-2xl p-2 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
+      <button data-cam="hero" class="cam-btn flex-1 min-w-fit px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-900 text-white shadow-sm">
+        1. Hero View
+      </button>
+      <button data-cam="creek" class="cam-btn flex-1 min-w-fit px-3 py-2 rounded-xl text-xs font-semibold transition-all hover:bg-slate-500/10">
+        2. Creek &amp; Steps
+      </button>
+      <button data-cam="canopy" class="cam-btn flex-1 min-w-fit px-3 py-2 rounded-xl text-xs font-semibold transition-all hover:bg-slate-500/10">
+        3. Entrance Canopy
+      </button>
+      <button data-cam="billboards" class="cam-btn flex-1 min-w-fit px-3 py-2 rounded-xl text-xs font-semibold transition-all hover:bg-slate-500/10">
+        4. Street &amp; Billboards
+      </button>
+      <button data-cam="aerial" class="cam-btn flex-1 min-w-fit px-3 py-2 rounded-xl text-xs font-semibold transition-all hover:bg-slate-500/10">
+        5. Tower &amp; Aerial
+      </button>
+    </div>
+    <p class="text-center text-[11px] mt-1.5 opacity-70 font-medium">
+      Left-drag to orbit · Right-drag to pan · Scroll / pinch to zoom · Click pins to inspect
+    </p>
+  </nav>
+
+  <script type="module">
+    import * as THREE from '/city/shared/three.js';
+    import { createMHCC } from './architecture.js';
+    import { OrbitControls } from '/city/vendor/OrbitControls.js';
+
+    /**
+     * =========================================================================
+     * 1. SCENE, CAMERA & RENDERER SETUP
+     * =========================================================================
+     */
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xc5dcf0);
+    scene.fog = new THREE.FogExp2(0xc5dcf0, 0.0028);
+
+    const camera = new THREE.PerspectiveCamera(
+      38,
+      window.innerWidth / window.innerHeight,
+      0.4,
+      800
+    );
+    // Hero perspective matching the iconic Suva street & Nubukalou Creek angle
+    camera.position.set(-24, 15.5, 48);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(2, 9.5, 4);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.minDistance = 12;
+    controls.maxDistance = 175;
+    controls.maxPolarAngle = Math.PI * 0.492;
+    controls.update();
+
+    /**
+     * =========================================================================
+     * 2. LIGHTING RIG (SUVA DAYLIGHT, GOLDEN SUNSET & NIGHT LIGHTS)
+     * =========================================================================
+     */
+    const hemiLight = new THREE.HemisphereLight(0xf0f7ff, 0x7b8c98, 1.05);
+    hemiLight.position.set(0, 80, 0);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff9f0, 1.95);
+    sunLight.position.set(-42, 68, 56);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 8;
+    sunLight.shadow.camera.far = 210;
+    const shadowBound = 62;
+    sunLight.shadow.camera.left = -shadowBound;
+    sunLight.shadow.camera.right = shadowBound;
+    sunLight.shadow.camera.top = shadowBound;
+    sunLight.shadow.camera.bottom = -shadowBound;
+    sunLight.shadow.bias = -0.00045;
+    scene.add(sunLight);
+
+    const fillLight = new THREE.DirectionalLight(0xd6e8ff, 0.6);
+    fillLight.position.set(55, 35, -40);
+    scene.add(fillLight);
+
+    const nightLightsGroup = new THREE.Group();
+    scene.add(nightLightsGroup);
+
+    const entrancePointLight = new THREE.PointLight(0xffcb77, 0, 26, 1.5);
+    entrancePointLight.position.set(-3.5, 5.2, 16.5);
+    nightLightsGroup.add(entrancePointLight);
+
+    const rightWalkwayLight = new THREE.PointLight(0xffd28a, 0, 24, 1.5);
+    rightWalkwayLight.position.set(13.0, 4.6, 15.5);
+    nightLightsGroup.add(rightWalkwayLight);
+
+    const creekGlowLight = new THREE.PointLight(0x5eead4, 0, 22, 1.6);
+    creekGlowLight.position.set(-18.5, 4.2, 14.0);
+    nightLightsGroup.add(creekGlowLight);
+
+    const { podiumGroup, slateCladTex, creamCladTex, matMainCladding, matWeatheredConcrete, matSteelSilver, matShopGlow, muralMat, fairyLightsMat, lightboxMaterials, createCar, towerNightBands } = createMHCC(THREE);
+    scene.add(podiumGroup);
+    /**
+     * =========================================================================
+     * 6. NUBUKALOU CREEK, RETAINING WALLS & STEPPED WATERFRONT STAIRS (LEFT)
+     * =========================================================================
+     */
+    const environmentGroup = new THREE.Group();
+    scene.add(environmentGroup);
+
+    // 6A. Dark teal-green reflective Nubukalou Creek water plane along left side (-X)
+    const creekWaterMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0c2c2b,
+      emissive: 0x041414,
+      emissiveIntensity: 0.25,
+      roughness: 0.14,
+      metalness: 0.35,
+      reflectivity: 0.9,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.12
+    });
+    const creekWater = new THREE.Mesh(new THREE.PlaneGeometry(46, 170, 32, 64), creekWaterMat);
+    creekWater.rotation.x = -Math.PI / 2;
+    creekWater.position.set(-38, -0.55, -18);
+    creekWater.receiveShadow = true;
+    environmentGroup.add(creekWater);
+
+    // Far bank of Nubukalou Creek (with tropical foliage & Suva streetscape context)
+    const farBank = new THREE.Mesh(
+      new THREE.BoxGeometry(36, 2.2, 170),
+      matWeatheredConcrete
+    );
+    farBank.position.set(-64, -0.2, -18);
+    farBank.receiveShadow = true;
+    environmentGroup.add(farBank);
+
+    // 6B. Forecourt Street & Sidewalk Plaza (Front +Z and Right +X)
+    const plazaDeck = new THREE.Mesh(
+      new THREE.BoxGeometry(92, 1.8, 72),
+      new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.86 })
+    );
+    plazaDeck.position.set(22, 0.0, 2);
+    plazaDeck.receiveShadow = true;
+    environmentGroup.add(plazaDeck);
+
+    // Paved asphalt forecourt road in front of MHCC entrance
+    const streetAsphalt = new THREE.Mesh(
+      new THREE.PlaneGeometry(96, 36),
+      new THREE.MeshStandardMaterial({ color: 0x454a50, roughness: 0.88 })
+    );
+    streetAsphalt.rotation.x = -Math.PI / 2;
+    streetAsphalt.position.set(22, 0.92, 34);
+    streetAsphalt.receiveShadow = true;
+    environmentGroup.add(streetAsphalt);
+
+    // Street curb separating pedestrian sidewalk from road
+    const streetCurb = new THREE.Mesh(
+      new THREE.BoxGeometry(78, 0.24, 0.45),
+      matWeatheredConcrete
+    );
+    streetCurb.position.set(23, 0.98, 22.8);
+    streetCurb.receiveShadow = true;
+    environmentGroup.add(streetCurb);
+
+    // 6C. Concrete Creek Retaining Wall & Iconic Stepped Stairs Descending into Creek
+    // Retaining wall running down into Nubukalou Creek along the left edge (x = -16.5)
+    const creekRetainingWall = new THREE.Mesh(
+      new THREE.BoxGeometry(1.1, 3.2, 68),
+      matWeatheredConcrete
+    );
+    creekRetainingWall.position.set(-16.5, -0.4, -14);
+    creekRetainingWall.castShadow = true;
+    creekRetainingWall.receiveShadow = true;
+    environmentGroup.add(creekRetainingWall);
+
+    // Front creek-edge seawall (z = 21.5, from x = -16.5 to x = -8.5)
+    const frontSeawall = new THREE.Mesh(
+      new THREE.BoxGeometry(14, 3.2, 1.1),
+      matWeatheredConcrete
+    );
+    frontSeawall.position.set(-10.5, -0.4, 21.8);
+    frontSeawall.castShadow = true;
+    frontSeawall.receiveShadow = true;
+    environmentGroup.add(frontSeawall);
+
+    // Iconic 6-step concrete waterfront stairs descending directly into Nubukalou Creek
+    const stairsGroup = new THREE.Group();
+    stairsGroup.position.set(-16.2, 0.85, 20.6);
+    environmentGroup.add(stairsGroup);
+
+    const stairCount = 6;
+    for (let s = 0; s < stairCount; s++) {
+      const stepW = 3.6 + s * 0.45;
+      const stepD = 3.2 + s * 0.45;
+      const stepMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(stepW, 0.3, stepD),
+        matWeatheredConcrete
+      );
+      stepMesh.position.set(-s * 0.28, -s * 0.26, s * 0.28);
+      stepMesh.castShadow = true;
+      stepMesh.receiveShadow = true;
+      stairsGroup.add(stepMesh);
+    }
+
+    // Galvanized Tubular Metal Safety Railings around the Creek Stairs & Promenade (Photos 1 & 4)
+    function buildTubularRailing(points) {
+      const railGroup = new THREE.Group();
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        const post = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.055, 0.055, 1.05, 8),
+          matSteelSilver
+        );
+        post.position.set(p.x, 1.42, p.z);
+        post.castShadow = true;
+        railGroup.add(post);
+
+        if (i < points.length - 1) {
+          const next = points[i + 1];
+          const dx = next.x - p.x;
+          const dz = next.z - p.z;
+          const len = Math.hypot(dx, dz);
+          const ang = -Math.atan2(dz, dx);
+
+          [1.88, 1.45].forEach((barY) => {
+            const bar = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.045, 0.045, len, 8),
+              matSteelSilver
+            );
+            bar.rotation.z = Math.PI / 2;
+            bar.rotation.y = ang;
+            bar.position.set((p.x + next.x) / 2, barY, (p.z + next.z) / 2);
+            railGroup.add(bar);
+          });
+        }
+      }
+      environmentGroup.add(railGroup);
+    }
+
+    // Railing perimeter along creek edge & front stair landing
+    buildTubularRailing([
+      { x: -16.3, z: 16.2 },
+      { x: -16.3, z: 19.6 },
+      { x: -14.2, z: 19.6 },
+      { x: -14.2, z: 21.4 },
+      { x: -9.5,  z: 21.4 },
+      { x: -5.2,  z: 21.4 }
+    ]);
+
+    // Concrete planter bed with lush tropical shrubs & pink Bougainvillea right of the steps (Photo 4)
+    const planterBox = new THREE.Mesh(
+      new THREE.BoxGeometry(6.8, 0.85, 2.2),
+      matWeatheredConcrete
+    );
+    planterBox.position.set(-10.2, 1.32, 22.3);
+    planterBox.castShadow = true;
+    planterBox.receiveShadow = true;
+    environmentGroup.add(planterBox);
+
+    const foliageColors = [0x2d6a4f, 0x40916c, 0x52b788, 0xd946ef, 0xe879f9];
+    for (let i = 0; i < 16; i++) {
+      const bush = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.45 + (i % 3) * 0.14, 1),
+        new THREE.MeshStandardMaterial({
+          color: foliageColors[i % foliageColors.length],
+          roughness: 0.82
+        })
+      );
+      bush.position.set(
+        -13.2 + i * 0.42,
+        1.85 + (i % 2) * 0.18,
+        22.2 + Math.sin(i * 1.4) * 0.45
+      );
+      bush.castShadow = true;
+      environmentGroup.add(bush);
+    }
+
+    /**
+     * =========================================================================
+     * 10. FORECOURT TAXIS, PEDESTRIANS & BACKGROUND COCONUT PALMS
+     * =========================================================================
+     */
+
+    // 10A. Fiji-style white/silver street taxis parked & cruising on forecourt street (Photos 3 & 5)
+    const streetTaxis = [
+      { x: 6.5,  z: 25.5, rot: -1.48, col: 0xf8fafc, taxi: true },
+      { x: 11.8, z: 25.2, rot: -1.52, col: 0xe2e8f0, taxi: true },
+      { x: 17.5, z: 25.4, rot: -1.55, col: 0x94a3b8, taxi: true },
+      { x: 23.2, z: 25.0, rot: -1.52, col: 0xf8fafc, taxi: true },
+      { x: 2.8,  z: 29.8, rot: -1.35, col: 0x27272a, taxi: true }
+    ];
+    streetTaxis.forEach((t) => {
+      const car = createCar(t.col, t.taxi);
+      car.position.set(t.x, 0.92, t.z);
+      car.rotation.y = t.rot;
+      environmentGroup.add(car);
+    });
+
+    // 10B. Pedestrians walking along the waterfront promenade & main entrance plaza
+    const shirtPalette = [0xef4444, 0x16a34a, 0x2563eb, 0xf97316, 0xf8fafc, 0x1e293b, 0xec4899];
+    function createPedestrian(shirtHex) {
+      const p = new THREE.Group();
+      const legs = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.15, 0.13, 0.78, 8),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 })
+      );
+      legs.position.y = 0.39;
+      p.add(legs);
+
+      const torso = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.17, 0.72, 8),
+        new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.7 })
+      );
+      torso.position.y = 1.12;
+      torso.castShadow = true;
+      p.add(torso);
+
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 10, 10),
+        new THREE.MeshStandardMaterial({ color: 0x8d5524, roughness: 0.65 })
+      );
+      head.position.y = 1.65;
+      p.add(head);
+
+      return p;
+    }
+
+    const pedestrianSpots = [
+      [-11.5, 20.4], [-9.8, 20.6], [-7.5, 20.2], [-4.2, 19.6], [-2.5, 18.8],
+      [-0.8, 18.4], [0.6, 19.2], [2.4, 20.1], [4.5, 20.8], [8.2, 20.2],
+      [12.4, 19.8], [16.8, 20.4], [-15.2, 14.5], [-15.4, 8.2]
+    ];
+    pedestrianSpots.forEach(([px, pz], idx) => {
+      const person = createPedestrian(shirtPalette[idx % shirtPalette.length]);
+      person.position.set(px, 0.9, pz);
+      person.rotation.y = (idx * 0.9) % (Math.PI * 2);
+      environmentGroup.add(person);
+    });
+
+    // 10C. Tall Coconut Palms along Nubukalou Creek & Background Left (Photos 2 & 3)
+    const palmTrunkMat = new THREE.MeshStandardMaterial({ color: 0x6b5344, roughness: 0.88 });
+    const palmFrondMat = new THREE.MeshStandardMaterial({
+      color: 0x3b7a2a,
+      roughness: 0.62,
+      side: THREE.DoubleSide
+    });
+
+    function createCoconutPalm(height = 10.5, lean = 0.25, yaw = 0) {
+      const palm = new THREE.Group();
+      palm.rotation.y = yaw;
+      const segs = 10;
+      const segH = height / segs;
+      let cx = 0;
+      let cy = 0;
+
+      for (let s = 0; s < segs; s++) {
+        const t = s / segs;
+        const rB = 0.28 * (1 - t * 0.45);
+        const rT = 0.28 * (1 - ((s + 1) / segs) * 0.45);
+        const seg = new THREE.Mesh(
+          new THREE.CylinderGeometry(rT, rB, segH * 1.06, 8),
+          palmTrunkMat
+        );
+        const ang = lean * t;
+        seg.position.set(cx + Math.sin(ang) * (segH * 0.5), cy + Math.cos(ang) * (segH * 0.5), 0);
+        seg.rotation.z = -ang;
+        seg.castShadow = true;
+        palm.add(seg);
+
+        cx += Math.sin(ang) * segH;
+        cy += Math.cos(ang) * segH;
+      }
+
+      const crown = new THREE.Group();
+      crown.position.set(cx, cy, 0);
+      palm.add(crown);
+
+      for (let f = 0; f < 12; f++) {
+        const fg = new THREE.Group();
+        fg.rotation.y = (f / 12) * Math.PI * 2;
+        fg.rotation.z = 0.36 + (f % 3) * 0.22;
+        const len = 3.2 + (f % 2) * 0.5;
+        for (let b = 0; b < 3; b++) {
+          const blade = new THREE.Mesh(
+            new THREE.PlaneGeometry(len / 3, 0.78 * (1 - b * 0.22)),
+            palmFrondMat
+          );
+          blade.rotation.x = Math.PI / 2;
+          blade.rotation.y = b * 0.24;
+          blade.position.set((b + 0.5) * (len / 3), -b * b * 0.16, 0);
+          blade.castShadow = true;
+          fg.add(blade);
+        }
+        crown.add(fg);
+      }
+      return palm;
+    }
+
+    const palmCoords = [
+      { x: -24.5, y: 0.9, z: 12.5, h: 11.2, lean: 0.26, yaw: 0.3 },
+      { x: -26.8, y: 0.9, z: 4.5,  h: 9.8,  lean: 0.32, yaw: 1.1 },
+      { x: -25.2, y: 0.9, z: -8.5, h: 11.8, lean: 0.22, yaw: 2.1 },
+      { x: -49.5, y: 0.9, z: 16.0, h: 10.6, lean: 0.28, yaw: 0.7 },
+      { x: -51.0, y: 0.9, z: -4.0, h: 12.0, lean: 0.24, yaw: 1.6 }
+    ];
+    palmCoords.forEach((p) => {
+      const palm = createCoconutPalm(p.h, p.lean, p.yaw);
+      palm.position.set(p.x, p.y, p.z);
+      environmentGroup.add(palm);
+    });
+
+    /**
+     * =========================================================================
+     * 11. INTERACTIVE CLADDING TOGGLE, CAMERA PRESETS, LIGHTING & 3D PINS
+     * =========================================================================
+     */
+
+    // 11A. Live Facade Cladding Switcher ("Modern Slate Blue" vs "Classic Cream Stone")
+    const claddingBadge = document.getElementById('cladding-badge');
+    function setCladdingStyle(style) {
+      const isSlate = style === 'slate';
+      matMainCladding.map = isSlate ? slateCladTex : creamCladTex;
+      matMainCladding.needsUpdate = true;
+
+      claddingBadge.textContent = isSlate ? 'Modern Slate Blue' : 'Classic Cream Stone';
+
+      document.querySelectorAll('.clad-btn').forEach((btn) => {
+        const active = btn.dataset.clad === style;
+        btn.classList.toggle('bg-slate-800', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-sm', active);
+      });
+    }
+
+    document.querySelectorAll('.clad-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setCladdingStyle(btn.dataset.clad));
+    });
+
+    // 11B. 5 One-Click Camera Presets
+    const cameraPresets = {
+      hero:       { pos: new THREE.Vector3(-24, 15.5, 48),  target: new THREE.Vector3(2, 9.5, 4) },
+      creek:      { pos: new THREE.Vector3(-28, 9.5, 34),   target: new THREE.Vector3(-12, 4.5, 13) },
+      canopy:     { pos: new THREE.Vector3(-5.5, 8.2, 31.5),target: new THREE.Vector3(-0.2, 7.2, 16.5) },
+      billboards: { pos: new THREE.Vector3(16.5, 9.5, 38.5),target: new THREE.Vector3(11.5, 6.2, 16.0) },
+      aerial:     { pos: new THREE.Vector3(-36, 46, 56),    target: new THREE.Vector3(8, 16, -2) }
+    };
+
+    let cameraTransition = null;
+
+    function flyToPreset(key) {
+      const preset = cameraPresets[key];
+      if (!preset) return;
+      cameraTransition = {
+        startPos: camera.position.clone(),
+        endPos: preset.pos.clone(),
+        startTarget: controls.target.clone(),
+        endTarget: preset.target.clone(),
+        progress: 0
+      };
+
+      document.querySelectorAll('.cam-btn').forEach((btn) => {
+        const active = btn.dataset.cam === key;
+        btn.classList.toggle('bg-slate-900', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-sm', active);
+      });
+    }
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => flyToPreset(btn.dataset.cam));
+    });
+
+    // 11C. Lighting Mode Controller ("Suva Daylight", "Golden Sunset", "Night Lights")
+    function setLightingMode(mode) {
+      const isNight = mode === 'night';
+      document.body.classList.toggle('dark-hud', isNight);
+
+      document.querySelectorAll('.light-btn').forEach((btn) => {
+        const active = btn.dataset.light === mode;
+        btn.classList.toggle('bg-slate-900', active && !isNight);
+        btn.classList.toggle('bg-red-700', active && isNight);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-sm', active);
+      });
+
+      if (mode === 'day') {
+        scene.background.setHex(0xc5dcf0);
+        scene.fog.color.setHex(0xc5dcf0);
+        hemiLight.color.setHex(0xf0f7ff);
+        hemiLight.groundColor.setHex(0x7b8c98);
+        hemiLight.intensity = 1.05;
+        sunLight.color.setHex(0xfff9f0);
+        sunLight.intensity = 1.95;
+        sunLight.position.set(-42, 68, 56);
+        fillLight.intensity = 0.6;
+        renderer.toneMappingExposure = 1.08;
+
+        matShopGlow.emissiveIntensity = 0.55;
+        muralMat.emissiveIntensity = 0.28;
+        fairyLightsMat.emissiveIntensity = 0.75;
+        lightboxMaterials.forEach((m) => (m.emissiveIntensity = 0.26));
+        entrancePointLight.intensity = 0;
+        rightWalkwayLight.intensity = 0;
+        creekGlowLight.intensity = 0;
+        towerNightBands.forEach((b) => (b.emissiveIntensity = 0));
+      } else if (mode === 'sunset') {
+        scene.background.setHex(0xe8c39e);
+        scene.fog.color.setHex(0xe8c39e);
+        hemiLight.color.setHex(0xffd6a5);
+        hemiLight.groundColor.setHex(0x6b5b6e);
+        hemiLight.intensity = 0.9;
+        sunLight.color.setHex(0xff8c42);
+        sunLight.intensity = 2.25;
+        sunLight.position.set(-64, 34, 48);
+        fillLight.color.setHex(0x9bb1ff);
+        fillLight.intensity = 0.65;
+        renderer.toneMappingExposure = 1.1;
+
+        matShopGlow.emissiveIntensity = 1.15;
+        muralMat.emissiveIntensity = 0.55;
+        fairyLightsMat.emissiveIntensity = 1.6;
+        lightboxMaterials.forEach((m) => (m.emissiveIntensity = 0.65));
+        entrancePointLight.intensity = 1.8;
+        rightWalkwayLight.intensity = 1.5;
+        creekGlowLight.intensity = 0.8;
+        towerNightBands.forEach((b) => (b.emissiveIntensity = 0.45));
+      } else if (mode === 'night') {
+        scene.background.setHex(0x0b1322);
+        scene.fog.color.setHex(0x0b1322);
+        hemiLight.color.setHex(0x3b5998);
+        hemiLight.groundColor.setHex(0x0f172a);
+        hemiLight.intensity = 0.58;
+        sunLight.color.setHex(0x6b93d6);
+        sunLight.intensity = 0.52;
+        sunLight.position.set(-40, 65, 52);
+        fillLight.color.setHex(0x334155);
+        fillLight.intensity = 0.35;
+        renderer.toneMappingExposure = 1.2;
+
+        matShopGlow.emissiveIntensity = 2.1;
+        muralMat.emissiveIntensity = 0.95;
+        fairyLightsMat.emissiveIntensity = 2.8;
+        lightboxMaterials.forEach((m) => (m.emissiveIntensity = 1.25));
+        entrancePointLight.intensity = 4.2;
+        rightWalkwayLight.intensity = 3.6;
+        creekGlowLight.intensity = 2.4;
+        towerNightBands.forEach((b) => (b.emissiveIntensity = 1.15));
+      }
+    }
+
+    document.querySelectorAll('.light-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setLightingMode(btn.dataset.light));
+    });
+
+    // 11D. Interactive 3D Callout Hotspots
+    const calloutsData = [
+      { id: 'creek',     label: 'Nubukalou Creek & Steps', preset: 'creek',      pos: new THREE.Vector3(-16.2, 2.6, 20.6) },
+      { id: 'colonnade', label: 'Arched Creek Colonnade',  preset: 'creek',      pos: new THREE.Vector3(-14.8, 4.4, 5.5) },
+      { id: 'glassbox',  label: 'Cantilevered Glass Box',  preset: 'canopy',     pos: new THREE.Vector3(-0.1, 14.4, 17.5) },
+      { id: 'canopy',    label: 'Glass & Tie-Rod Canopy',  preset: 'canopy',     pos: new THREE.Vector3(-0.1, 5.2, 19.3) },
+      { id: 'billboard', label: 'MHCC Lightbox Billboards',preset: 'billboards', pos: new THREE.Vector3(11.3, 8.2, 16.8) },
+      { id: 'tower',     label: '14-Story Glass Tower',    preset: 'aerial',     pos: new THREE.Vector3(21.5, 48.5, -11.5) }
+    ];
+
+    const calloutsLayer = document.getElementById('callouts-layer');
+    const pinElements = calloutsData.map((item) => {
+      const el = document.createElement('div');
+      el.className = 'callout-pin';
+      el.innerHTML = `
+        <div class="callout-badge">
+          <span class="w-2 h-2 rounded-full bg-red-500"></span>
+          <span>${item.label}</span>
+        </div>
+        <div class="callout-stem"></div>
+        <div class="callout-dot"></div>
+      `;
+      el.addEventListener('click', () => flyToPreset(item.preset));
+      calloutsLayer.appendChild(el);
+      return { el, pos: item.pos };
+    });
+
+    let showPins = true;
+    const togglePinsBtn = document.getElementById('toggle-pins');
+    togglePinsBtn.addEventListener('click', () => {
+      showPins = !showPins;
+      calloutsLayer.style.display = showPins ? 'block' : 'none';
+      togglePinsBtn.textContent = showPins ? '📍 Pins: ON' : '📍 Pins: OFF';
+      togglePinsBtn.classList.toggle('bg-red-700', showPins);
+      togglePinsBtn.classList.toggle('text-white', showPins);
+    });
+
+    const toggleRotateBtn = document.getElementById('toggle-rotate');
+    toggleRotateBtn.addEventListener('click', () => {
+      controls.autoRotate = !controls.autoRotate;
+      controls.autoRotateSpeed = 0.6;
+      toggleRotateBtn.textContent = controls.autoRotate ? '🔄 Auto-Orbit: ON' : '🔄 Auto-Orbit: OFF';
+      toggleRotateBtn.classList.toggle('bg-red-700', controls.autoRotate);
+      toggleRotateBtn.classList.toggle('text-white', controls.autoRotate);
+    });
+
+    /**
+     * =========================================================================
+     * 12. RESPONSIVE RESIZE & REAL-TIME ANIMATION LOOP
+     * =========================================================================
+     */
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const projVec = new THREE.Vector3();
+
+    function updateCallouts() {
+      if (!showPins) return;
+      const halfW = window.innerWidth / 2;
+      const halfH = window.innerHeight / 2;
+
+      for (let i = 0; i < pinElements.length; i++) {
+        const { el, pos } = pinElements[i];
+        projVec.copy(pos).project(camera);
+
+        if (projVec.z > 1) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+        } else {
+          const sx = projVec.x * halfW + halfW;
+          const sy = -projVec.y * halfH + halfH;
+          el.style.left = `${sx}px`;
+          el.style.top = `${sy}px`;
+          el.style.opacity = '1';
+          el.style.pointerEvents = 'auto';
+        }
+      }
+    }
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      // Gentle Nubukalou Creek water shimmer & ripple
+      creekWater.position.y = -0.55 + Math.sin(elapsed * 1.4) * 0.035;
+      creekWaterMat.roughness = 0.13 + Math.sin(elapsed * 2.1) * 0.025;
+
+      // Smooth cubic ease-out camera transition
+      if (cameraTransition) {
+        cameraTransition.progress = Math.min(1, cameraTransition.progress + 0.028);
+        const t = 1 - Math.pow(1 - cameraTransition.progress, 3);
+        camera.position.lerpVectors(cameraTransition.startPos, cameraTransition.endPos, t);
+        controls.target.lerpVectors(cameraTransition.startTarget, cameraTransition.endTarget, t);
+        if (cameraTransition.progress >= 1) {
+          cameraTransition = null;
+        }
+      }
+
+      controls.update();
+      updateCallouts();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
