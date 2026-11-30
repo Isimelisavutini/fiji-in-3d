@@ -32,6 +32,7 @@ import { chooseSuvaTurn } from './life/suva-routing.js';
 import { createPeople } from './life/people.js';
 import { lookFor } from './styles/global.js';
 import { createMarketArchitecture } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/architecture.js';
+import { addTappooFrontage } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/site.js';
 import { buildTappooCity } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/model.js';
 import { tappooSite, connectTappooShowcase } from '../Divisions/central/city/suva/index.js';
 import { PLACES as DIVISION_OF, DIVISIONS, placeLabel } from '../Divisions/index.js';
@@ -107,7 +108,10 @@ async function setupArea(m, { busStand = false } = {}) {
   // tiles: far blocks for all, near detail around the camera
   for (const [key, cellItems] of buildings.grid.cells) {
     const mall = cellItems.find(item => item.landmark === 'tappoo-city');
-    if (mall) scene.add(buildTappooCity(mall));
+    if (mall) {
+      addTappooFrontage(scene);
+      scene.add(buildTappooCity(mall));
+    }
     const items = mall ? cellItems.filter(item => item !== mall) : cellItems;
     const [tx, tz] = key.split(',').map(Number);
     const far = buildFarTile(items); scene.add(far);
