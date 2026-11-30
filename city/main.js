@@ -307,8 +307,8 @@ select.onchange = () => {
   const v = select.value; let p = null;
   if (v === 'biz:MHCC Mall' && mhccSite) {
     const ground = terrain.ground(-994, -186);
-    controls.target.set(-994, ground + 19, -186);
-    camera.position.set(-1002, ground + 51, -299);
+    controls.target.set(-994, ground + 26, -186);
+    camera.position.set(-989, ground + 48, -259);
     controls.update();
     for (const area of areas) {
       area.traffic.start(controls.target);
