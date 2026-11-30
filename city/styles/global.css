@@ -1,6 +1,6 @@
 /*
   The page around the 3D view, for every city: the panel at the top left, its buttons and the credit line.
-  The 3D graphics look is in global.js and cities/.
+  The 3D graphics look is in global.js and in each place's style.js under divisions/.
 */
 :root { --ink: #10202c; --panel: rgba(255, 255, 255, .92); --blue: #0c5394; --orange: #ff6c00; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd3ee; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }

@@ -9,9 +9,8 @@ The project has two browser entry points. Vercel redirects the site root to `/ci
 | `city/map/data/areas.json` | Generated lookup for lazily loaded towns and highway tiles |
 | `city/map/data/global/highways/`, `city/map/data/global/island.json` | Shared geographic layers |
 | `city/map/`, `city/world/`, `city/life/` | Map rendering, environment, traffic and pedestrians |
-| [`city/bridges/<id>/`](../city/bridges/) | Bridge inventory and dedicated bridge models by location |
-| `city/buildings/`, `city/characters/`, `city/vehicles/`, `city/trees/`, `city/props/` | Reusable model catalogues, previewed in `city/showroom.html` |
-| `city/buildings/suva/<kind>/<place>/` | One folder per named Suva place (hotels, hospitals, sport, shopping, transport, parks, schools): its model and the `site.js` that sets it on its real outline. Other towns will follow the same pattern under `city/buildings/<id>/` |
+| [`city/divisions/`](../city/divisions/) | One home folder per place, by division: `city/divisions/<central\|western\|northern\|eastern>/<city\|towns\|villages>/<id>/`. Holds the place's named buildings (`buildings/<kind>/<place>/`, a model and the `site.js` that sets it on its real outline), its bridge inventory (`bridges/`) and its own look (`style.js`). `index.js` gives each place's division and group. Suva is in `central/city/`, Lautoka in `western/city/`; Northern, Eastern and every `villages/` folder are empty for now |
+| `city/buildings/`, `city/characters/`, `city/vehicles/`, `city/trees/`, `city/props/` | Reusable model catalogues shared by every place, previewed in `city/showroom.html` |
 | `journey/` | Separate landscape, timeline, route and content |
 | `src/components/suva/`, `src/main.tsx` | Suva VR scene (React Three Fiber + WebXR), sorted like the city: `hotels/holiday-inn-suva/`, `hotels/grand-pacific-hotel/`, `government/government-buildings/`, `waterfront/` (seawall and harbour water), with the scene and the GPS mount at the top. `npm run build` type-checks it and bundles it into `vr/` (ignored by Git), served at `/vr/` |
 | `tools/`, `tests/` | OpenStreetMap generation and project checks |
@@ -31,7 +30,7 @@ Watch two maintenance points as coverage grows. Failed area loads are cached in 
 
 ## Place branches and global updates
 
-Use `town/<id>` for work specific to one place. The thirteen current IDs are `suva`, `navua`, `nausori`, `pacificharbour`, `sigatoka`, `nadi`, `denarau`, `lautoka`, `ba`, `tavua`, `vatukoula`, `rakiraki` and `korovou`. Keep place content and generated maps in that place's folder. Open a pull request to `main` after testing the place. Regenerate the shared area manifest when a map changes its bounds, centre or listed landmarks.
+Use `town/<id>` for work specific to one place. The thirteen current IDs are `suva`, `navua`, `nausori`, `pacificharbour`, `sigatoka`, `nadi`, `denarau`, `lautoka`, `ba`, `tavua`, `vatukoula`, `rakiraki` and `korovou`. Keep place content in that place's folder under `city/divisions/`, and its generated map in `city/map/data/places/<id>/` (the /vr/ scene reads maps there). A new place gets a folder in the right division and group, a line in `city/divisions/index.js`, and its own branch. Open a pull request to `main` after testing the place. Regenerate the shared area manifest when a map changes its bounds, centre or listed landmarks.
 
 Keep shared geography in `city/map/data/global/`. Changes to this folder can affect every place. Review global work separately on a branch from `main`, merge it into `main`, then merge `main` into the active branches so they inherit the approved global folder and any loader or generator changes it needs. Merge without force so branch-specific work is preserved. After syncing, compare `git rev-parse main:city/map/data/global` with `git rev-parse HEAD:city/map/data/global` on the target branch. Equal Git tree IDs confirm the entire folder matches.
 

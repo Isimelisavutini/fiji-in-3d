@@ -1,7 +1,7 @@
 /*
   Sky, sun and light: a sky gradient dome, haze over the distance, sunlight with shadows near the
   camera, skylight from above, and (when the look asks for it) sky reflections on shiny things.
-  The colours and strengths come from the look (styles/global.js and styles/cities/); setLook()
+  The colours and strengths come from the look (styles/global.js and each place's style.js under divisions/); setLook()
   changes them when the camera moves into a city with a different look.
 */
 import * as THREE from '../shared/three.js';

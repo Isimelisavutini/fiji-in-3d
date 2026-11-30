@@ -1,10 +1,11 @@
 /*
   Virtual City: Suva. Puts the pieces together:
+    divisions/  one folder per place by division: <division>/<city|towns|villages>/<id>/ (named buildings, bridges, own look)
     map/        the real Suva map (OpenStreetMap): roads, street names, building footprints, planting
     world/      land and sea, sky and sun; terrain/ the real ground heights (Copernicus DEM)
-    buildings/  characters/  vehicles/  trees/   the models, one file each; buildings/suva/ Suva's named places
+    buildings/  characters/  vehicles/  trees/   the models, one file each; divisions/central/city/suva/buildings/ Suva's named places
     life/       traffic (keeping left) and people on the footpaths
-    styles/     the look: global.js for every city, cities/<id>.js for one city's own (Suva), global.css for the page
+    styles/     the look: global.js for every city, divisions/<division>/<group>/<id>/style.js for one place's own (Suva), global.css for the page
   Detail follows the camera: the whole city shows as simple blocks, and the 200 m tiles near the
   camera are rebuilt with the real models and trees, a few tiles per frame.
 */
@@ -21,15 +22,16 @@ import { buildRoads } from './map/roads.js';
 import { buildStreetNames, pointAt } from './map/street-names.js';
 import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
 import { buildTreesTile, prepareAreas } from './map/planting.js';
-import { buildRadissonBlu, isRadissonFootprint } from './buildings/denarau/hotels/radisson-blu-resort-fiji-denarau-island/site.js';
+import { buildRadissonBlu, isRadissonFootprint } from './divisions/western/towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/site.js';
 import { TILE, tileOf } from './map/grid.js';
-import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS } from './buildings/suva/index.js';
+import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS } from './divisions/central/city/suva/buildings/index.js';
 import { buildCrossings } from './map/crossings.js';
 import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
 import { createTraffic } from './life/traffic.js';
 import { chooseSuvaTurn } from './life/suva-routing.js';
 import { createPeople } from './life/people.js';
 import { lookFor } from './styles/global.js';
+import { PLACES as DIVISION_OF, DIVISIONS, placeLabel } from './divisions/index.js';
 
 const $ = id => document.getElementById(id);
 const status = t => { $('status').textContent = t; };
@@ -231,10 +233,12 @@ function findPlace(street, area) {
 const select = $('goto');
 for (const [label, street, area] of PLACES) { if (findPlace(street, area)) { const o = document.createElement('option'); o.textContent = label; o.value = label; select.appendChild(o); } }
 // the towns along the highways: loaded when you go there
-const TOWNS = MANIFEST.filter(a => a.kind === 'town');
+// grouped by division (Central, Western, ...), then city before towns
+const rank = a => { const d = DIVISION_OF[a.id]; return d ? DIVISIONS.indexOf(d.division) * 10 + (d.group === 'City' ? 0 : d.group === 'Town' ? 1 : 2) : 99; };
+const TOWNS = MANIFEST.filter(a => a.kind === 'town').sort((a, b) => rank(a) - rank(b));
 for (const a of TOWNS) {
-  const g = document.createElement('optgroup'); g.label = a.name + ' (loads when you go there)';
-  for (const [label, x, z] of [[a.name + ' town centre', a.centre.x, a.centre.z], ...a.places]) { const o = document.createElement('option'); o.textContent = label; o.value = 'town:' + a.id + ':' + x + ':' + z; g.appendChild(o); }
+  const g = document.createElement('optgroup'); g.label = placeLabel(a.id, a.name) + ' (loads when you go there)';
+  for (const [label, x, z] of [[a.name + (DIVISION_OF[a.id]?.group === 'City' ? ' city centre' : ' town centre'), a.centre.x, a.centre.z], ...a.places]) { const o = document.createElement('option'); o.textContent = label; o.value = 'town:' + a.id + ':' + x + ':' + z; g.appendChild(o); }
   select.appendChild(g);
 }
 const streets = [...new Set(roads.network.filter(n => n.name).map(n => n.name))].sort();

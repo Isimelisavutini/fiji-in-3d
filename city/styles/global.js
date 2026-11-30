@@ -1,6 +1,6 @@
 /*
   The city's look, one place for all of it. GLOBAL_LOOK is the shared look every city and town starts
-  from; each city can have its own file in cities/ that changes only what it needs (Suva first).
+  from; each city can have its own style.js in its place folder (divisions/<division>/<group>/<id>/) that changes only what it needs (Suva first).
   lookFor(id) gives the full look for one area: the global look with that city's changes laid over it.
 
   What a look controls:
@@ -11,7 +11,7 @@
     roads          colours of roads, footpaths, kerbs and lines, and whether they get surface textures
   The page's panel and buttons are styled by global.css next to this file.
 */
-import { SUVA } from './cities/suva.js';
+import { SUVA } from '../divisions/central/city/suva/style.js';
 
 export const GLOBAL_LOOK = {
   exposure: 0.95,
@@ -37,7 +37,7 @@ export const GLOBAL_LOOK = {
   }
 };
 
-/* one file per city in cities/, by area id */
+/* one style.js per place in its divisions/ folder, by area id */
 const CITIES = { suva: SUVA };
 
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
