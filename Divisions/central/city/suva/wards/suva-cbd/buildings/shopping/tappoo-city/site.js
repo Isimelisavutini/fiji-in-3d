@@ -88,7 +88,11 @@ function channelOutline() {
     left.push([point[0]+dz*k,point[1]-dx*k]);
     right.push([point[0]-dz*k,point[1]+dx*k]);
   }
-  return [...harbourBank,...left,...right.reverse(),...oppositeBank];
+  // Continue along the mapped harbour shoreline on either side of the mouth.
+  // Close the outer edge offshore, beyond the coarse terrain's coastal shelf.
+  return [[-1086.4,-937.1],...harbourBank,...left,...right.reverse(),...oppositeBank,
+    [-1304.8,-159.9],[-1356.5,-51.8],[-1390.4,33.4],[-1411.2,116.7],
+    [-1428,243.9],[-1483.3,293.6],[-1493.6,382],[-2600,382],[-2600,-937.1]];
 }
 
 function surface(points, height, colour, name) {
