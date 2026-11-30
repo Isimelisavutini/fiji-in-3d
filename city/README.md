@@ -29,6 +29,12 @@ Ground heights come from the [Copernicus DEM](https://spacedata.copernicus.eu/co
 
 In the game, `world/terrain/heights.js` is the one height lookup: roads and ground cover are draped over the hills (`drape.js`), buildings stand at their lowest corner plus up to 1.5 m on a concrete base, and trees, signs, traffic and people sit on the ground. Each place waits for its fine heights before it is laid out. In the Node tests no terrain is loaded, so the ground stays flat at 0.
 
+## Rivers, creeks and coastline
+
+`tools/fetch-viti-levu-water.mjs` (Node built-ins only, no packages) downloads Viti Levu's water from OpenStreetMap into `map/data/global/water/`: `waterways.geojson` (rivers, streams, canals, drains), `water-bodies.geojson` (lakes, reservoirs, ponds, wide river surfaces) and `coastline.geojson`, at 5 decimals (about 1 m). Run it with `NODE_USE_ENV_PROXY=1 node tools/fetch-viti-levu-water.mjs` behind a proxy. It asks Overpass first and falls back to the main OpenStreetMap API box by box.
+
+In the game `world/water/` turns them into metres with `map/projection.js` (the same `toXZ` as the roads and buildings), shares them out into the terrain's 4.8 km squares and builds the squares near the camera, draped over the ground heights once the fine heights under them are loaded. Rivers sit 4.5 cm above the ground, just under the roads (5 cm and up), so road bridges stay on top.
+
 ## One file per component
 ```
 city/
@@ -60,6 +66,7 @@ city/
   map/                    the maps: data/places/<id>/map.json, data/global/highways/ and data/areas.json, roads, street names, building placement, planting
   world/                  ground, sea, sky and sun, countryside (the land along the highways)
     terrain/              the island's real ground heights (heights, mesh, tint, drape), see below
+    water/                rivers, creeks, canals, drains, lakes and the coastline's surf, see below
   life/                   traffic (keeps LEFT, as in Fiji) and people on the footpaths
   shared/                 three.js loader, materials, shape helpers, seeded random numbers, merging
   vendor/                 three.js add-ons (orbit controls, geometry merging)

@@ -2,7 +2,7 @@
   Virtual City: Suva. Puts the pieces together:
     divisions/  one folder per place by division: <division>/<city|towns|villages>/<id>/ (named buildings, bridges, own look)
     map/        the real Suva map (OpenStreetMap): roads, street names, building footprints, planting
-    world/      land and sea, sky and sun; terrain/ the real ground heights (Copernicus DEM)
+    world/      land and sea, sky and sun; terrain/ the real ground heights (Copernicus DEM); water/ rivers, creeks, lakes, coastline
     buildings/  characters/  vehicles/  trees/   the models, one file each; divisions/central/city/suva/buildings/ Suva's named places
     life/       traffic (keeping left) and people on the footpaths
     styles/     the look: global.js for every city, divisions/<division>/<group>/<id>/style.js for one place's own (Suva), global.css for the page
@@ -18,6 +18,7 @@ import { buildSky } from './world/sky.js';
 import { buildCountryside } from './world/countryside.js';
 import { buildIsland } from './world/island.js';
 import { createTerrain, terrain } from './world/terrain/index.js';
+import { createWater } from './world/water/index.js';
 import { buildRoads } from './map/roads.js';
 import { buildStreetNames, pointAt } from './map/street-names.js';
 import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
@@ -63,6 +64,7 @@ status('Raising the hills…');
 let land3d = null;                       // the island's real ground heights; the city stays flat if they fail to load
 try { land3d = await createTerrain(scene, new URL('./map/data/global/terrain/', import.meta.url)); }
 catch (e) { console.warn('terrain not loaded, the ground stays flat', e); }
+const water = createWater(scene, new URL('./map/data/global/water/', import.meta.url));   // rivers, creeks, lakes and the coastline (loads in the background)
 const tiles = new Map();                 // every 200 m tile of every loaded area (keys are world tiles)
 const areas = [];                        // loaded areas: Suva first, then the towns and highway squares near the camera
 
@@ -355,8 +357,9 @@ renderer.setAnimationLoop(() => {
   followGround(dt);
   controls.update();
   if (land3d && frames % 3 === 0) land3d.update(controls.target);
+  if (frames % 3 === 1) water.update(controls.target);
   if (frames % 20 === 0) sky.setLook(lookFor(areaAt(controls.target)));   // each city's own sky and light
-  sky.follow(controls.target); sea.tick(t);
+  sky.follow(controls.target); sea.tick(t); water.tick(t);
   updateDetail(controls.target);
   if (frames % 30 === 0) loadNearby(controls.target);
   for (const a of areas) {
@@ -369,4 +372,4 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
   if (++frames === 30) window.__cityReady = true;      // for tests
 });
-window.__city = { scene, camera, controls, map, roads, buildings, tiles, busStand, areas, loadArea, onLand: (x, z) => onLand(map, x, z) };
+window.__city = { scene, camera, controls, map, roads, buildings, tiles, busStand, areas, loadArea, water, onLand: (x, z) => onLand(map, x, z) };
