@@ -41,3 +41,10 @@ let nearVertices = 0;
 nearMall.traverse(o => { if (o.isMesh) nearVertices += o.geometry.attributes.position.count; });
 assert.ok(nearVertices > 0, 'Tappoo City must render at near LOD');
 console.log('Tappoo City preserved:', mall.area.toFixed(1), 'square metres;', nearVertices, 'near vertices');
+
+assert.equal(mall.h,21.55);
+assert.ok(nearMall.getObjectByName('tappoo-city'));
+assert.ok(nearMall.getObjectByName('tappoo-glass'));
+assert.ok(nearMall.getObjectByName('TAPPOOCITY signage'));
+const bounds = new THREE.Box3().setFromObject(nearMall);
+assert.ok(bounds.max.y - mall.y > 23 && bounds.max.y - mall.y < 32);
