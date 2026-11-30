@@ -18,7 +18,7 @@ assert.equal(result.status,'clipped');
 assert.ok(result.parts.length>=2);
 assert.ok(result.parts.every(q=>!c.intersects(q)));
 assert.ok(result.parts.reduce((s,q)=>s+polygonArea(q),0)>80);
-const map=JSON.parse(readFileSync(new URL('../city/map/data/places/suva/map.json',import.meta.url)));
+const map=JSON.parse(readFileSync(new URL('../Divisions/central/city/suva/map.json',import.meta.url)));
 const roads=buildRoads(new THREE.Scene(),map), plan=planBuildings(map,roads);
 const collisions=plan.plan.filter(b=>b.parts.some(p=>plan.clearance.intersects(p)));
 console.log(JSON.stringify({map:'suva',source:map.buildings.length,venueExcluded:map.buildings.filter(b=>b.v).length,...plan.stats,remainingIntersections:collisions.length},null,2));

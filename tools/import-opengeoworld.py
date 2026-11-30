@@ -90,7 +90,9 @@ def main():
     towns = json.loads((ROOT / 'tools/towns.json').read_text(encoding='utf-8'))
     if args.place not in towns:
         parser.error(f"Unknown place: {args.place}")
-    path = ROOT / 'city/map/data/places' / args.place / 'map.json'
+    matches = list((ROOT / 'Divisions').glob(f'*/*/{args.place}/map.json'))
+    if len(matches) != 1: raise ValueError(f'Expected one map for {args.place}')
+    path = matches[0]
     city = json.loads(path.read_text(encoding='utf-8'))
     applied = merge(city, (json.loads(p.read_text(encoding='utf-8')) for p in args.geojson))
     if args.write and applied:

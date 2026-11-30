@@ -1,0 +1,48 @@
+name: Place Scope
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+jobs:
+  scope:
+    name: Place Scope
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+      - name: Check changed paths
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+
+          branch = os.environ['HEAD_BRANCH']
+          if not branch.startswith('town/'):
+              sys.exit(0)
+
+          with open('.github/place-scopes.json') as source:
+              prefix = json.load(source).get(branch)
+          if not prefix:
+              sys.exit('Unregistered place branch')
+
+          subprocess.run(['git', 'fetch', '--no-tags', 'origin',
+                          'refs/pull/' + os.environ['PR_NUMBER'] + '/head'], check=True)
+          head = subprocess.check_output(['git', 'rev-parse', 'FETCH_HEAD'], text=True).strip()
+          if head != os.environ['HEAD_SHA']:
+              sys.exit('Pull request head changed during the check')
+          paths = subprocess.check_output(
+              ['git', 'diff', '--no-renames', '--name-only', '-z', 'HEAD...' + head]
+          ).split(b'\0')
+          invalid = [path for path in paths if path and not path.startswith(prefix.encode())]
+          if invalid:
+              for path in invalid:
+                  print(repr(path))
+              sys.exit('Changes outside the assigned place folder')
+          PY

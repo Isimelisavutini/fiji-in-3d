@@ -9,21 +9,21 @@ import * as cornerShop from './single-storey/corner-shop/model.js';
 import * as bure from './single-storey/bure/model.js';
 import * as warehouse from './single-storey/warehouse/model.js';
 import * as marketShed from './single-storey/market-shed/model.js';
-import * as busTerminalShelter from '../divisions/central/city/suva/buildings/transport/suva-bus-station/shelter.js';
+import * as busTerminalShelter from '../../Divisions/central/city/suva/buildings/transport/suva-bus-station/shelter.js';
 import * as verandahShophouse from './double-storey/verandah-shophouse/model.js';
 import * as colonialVilla from './double-storey/colonial-villa/model.js';
-import * as damodarCity from '../divisions/central/city/suva/buildings/shopping/damodar-city/model.js';
+import * as damodarCity from '../../Divisions/central/city/suva/buildings/shopping/damodar-city/model.js';
 import * as walkUpFlats from './double-storey/walk-up-flats/model.js';
 import * as smallOffice from './double-storey/small-office/model.js';
-import * as resortHotel from '../divisions/central/city/suva/buildings/hotels/holiday-inn-suva/model.js';
-import * as heritageHotel from '../divisions/central/city/suva/buildings/hotels/grand-pacific-hotel/model.js';
-import * as civicStoneBlock from '../divisions/central/city/suva/buildings/government/government-buildings/model.js';
+import * as resortHotel from '../../Divisions/central/city/suva/buildings/hotels/holiday-inn-suva/model.js';
+import * as heritageHotel from '../../Divisions/central/city/suva/buildings/hotels/grand-pacific-hotel/model.js';
+import * as civicStoneBlock from '../../Divisions/central/city/suva/buildings/government/government-buildings/model.js';
 import * as officeTower from './multi-storey/office-tower/model.js';
 import * as governmentBlock from './multi-storey/government-block/model.js';
 import * as harbourHotel from './multi-storey/harbour-hotel/model.js';
 import * as apartmentTower from './multi-storey/apartment-tower/model.js';
-import * as stadiumGrandstand from '../divisions/central/city/suva/buildings/sport/hfc-bank-stadium/grandstand.js';
-import * as hospitalBlock from '../divisions/central/city/suva/buildings/hospitals/cwm-hospital/model.js';
+import * as stadiumGrandstand from '../../Divisions/central/city/suva/buildings/sport/hfc-bank-stadium/grandstand.js';
+import * as hospitalBlock from '../../Divisions/central/city/suva/buildings/hospitals/cwm-hospital/model.js';
 
 export const BUILDINGS = {
   'single-storey': [raisedTimberHouse, concreteBlockHouse, cornerShop, bure, warehouse, marketShed, busTerminalShelter],

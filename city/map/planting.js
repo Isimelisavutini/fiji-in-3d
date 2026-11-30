@@ -14,9 +14,9 @@ import { onLand } from '../world/ground.js';
 import { points } from './projection.js';
 import { terrain } from '../world/terrain/heights.js';
 
-import { hotelLayout } from '../divisions/central/city/suva/buildings/hotels/grand-pacific-hotel/layout.js';
-import { hotelPlanting } from '../divisions/central/city/suva/buildings/hotels/grand-pacific-hotel/planting.js';
-import { hotelGrounds } from '../divisions/central/city/suva/buildings/hotels/grand-pacific-hotel/grounds.js';
+import { hotelLayout } from '../../Divisions/central/city/suva/buildings/hotels/grand-pacific-hotel/layout.js';
+import { hotelPlanting } from '../../Divisions/central/city/suva/buildings/hotels/grand-pacific-hotel/planting.js';
+import { hotelGrounds } from '../../Divisions/central/city/suva/buildings/hotels/grand-pacific-hotel/grounds.js';
 
 const BY_ID = Object.fromEntries(TREES.map(t => [t.meta.id, t]));
 

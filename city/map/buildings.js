@@ -21,7 +21,7 @@ import { drape, seat, seatAll, groundRange } from '../world/terrain/drape.js';
 
 import { createRoadClearance, isProcedural } from './road-building-clearance.js';
 
-import { buildTappooCity, ROOF_HEIGHT } from '../divisions/central/city/suva/buildings/shopping/tappoo-city/model.js';
+import { buildTappooCity, ROOF_HEIGHT } from '../../Divisions/central/city/suva/buildings/shopping/tappoo-city/model.js';
 
 const MODELS = Object.fromEntries(Object.values(BUILDINGS).flat().map(m => [m.meta.id, m]));
 
