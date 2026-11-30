@@ -21,6 +21,8 @@ import { drape, seat, seatAll, groundRange } from '../world/terrain/drape.js';
 
 import { createRoadClearance, isProcedural } from './road-building-clearance.js';
 
+import { buildTappooCity, ROOF_HEIGHT } from '../buildings/suva/shopping/tappoo-city/model.js';
+
 const MODELS = Object.fromEntries(Object.values(BUILDINGS).flat().map(m => [m.meta.id, m]));
 
 /* far-view colours: [walls, roof] per model */
@@ -122,7 +124,7 @@ export function planBuildings(map, roads) {
     [corners[2],corners[3]]=[corners[3],corners[2]];
     const landmark = i === tappoo?.b ? 'tappoo-city' : null;
     const outlineOnly = !!landmark || result.status === 'clipped' || clearance.intersects(corners);
-    const item = { i, P, parts, outlineOnly, landmark, mappedHeight, name: landmark ? tappoo.n : b.n, x: rect.x, z: rect.z, w: face.w, d: face.d, yaw: Math.atan2(face.fx, face.fz), area, ...choice, h: mappedHeight ?? heightOf(choice.id, choice.storeys) };
+    const item = { i, P, parts, outlineOnly, landmark, mappedHeight, name: landmark ? tappoo.n : b.n, x: rect.x, z: rect.z, w: face.w, d: face.d, yaw: Math.atan2(face.fx, face.fz), area, ...choice, h: landmark ? ROOF_HEIGHT : mappedHeight ?? heightOf(choice.id, choice.storeys) };
     // on a slope: stand a little above the lowest corner, on a concrete base (y0) down to the ground
     const [lo, hi] = groundRange(parts.flat()); item.y = lo + Math.min(1.5, (hi - lo) * 0.5); item.y0 = lo - 0.3;
     plan.push(item); grid.add(item.x, item.z, item);
@@ -148,8 +150,8 @@ export function buildFarTile(items) {
         // Storey bands sit exactly on the cleared footprint, never beyond its edge.
         const glass = new THREE.Color('#526b7e'), base = b.y || 0;
         if (base > y0) face(y0, base, cw);
-        for (let level = 0; level < b.storeys; level++) {
-          const low = base + (h - base) * level / b.storeys, high = base + (h - base) * (level + 1) / b.storeys;
+        for (let level = 0; level < 6; level++) {
+          const low = base + (h - base) * level / 6, high = base + (h - base) * (level + 1) / 6;
           face(low, low + (high-low)*0.22, cw);
           face(low + (high-low)*0.22, low + (high-low)*0.78, glass);
           face(low + (high-low)*0.78, high, cw);
@@ -194,7 +196,8 @@ export function buildNearTile(items) {
     }
   }
   const merged = batch(root, 'near-buildings');
-  const sheds = items.filter(b => !MODELS[b.id] || b.outlineOnly);
+  for (const b of items) if (b.landmark === 'tappoo-city') merged.add(buildTappooCity(b));
+  const sheds = items.filter(b => b.landmark !== 'tappoo-city' && (!MODELS[b.id] || b.outlineOnly));
   if (sheds.length) merged.add(buildFarTile(sheds));
   return merged;
 }
