@@ -2,6 +2,8 @@
 
 A scroll-driven 3D road through a computer-generated Fiji, the starting point for the Virtual City (Fiji Game) project.
 
+**Copyright © 2026 Isimeli Savutini. All rights reserved.** This is proprietary software: no copying, changing, sharing or hosting without written permission. See [LICENSE](LICENSE). Map data © OpenStreetMap contributors (ODbL) stays under its own licence.
+
 Copied on 26 Nov 2026 from the landscape and timeline engine of an earlier private prototype. None of its church content came across: no church or school buildings, no milestone history, no archive photographs, no intro animation. The 35 stops are placeholders that keep the road's shape.
 
 **Status:** prototype only. Nothing here is live.

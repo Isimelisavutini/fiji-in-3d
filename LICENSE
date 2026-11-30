@@ -1,0 +1,30 @@
+Copyright (c) 2026 Isimeli Savutini. All rights reserved.
+
+This software and its associated files, including the source code, 3D models,
+artwork, textures, game design and documentation (together, "the Software"),
+are the proprietary property of Isimeli Savutini.
+
+No licence is granted. Without the prior written consent of Isimeli Savutini,
+no person may copy, modify, merge, publish, distribute, sublicense, sell,
+host, mirror, reverse engineer, or create derivative works from the Software,
+in whole or in part, by any means.
+
+Being able to view or download the Software in a web browser does not grant
+any right to use it beyond playing the game on its official site.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+
+Third-party material
+--------------------
+This copyright covers only Isimeli Savutini's own work. The following remain
+under their own terms and are not claimed:
+
+- Map data © OpenStreetMap contributors, available under the Open Database
+  License (ODbL): https://www.openstreetmap.org/copyright
+- Elevation data: Copernicus DEM © DLR e.V., Airbus DS, EU/ESA.
+- Open-source libraries in city/vendor/ and package dependencies, each under
+  its own licence.
+
+For permission requests, contact Isimeli Savutini.
