@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
 
   <!-- Import Map for Three.js ES Modules -->
   <script type="importmap">
@@ -293,9 +293,9 @@
         <!-- Camera Presets -->
         <div class="flex items-center gap-1.5 flex-wrap">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mr-1 hidden sm:inline">View</span>
-          <button data-cam="cornerHero" class="cam-btn glass-btn active rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-100">Corner Hero</button>
+          <button data-cam="steppedSails" class="cam-btn glass-btn active rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-100">Stepped Sail Wall</button>
           <button data-cam="creekAtrium" class="cam-btn glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-100">Creek Atrium</button>
-          <button data-cam="signageStreet" class="cam-btn glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-100">Signage &amp; Street</button>
+          <button data-cam="cornerHero" class="cam-btn glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-100">Corner Hero</button>
           <button data-cam="aerial" class="cam-btn glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-100">Aerial View</button>
         </div>
 
@@ -344,26 +344,26 @@
       activePreset: 'day',
       pmremDirty: true,
       lastPmremUpdate: 0,
-      camTransition: null     // { startPos, endPos, startTarget, endTarget, startTime, duration }
+      camTransition: null
     };
 
-    // Camera presets carefully framed to match real-world photography of TappooCity
+    // Camera presets: default frames the 5-tier stepped sail wall + louvered side matching the reference photo
     const CAMERA_PRESETS = {
-      cornerHero: {
-        pos: new THREE.Vector3(-42, 16.5, 42),
-        target: new THREE.Vector3(-1, 11.5, 1)
+      steppedSails: {
+        pos: new THREE.Vector3(-29, 11.2, -47),
+        target: new THREE.Vector3(-3, 13.8, -5)
       },
       creekAtrium: {
         pos: new THREE.Vector3(1.5, 12.5, 52),
         target: new THREE.Vector3(1.5, 12.0, 2)
       },
-      signageStreet: {
-        pos: new THREE.Vector3(38, 9.0, 39),
-        target: new THREE.Vector3(6, 12.5, 2)
+      cornerHero: {
+        pos: new THREE.Vector3(-42, 16.5, 42),
+        target: new THREE.Vector3(-1, 11.5, 1)
       },
       aerial: {
-        pos: new THREE.Vector3(-44, 46, 54),
-        target: new THREE.Vector3(0, 8, 4)
+        pos: new THREE.Vector3(-46, 46, -50),
+        target: new THREE.Vector3(0, 10, 0)
       }
     };
 
@@ -371,30 +371,30 @@
     const HOTSPOTS_DATA = [
       {
         id: 'sails',
-        label: 'Alucobond Sail Walls',
-        tag: 'Signature Cladding',
-        pos: new THREE.Vector3(14.5, 17.5, 13.6),
-        camPos: new THREE.Vector3(34, 15, 34),
-        camTarget: new THREE.Vector3(10, 14, 6),
-        desc: 'Sculptural curved exterior shells clad in staggered silver-white aluminum composite (Alucobond) panels. Inspired by Pacific sails, the overlapping double-sail corner shields the building from intense tropical sun while housing the iconic illuminated TAPPOOCITY sign.'
+        label: '5-Tier Stepped Sail Wall',
+        tag: 'Signature Street Facade',
+        pos: new THREE.Vector3(-10.5, 16.8, -14.2),
+        camPos: new THREE.Vector3(-29, 11.2, -47),
+        camTarget: new THREE.Vector3(-3, 13.8, -5),
+        desc: 'Five stepped, overlapping curved shells clad in staggered silver-white aluminum composite (Alucobond) panels span the entire street-side facade with no upper glass openings, rising from 21 m to 30 m at the corner peak with the TAPPOOCITY sign mounted mid-height.'
       },
       {
         id: 'louvers',
         label: 'Brise-Soleil & Fins',
         tag: 'Tropical Climate Design',
-        pos: new THREE.Vector3(-19.8, 16.0, 1.5),
-        camPos: new THREE.Vector3(-40, 16, 22),
-        camTarget: new THREE.Vector3(-14, 14, 0),
-        desc: 'Tall curved architectural fin blades frame recessed teal-green curtain wall bays along the street facades. Horizontal slatted aluminum sun-shading louvers (brise-soleil) project at every floor to reduce solar heat gain, accented by a vibrant cobalt-blue vertical bay.'
+        pos: new THREE.Vector3(-19.8, 16.0, -2.0),
+        camPos: new THREE.Vector3(-42, 15, -16),
+        camTarget: new THREE.Vector3(-15, 14, 0),
+        desc: 'Tall curved architectural fin blades frame recessed teal-green curtain wall bays along the side facades. Horizontal slatted aluminum sun-shading louvers (brise-soleil) project at every floor to reduce solar heat gain, accented by a vibrant cobalt-blue vertical bay.'
       },
       {
         id: 'atrium',
-        label: '6-Story Glass Atrium',
-        tag: 'Central Retail Core',
+        label: '6-Story Creek Glass Atrium',
+        tag: 'Waterfront Facade',
         pos: new THREE.Vector3(-1.5, 13.5, 11.2),
-        camPos: new THREE.Vector3(0, 12, 42),
+        camPos: new THREE.Vector3(0, 12, 44),
         camTarget: new THREE.Vector3(-1, 12, 6),
-        desc: 'A soaring six-story reflective teal-green glass curtain wall overlooks Nubukalou Creek. At dusk and night, warm interior lighting reveals the multi-level shopping galleries, crisscrossing escalators, and the twin triangular white steel entrance canopy trusses below.'
+        desc: 'Only the creek-facing side features the soaring six-story reflective teal-green glass atrium overlooking Nubukalou Creek. At dusk and night, warm interior lighting reveals the multi-level shopping galleries, crisscrossing escalators, and twin triangular entrance canopy trusses.'
       },
       {
         id: 'creek',
@@ -410,38 +410,40 @@
     // =========================================================================
     // 2. RENDERER, SCENE, CAMERA & CONTROLS
     // =========================================================================
+    const initW = container.clientWidth || window.innerWidth;
+    const initH = container.clientHeight || window.innerHeight;
+
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: 'high-performance'
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(initW, initH);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x9ec5e8, 0.0042);
+    scene.fog = new THREE.FogExp2(0x9ec5e8, 0.0038);
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 500);
-    camera.position.copy(CAMERA_PRESETS.cornerHero.pos);
+    const camera = new THREE.PerspectiveCamera(42, initW / initH, 0.5, 500);
+    camera.position.copy(CAMERA_PRESETS.steppedSails.pos);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.copy(CAMERA_PRESETS.cornerHero.target);
+    controls.target.copy(CAMERA_PRESETS.steppedSails.target);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.minDistance = 18;
     controls.maxDistance = 115;
-    controls.maxPolarAngle = Math.PI * 0.485; // Prevent camera from clipping below ground
+    controls.maxPolarAngle = Math.PI * 0.485;
     controls.minPolarAngle = 0.08;
     controls.autoRotate = false;
     controls.autoRotateSpeed = 0.65;
     controls.update();
 
-    // Cancel camera preset interpolation if user manually interacts
     controls.addEventListener('start', () => {
       STATE.camTransition = null;
     });
@@ -451,16 +453,16 @@
     // =========================================================================
 
     /**
-     * Generates high-resolution Albedo, Roughness, and Bump maps for the
-     * staggered horizontal rectangular silver-white Alucobond cladding panels.
+     * Generates crisp Albedo, Roughness, and Bump maps for the staggered
+     * horizontal rectangular silver-white Alucobond cladding panels.
      */
     function createAlucobondTextures() {
       const size = 1024;
       const cols = 4;
-      const rows = 14;
+      const rows = 16;
       const panelW = size / cols;
       const panelH = size / rows;
-      const seam = 4;
+      const seam = 3;
 
       const albedoCanvas = document.createElement('canvas');
       albedoCanvas.width = albedoCanvas.height = size;
@@ -474,17 +476,15 @@
       bumpCanvas.width = bumpCanvas.height = size;
       const bCtx = bumpCanvas.getContext('2d');
 
-      // Base dark-grey seam background
-      aCtx.fillStyle = '#475569';
+      aCtx.fillStyle = '#526071';
       aCtx.fillRect(0, 0, size, size);
 
-      rCtx.fillStyle = '#d4d4d4'; // High roughness in seams
+      rCtx.fillStyle = '#d4d4d4';
       rCtx.fillRect(0, 0, size, size);
 
-      bCtx.fillStyle = '#202020'; // Deep groove in seams
+      bCtx.fillStyle = '#242424';
       bCtx.fillRect(0, 0, size, size);
 
-      // Deterministic pseudo-random helper for consistent realistic panel variation
       let seed = 42;
       const rand = () => {
         seed = (seed * 16807) % 2147483647;
@@ -497,27 +497,23 @@
           const x = c * panelW + stagger;
           const y = r * panelH;
 
-          // Subtle per-panel metallic tone variation
-          const shade = 216 + Math.floor(rand() * 18);
-          const coolBlue = Math.min(255, shade + 7);
+          const shade = 224 + Math.floor(rand() * 14);
+          const coolBlue = Math.min(255, shade + 6);
           const grad = aCtx.createLinearGradient(x, y, x, y + panelH);
-          grad.addColorStop(0, `rgb(${shade + 5}, ${shade + 7}, ${coolBlue + 6})`);
+          grad.addColorStop(0, `rgb(${shade + 4}, ${shade + 6}, ${coolBlue + 6})`);
           grad.addColorStop(1, `rgb(${shade - 6}, ${shade - 4}, ${coolBlue - 2})`);
 
           aCtx.fillStyle = grad;
           aCtx.fillRect(x + seam * 0.5, y + seam * 0.5, panelW - seam, panelH - seam);
 
-          // Subtle highlight line along top edge of each panel
-          aCtx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+          aCtx.fillStyle = 'rgba(255, 255, 255, 0.4)';
           aCtx.fillRect(x + seam * 0.5, y + seam * 0.5, panelW - seam, 2);
 
-          // Roughness: smooth satin aluminum (darker = glossier in roughnessMap)
-          const rVal = 68 + Math.floor(rand() * 24);
+          const rVal = 72 + Math.floor(rand() * 22);
           rCtx.fillStyle = `rgb(${rVal}, ${rVal}, ${rVal})`;
           rCtx.fillRect(x + seam * 0.5, y + seam * 0.5, panelW - seam, panelH - seam);
 
-          // Bump: raised flat panel surface
-          bCtx.fillStyle = '#e8e8e8';
+          bCtx.fillStyle = '#ececec';
           bCtx.fillRect(x + seam * 0.5, y + seam * 0.5, panelW - seam, panelH - seam);
         }
       }
@@ -539,8 +535,8 @@
     }
 
     /**
-     * Generates crisp "TAPPOOCITY" signage texture (color + emissive mask).
-     * "TAPPOO" in vibrant royal blue, "CITY" in deep navy/slate with silver outline.
+     * Generates crisp "TAPPOOCITY" dimensional channel-letter signage texture
+     * matching the reference photo ("TAPPOO" bright sky-blue, "CITY" deep navy).
      */
     function createSignageTextures() {
       const w = 1024, h = 256;
@@ -553,48 +549,38 @@
       emCanvas.width = w; emCanvas.height = h;
       const eCtx = emCanvas.getContext('2d');
 
-      // Transparent background with subtle silver mounting rail
       ctx.clearRect(0, 0, w, h);
       eCtx.fillStyle = '#000000';
       eCtx.fillRect(0, 0, w, h);
 
-      // Subtle silver architectural backing bar
-      ctx.fillStyle = 'rgba(205, 215, 226, 0.92)';
-      ctx.beginPath();
-      ctx.roundRect(24, 52, w - 48, h - 104, 12);
-      ctx.fill();
-      ctx.strokeStyle = '#64748b';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-
       const drawWord = (targetCtx, isEmissive) => {
-        targetCtx.font = '900 124px Inter, Arial, sans-serif';
+        targetCtx.font = '900 128px Inter, Arial, sans-serif';
         targetCtx.textBaseline = 'middle';
         targetCtx.textAlign = 'left';
 
-        const startX = 64;
+        const startX = 52;
         const centerY = h / 2 + 4;
 
-        // Drop shadow for depth
+        // Subtle architectural shadow directly behind individual letters
         if (!isEmissive) {
           targetCtx.save();
-          targetCtx.fillStyle = 'rgba(15, 23, 42, 0.35)';
-          targetCtx.fillText('TAPPOOCITY', startX + 5, centerY + 6);
+          targetCtx.fillStyle = 'rgba(15, 23, 42, 0.42)';
+          targetCtx.fillText('TAPPOOCITY', startX + 7, centerY + 8);
           targetCtx.restore();
         }
 
-        // "TAPPOO" in vibrant royal blue
-        targetCtx.lineWidth = 8;
-        targetCtx.strokeStyle = isEmissive ? '#60a5fa' : '#e2e8f0';
-        targetCtx.fillStyle = isEmissive ? '#3b82f6' : '#1155cc';
+        // "TAPPOO" in vibrant cerulean/royal blue
+        targetCtx.lineWidth = 6;
+        targetCtx.strokeStyle = isEmissive ? '#7dd3fc' : '#f1f5f9';
+        targetCtx.fillStyle = isEmissive ? '#38bdf8' : '#1479c9';
         targetCtx.strokeText('TAPPOO', startX, centerY);
         targetCtx.fillText('TAPPOO', startX, centerY);
 
         const tappooWidth = targetCtx.measureText('TAPPOO').width - 2;
 
-        // "CITY" in deep navy/slate with silver trim
+        // "CITY" in deep navy/slate
         targetCtx.strokeStyle = isEmissive ? '#93c5fd' : '#e2e8f0';
-        targetCtx.fillStyle = isEmissive ? '#cbd5e1' : '#1e293b';
+        targetCtx.fillStyle = isEmissive ? '#cbd5e1' : '#1e3a5f';
         targetCtx.strokeText('CITY', startX + tappooWidth, centerY);
         targetCtx.fillText('CITY', startX + tappooWidth, centerY);
       };
@@ -613,6 +599,28 @@
     }
 
     /**
+     * Generates the small square blue corner badge seen above the canopy.
+     */
+    function createCornerBadgeTexture() {
+      const c = document.createElement('canvas');
+      c.width = c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0f3d6e';
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(8, 8, 112, 112);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 44px Inter, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('TC', 64, 66);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    /**
      * Generates a procedural asphalt road texture with lane markings.
      */
     function createAsphaltTexture() {
@@ -623,7 +631,6 @@
       ctx.fillStyle = '#2d323a';
       ctx.fillRect(0, 0, 512, 512);
 
-      // Asphalt mineral grain
       for (let i = 0; i < 16000; i++) {
         const x = Math.random() * 512;
         const y = Math.random() * 512;
@@ -632,12 +639,10 @@
         ctx.fillRect(x, y, 2, 2);
       }
 
-      // Center double white lines
       ctx.fillStyle = 'rgba(235, 240, 245, 0.72)';
       ctx.fillRect(248, 0, 5, 512);
       ctx.fillRect(259, 0, 5, 512);
 
-      // Edge dashed lines
       ctx.fillStyle = 'rgba(220, 226, 234, 0.45)';
       for (let y = 0; y < 512; y += 64) {
         ctx.fillRect(24, y, 6, 36);
@@ -686,8 +691,24 @@
     }
 
     /**
-     * Generates a soft radial glow sprite texture for streetlights and halos.
+     * Generates a black-and-white striped road median curb texture.
      */
+    function createStripedCurbTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#e5e7eb';
+      ctx.fillRect(0, 0, 128, 64);
+      ctx.fillStyle = '#1f2937';
+      ctx.fillRect(128, 0, 128, 64);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(14, 1);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
     function createGlowTexture(colorStr = 'rgba(255, 224, 150, 1)') {
       const canvas = document.createElement('canvas');
       canvas.width = 128; canvas.height = 128;
@@ -703,9 +724,6 @@
       return tex;
     }
 
-    /**
-     * Generates a procedural normal-like water ripple bump map.
-     */
     function createWaterBumpTexture() {
       const canvas = document.createElement('canvas');
       canvas.width = 512; canvas.height = 512;
@@ -741,8 +759,10 @@
 
     const alucobondTex = createAlucobondTextures();
     const signageTex = createSignageTextures();
+    const badgeTex = createCornerBadgeTexture();
     const asphaltTex = createAsphaltTexture();
     const concreteTex = createConcreteTexture();
+    const stripedCurbTex = createStripedCurbTexture();
     const waterBumpTex = createWaterBumpTexture();
     const warmGlowTex = createGlowTexture('rgba(255, 214, 130, 1)');
 
@@ -753,22 +773,22 @@
       map: alucobondTex.map,
       roughnessMap: alucobondTex.roughnessMap,
       bumpMap: alucobondTex.bumpMap,
-      bumpScale: 0.08,
-      metalness: 0.48,
-      roughness: 0.42,
+      bumpScale: 0.06,
+      metalness: 0.42,
+      roughness: 0.40,
       envMapIntensity: 1.15
     });
 
     const matAluFrame = new THREE.MeshStandardMaterial({
       color: 0xd0d9e2,
-      metalness: 0.65,
-      roughness: 0.32,
+      metalness: 0.62,
+      roughness: 0.34,
       envMapIntensity: 1.1
     });
 
     const matDarkAlu = new THREE.MeshStandardMaterial({
       color: 0x334155,
-      metalness: 0.55,
+      metalness: 0.52,
       roughness: 0.45
     });
 
@@ -783,7 +803,6 @@
       color: 0x1b7174,
       metalness: 0.12,
       roughness: 0.07,
-      transmission: 0.0,
       transparent: true,
       opacity: 0.58,
       reflectivity: 0.92,
@@ -818,8 +837,9 @@
       emissive: new THREE.Color(0xffffff),
       emissiveIntensity: 0.15,
       transparent: true,
-      roughness: 0.3,
-      metalness: 0.25
+      alphaTest: 0.05,
+      roughness: 0.28,
+      metalness: 0.22
     });
 
     const matWhiteSteel = new THREE.MeshStandardMaterial({
@@ -848,13 +868,14 @@
       baseY = 4.2,
       leftTopY,
       rightTopY,
-      archHeight = 1.2,
-      horizontalBulge = 2.6,
-      verticalBulge = 1.4,
-      thickness = 0.65,
-      segU = 28,
-      segV = 22,
-      uvScale = 0.075
+      archHeight = 0.8,
+      horizontalBulge = 2.0,
+      horizontalSweep = 0.0,
+      verticalBulge = 1.1,
+      thickness = 0.7,
+      segU = 24,
+      segV = 20,
+      uvScale = 0.085
     }) {
       const positions = [];
       const uvs = [];
@@ -865,18 +886,16 @@
         const topY = THREE.MathUtils.lerp(leftTopY, rightTopY, u) + Math.sin(u * Math.PI) * archHeight;
         const y = THREE.MathUtils.lerp(baseY, topY, v);
 
-        // Graceful double-curved sail bulge (outward in +Z)
-        const hCurve = Math.sin(u * Math.PI) * horizontalBulge;
+        const hCurve = Math.sin(u * Math.PI) * horizontalBulge + u * horizontalSweep;
         const vCurve = Math.sin(v * Math.PI) * verticalBulge;
         const z = hCurve + vCurve - (isBack ? thickness : 0);
 
-        return { x, y, z, topY };
+        return { x, y, z };
       };
 
       const cols = segU + 1;
       const rows = segV + 1;
 
-      // Front surface vertices (0 .. cols*rows - 1)
       for (let j = 0; j <= segV; j++) {
         const v = j / segV;
         for (let i = 0; i <= segU; i++) {
@@ -887,7 +906,6 @@
         }
       }
 
-      // Back surface vertices (offset = cols*rows)
       const backOffset = cols * rows;
       for (let j = 0; j <= segV; j++) {
         const v = j / segV;
@@ -899,7 +917,6 @@
         }
       }
 
-      // Front faces
       for (let j = 0; j < segV; j++) {
         for (let i = 0; i < segU; i++) {
           const a = j * cols + i;
@@ -910,7 +927,6 @@
         }
       }
 
-      // Back faces (reversed winding)
       for (let j = 0; j < segV; j++) {
         for (let i = 0; i < segU; i++) {
           const a = backOffset + j * cols + i;
@@ -921,37 +937,24 @@
         }
       }
 
-      // Stitch perimeter edges (top, bottom, left, right)
-      // Top edge (j = segV)
       for (let i = 0; i < segU; i++) {
-        const f1 = segV * cols + i;
-        const f2 = f1 + 1;
-        const b1 = backOffset + f1;
-        const b2 = backOffset + f2;
+        const f1 = segV * cols + i, f2 = f1 + 1;
+        const b1 = backOffset + f1, b2 = backOffset + f2;
         indices.push(f1, f2, b2, f1, b2, b1);
       }
-      // Bottom edge (j = 0)
       for (let i = 0; i < segU; i++) {
-        const f1 = i;
-        const f2 = i + 1;
-        const b1 = backOffset + f1;
-        const b2 = backOffset + f2;
+        const f1 = i, f2 = i + 1;
+        const b1 = backOffset + f1, b2 = backOffset + f2;
         indices.push(f1, b2, f2, f1, b1, b2);
       }
-      // Left edge (i = 0)
       for (let j = 0; j < segV; j++) {
-        const f1 = j * cols;
-        const f2 = (j + 1) * cols;
-        const b1 = backOffset + f1;
-        const b2 = backOffset + f2;
+        const f1 = j * cols, f2 = (j + 1) * cols;
+        const b1 = backOffset + f1, b2 = backOffset + f2;
         indices.push(f1, f2, b2, f1, b2, b1);
       }
-      // Right edge (i = segU)
       for (let j = 0; j < segV; j++) {
-        const f1 = j * cols + segU;
-        const f2 = (j + 1) * cols + segU;
-        const b1 = backOffset + f1;
-        const b2 = backOffset + f2;
+        const f1 = j * cols + segU, f2 = (j + 1) * cols + segU;
+        const b1 = backOffset + f1, b2 = backOffset + f2;
         indices.push(f1, b2, f2, f1, b1, b2);
       }
 
@@ -968,15 +971,13 @@
     }
 
     /**
-     * Builds a vertical projecting curved architectural fin blade for the
-     * street-facing side facades (bows outward and peaks above the roofline).
+     * Builds a vertical projecting curved architectural fin blade for the side facades.
      */
     function createCurvedFinBlade(height = 26.5, maxDepth = 2.6, thickness = 0.42) {
       const shape = new THREE.Shape();
       shape.moveTo(0, 0);
       shape.lineTo(1.2, 0);
 
-      // Outer graceful bow curve rising to a sharp architectural spire
       const steps = 18;
       for (let i = 1; i <= steps; i++) {
         const t = i / steps;
@@ -984,7 +985,6 @@
         const depth = 1.2 + Math.sin(t * Math.PI * 0.92) * (maxDepth - 0.9) * (1 - t * 0.22);
         shape.lineTo(depth, y);
       }
-      // Sloped top tip
       shape.lineTo(0, height - 1.4);
       shape.closePath();
 
@@ -1019,18 +1019,16 @@
 
     const interiorPointLights = [];
 
-    // 6.1 Structural Core & Interior Floor Slabs (visible through glass atrium & bays)
+    // 6.1 Structural Core & Interior Floor Slabs
     const matSlab = new THREE.MeshStandardMaterial({ color: 0xd8dee6, roughness: 0.75 });
     const matCoreWall = new THREE.MeshStandardMaterial({ color: 0x384454, roughness: 0.85 });
 
-    // Central interior core (recessed so atrium depth is genuinely visible)
     const coreMesh = new THREE.Mesh(new THREE.BoxGeometry(B_WIDTH - 4.5, ROOF_Y - 0.5, B_DEPTH - 5.5), matCoreWall);
     coreMesh.position.set(0, (ROOF_Y - 0.5) / 2, -1.2);
     coreMesh.castShadow = true;
     coreMesh.receiveShadow = true;
     buildingGroup.add(coreMesh);
 
-    // Roof deck & mechanical penthouse
     const roofDeck = new THREE.Mesh(new THREE.BoxGeometry(B_WIDTH - 0.6, 0.8, B_DEPTH - 0.6), matDarkAlu);
     roofDeck.position.set(0, ROOF_Y + 0.2, 0);
     roofDeck.castShadow = true;
@@ -1038,11 +1036,10 @@
     buildingGroup.add(roofDeck);
 
     const penthouse = new THREE.Mesh(new THREE.BoxGeometry(12, 2.8, 7), matAluFrame);
-    penthouse.position.set(2, ROOF_Y + 1.8, -3);
+    penthouse.position.set(2, ROOF_Y + 1.8, -2);
     penthouse.castShadow = true;
     buildingGroup.add(penthouse);
 
-    // 6 Interior Floor Slabs + Warm Glowing Ceiling Light Strips
     for (let f = 0; f <= NUM_UPPER; f++) {
       const y = f === 0 ? 0.2 : GROUND_H + (f - 1) * FLOOR_H;
       const slab = new THREE.Mesh(new THREE.BoxGeometry(B_WIDTH - 1.2, 0.42, B_DEPTH - 1.2), matSlab);
@@ -1051,7 +1048,6 @@
       buildingGroup.add(slab);
 
       if (f > 0) {
-        // Warm illuminated ceiling strips inside the glass atrium & side bays
         const ceilStripFront = new THREE.Mesh(new THREE.BoxGeometry(15.5, 0.16, 2.6), matInteriorGlow);
         ceilStripFront.position.set(-1.2, y - 0.28, 7.6);
         buildingGroup.add(ceilStripFront);
@@ -1089,12 +1085,11 @@
       buildingGroup.add(escGroup);
     }
 
-    // Interior Warm Atrium PointLights (scaled by time of day)
     const atriumLightPositions = [
       [-1.2, 8.0, 9.5],
       [-1.2, 16.5, 9.5],
-      [-15.5, 3.2, 9.5], // Corner cafe glow
-      [0.0, 3.2, 11.8]   // Entrance promenade glow
+      [-15.5, 3.2, 9.5],
+      [0.0, 3.2, 11.8]
     ];
     atriumLightPositions.forEach(([x, y, z], idx) => {
       const pLight = new THREE.PointLight(0xffb55a, 0.0, idx < 2 ? 28 : 20, 1.6);
@@ -1103,7 +1098,7 @@
       interiorPointLights.push(pLight);
     });
 
-    // 6.2 Creekside Front Facade (+Z): 6-Story Recessed Teal-Green Glass Atrium
+    // 6.2 CREEKSIDE FRONT FACADE (+Z): ONLY MAIN FACADE WITH 6-STORY GLASS ATRIUM
     const atriumW = 16.8;
     const atriumX = -1.2;
     const atriumZ = B_DEPTH * 0.5 - 0.55; // 10.45
@@ -1112,7 +1107,6 @@
     atriumGlass.position.set(atriumX, (ROOF_Y - 0.6) / 2 + 0.3, atriumZ);
     buildingGroup.add(atriumGlass);
 
-    // Vertical & Horizontal Aluminum Mullions on Atrium Curtain Wall
     const numVertMullions = 10;
     for (let i = 0; i <= numVertMullions; i++) {
       const mx = atriumX - atriumW / 2 + (i / numVertMullions) * atriumW;
@@ -1127,7 +1121,6 @@
       buildingGroup.add(transom);
     }
 
-    // Two Distinctive Triangular White Steel-Frame Entrance Canopy Trusses (/\ /\)
     function createTriangularCanopyTruss(xPos) {
       const truss = new THREE.Group();
       const baseW = 5.4;
@@ -1154,7 +1147,6 @@
       addBeam(fl, fp, 0.11); addBeam(fr, fp, 0.11); addBeam(fl, fr, 0.09);
       addBeam(bl, bp, 0.09); addBeam(br, bp, 0.09);
       addBeam(fl, bl, 0.09); addBeam(fr, br, 0.09); addBeam(fp, bp, 0.11);
-      // Cross-bracing struts
       addBeam(fl, bp, 0.05); addBeam(fr, bp, 0.05);
 
       truss.position.set(xPos, GROUND_H + 0.25, atriumZ + 0.2);
@@ -1164,143 +1156,166 @@
     buildingGroup.add(createTriangularCanopyTruss(atriumX - 3.6));
     buildingGroup.add(createTriangularCanopyTruss(atriumX + 2.4));
 
-    // Long Overhanging Creekside Entrance Marquee
     const creekMarquee = new THREE.Mesh(new THREE.BoxGeometry(B_WIDTH + 1.8, 0.36, 4.0), matAluFrame);
     creekMarquee.position.set(0.4, GROUND_H + 0.1, B_DEPTH * 0.5 + 1.6);
     creekMarquee.castShadow = true;
     creekMarquee.receiveShadow = true;
     buildingGroup.add(creekMarquee);
 
-    // 6.3 Signature Curved Sail Cladding Walls (Alucobond Shells)
-    // A) Creekside Left Sail Wall (tall sharp peak at -X corner, sloping gently toward atrium)
+    // Creekside flanking curved sails
     const leftFrontSail = createCurvedSailWall({
       width: 11.4,
       baseY: GROUND_H + 0.1,
       leftTopY: 28.4,
       rightTopY: 24.4,
       archHeight: 0.9,
-      horizontalBulge: 2.3,
-      verticalBulge: 1.3,
+      horizontalBulge: 2.1,
+      verticalBulge: 1.1,
       thickness: 0.65
     });
     leftFrontSail.position.set(-14.1, 0, B_DEPTH * 0.5 - 0.1);
     buildingGroup.add(leftFrontSail);
 
-    // B) Creekside Right INNER Sail Wall (dramatic tall peak adjacent to glass atrium, sloping down right)
     const rightInnerSail = createCurvedSailWall({
       width: 11.6,
       baseY: GROUND_H + 0.1,
       leftTopY: 28.6,
       rightTopY: 24.2,
       archHeight: 1.0,
-      horizontalBulge: 2.4,
-      verticalBulge: 1.4,
+      horizontalBulge: 2.2,
+      verticalBulge: 1.2,
       thickness: 0.68
     });
     rightInnerSail.position.set(11.4, 0, B_DEPTH * 0.5 + 0.2);
     buildingGroup.add(rightInnerSail);
 
-    // C) Creekside Right OUTER Overlapping Sail Wall (slightly shorter, wraps the +X/+Z corner)
     const rightOuterSail = createCurvedSailWall({
       width: 10.6,
       baseY: GROUND_H + 0.1,
       leftTopY: 25.0,
       rightTopY: 23.8,
       archHeight: 1.1,
-      horizontalBulge: 2.5,
-      verticalBulge: 1.35,
+      horizontalBulge: 2.2,
+      verticalBulge: 1.15,
       thickness: 0.65
     });
     rightOuterSail.position.set(17.6, 0, B_DEPTH * 0.5 - 2.3);
-    rightOuterSail.rotation.y = 0.58; // Wraps gracefully around the right street corner
+    rightOuterSail.rotation.y = 0.58;
     buildingGroup.add(rightOuterSail);
 
-    // D) Rear Sail Accents (-Z facade, completing the 360-degree architectural integrity)
-    const rearLeftSail = createCurvedSailWall({
-      width: 12.5,
-      baseY: GROUND_H + 0.1,
-      leftTopY: 24.2,
-      rightTopY: 26.8,
-      archHeight: 0.8,
-      horizontalBulge: 2.0,
-      verticalBulge: 1.1,
-      thickness: 0.6
+    // 6.3 OPPOSITE STREET-SIDE FACADE (-Z): 5-TIER STEPPED SILVER SAIL WALL (MATCHING REFERENCE PHOTO)
+    // Solid stepped Alucobond sail panels across the entire facade—no upper glass atrium on this side.
+    const streetSails = [
+      { x: 15.6,  width: 8.6,  leftTopY: 20.6, rightTopY: 21.8, zBase: -11.00 },
+      { x: 9.8,   width: 9.2,  leftTopY: 22.8, rightTopY: 24.1, zBase: -11.38 },
+      { x: 3.4,   width: 9.8,  leftTopY: 25.0, rightTopY: 26.4, zBase: -11.76 },
+      { x: -3.8,  width: 10.8, leftTopY: 27.0, rightTopY: 28.4, zBase: -12.14 },
+      { x: -12.4, width: 14.2, leftTopY: 27.8, rightTopY: 30.4, zBase: -12.52 }
+    ];
+
+    streetSails.forEach((s) => {
+      const sail = createCurvedSailWall({
+        width: s.width,
+        baseY: GROUND_H - 0.1,
+        leftTopY: s.leftTopY,
+        rightTopY: s.rightTopY,
+        archHeight: 0.22,
+        horizontalBulge: 0.35,
+        horizontalSweep: 0.65,
+        verticalBulge: 0.78,
+        thickness: 0.82,
+        uvScale: 0.095
+      });
+      sail.position.set(s.x, 0, s.zBase);
+      sail.rotation.y = Math.PI;
+      buildingGroup.add(sail);
     });
-    rearLeftSail.position.set(-12.5, 0, -B_DEPTH * 0.5 + 0.1);
-    rearLeftSail.rotation.y = Math.PI;
-    buildingGroup.add(rearLeftSail);
 
-    const rearRightSail = createCurvedSailWall({
-      width: 12.5,
-      baseY: GROUND_H + 0.1,
-      leftTopY: 26.8,
-      rightTopY: 24.2,
-      archHeight: 0.8,
-      horizontalBulge: 2.0,
-      verticalBulge: 1.1,
-      thickness: 0.6
-    });
-    rearRightSail.position.set(12.5, 0, -B_DEPTH * 0.5 + 0.1);
-    rearRightSail.rotation.y = Math.PI;
-    buildingGroup.add(rearRightSail);
+    // Recessed dark ground-floor retail arcade, continuous canopy, and lower-end white truss on -Z
+    const matDarkArcade = new THREE.MeshStandardMaterial({ color: 0x161e2b, roughness: 0.80, metalness: 0.15 });
+    const rearArcade = new THREE.Mesh(new THREE.BoxGeometry(B_WIDTH - 1.0, GROUND_H - 0.2, 2.6), matDarkArcade);
+    rearArcade.position.set(0, (GROUND_H - 0.2) / 2, -B_DEPTH * 0.5 + 0.6);
+    rearArcade.receiveShadow = true;
+    buildingGroup.add(rearArcade);
 
-    // Rear central glass wall
-    const rearGlass = new THREE.Mesh(new THREE.PlaneGeometry(14, ROOF_Y - 0.8), matTealGlass);
-    rearGlass.position.set(0, ROOF_Y / 2, -B_DEPTH * 0.5 + 0.3);
-    rearGlass.rotation.y = Math.PI;
-    buildingGroup.add(rearGlass);
+    // Subtle ground-floor retail pillars & shopfront bays along the -Z arcade
+    for (let px = -16; px <= 16; px += 6.4) {
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.55, GROUND_H - 0.2, 0.55), matDarkAlu);
+      pillar.position.set(px, (GROUND_H - 0.2) / 2, -B_DEPTH * 0.5 - 1.35);
+      pillar.castShadow = true;
+      buildingGroup.add(pillar);
+    }
 
-    // 6.4 Mount Crisp 3D "TAPPOOCITY" Signage on Curved Sail Facades
+    const rearCanopy = new THREE.Mesh(new THREE.BoxGeometry(B_WIDTH + 2.4, 0.36, 3.8), matAluFrame);
+    rearCanopy.position.set(0, GROUND_H - 0.05, -B_DEPTH * 0.5 - 1.8);
+    rearCanopy.castShadow = true;
+    rearCanopy.receiveShadow = true;
+    buildingGroup.add(rearCanopy);
+
+    // Lower-left entrance canopy truss on the +X end of the -Z facade (seen on far left of reference photo)
+    const rearLowerTruss = createTriangularCanopyTruss(14.2);
+    rearLowerTruss.position.set(14.2, GROUND_H + 0.12, -B_DEPTH * 0.5 - 0.4);
+    rearLowerTruss.rotation.y = Math.PI;
+    rearLowerTruss.scale.set(0.75, 0.70, 0.75);
+    buildingGroup.add(rearLowerTruss);
+
+    // 6.4 Mount Crisp 3D "TAPPOOCITY" Signage Proud of the Tallest Street Sail
     function createMountedSign(width, height) {
       const group = new THREE.Group();
-      const plate = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.24), matSignage);
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(width, height), matSignage);
       group.add(plate);
       return group;
     }
 
-    // Primary sign on the right-outer curved sail facing the street/corner (matches image 1 & 6)
-    const signRight = createMountedSign(7.4, 1.85);
-    signRight.position.set(19.5, 11.4, 10.6);
-    signRight.rotation.y = 0.58;
-    buildingGroup.add(signRight);
+    // Mounted cleanly ~0.22m in front of Tier 5's curved surface at y = 11.4m
+    const signStreetSail = createMountedSign(7.6, 1.85);
+    signStreetSail.position.set(-11.2, 11.4, -13.98);
+    signStreetSail.rotation.y = Math.PI;
+    buildingGroup.add(signStreetSail);
 
-    // Creekside sign on the inner-right sail (matches image 4)
+    // Small square blue corner logo badge just above the canopy on Tier 5 (bottom-right in photo)
+    const cornerBadge = new THREE.Mesh(
+      new THREE.BoxGeometry(1.1, 1.1, 0.16),
+      new THREE.MeshStandardMaterial({ map: badgeTex, roughness: 0.35, metalness: 0.2 })
+    );
+    cornerBadge.position.set(-16.6, 5.25, -13.42);
+    buildingGroup.add(cornerBadge);
+
+    // Creekside sign on the inner-right sail
     const signCreek = createMountedSign(5.8, 1.45);
-    signCreek.position.set(13.2, 10.6, 14.3);
+    signCreek.position.set(13.2, 10.6, 14.25);
     buildingGroup.add(signCreek);
 
-    // 6.5 Street-Facing Side Facades (-X and +X): Fins, Glass Bays, Louvers & Cobalt Strip
+    // 6.5 Side Facades (-X and +X): Fins, Recessed Glass Bays, Louvers & Cobalt Strip
     function buildSideFacade(sideSign) {
-      // sideSign = -1 for Left (-X) facade, +1 for Right (+X) facade
       const sideGroup = new THREE.Group();
       const xFace = sideSign * (B_WIDTH * 0.5 - 0.35);
 
-      // Recessed teal-green glass curtain wall spanning the side facade
       const sideGlass = new THREE.Mesh(new THREE.PlaneGeometry(B_DEPTH - 2.2, ROOF_Y - 0.8), matTealGlass);
       sideGlass.position.set(xFace, ROOF_Y / 2, -0.4);
       sideGlass.rotation.y = sideSign > 0 ? Math.PI / 2 : -Math.PI / 2;
       sideGroup.add(sideGlass);
 
-      // Signature Bright Cobalt-Blue Vertical Accent Cladding Strip running up one bay
+      // Signature Bright Cobalt-Blue Vertical Accent Cladding Strip
       const cobaltZ = sideSign < 0 ? -1.4 : -2.2;
       const cobaltStrip = new THREE.Mesh(new THREE.BoxGeometry(0.45, ROOF_Y - 1.2, 2.5), matCobaltAccent);
       cobaltStrip.position.set(xFace + sideSign * 0.15, ROOF_Y / 2 + 0.3, cobaltZ);
       cobaltStrip.castShadow = true;
       sideGroup.add(cobaltStrip);
 
-      // 5 Vertical Projecting Curved Architectural Fin Blades
-      const finZPositions = [7.8, 3.6, -0.6, -4.8, -9.0];
+      // 5 Vertical Projecting Curved Architectural Fin Blades (stepped tallest near the -Z corner)
+      const finZPositions = [-9.0, -4.8, -0.6, 3.6, 7.8];
       finZPositions.forEach((fz, idx) => {
-        const finHeight = 26.8 - idx * 0.55;
+        const finHeight = 28.2 - idx * 0.85;
         const fin = createCurvedFinBlade(finHeight, 2.55, 0.44);
         fin.position.set(xFace, 0.2, fz);
         if (sideSign < 0) {
-          fin.rotation.y = Math.PI; // Project outward toward -X
+          fin.rotation.y = Math.PI;
         }
         sideGroup.add(fin);
       });
 
-      // Horizontal Slatted Aluminum Sun-Shading Louvers (Brise-Soleil) at every floor between fins
+      // Horizontal Slatted Aluminum Sun-Shading Louvers (Brise-Soleil)
       for (let b = 0; b < finZPositions.length - 1; b++) {
         const zMid = (finZPositions[b] + finZPositions[b + 1]) * 0.5;
         const bayW = Math.abs(finZPositions[b] - finZPositions[b + 1]) - 0.5;
@@ -1308,7 +1323,6 @@
         for (let f = 1; f <= NUM_UPPER; f++) {
           const ly = GROUND_H + (f - 0.12) * FLOOR_H;
 
-          // 4 horizontal slats per brise-soleil visor
           for (let s = 0; s < 4; s++) {
             const slat = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, bayW), matAluFrame);
             slat.position.set(xFace + sideSign * (0.45 + s * 0.38), ly, zMid);
@@ -1316,14 +1330,12 @@
             sideGroup.add(slat);
           }
 
-          // Subtle architectural uplight bar tucked beneath louvers (glows at Blue Hour & Night)
           const uplightBar = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, bayW * 0.85), matLouverUplight);
           uplightBar.position.set(xFace + sideSign * 0.42, ly - 0.14, zMid);
           sideGroup.add(uplightBar);
         }
       }
 
-      // Street-side Ground Floor Overhanging Canopy
       const sideCanopy = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.35, B_DEPTH + 1.0), matAluFrame);
       sideCanopy.position.set(xFace + sideSign * 1.6, GROUND_H + 0.05, 0);
       sideCanopy.castShadow = true;
@@ -1332,15 +1344,14 @@
       return sideGroup;
     }
 
-    buildingGroup.add(buildSideFacade(-1)); // Left (-X) street facade
-    buildingGroup.add(buildSideFacade(1));  // Right (+X) street facade
+    buildingGroup.add(buildSideFacade(-1));
+    buildingGroup.add(buildSideFacade(1));
 
     // 6.6 Ground Floor Promenade: Recessed Glowing Storefronts & Corner Cafe Awning
     const storefrontFront = new THREE.Mesh(new THREE.BoxGeometry(B_WIDTH - 2.5, GROUND_H - 0.5, B_DEPTH - 2.2), matCafeGlow);
     storefrontFront.position.set(0, (GROUND_H - 0.5) / 2 + 0.1, 0.5);
     buildingGroup.add(storefrontFront);
 
-    // Sweeping Curved White/Light-Grey Corner Cafe Awning (-X, +Z corner)
     const awningGeo = new THREE.CylinderGeometry(5.6, 6.4, 0.18, 24, 1, false, 0, Math.PI * 0.65);
     const cornerAwning = new THREE.Mesh(awningGeo, matAwning);
     cornerAwning.position.set(-14.2, 3.65, 11.4);
@@ -1350,7 +1361,6 @@
     cornerAwning.receiveShadow = true;
     buildingGroup.add(cornerAwning);
 
-    // Steel support poles & outdoor cafe tables/chairs under the corner awning
     const cafeOffsets = [
       [-15.8, 13.8], [-13.0, 14.5], [-10.4, 14.2], [-17.4, 12.2]
     ];
@@ -1358,7 +1368,6 @@
     const matChair = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5 });
 
     cafeOffsets.forEach(([cx, cz]) => {
-      // Table
       const top = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.08, 12), matTable);
       top.position.set(cx, 0.78, cz);
       top.castShadow = true;
@@ -1366,7 +1375,6 @@
       leg.position.set(cx, 0.38, cz);
       buildingGroup.add(top, leg);
 
-      // Two chairs per table
       [-0.75, 0.75].forEach((dx) => {
         const chair = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.45, 0.42), matChair);
         chair.position.set(cx + dx, 0.28, cz);
@@ -1381,26 +1389,22 @@
     const envGroup = new THREE.Group();
     scene.add(envGroup);
 
-    // 7.1 Concrete Sidewalk Promenade & Ground Plane
     const matConcrete = new THREE.MeshStandardMaterial({
       map: concreteTex,
       roughness: 0.85,
       metalness: 0.05
     });
 
-    // Main urban ground (north/building side of the creek, Z <= 18.2)
     const mainGround = new THREE.Mesh(new THREE.BoxGeometry(240, 3.6, 138), matConcrete);
     mainGround.position.set(0, -1.8, -50.8);
     mainGround.receiveShadow = true;
     envGroup.add(mainGround);
 
-    // Opposite bank across Nubukalou Creek (Z >= 37.5)
     const southBank = new THREE.Mesh(new THREE.BoxGeometry(240, 3.6, 100), matConcrete);
     southBank.position.set(0, -1.8, 87.5);
     southBank.receiveShadow = true;
     envGroup.add(southBank);
 
-    // Concrete Seawall Embankments along Nubukalou Creek
     const matSeawall = new THREE.MeshStandardMaterial({ color: 0x6b727a, roughness: 0.92 });
     const northSeawall = new THREE.Mesh(new THREE.BoxGeometry(240, 3.8, 1.2), matSeawall);
     northSeawall.position.set(0, -1.75, 18.2);
@@ -1430,6 +1434,22 @@
     }
     envGroup.add(railingGroup);
 
+    // Black-and-White Striped Road Median & Planter Strip fronting the -Z Stepped Sail Wall
+    const medianCurb = new THREE.Mesh(
+      new THREE.BoxGeometry(44, 0.28, 2.2),
+      new THREE.MeshStandardMaterial({ map: stripedCurbTex, roughness: 0.85 })
+    );
+    medianCurb.position.set(2, 0.14, -20.8);
+    medianCurb.receiveShadow = true;
+    envGroup.add(medianCurb);
+
+    const medianGrass = new THREE.Mesh(
+      new THREE.BoxGeometry(43.2, 0.12, 1.7),
+      new THREE.MeshStandardMaterial({ color: 0x3f7d3b, roughness: 0.9 })
+    );
+    medianGrass.position.set(2, 0.28, -20.8);
+    envGroup.add(medianGrass);
+
     // 7.2 Nubukalou Creek: Animated Rippling Reflective Water
     const waterGeo = new THREE.PlaneGeometry(240, 21, 72, 16);
     waterGeo.rotateX(-Math.PI / 2);
@@ -1450,12 +1470,11 @@
     waterMesh.receiveShadow = true;
     envGroup.add(waterMesh);
 
-    // 7.3 Lush Tropical Greenery & Pink/Magenta Bougainvillea Cascading Over Seawall
+    // 7.3 Tropical Greenery & Bougainvillea
     const matFoliageDark = new THREE.MeshStandardMaterial({ color: 0x22543d, roughness: 0.85 });
     const matFoliageBright = new THREE.MeshStandardMaterial({ color: 0x2f7a4b, roughness: 0.8 });
     const matBougainvillea = new THREE.MeshStandardMaterial({ color: 0xd9388a, roughness: 0.75 });
     const matBougainvilleaLight = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.75 });
-
     const bushGeo = new THREE.DodecahedronGeometry(1, 1);
 
     function addEmbankmentPlanter(xStart, xEnd, zEdge) {
@@ -1467,7 +1486,6 @@
         bush.castShadow = true;
         envGroup.add(bush);
 
-        // Cascading pink/magenta bougainvillea blooms
         if (Math.random() > 0.25) {
           const bloom = new THREE.Mesh(bushGeo, Math.random() > 0.4 ? matBougainvillea : matBougainvilleaLight);
           bloom.position.set(x + (Math.random() - 0.5) * 0.9, -0.35 + Math.random() * 0.65, zEdge + 0.95);
@@ -1489,7 +1507,6 @@
       const tree = new THREE.Group();
       tree.position.set(x, 0, z);
 
-      // Curved segmented trunk
       const segs = 9;
       let curX = 0, curZ = 0;
       for (let i = 0; i < segs; i++) {
@@ -1511,7 +1528,6 @@
         curZ = dz;
       }
 
-      // Layered curved palm fronds crown
       const crown = new THREE.Group();
       crown.position.set(curX, height, curZ);
 
@@ -1521,7 +1537,6 @@
         const frondGroup = new THREE.Group();
         frondGroup.rotation.y = angle;
 
-        // Arching frond built from 3 tapered blade segments
         for (let k = 0; k < 3; k++) {
           const blade = new THREE.Mesh(new THREE.BoxGeometry(0.42 - k * 0.1, 0.04, 1.45), matFrond);
           blade.position.set(0, 0.35 - k * 0.32, 0.7 + k * 1.25);
@@ -1537,27 +1552,41 @@
       return tree;
     }
 
-    // Line the creekside boardwalk and street corners with swaying palms
     const palmCoords = [
       [-11.5, 16.5, 9.2, 0.5, 0.8],
       [-5.5, 16.8, 8.4, -0.3, 0.6],
       [2.5, 16.8, 8.8, 0.4, 0.7],
       [9.5, 16.6, 9.5, -0.4, 0.8],
-      [25.5, 14.5, 14.2, 1.1, 0.9], // Tall iconic coconut palm by right street corner
+      [25.5, 14.5, 14.2, 1.1, 0.9],
       [-23.5, 15.2, 11.8, -0.9, 0.7],
       [-18.0, 39.2, 10.5, 0.6, -0.8],
-      [14.0, 39.5, 11.2, -0.5, -0.7]
+      [14.0, 39.5, 11.2, -0.5, -0.7],
+      // Street-side palms fronting the stepped sail wall (matching photo)
+      [19.5, -20.8, 12.2, 0.4, -0.4],
+      [11.2, -20.8, 8.8, -0.2, -0.3],
+      [2.5, -20.8, 8.4, 0.2, -0.3],
+      [-4.2, -20.8, 7.6, -0.2, -0.3]
     ];
     palmCoords.forEach(([x, z, h, lx, lz]) => envGroup.add(createPalmTree(x, z, h, lx, lz)));
 
-    // 7.5 Curving Asphalt City Street, Creek Bridge & Stylized Low-Poly Cars
+    // Tall slender columnar tree seen in front of the center of the stepped sail wall
+    const columnarTree = new THREE.Group();
+    const colTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 3.0, 7), matTrunk);
+    colTrunk.position.y = 1.5;
+    const colFoliage = new THREE.Mesh(new THREE.ConeGeometry(1.05, 10.5, 9), matFoliageDark);
+    colFoliage.position.y = 7.2;
+    colFoliage.castShadow = true;
+    columnarTree.add(colTrunk, colFoliage);
+    columnarTree.position.set(-1.5, 0, -20.8);
+    envGroup.add(columnarTree);
+
+    // 7.5 Curving Asphalt City Streets, Creek Bridges & Stylized Low-Poly Cars
     const matRoad = new THREE.MeshStandardMaterial({
       map: asphaltTex,
       roughness: 0.88,
       metalness: 0.05
     });
 
-    // Build a smooth curving road path wrapping along the -X side and across the creek bridge on +X
     const roadCurvePoints = [
       new THREE.Vector3(-34, 0.06, -55),
       new THREE.Vector3(-30, 0.06, -18),
@@ -1603,7 +1632,6 @@
 
     envGroup.add(createRibbonRoad(roadCurve, 10.5, 64));
 
-    // Secondary cross street on the +X side leading to a subtle creek bridge
     const eastRoadCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(34, 0.06, -45),
       new THREE.Vector3(32, 0.06, -8),
@@ -1612,7 +1640,14 @@
     ]);
     envGroup.add(createRibbonRoad(eastRoadCurve, 9.5, 48));
 
-    // Concrete Creek Bridges (Left & Right crossings over Nubukalou Creek)
+    const northRoadCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-55, 0.06, -27.5),
+      new THREE.Vector3(-18, 0.06, -27.5),
+      new THREE.Vector3(18, 0.06, -27.5),
+      new THREE.Vector3(55, 0.06, -27.5)
+    ]);
+    envGroup.add(createRibbonRoad(northRoadCurve, 10.5, 32));
+
     function createCreekBridge(xCenter, width) {
       const bridge = new THREE.Group();
       const deck = new THREE.Mesh(new THREE.BoxGeometry(width + 1.6, 0.9, 21.0), matSeawall);
@@ -1621,7 +1656,6 @@
       deck.receiveShadow = true;
       bridge.add(deck);
 
-      // Bridge side parapets
       [-width / 2 - 0.5, width / 2 + 0.5].forEach((dx) => {
         const parapet = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.0, 21.0), matConcrete);
         parapet.position.set(xCenter + dx, 0.45, 27.85);
@@ -1633,7 +1667,7 @@
     envGroup.add(createCreekBridge(-31.8, 10.8));
     envGroup.add(createCreekBridge(33.2, 9.8));
 
-    // Contextual Background Suva Colonial Buildings (subtle framing, low visual noise)
+    // Contextual Background Suva Buildings
     const matColonial = new THREE.MeshStandardMaterial({ color: 0xddd4c3, roughness: 0.88 });
     const matColonialRoof = new THREE.MeshStandardMaterial({ color: 0x5c6670, roughness: 0.85 });
 
@@ -1653,7 +1687,7 @@
     colonial2Roof.position.set(-49, 8.8, -4);
     envGroup.add(colonial2Roof);
 
-    // 7.6 Streetlights (turn on automatically at Blue Hour & Night)
+    // 7.6 Streetlights
     const streetLightGlows = [];
     const streetPointLights = [];
     const matBulb = new THREE.MeshStandardMaterial({
@@ -1672,10 +1706,11 @@
       pole.castShadow = true;
       const arm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.1, 0.1), matDarkAlu);
       arm.position.set(0.65, 6.7, 0);
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.28), matBulb);
+      const head = new (node:3739) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.28), matBulb);
       head.position.set(1.25, 6.62, 0);
 
-      // Soft radial glow sprite
       const spriteMat = new THREE.SpriteMaterial({
         map: warmGlowTex,
         transparent: true,
@@ -1691,7 +1726,6 @@
       lamp.add(pole, arm, head, sprite);
       envGroup.add(lamp);
 
-      // Add real PointLight to select key street lamps for ground illumination
       if (streetPointLights.length < 4) {
         const pl = new THREE.PointLight(0xffc970, 0.0, 22, 1.8);
         pl.position.set(x, 6.2, z);
@@ -1706,8 +1740,9 @@
     addStreetLight(26.5, -6, 0);
     addStreetLight(26.5, 14, 0);
     addStreetLight(0, 17.6, -Math.PI / 2);
+    addStreetLight(6.0, -20.8, Math.PI / 2);
 
-    // 7.7 Animated Stylized Low-Poly Cars Driving Along the Streets
+    // 7.7 Animated Stylized Low-Poly Cars
     const cars = [];
     const carHeadlightMats = [];
     const carTaillightMats = [];
@@ -1726,7 +1761,6 @@
       cabin.position.set(0, 1.06, -0.15);
       cabin.castShadow = true;
 
-      // Wheels
       const wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.24, 10);
       wheelGeo.rotateZ(Math.PI / 2);
       [[-0.86, 1.15], [0.86, 1.15], [-0.86, -1.15], [0.86, -1.15]].forEach(([wx, wz]) => {
@@ -1735,7 +1769,6 @@
         car.add(w);
       });
 
-      // Headlights & Taillights
       const hlMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3c4, emissiveIntensity: 0.0 });
       const tlMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0xff2222, emissiveIntensity: 0.0 });
       carHeadlightMats.push(hlMat);
@@ -1760,6 +1793,8 @@
     createStylizedCar(0x1d4ed8, roadCurve, 2.2, -0.028, 0.82);
     createStylizedCar(0xe2e8f0, eastRoadCurve, -2.0, 0.026, 0.25);
     createStylizedCar(0x334155, eastRoadCurve, 2.0, -0.025, 0.72);
+    createStylizedCar(0xf8fafc, northRoadCurve, -2.2, 0.024, 0.35);
+    createStylizedCar(0x64748b, northRoadCurve, 2.2, -0.022, 0.78);
 
     // =========================================================================
     // 8. PROCEDURAL SKY DOME, LIGHTING & PMREM ENVIRONMENT
@@ -1767,7 +1802,7 @@
     const skyUniforms = {
       uZenithColor: { value: new THREE.Color(0x1b66c9) },
       uHorizonColor: { value: new THREE.Color(0xaed6f1) },
-      uSunDir: { value: new THREE.Vector3(0.4, 0.7, 0.5).normalize() },
+      uSunDir: { value: new THREE.Vector3(-0.35, 0.72, -0.55).normalize() },
       uSunColor: { value: new THREE.Color(0xfff5d6) },
       uCloudCover: { value: 0.35 },
       uStarIntensity: { value: 0.0 },
@@ -1827,12 +1862,10 @@
           float h = clamp(dir.y, 0.0, 1.0);
           vec3 col = mix(uHorizonColor, uZenithColor, pow(h, 0.55));
 
-          // Sun disc & atmospheric halo
           float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
           float sunHalo = pow(sunDot, 12.0) * 0.35 + pow(sunDot, 220.0) * 1.4;
           col += uSunColor * sunHalo * (1.0 - uCloudCover * 0.65);
 
-          // Procedural tropical clouds
           if (dir.y > 0.02) {
             vec2 cloudUV = dir.xz / (dir.y + 0.16) * 1.35 + vec2(uTime * 0.008, uTime * 0.004);
             float c = fbm(cloudUV);
@@ -1841,7 +1874,6 @@
             col = mix(col, cloudCol, cloudMask * (0.45 + uCloudCover * 0.48));
           }
 
-          // Subtle twinkling night stars
           if (uStarIntensity > 0.01 && dir.y > 0.05) {
             vec2 starGrid = floor(dir.xz / (dir.y + 0.25) * 180.0);
             float s = hash(starGrid);
@@ -1859,7 +1891,6 @@
     const skyDome = new THREE.Mesh(new THREE.SphereGeometry(260, 32, 20), skyMat);
     scene.add(skyDome);
 
-    // PMREM Environment Generator (renders sky dome into an environment map for realistic metallic & glass reflections)
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     pmremGenerator.compileEquirectangularShader();
     const envScene = new THREE.Scene();
@@ -1875,13 +1906,12 @@
       STATE.lastPmremUpdate = performance.now();
     }
 
-    // Scene Lights
-    const sunLight = new THREE.DirectionalLight(0xfff4e0, 2.4);
-    sunLight.position.set(38, 52, 42);
+    const sunLight = new THREE.DirectionalLight(0xfff4e0, 2.5);
+    sunLight.position.set(-34, 54, -44);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(2048, 2048);
     sunLight.shadow.camera.near = 10;
-    sunLight.shadow.camera.far = 160;
+    sunLight.shadow.camera.far = 165;
     sunLight.shadow.camera.left = -52;
     sunLight.shadow.camera.right = 52;
     sunLight.shadow.camera.top = 48;
@@ -1889,11 +1919,12 @@
     sunLight.shadow.bias = -0.0005;
     scene.add(sunLight);
 
-    const hemiLight = new THREE.HemisphereLight(0x8ec5fc, 0x3b4a59, 0.85);
+    const hemiLight = new THREE.HemisphereLight(0x8ec5fc, 0x3b4a59, 0.92);
     scene.add(hemiLight);
 
-    const fillLight = new THREE.DirectionalLight(0x9bc4e8, 0.45);
-    fillLight.position.set(-40, 22, -30);
+    // Balanced sky-bounce fill light so both creek (+Z) and sail (-Z) facades stay crisp
+    const fillLight = new THREE.DirectionalLight(0xa8d0f0, 0.72);
+    fillLight.position.set(36, 26, 44);
     scene.add(fillLight);
 
     // =========================================================================
@@ -1909,29 +1940,27 @@
       STATE.timeOfDay = hours;
       STATE.overcastAmount = overcast;
 
-      // Compute sun elevation & azimuth from hour (6:00 sunrise, 12:30 zenith, 18:15 sunset)
-      const dayProgress = (hours - 6.0) / 12.25; // 0..1 during daytime
+      const dayProgress = (hours - 6.0) / 12.25;
       const sunAngle = dayProgress * Math.PI;
-      const elevation = Math.sin(sunAngle); // >0 daytime, <=0 twilight/night
-      const azimuth = THREE.MathUtils.lerp(-0.9, 1.35, Math.min(Math.max(dayProgress, -0.2), 1.2));
+      const elevation = Math.sin(sunAngle);
+      const azimuth = THREE.MathUtils.lerp(-1.1, 1.25, Math.min(Math.max(dayProgress, -0.2), 1.2));
 
+      // Northern tropical sun (Fiji is in Southern Hemisphere, so midday sun shines from North/-Z!)
       const sunDir = new THREE.Vector3(
-        Math.cos(azimuth) * Math.max(Math.cos(Math.asin(THREE.MathUtils.clamp(elevation, -0.95, 0.95))), 0.15),
+        -Math.cos(azimuth) * Math.max(Math.cos(Math.asin(THREE.MathUtils.clamp(elevation, -0.95, 0.95))), 0.15),
         Math.max(elevation, -0.18),
-        0.55
+        -0.55
       ).normalize();
 
       sunLight.position.copy(sunDir).multiplyScalar(75);
       skyUniforms.uSunDir.value.copy(sunDir);
 
-      // Compute blend weights for Day, Golden Hour, Blue Hour, Night
       const dayFactor = THREE.MathUtils.smoothstep(elevation, 0.02, 0.35);
       const goldenFactor = Math.exp(-Math.pow((hours - 17.55) / 0.85, 2)) + Math.exp(-Math.pow((hours - 6.45) / 0.75, 2));
       const blueHourFactor = Math.exp(-Math.pow((hours - 18.85) / 0.85, 2));
       const nightFactor = THREE.MathUtils.smoothstep(hours, 18.2, 20.4) + (1 - THREE.MathUtils.smoothstep(hours, 5.5, 6.6));
       const clampedNight = THREE.MathUtils.clamp(nightFactor, 0, 1);
 
-      // Sky Colors
       const dayZenith = new THREE.Color(0x1664c4);
       const dayHorizon = new THREE.Color(0xaad5f5);
       const overcastZenith = new THREE.Color(0x7c8ea3);
@@ -1961,9 +1990,8 @@
       skyUniforms.uStarIntensity.value = clampedNight * (1 - overcast * 0.85) * (1 - blueHourFactor * 0.5);
 
       scene.fog.color.copy(horizon);
-      scene.fog.density = THREE.MathUtils.lerp(0.0038, 0.0058, Math.max(overcast, clampedNight * 0.6));
+      scene.fog.density = THREE.MathUtils.lerp(0.0036, 0.0056, Math.max(overcast, clampedNight * 0.6));
 
-      // Sun & Hemisphere Lights
       const sunCol = new THREE.Color(0xfff7e6)
         .lerp(new THREE.Color(0xffa458), Math.min(goldenFactor, 1.0))
         .lerp(new THREE.Color(0x6482b8), clampedNight);
@@ -1975,30 +2003,26 @@
 
       hemiLight.color.copy(horizon);
       hemiLight.groundColor.setHex(clampedNight > 0.5 ? 0x161d2b : 0x485666);
-      hemiLight.intensity = THREE.MathUtils.lerp(0.88, 1.15, overcast) * (0.32 + dayFactor * 0.68) + blueHourFactor * 0.25;
+      hemiLight.intensity = THREE.MathUtils.lerp(0.92, 1.18, overcast) * (0.32 + dayFactor * 0.68) + blueHourFactor * 0.25;
 
-      fillLight.intensity = 0.35 * (0.3 + dayFactor * 0.7);
+      fillLight.intensity = 0.68 * (0.28 + dayFactor * 0.72);
       renderer.toneMappingExposure = THREE.MathUtils.lerp(1.06, 1.18, clampedNight + blueHourFactor * 0.4);
 
-      // Architectural Interior, Atrium, Louver, Signage & Street Lighting (rises at Dusk/Blue Hour/Night)
       const archGlow = THREE.MathUtils.clamp(blueHourFactor * 1.05 + clampedNight * 1.15 + goldenFactor * 0.35, 0, 1.2);
 
       matInteriorGlow.emissiveIntensity = 0.12 + archGlow * 2.1;
       matCafeGlow.emissiveIntensity = 0.22 + archGlow * 1.9;
       matLouverUplight.emissiveIntensity = archGlow * 2.2;
-      matSignage.emissiveIntensity = 0.08 + archGlow * 1.15;
+      matSignage.emissiveIntensity = 0.08 + archGlow * 1.25;
       matBulb.emissiveIntensity = archGlow * 2.8;
 
-      // Make glass slightly clearer at dusk/night so the warm glowing atrium shines right through!
       matTealGlass.opacity = THREE.MathUtils.lerp(0.60, 0.40, Math.min(archGlow, 1.0));
       matTealGlass.envMapIntensity = THREE.MathUtils.lerp(1.55, 1.1, Math.min(archGlow, 1.0));
 
-      // Interior PointLights
       interiorPointLights.forEach((pl, idx) => {
         pl.intensity = archGlow * (idx < 2 ? 26.0 : 18.0);
       });
 
-      // Streetlights & Halo Sprites
       streetPointLights.forEach((pl) => {
         pl.intensity = archGlow * 14.0;
       });
@@ -2006,14 +2030,11 @@
         sm.opacity = Math.min(archGlow * 0.85, 0.85);
       });
 
-      // Car Headlights & Taillights
       carHeadlightMats.forEach((m) => (m.emissiveIntensity = archGlow * 2.6));
       carTaillightMats.forEach((m) => (m.emissiveIntensity = archGlow * 2.2));
 
-      // Water tint shifts slightly warmer/deeper at twilight & night
       matWater.color.setHex(0x164242).lerp(new THREE.Color(0x0d2230), clampedNight * 0.7);
 
-      // Update UI readout
       document.getElementById('time-label').textContent = formatHours(hours);
       document.getElementById('time-slider').value = hours;
 
@@ -2034,7 +2055,6 @@
       };
     }
 
-    // Build clickable 3D Hotspot DOM elements
     const hotspotCard = document.getElementById('hotspot-card');
     const hcTag = document.getElementById('hc-tag');
     const hcTitle = document.getElementById('hc-title');
@@ -2068,8 +2088,8 @@
       }
       hotspotsLayer.style.display = 'block';
 
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
 
       hotspotNodes.forEach(({ item, el }) => {
         tempProjVec.copy(item.pos).project(camera);
@@ -2089,9 +2109,8 @@
     }
 
     // =========================================================================
-    // 11. UI EVENT LISTENERS
+    // 11. UI EVENT LISTENERS & RESPONSIVE RESIZE OBSERVER
     // =========================================================================
-    // Camera Preset Buttons
     const camButtons = document.querySelectorAll('.cam-btn');
     camButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2104,7 +2123,6 @@
       });
     });
 
-    // Lighting Preset Buttons
     const lightButtons = document.querySelectorAll('.light-btn');
     const LIGHT_PRESETS = {
       day: { hours: 13.5, overcast: 0.0 },
@@ -2125,7 +2143,6 @@
       });
     });
 
-    // Continuous Time-of-Day Slider
     const timeSlider = document.getElementById('time-slider');
     timeSlider.addEventListener('input', (e) => {
       const val = parseFloat(e.target.value);
@@ -2133,7 +2150,6 @@
       applyLightingState(val, 0.0);
     });
 
-    // Auto-Orbit Toggle
     const btnOrbit = document.getElementById('btn-orbit');
     btnOrbit.addEventListener('click', () => {
       STATE.autoOrbit = !STATE.autoOrbit;
@@ -2141,7 +2157,6 @@
       btnOrbit.classList.toggle('active', STATE.autoOrbit);
     });
 
-    // Hotspots Toggle
     const btnHotspots = document.getElementById('btn-hotspots');
     btnHotspots.addEventListener('click', () => {
       STATE.showHotspots = !STATE.showHotspots;
@@ -2149,7 +2164,6 @@
       if (!STATE.showHotspots) hotspotCard.classList.add('hidden');
     });
 
-    // Hide / Show UI Toggle
     const btnToggleUI = document.getElementById('btn-toggle-ui');
     const uiHeader = document.getElementById('ui-header');
     const uiControls = document.getElementById('ui-controls');
@@ -2167,15 +2181,20 @@
       iconEyeClosed.classList.toggle('hidden', STATE.uiVisible);
     });
 
-    // Responsive Resize Handler
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    const handleResize = () => {
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+    };
+    new ResizeObserver(handleResize).observe(container);
+    window.addEventListener('resize', handleResize);
 
     // =========================================================================
-    // 12. ANIMATION LOOP
+    // 12. ANIMATION LOOP & INITIALIZATION
     // =========================================================================
     const clock = new THREE.Clock();
     const carPosVec = new THREE.Vector3();
@@ -2190,12 +2209,10 @@
 
       skyUniforms.uTime.value = elapsed;
 
-      // Throttled PMREM reflection update when lighting changes
       if (STATE.pmremDirty && performance.now() - STATE.lastPmremUpdate > 120) {
         updateEnvironmentMap();
       }
 
-      // Smooth Cubic Ease-In-Out Camera Preset Interpolation
       if (STATE.camTransition) {
         const tr = STATE.camTransition;
         const progress = Math.min((performance.now() - tr.startTime) / tr.duration, 1.0);
@@ -2211,7 +2228,6 @@
         }
       }
 
-      // Animate Nubukalou Creek Water Ripples
       waterBumpTex.offset.x = elapsed * 0.025;
       waterBumpTex.offset.y = Math.sin(elapsed * 0.2) * 0.04;
       const posAttr = waterGeo.attributes.position;
@@ -2222,13 +2238,11 @@
       }
       posAttr.needsUpdate = true;
 
-      // Gentle Tropical Breeze Sway on Palm Tree Crowns
       palmCrowns.forEach(({ crown, phase }) => {
         crown.rotation.z = Math.sin(elapsed * 1.15 + phase) * 0.045;
         crown.rotation.x = Math.cos(elapsed * 0.9 + phase) * 0.035;
       });
 
-      // Smoothly Drive Stylized Cars Along the Curving Streets
       cars.forEach((c) => {
         c.t = (c.t + c.speed * dt + 1.0) % 1.0;
         c.curve.getPointAt(c.t, carPosVec);
@@ -2249,20 +2263,27 @@
       renderer.render(scene, camera);
     }
 
-    // Initialize Lighting, PMREM Reflections & Start Animation on Window Load
-    window.addEventListener('load', () => {
+    let started = false;
+    function startApp() {
+      if (started) return;
+      started = true;
       try {
         applyLightingState(13.5, 0.0);
         updateEnvironmentMap();
+        handleResize();
         animate();
         setTimeout(() => {
           loadingScreen.classList.add('loaded');
-        }, 250);
+        }, 200);
       } catch (err) {
         console.error('Error initializing TappooCity 3D scene:', err);
         loadingScreen.classList.add('loaded');
       }
-    });
+    }
+
+    window.addEventListener('load', startApp);
+    // Fallback in case external fonts/CDN delay window.load inside an iframe
+    setTimeout(startApp, 900);
   </script>
 </body>
 </html>
