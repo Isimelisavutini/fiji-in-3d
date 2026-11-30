@@ -27,13 +27,14 @@ export function connectTappooShowcase({ dialog, canvas, camera, site }) {
   let trigger = null;
   let press = null;
 
-  function open(from) {
+  function open(from, url = SHOWCASE, title = 'TappooCity Suva interactive architecture') {
     if (dialog.open) return;
     trigger = from;
     const frame = document.createElement('iframe');
-    frame.title = 'TappooCity Suva interactive architecture';
+    frame.title = title;
+    dialog.setAttribute('aria-label', title);
     frame.setAttribute('sandbox', 'allow-scripts');
-    frame.src = SHOWCASE.href;
+    frame.src = url.href;
     frameHost.replaceChildren(frame);
     dialog.showModal();
     close.focus();

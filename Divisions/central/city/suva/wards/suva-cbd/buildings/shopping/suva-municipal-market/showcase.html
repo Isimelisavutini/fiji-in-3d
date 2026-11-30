@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suva Municipal Market &amp; Waterfront Precinct, Fiji — 3D &amp; 360° Showcase</title>
+
+  <!-- Reliable jsDelivr Import Map for Three.js r160 ES Modules -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <!-- Pure Inline CSS (Zero External CSS/Tailwind CDN Dependencies) -->
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: #111827;
+      color: #f8fafc;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* WebGL Fallback Error Banner (Hidden unless WebGL fails) */
+    #error-banner {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 100;
+      max-width: 440px;
+      width: calc(100% - 2rem);
+      padding: 20px 24px;
+      border-radius: 16px;
+      background: rgba(127, 29, 29, 0.92);
+      border: 1px solid rgba(252, 165, 165, 0.5);
+      color: #fef2f2;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    #error-banner h2 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    #error-banner p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #fecaca;
+    }
+
+    /* Glassmorphic Panels & Buttons */
+    .glass-panel {
+      background: rgba(11, 18, 32, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.32);
+      transform: translateY(-1px);
+    }
+
+    .btn.active {
+      background: rgba(16, 185, 129, 0.34);
+      border-color: rgba(52, 211, 153, 0.85);
+      color: #d1fae5;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-icon {
+      padding: 8px;
+    }
+
+    /* Amber Pegman / 360 Street View Button */
+    .btn-pegman {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.32), rgba(217, 119, 6, 0.38));
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fef3c7;
+      font-weight: 600;
+    }
+
+    .btn-pegman:hover {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.55), rgba(217, 119, 6, 0.6));
+      border-color: #fde68a;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.38);
+    }
+
+    .btn-pegman.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #fef3c7;
+      color: #0b1220;
+      font-weight: 700;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.55);
+    }
+
+    /* Header Badge */
+    #ui-header {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 20;
+      max-width: calc(100vw - 180px);
+    }
+
+    .header-card {
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #0f766e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .header-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-fiji {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      flex-shrink: 0;
+    }
+
+    .header-sub {
+      margin: 2px 0 0 0;
+      font-size: 11px;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Top-Right Action Bar */
+    #top-right-bar {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #ui-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 360 Street View Active Banner */
+    #streetview-banner {
+      display: none;
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      width: calc(100% - 24px);
+      max-width: 680px;
+      border-radius: 16px;
+      padding: 10px 14px;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+    }
+
+    #streetview-banner.visible {
+      display: block;
+    }
+
+    .sv-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sv-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .sv-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #fbbf24;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sv-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fde68a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sv-hint {
+      font-size: 10.5px;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-exit-sv {
+      background: #fbbf24;
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+
+    .btn-exit-sv:hover {
+      background: #fcd34d;
+    }
+
+    .sv-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sv-pill {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sv-pill:hover {
+      background: rgba(251, 191, 36, 0.3);
+      color: #fef3c7;
+    }
+
+    .sv-pill.active {
+      background: #fbbf24;
+      border-color: #fef3c7;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    /* Bottom Floating Control Dock */
+    #ui-controls {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      width: calc(100% - 24px);
+      max-width: 1040px;
+    }
+
+    .dock-panel {
+      border-radius: 18px;
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dock-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .group-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-right: 3px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .time-readout {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 72px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #d1fae5;
+    }
+
+    input[type="range"].time-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1e293b 0%, #f59e0b 16%, #38bdf8 48%, #fb923c 76%, #312e81 88%, #0f172a 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].time-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #10b981;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.7);
+      cursor: pointer;
+    }
+
+    input[type="range"].time-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #10b981;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.7);
+      cursor: pointer;
+    }
+
+    .controls-hint {
+      font-size: 10.5px;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+
+    /* Projected 3D Street-View Pins Layer */
+    #markers-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .street-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px 5px 6px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.94);
+      border: 2px solid #fef3c7;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.18s ease, background 0.18s ease, opacity 0.2s ease;
+    }
+
+    .street-pin:hover {
+      background: #fcd34d;
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    /* UI Visibility Toggle */
+    .ui-fade {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .ui-hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(10px);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 768px) {
+      .hide-sm { display: none; }
+      .header-title { font-size: 13px; }
+      .header-sub { font-size: 10px; }
+      .dock-panel { padding: 10px 12px; }
+      .btn { padding: 6px 9px; font-size: 10.5px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- WebGL Error Fallback Banner -->
+  <div id="error-banner" role="alert">
+    <h2>3D WebGL Renderer Unavailable</h2>
+    <p id="error-msg">Unable to initialize WebGL in this browser context. Please ensure hardware acceleration is enabled or open this file in a modern browser tab.</p>
+  </div>
+
+  <!-- 3D WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Projected 3D Yellow 360° Street-View Pins -->
+  <div id="markers-layer"></div>
+
+  <!-- Top-Left Title Badge -->
+  <header id="ui-header" class="ui-fade">
+    <div class="glass-panel header-card">
+      <div class="brand-icon">
+        <svg width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 10v9a1 1 0 001 1h12a1 1 0 001-1v-9M4 10l2-5h12l2 5M9 14h6" />
+        </svg>
+      </div>
+      <div style="min-width: 0;">
+        <div class="header-title-row">
+          <h1 class="header-title">Suva Municipal Market &amp; Waterfront</h1>
+          <span class="badge-fiji">SUVA, FIJI</span>
+        </div>
+        <p class="header-sub">Harris Rd • Usher St • Nubukalou Creek • Stinson Parade Bridge</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- 360° Street View Active Mode Banner -->
+  <div id="streetview-banner" class="glass-panel">
+    <div class="sv-top-row">
+      <div class="sv-info">
+        <div class="sv-avatar">
+          <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="5.5" r="2.75" />
+            <path d="M12 9.5c-2.8 0-4.5 1.5-4.5 3.6V16h2v5h5v-5h2v-2.9c0-2.1-1.7-3.6-4.5-3.6z" />
+          </svg>
+        </div>
+        <div style="min-width: 0;">
+          <div class="sv-title" id="sv-spot-title">360° Street View — Yellow Market Corridor</div>
+          <div class="sv-hint">Drag to look around 360° • Click any yellow Street Pin to move</div>
+        </div>
+      </div>
+      <button id="btn-exit-sv" class="btn-exit-sv">Exit 360° View</button>
+    </div>
+    <div id="sv-quick-pills" class="sv-pills"></div>
+  </div>
+
+  <!-- Top-Right Quick Action Toggles -->
+  <div id="top-right-bar">
+    <div id="ui-top-actions" class="ui-fade">
+      <button id="btn-streetview" class="btn btn-pegman" title="360° Street View (Person Icon)">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+          <circle cx="12" cy="5.2" r="2.7" />
+          <path d="M12 9.2c-2.9 0-4.6 1.5-4.6 3.7V16h2.1v5.2h5V16h2.1v-3.1c0-2.2-1.7-3.7-4.6-3.7z" />
+        </svg>
+        <span class="hide-sm">360° Street View</span>
+      </button>
+
+      <button id="btn-orbit" class="btn glass-panel" title="Toggle Auto-Orbit">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span class="hide-sm">Auto-Orbit</span>
+      </button>
+    </div>
+
+    <button id="btn-toggle-ui" class="btn btn-icon glass-panel" title="Hide / Show UI">
+      <svg id="icon-eye-open" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+      </svg>
+      <svg id="icon-eye-closed" class="hidden" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Bottom Floating Control Dock -->
+  <footer id="ui-controls" class="ui-fade">
+    <div class="glass-panel dock-panel">
+      <div class="dock-row">
+        <!-- 6 Real-World Camera Presets -->
+        <div class="btn-group">
+          <span class="group-label hide-sm">Views</span>
+          <button data-cam="satellite" class="btn cam-btn">Satellite Top-Down</button>
+          <button data-cam="superButcher" class="btn cam-btn">Harris Rd / Super Butcher</button>
+          <button data-cam="yellowCorridor" class="btn cam-btn">Yellow Corridor</button>
+          <button data-cam="unWomen" class="btn cam-btn">UN Women Stalls</button>
+          <button data-cam="stinsonBridge" class="btn cam-btn active">Stinson Bridge &amp; Creek</button>
+          <button data-cam="octagon" class="btn cam-btn">Octagonal Rotunda</button>
+        </div>
+
+        <!-- 4 Lighting Mood Presets -->
+        <div class="btn-group">
+          <span class="group-label hide-sm">Mood</span>
+          <button data-light="overcast" class="btn light-btn active">Suva Overcast</button>
+          <button data-light="morning" class="btn light-btn">Market Morning</button>
+          <button data-light="sunset" class="btn light-btn">Golden Sunset</button>
+          <button data-light="night" class="btn light-btn">Night</button>
+        </div>
+      </div>
+
+      <!-- Continuous Time-of-Day Scrubber -->
+      <div class="slider-row">
+        <div class="time-readout">
+          <svg width="14" height="14" fill="none" stroke="#fbbf24" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <span id="time-label">11:30</span>
+        </div>
+        <input id="time-slider" type="range" min="5.5" max="23.0" step="0.05" value="11.5" class="time-slider" aria-label="Time of Day" />
+        <span class="controls-hint hide-sm">Drag to orbit • Scroll to zoom • Click Person Icon for 360° Street View</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Main Three.js Application Module -->
+  <script type="module">
+    import { createMarketArchitecture } from './architecture.js';
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const container = document.getElementById('canvas-container');
+    const markersLayer = document.getElementById('markers-layer');
+    const errorBanner = document.getElementById('error-banner');
+    const errorMsg = document.getElementById('error-msg');
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorBanner.style.display = 'block';
+    }
+
+    try {
+      // =======================================================================
+      // 1. REAL-WORLD COORDINATE SYSTEM & CONFIGURATION
+      // =======================================================================
+      // World axes: North = -Z, South = +Z, West = -X (Suva Harbour), East = +X
+      // Real Suva Municipal Market complex is rotated -38 deg (-0.663 rad) around Y
+      const MARKET_ORIGIN = new THREE.Vector3(6, 0, -6);
+      const MARKET_ROT_Y = -0.663;
+
+      function localToWorld(lx, ly, lz) {
+        const c = Math.cos(MARKET_ROT_Y);
+        const s = Math.sin(MARKET_ROT_Y);
+        return new THREE.Vector3(
+          MARKET_ORIGIN.x + lx * c + lz * s,
+          MARKET_ORIGIN.y + ly,
+          MARKET_ORIGIN.z - lx * s + lz * c
+        );
+      }
+
+      const STATE = {
+        timeOfDay: 11.5,
+        overcastAmount: 0.88, // Default: realistic Suva Overcast matching Street View
+        autoOrbit: false,
+        uiVisible: true,
+        streetViewMode: false,
+        activeStreetSpotId: 'yellowCorridor',
+        lastExteriorCam: 'stinsonBridge',
+        camTransition: null
+      };
+
+      // 6 Exterior Camera Presets matching real Google Maps & Street View angles
+      const CAMERA_PRESETS = {
+        satellite: {
+          pos: new THREE.Vector3(8, 165, 16.5),
+          target: new THREE.Vector3(8, 0, 15)
+        },
+        superButcher: {
+          pos: new THREE.Vector3(-44, 7.5, 10),
+          target: localToWorld(-23, 3.2, 13.5)
+        },
+        yellowCorridor: {
+          pos: localToWorld(-23, 2.35, 19.3),
+          target: localToWorld(18, 2.5, 19.3)
+        },
+        unWomen: {
+          pos: new THREE.Vector3(-24, 11.5, 36),
+          target: new THREE.Vector3(-12, 2.2, 24)
+        },
+        stinsonBridge: {
+          pos: new THREE.Vector3(-44, 15.5, 86),
+          target: new THREE.Vector3(10, 4.5, 42)
+        },
+        octagon: {
+          pos: new THREE.Vector3(58, 20, 42),
+          target: localToWorld(35, 6.5, 3.5)
+        }
+      };
+
+      // 6 Clickable 3D Yellow 360° Street-View Pins (y = 1.75m human eye level)
+      const STREET_SPOTS = [
+        {
+          id: 'yellowCorridor',
+          short: 'Yellow Corridor',
+          title: 'Yellow & Maroon Covered Walkway (Stalls 2 & 5)',
+          pos: localToWorld(-12, 1.75, 19.3),
+          lookAt: localToWorld(22, 2.2, 19.3)
+        },
+        {
+          id: 'superButcher',
+          short: 'Super Butcher',
+          title: "Harris Rd & Fresh'et Super Butcher",
+          pos: new THREE.Vector3(-34.5, 1.75, 4.5),
+          lookAt: localToWorld(-22, 2.8, 14)
+        },
+        {
+          id: 'unWomen',
+          short: 'UN Women Stalls',
+          title: 'Outdoor UN Women Produce Courtyard',
+          pos: new THREE.Vector3(-16, 1.75, 29.5),
+          lookAt: new THREE.Vector3(-5, 2.0, 22)
+        },
+        {
+          id: 'stinsonBridge',
+          short: 'Stinson Bridge',
+          title: 'Stinson Parade Bridge & Nubukalou Creek',
+          pos: new THREE.Vector3(-25.5, 4.15, 64.5),
+          lookAt: new THREE.Vector3(16, 4.5, 48)
+        },
+        {
+          id: 'octagon',
+          short: 'Octagon Corner',
+          title: 'Usher St & Octagonal Pavilion',
+          pos: localToWorld(28, 1.75, 25.5),
+          lookAt: localToWorld(35, 6.2, 3.5)
+        },
+        {
+          id: 'busStand',
+          short: 'Suva Bus Stand',
+          title: 'Suva Bus Stand & White Vendor Tents',
+          pos: localToWorld(8, 1.75, -39.5),
+          lookAt: localToWorld(4, 3.8, -22)
+        }
+      ];
+
+      // =======================================================================
+      // 2. RENDERER, SCENE, CAMERA & CONTROLS
+      // =======================================================================
+      const initW = container.clientWidth || window.innerWidth;
+      const initH = container.clientHeight || window.innerHeight;
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(initW, initH);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      container.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0xbcc6d1, 0.0024);
+
+      const camera = new THREE.PerspectiveCamera(45, initW / initH, 0.3, 850);
+      camera.position.copy(CAMERA_PRESETS.stinsonBridge.pos);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.copy(CAMERA_PRESETS.stinsonBridge.target);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.065;
+      controls.minDistance = 6;
+      controls.maxDistance = 240;
+      controls.maxPolarAngle = Math.PI * 0.49;
+      controls.minPolarAngle = 0.02;
+      controls.update();
+
+      controls.addEventListener('start', () => {
+        STATE.camTransition = null;
+      });
+
+      // =======================================================================
+      // 3. PROCEDURAL CANVAS TEXTURES (100% SELF-CONTAINED)
+      // =======================================================================
+      function makeRoadTexture(repeatLen = 18) {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#2c323b';
+        ctx.fillRect(0, 0, 256, 512);
+        for (let i = 0; i < 4500; i++) {
+          const v = 36 + Math.floor(Math.random() * 24);
+          ctx.fillStyle = `rgb(${v},${v + 2},${v + 4})`;
+          ctx.fillRect(Math.random() * 256, Math.random() * 512, 2, 2);
+        }
+        ctx.fillStyle = 'rgba(236, 240, 245, 0.75)';
+        ctx.fillRect(10, 0, 5, 512);
+        ctx.fillRect(241, 0, 5, 512);
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.88)';
+        for (let y = 16; y < 512; y += 64) ctx.fillRect(125, y, 6, 34);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(1, repeatLen);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      function makeMoviePosterTexture(color1, color2, title) {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 192;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 256, 192);
+        g.addColorStop(0, color1);
+        g.addColorStop(1, color2);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 256, 192);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(5, 5, 246, 182);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '900 32px Arial, sans-serif';
+        ctx.fillText(title, 128, 96);
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      function makeGlassFacadeTexture() {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#1e3a4c';
+        ctx.fillRect(0, 0, 256, 512);
+        for (let y = 0; y < 512; y += 64) {
+          ctx.fillStyle = '#335c73';
+          ctx.fillRect(0, y + 6, 256, 44);
+          ctx.fillStyle = '#0f2230';
+          ctx.fillRect(0, y + 50, 256, 14);
+        }
+        ctx.fillStyle = '#0f2230';
+        for (let x = 0; x < 256; x += 42) ctx.fillRect(x, 0, 4, 512);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 1);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      const { marketComplex, matWeatheredRoof, matBeigeRoof, matCreamWall, matRedTruss, matTealCanopy, matUNBanner, matGreyTarp, matBlueTarp, matPaleBlueWall, matMustardCinema, matConcrete, matBridgeConcrete, matSeawall, matDarkSteel, matWhiteSteel, matPendantBulb, matSignTebara, corridorGroup, interiorPointLights } = createMarketArchitecture(THREE);
+      marketComplex.position.copy(MARKET_ORIGIN);
+      marketComplex.rotation.y = MARKET_ROT_Y;
+      scene.add(marketComplex);
+
+      // 5. OUTDOOR PRODUCE COURTYARD — TEAL "UN WOMEN" CANOPIES & PRODUCE MATS
+      // =======================================================================
+      const produceMats = [0x16a34a, 0xf97316, 0xeab308, 0x84cc16, 0x7c2d12, 0xdc2626].map(
+        c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75 })
+      );
+      const pileGeo = new THREE.ConeGeometry(0.42, 0.42, 7);
+
+      const unCourtyard = new THREE.Group();
+      unCourtyard.position.set(-12, 0, 24);
+      unCourtyard.rotation.y = -0.35;
+      scene.add(unCourtyard);
+
+      // 2 rows of Teal/Turquoise "UN WOMEN" canopies + grey/white shade tarps
+      for (let r = 0; r < 2; r++) {
+        for (let i = 0; i < 4; i++) {
+          const cx = -9 + i * 5.8;
+          const cz = r * 7.2;
+
+          // Teal pitched canopy
+          const canopy = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.08, 4.2), matTealCanopy);
+          canopy.position.set(cx, 2.85, cz);
+          canopy.rotation.x = 0.08;
+          canopy.castShadow = true;
+          unCourtyard.add(canopy);
+
+          // Crisp white 'UN WOMEN' front banner valance
+          const banner = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.72), matUNBanner);
+          banner.position.set(cx, 2.50, cz + 2.12);
+          unCourtyard.add(banner);
+
+          // Support poles
+          [[-2.5, -1.9], [2.5, -1.9], [-2.5, 1.9], [2.5, 1.9]].forEach(([px, pz]) => {
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.8, 6), matDarkSteel);
+            pole.position.set(cx + px, 1.4, cz + pz);
+            unCourtyard.add(pole);
+          });
+
+          // Woven ground mat + low tables piled with green coconuts, dalo, ginger, limes, pawpaw
+          const matPlane = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 3.4), matGreyTarp);
+          matPlane.rotation.x = -Math.PI / 2;
+          matPlane.position.set(cx, 0.08, cz);
+          unCourtyard.add(matPlane);
+
+          for (let p = 0; p < 5; p++) {
+            const pile = new THREE.Mesh(pileGeo, produceMats[(i * 3 + r * 2 + p) % produceMats.length]);
+            pile.position.set(cx - 1.6 + p * 0.8, 0.28, cz + (p % 2 === 0 ? 0.5 : -0.5));
+            unCourtyard.add(pile);
+          }
+        }
+      }
+
+      // Low-Poly Fijian Vendors & Shoppers (Corridor + UN Women Courtyard)
+      const skinMats = [0x8d5524, 0xa86b3c, 0x6b3e1f].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 }));
+      const shirtMats = [0xe11d48, 0x0284c7, 0x16a34a, 0xf8fafc, 0xf59e0b, 0x9333ea].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
+      const suluMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.88 });
+
+      function createPerson(x, y, z, rotY, seed) {
+        const g = new THREE.Group();
+        g.position.set(x, y, z);
+        g.rotation.y = rotY;
+        const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.23, 0.72, 7), suluMat);
+        legs.position.y = 0.36;
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.21, 0.56, 7), shirtMats[seed % shirtMats.length]);
+        torso.position.y = 0.98;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), skinMats[seed % skinMats.length]);
+        head.position.y = 1.44;
+        g.add(legs, torso, head);
+        return g;
+      }
+
+      // Shoppers walking through the Yellow Corridor
+      [-14, -8, -3, 2, 7, 13, 18].forEach((px, idx) => {
+        corridorGroup.add(createPerson(px, 0.25, 2.2 + (idx % 3) * 0.9, idx % 2 === 0 ? Math.PI / 2 : -Math.PI / 2, idx));
+      });
+      // Vendors & shoppers in the UN Women Courtyard
+      [[-8, 1.5], [-3, 5.2], [2, 1.8], [7, 6.0], [-5, 9.2], [4, 9.5]].forEach(([px, pz], idx) => {
+        unCourtyard.add(createPerson(px, 0.08, pz, idx * 0.9, idx + 3));
+      });
+
+      // =======================================================================
+      // 6. WATERFRONT, NUBUKALOU CREEK, STINSON BRIDGE, VILLAGE 6 & HARBOUR
+      // =======================================================================
+      const envGroup = new THREE.Group();
+      scene.add(envGroup);
+
+      // Urban Land North of Nubukalou Creek
+      const northLand = new THREE.Mesh(new THREE.BoxGeometry(220, 3.6, 150), matConcrete);
+      northLand.position.set(66, -1.8, -28);
+      northLand.receiveShadow = true;
+      envGroup.add(northLand);
+
+      // Urban Land South of Nubukalou Creek (Village 6 Cinemas & Modern Office Tower side)
+      const southLand = new THREE.Mesh(new THREE.BoxGeometry(200, 3.6, 120), matConcrete);
+      southLand.position.set(86, -1.8, 122);
+      southLand.receiveShadow = true;
+      envGroup.add(southLand);
+
+      // Dark Seawalls lining Nubukalou Creek
+      const creekWallN = new THREE.Mesh(new THREE.BoxGeometry(140, 3.8, 1.6), matSeawall);
+      creekWallN.position.set(28, -1.7, 47);
+      const creekWallS = new THREE.Mesh(new THREE.BoxGeometry(140, 3.8, 1.6), matSeawall);
+      creekWallS.position.set(42, -1.7, 62.5);
+      envGroup.add(creekWallN, creekWallS);
+
+      // Suva Harbour & Nubukalou Creek Animated Water Surface
+      const waterGeo = new THREE.PlaneGeometry(360, 320, 64, 64);
+      waterGeo.rotateX(-Math.PI / 2);
+      const waterBasePos = waterGeo.attributes.position.array.slice();
+      const matWater = new THREE.MeshPhysicalMaterial({
+        color: 0x0c4a5e,
+        roughness: 0.16,
+        metalness: 0.24,
+        reflectivity: 0.9
+      });
+      const waterMesh = new THREE.Mesh(waterGeo, matWater);
+      waterMesh.position.set(-70, -1.75, 55);
+      waterMesh.receiveShadow = true;
+      envGroup.add(waterMesh);
+
+      // 6.1 SUVA FISH MARKET & TEBARA HALAL MEATS (Pale Blue-Grey 2-Storey Building + Red Cupola + Blue Tarpaulin Creek Stalls)
+      const fishBlock = new THREE.Group();
+      fishBlock.position.set(16, 0, 35);
+      envGroup.add(fishBlock);
+
+      // Pale blue-grey 2-storey waterfront building
+      const paleBlueBldg = new THREE.Mesh(new THREE.BoxGeometry(28, 7.6, 12), matPaleBlueWall);
+      paleBlueBldg.position.set(0, 3.8, 0);
+      paleBlueBldg.castShadow = true;
+      paleBlueBldg.receiveShadow = true;
+      fishBlock.add(paleBlueBldg);
+
+      // Small red hipped-roof cupola behind the pale blue building
+      const redCupolaBase = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.2, 4.4), matCreamWall);
+      redCupolaBase.position.set(4, 9.0, -3.5);
+      const redCupolaRoof = new THREE.Mesh(new THREE.ConeGeometry(3.6, 3.2, 4), matRedTruss);
+      redCupolaRoof.position.set(4, 12.2, -3.5);
+      redCupolaRoof.rotation.y = Math.PI / 4;
+      fishBlock.add(redCupolaBase, redCupolaRoof);
+
+      // Tebara Halal Meats sign on west side
+      const tebSign = new THREE.Mesh(new THREE.BoxGeometry(8.5, 1.2, 0.2), matSignTebara);
+      tebSign.position.set(-14.15, 4.5, 0);
+      tebSign.rotation.y = -Math.PI / 2;
+      fishBlock.add(tebSign);
+
+      // Low Creekside Market Stalls with Hanging BLUE TARPAULINS along the dark seawall
+      for (let i = 0; i < 6; i++) {
+        const sx = -18 + i * 7.2;
+        const stallRoof = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.2, 4.2), matWeatheredRoof);
+        stallRoof.position.set(sx, 2.7, 9.2);
+        const blueTarp = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 2.1), matBlueTarp);
+        blueTarp.position.set(sx, 1.5, 11.25);
+        fishBlock.add(stallRoof, blueTarp);
+      }
+
+      // 6.2 CURVED CONCRETE STINSON PARADE BRIDGE (Over the Mouth of Nubukalou Creek)
+      const bridgeCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-34, 0.08, -80),
+        new THREE.Vector3(-35, 0.08, 0),
+        new THREE.Vector3(-32, 1.2, 34),
+        new THREE.Vector3(-25, 2.35, 58),  // Bridge crest over Nubukalou Creek
+        new THREE.Vector3(-10, 1.85, 76),
+        new THREE.Vector3(16,  0.35, 86),
+        new THREE.Vector3(56,  0.08, 92)
+      ]);
+
+      function createRoadRibbon(curve, width, tex, segs = 80, thickness = 0.0) {
+        const pts = curve.getPoints(segs);
+        const pos = [], uvs = [], idx = [];
+        for (let i = 0; i <= segs; i++) {
+          const p = pts[i];
+          const t = curve.getTangent(i / segs).normalize();
+          const r = new THREE.Vector3(-t.z, 0, t.x).normalize();
+          const L = p.clone().addScaledVector(r, -width / 2);
+          const R = p.clone().addScaledVector(r, width / 2);
+          pos.push(L.x, p.y, L.z, R.x, p.y, R.z);
+          uvs.push(0, i / segs, 1, i / segs);
+          if (i < segs) {
+            const b = i * 2;
+            idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+          }
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(idx);
+        geo.computeVertexNormals();
+        const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.86 }));
+        m.receiveShadow = true;
+        return m;
+      }
+
+      envGroup.add(createRoadRibbon(bridgeCurve, 10.5, makeRoadTexture(26), 96));
+
+      // Concrete Bridge Parapets, Metal Top Railings & Tall Curved White Streetlights along Stinson Bridge
+      const streetPointLights = [];
+      const matStreetBulb = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffd580, emissiveIntensity: 0.2 });
+
+      for (let i = 34; i <= 76; i++) {
+        const t = i / 96;
+        const p = bridgeCurve.getPointAt(t);
+        const tan = bridgeCurve.getTangentAt(t).normalize();
+        const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+        const angY = Math.atan2(tan.x, tan.z);
+
+        [-5.6, 5.6].forEach(side => {
+          const para = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.05, 2.8), matBridgeConcrete);
+          para.position.set(p.x + right.x * side, p.y + 0.45, p.z + right.z * side);
+          para.rotation.y = angY;
+          para.castShadow = true;
+          envGroup.add(para);
+
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 2.8), matWhiteSteel);
+          rail.position.set(p.x + right.x * side, p.y + 1.12, p.z + right.z * side);
+          rail.rotation.y = angY;
+          envGroup.add(rail);
+        });
+
+        // Tall curved white streetlights every 10 segments
+        if (i % 10 === 0) {
+          const lp = new THREE.Group();
+          lp.position.set(p.x + right.x * 5.8, p.y + 0.5, p.z + right.z * 5.8);
+          lp.rotation.y = angY + Math.PI / 2;
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 8.2, 8), matWhiteSteel);
+          pole.position.y = 4.1;
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 1.8), matWhiteSteel);
+          arm.position.set(0, 8.15, -0.8);
+          const head = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 0.65), matStreetBulb);
+          head.position.set(0, 8.08, -1.65);
+          lp.add(pole, arm, head);
+          envGroup.add(lp);
+
+          if (streetPointLights.length < 4) {
+            const pl = new THREE.PointLight(0xffd27d, 0.0, 32, 1.7);
+            pl.position.set(p.x, p.y + 7.5, p.z);
+            envGroup.add(pl);
+            streetPointLights.push(pl);
+          }
+        }
+      }
+
+      // 6.3 ACROSS NUBUKALOU CREEK: VILLAGE 6 CINEMAS & 6-STOREY CURVED-FIN OFFICE BUILDING
+      // Iconic Village 6 Cinemas (Bright Mustard-Yellow/Orange with Dark Movie Poster Billboards)
+      const cinemaGroup = new THREE.Group();
+      cinemaGroup.position.set(34, 0, 74);
+      cinemaGroup.rotation.y = -0.18;
+      envGroup.add(cinemaGroup);
+
+      const cinemaBody = new THREE.Mesh(new THREE.BoxGeometry(36, 10.5, 22), matMustardCinema);
+      cinemaBody.position.y = 5.25;
+      cinemaBody.castShadow = true;
+      cinemaBody.receiveShadow = true;
+      cinemaGroup.add(cinemaBody);
+
+      // Large dark movie poster billboards along the waterfront facade
+      const posters = [
+        makeMoviePosterTexture('#0f172a', '#1d4ed8', 'ACTION 3D'),
+        makeMoviePosterTexture('#1e1b4b', '#be123c', 'VILLAGE 6'),
+        makeMoviePosterTexture('#064e3b', '#0f766e', 'NOW SHOWING')
+      ];
+      posters.forEach((ptex, idx) => {
+        const board = new THREE.Mesh(new THREE.BoxGeometry(9.2, 5.8, 0.25), new THREE.MeshStandardMaterial({ map: ptex, roughness: 0.4 }));
+        board.position.set(-11 + idx * 11, 6.2, -11.15);
+        board.rotation.y = Math.PI;
+        cinemaGroup.add(board);
+      });
+
+      // Modern 6-Storey Curved-Fin Blue-and-Glass Office Building (Beside Village 6)
+      const officeGroup = new THREE.Group();
+      officeGroup.position.set(58, 0, 44);
+      officeGroup.rotation.y = -0.25;
+      envGroup.add(officeGroup);
+
+      const officeGlassMat = new THREE.MeshStandardMaterial({ map: makeGlassFacadeTexture(), roughness: 0.22, metalness: 0.65 });
+      const officeTower = new THREE.Mesh(new THREE.BoxGeometry(22, 24, 14), officeGlassMat);
+      officeTower.position.y = 12;
+      officeTower.castShadow = true;
+      const blueCore = new THREE.Mesh(new THREE.BoxGeometry(4.2, 24.4, 14.4), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.35 }));
+      blueCore.position.y = 12.2;
+      const curvedFin = new THREE.Mesh(new THREE.BoxGeometry(1.2, 26.5, 16.2), matWhiteSteel);
+      curvedFin.position.set(11.4, 13.2, 0);
+      officeGroup.add(officeTower, blueCore, curvedFin);
+
+      // 6.4 SUVA BUS STAND (North/NE of Market) with Parked Open-Sided Fijian Buses
+      const busStand = new THREE.Group();
+      busStand.position.set(22, 0, -52);
+      busStand.rotation.y = -0.35;
+      envGroup.add(busStand);
+
+      const bayRoof = new THREE.Mesh(new THREE.BoxGeometry(58, 0.3, 12), matBeigeRoof);
+      bayRoof.position.y = 4.4;
+      bayRoof.castShadow = true;
+      busStand.add(bayRoof);
+
+      const headlightMats = [];
+      function createBus(c1, c2, animated = false) {
+        const b = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.3, 8.4), new THREE.MeshStandardMaterial({ color: c1, roughness: 0.4 }));
+        body.position.y = 1.1;
+        body.castShadow = true;
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.46, 0.32, 8.45), new THREE.MeshStandardMaterial({ color: c2 }));
+        stripe.position.y = 1.25;
+        const top = new THREE.Mesh(new THREE.BoxGeometry(2.35, 1.0, 7.8), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3 }));
+        top.position.y = 2.15;
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.2, 8.3), matWhiteSteel);
+        roof.position.y = 2.7;
+        const hlMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3c4, emissiveIntensity: 0.0 });
+        if (animated) headlightMats.push(hlMat);
+        [-0.8, 0.8].forEach(lx => {
+          const hl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.1), hlMat);
+          hl.position.set(lx, 0.9, 4.22);
+          b.add(hl);
+        });
+        b.add(body, stripe, top, roof);
+        return b;
+      }
+
+      [[-18, 0x059669, 0xfde047], [-4, 0x2563eb, 0xf8fafc], [10, 0xea580c, 0xfef08a], [22, 0xdc2626, 0xf8fafc]].forEach(([bx, c1, c2]) => {
+        const bus = createBus(c1, c2, false);
+        bus.position.set(bx, 0.1, 0);
+        bus.rotation.y = Math.PI / 2;
+        busStand.add(bus);
+      });
+
+      // Animated Vehicles on Stinson Parade Bridge & Harris Rd
+      const animatedVehicles = [];
+      [
+        { c1: 0x1d4ed8, c2: 0xfacc15, lane: -2.4, speed: 0.036, t: 0.20, rev: false },
+        { c1: 0xdc2626, c2: 0xf8fafc, lane:  2.4, speed: 0.032, t: 0.65, rev: true },
+        { c1: 0xf8fafc, c2: 0xfacc15, lane: -2.4, speed: 0.048, t: 0.55, rev: false }
+      ].forEach(v => {
+        const mesh = createBus(v.c1, v.c2, true);
+        if (v.c1 === 0xf8fafc) mesh.scale.set(0.75, 0.65, 0.52); // Suva minibus/van
+        envGroup.add(mesh);
+        animatedVehicles.push({ ...v, mesh });
+      });
+
+      // 6.5 SUVA HARBOUR TUGBOATS, KINGS WHARF CRANES, PALM TREES & DISTANT LAMI MOUNTAINS
+      const boats = [];
+      function createBoat(x, z, rotY, hullCol, isTug = false) {
+        const g = new THREE.Group();
+        const s = isTug ? 2.4 : 1.0;
+        const hull = new THREE.Mesh(new THREE.BoxGeometry(2.2 * s, 0.9 * s, 6.4 * s), new THREE.MeshStandardMaterial({ color: hullCol, roughness: 0.5 }));
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.5 * s, 1.3 * s, 2.2 * s), matWhiteSteel);
+        cabin.position.set(0, 1.0 * s, -0.5 * s);
+        g.add(hull, cabin);
+        if (isTug) {
+          const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.45, 2.4, 8), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+          stack.position.set(0, 4.2, -1.2);
+          g.add(stack);
+        }
+        g.position.set(x, isTug ? -0.9 : -1.45, z);
+        g.rotation.y = rotY;
+        envGroup.add(g);
+        boats.push({ mesh: g, baseY: g.position.y, phase: Math.random() * Math.PI * 2 });
+      }
+
+      // Moored Fijian punts in Nubukalou Creek
+      createBoat(8, 52, 0.1, 0x0284c7, false);
+      createBoat(22, 53, -0.15, 0xdc2626, false);
+      createBoat(36, 52, 0.08, 0xf8fafc, false);
+      // Tugboats in Suva Harbour (west of Stinson Bridge)
+      createBoat(-62, 42, 0.25, 0x1e293b, true);
+      createBoat(-78, 22, 0.12, 0x7f1d1d, true);
+
+      // Distant Kings Wharf Port Cranes (NW Harbour)
+      for (let ci = 0; ci < 3; ci++) {
+        const crane = new THREE.Group();
+        crane.position.set(-105, 0, -55 - ci * 28);
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(2.5, 28, 2.5), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
+        leg.position.y = 14;
+        const boom = new THREE.Mesh(new THREE.BoxGeometry(26, 1.8, 1.8), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+        boom.position.set(6, 26, 0);
+        boom.rotation.z = 0.22;
+        crane.add(leg, boom);
+        envGroup.add(crane);
+      }
+
+      // Distant Green Lami Mountains & Joske's Thumb (Rama) on the Western Horizon
+      const matMountain = new THREE.MeshStandardMaterial({ color: 0x3b5949, roughness: 0.95 });
+      [[-240, 26, -80, 120, 48], [-255, 34, 20, 140, 62], [-230, 20, 120, 110, 42]].forEach(([mx, my, mz, r, h]) => {
+        const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), matMountain);
+        m.position.set(mx, my - 10, mz);
+        envGroup.add(m);
+      });
+
+      // Swaying Tropical Palm Trees (Waterfront Parking Lot, Village 6 & Bridge)
+      const palmCrowns = [];
+      const matTrunk = new THREE.MeshStandardMaterial({ color: 0x6f5d4d, roughness: 0.92 });
+      const matFrond = new THREE.MeshStandardMaterial({ color: 0x2d6a3e, roughness: 0.72, side: THREE.DoubleSide });
+
+      function createPalm(x, z, h = 10.5) {
+        const tree = new THREE.Group();
+        tree.position.set(x, 0, z);
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.34, h, 7), matTrunk);
+        trunk.position.y = h / 2;
+        trunk.castShadow = true;
+        const crown = new THREE.Group();
+        crown.position.y = h;
+        for (let f = 0; f < 9; f++) {
+          const fg = new THREE.Group();
+          fg.rotation.y = (f / 9) * Math.PI * 2;
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 3.6), matFrond);
+          blade.position.set(0, -0.3, 1.7);
+          blade.rotation.x = 0.35;
+          fg.add(blade);
+          crown.add(fg);
+        }
+        tree.add(trunk, crown);
+        palmCrowns.push({ crown, phase: Math.random() * Math.PI * 2 });
+        envGroup.add(tree);
+      }
+
+      [[4, 68, 11.2], [15, 65, 9.8], [26, 63, 10.6], [42, 62, 11.4], [-22, 34, 9.5]].forEach(([x, z, h]) => createPalm(x, z, h));
+
+      // =======================================================================
+      // 7. SKY DOME & LIGHTING ENGINE (SUVA OVERCAST, MORNING, SUNSET, NIGHT)
+      // =======================================================================
+      const skyUniforms = {
+        uZenith: { value: new THREE.Color(0x9aa6b5) },
+        uHorizon: { value: new THREE.Color(0xcfd6de) },
+        uSunDir: { value: new THREE.Vector3(0.4, 0.7, 0.4).normalize() },
+        uOvercast: { value: 0.88 }
+      };
+
+      const skyMat = new THREE.ShaderMaterial({
+        uniforms: skyUniforms,
+        side: THREE.BackSide,
+        depthWrite: false,
+        vertexShader: `
+          varying vec3 vDir;
+          void main() {
+            vDir = normalize(position);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uZenith;
+          uniform vec3 uHorizon;
+          uniform vec3 uSunDir;
+          uniform float uOvercast;
+          varying vec3 vDir;
+          void main() {
+            vec3 d = normalize(vDir);
+            float h = clamp(d.y, 0.0, 1.0);
+            vec3 col = mix(uHorizon, uZenith, pow(h, 0.55));
+            float sd = max(dot(d, normalize(uSunDir)), 0.0);
+            col += vec3(1.0, 0.94, 0.82) * (pow(sd, 16.0) * 0.25 + pow(sd, 180.0) * 0.9) * (1.0 - uOvercast * 0.85);
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(420, 28, 16), skyMat));
+
+      const sunLight = new THREE.DirectionalLight(0xfff4e0, 1.35);
+      sunLight.position.set(55, 72, 48);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.set(2048, 2048);
+      sunLight.shadow.camera.left = -100;
+      sunLight.shadow.camera.right = 100;
+      sunLight.shadow.camera.top = 100;
+      sunLight.shadow.camera.bottom = -100;
+      sunLight.shadow.camera.far = 260;
+      scene.add(sunLight);
+
+      const hemiLight = new THREE.HemisphereLight(0xdbe4ee, 0x475569, 1.15);
+      scene.add(hemiLight);
+
+      function formatHours(h) {
+        const hrs = Math.floor(h) % 24;
+        const mins = Math.floor((h - Math.floor(h)) * 60);
+        return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+      }
+
+      function applyLighting(hours, overcast = STATE.overcastAmount) {
+        STATE.timeOfDay = hours;
+        STATE.overcastAmount = overcast;
+
+        const prog = (hours - 6.0) / 12.25;
+        const elev = Math.sin(prog * Math.PI);
+        const azim = THREE.MathUtils.lerp(1.1, -1.1, THREE.MathUtils.clamp(prog, -0.2, 1.2));
+        const sunDir = new THREE.Vector3(Math.sin(azim) * 0.7, Math.max(elev, -0.2), 0.5).normalize();
+        sunLight.position.copy(sunDir).multiplyScalar(105);
+        skyUniforms.uSunDir.value.copy(sunDir);
+        skyUniforms.uOvercast.value = overcast;
+
+        const dayF = THREE.MathUtils.smoothstep(elev, 0.0, 0.35);
+        const sunsetF = Math.exp(-Math.pow((hours - 17.65) / 0.9, 2));
+        const nightF = THREE.MathUtils.clamp(THREE.MathUtils.smoothstep(hours, 18.3, 20.3) + (1 - THREE.MathUtils.smoothstep(hours, 5.5, 6.5)), 0, 1);
+
+        const zenith = new THREE.Color(0x1b66c9)
+          .lerp(new THREE.Color(0x8c97a6), overcast)
+          .lerp(new THREE.Color(0x3b4d82), sunsetF * 0.75 * (1 - overcast * 0.6))
+          .lerp(new THREE.Color(0x070c1a), nightF);
+
+        const horizon = new THREE.Color(0xaad5f5)
+          .lerp(new THREE.Color(0xcfd6df), overcast)
+          .lerp(new THREE.Color(0xf59e56), sunsetF * 0.85 * (1 - overcast * 0.6))
+          .lerp(new THREE.Color(0x142038), nightF);
+
+        skyUniforms.uZenith.value.copy(zenith);
+        skyUniforms.uHorizon.value.copy(horizon);
+        scene.fog.color.copy(horizon);
+        scene.fog.density = THREE.MathUtils.lerp(0.0018, 0.0032, Math.max(overcast, nightF * 0.6));
+
+        sunLight.color.setHex(0xfff6e5).lerp(new THREE.Color(0xff9b4a), sunsetF).lerp(new THREE.Color(0x5a79b0), nightF);
+        sunLight.intensity = Math.max(0.2, THREE.MathUtils.lerp(2.6, 1.15, overcast) * dayF + sunsetF * 0.85 + nightF * 0.25);
+        hemiLight.color.copy(horizon);
+        hemiLight.intensity = THREE.MathUtils.lerp(0.95, 1.25, overcast) * (0.35 + dayF * 0.65);
+
+        const glow = THREE.MathUtils.clamp(nightF * 1.2 + sunsetF * 0.45, 0, 1.2);
+        matPendantBulb.emissiveIntensity = 0.35 + glow * 2.4;
+        matStreetBulb.emissiveIntensity = 0.15 + glow * 2.8;
+        interiorPointLights.forEach(l => (l.intensity = glow * 26));
+        streetPointLights.forEach(l => (l.intensity = glow * 22));
+        headlightMats.forEach(m => (m.emissiveIntensity = glow * 2.8));
+        matWater.color.setHex(0x0c4a5e).lerp(new THREE.Color(0x071824), nightF * 0.7);
+
+        document.getElementById('time-label').textContent = formatHours(hours);
+        document.getElementById('time-slider').value = hours;
+      }
+
+      // =======================================================================
+      // 8. CAMERA TRANSITIONS, 360° STREET VIEW (PERSON ICON) & UI EVENTS
+      // =======================================================================
+      function transitionCameraTo(endPos, endTarget, duration = 950, onComplete = null) {
+        STATE.camTransition = {
+          startPos: camera.position.clone(),
+          endPos: endPos.clone(),
+          startTarget: controls.target.clone(),
+          endTarget: endTarget.clone(),
+          startTime: performance.now(),
+          duration,
+          onComplete
+        };
+      }
+
+      const btnStreetView = document.getElementById('btn-streetview');
+      const svBanner = document.getElementById('streetview-banner');
+      const svSpotTitle = document.getElementById('sv-spot-title');
+      const svQuickPills = document.getElementById('sv-quick-pills');
+      const camButtons = document.querySelectorAll('.cam-btn');
+
+      function enterStreetView(spotId = STATE.activeStreetSpotId) {
+        const spot = STREET_SPOTS.find(s => s.id === spotId) || STREET_SPOTS[0];
+        STATE.streetViewMode = true;
+        STATE.activeStreetSpotId = spot.id;
+        STATE.autoOrbit = false;
+        controls.autoRotate = false;
+        document.getElementById('btn-orbit').classList.remove('active');
+
+        btnStreetView.classList.add('active');
+        svBanner.classList.add('visible');
+        svSpotTitle.textContent = `360° Street View — ${spot.title}`;
+        camButtons.forEach(b => b.classList.remove('active'));
+
+        document.querySelectorAll('.sv-pill').forEach(p => {
+          p.classList.toggle('active', p.dataset.spot === spot.id);
+        });
+
+        const dir = spot.lookAt.clone().sub(spot.pos).normalize();
+        const camPos = spot.pos.clone().addScaledVector(dir, -0.15);
+        const camTarget = spot.pos.clone();
+
+        controls.minDistance = 0.05;
+        controls.maxDistance = 240;
+        controls.maxPolarAngle = Math.PI * 0.88;
+        controls.minPolarAngle = Math.PI * 0.12;
+        controls.enablePan = false;
+        controls.rotateSpeed = -0.55;
+
+        transitionCameraTo(camPos, camTarget, 850, () => {
+          if (STATE.streetViewMode) {
+            controls.minDistance = 0.12;
+            controls.maxDistance = 0.18;
+          }
+        });
+      }
+
+      function exitStreetView(presetKey = STATE.lastExteriorCam) {
+        STATE.streetViewMode = false;
+        btnStreetView.classList.remove('active');
+        svBanner.classList.remove('visible');
+
+        controls.minDistance = 6;
+        controls.maxDistance = 240;
+        controls.maxPolarAngle = Math.PI * 0.49;
+        controls.minPolarAngle = 0.02;
+        controls.enablePan = true;
+        controls.rotateSpeed = 1.0;
+
+        const preset = CAMERA_PRESETS[presetKey] || CAMERA_PRESETS.stinsonBridge;
+        camButtons.forEach(b => b.classList.toggle('active', b.dataset.cam === presetKey));
+        transitionCameraTo(preset.pos, preset.target, 950);
+      }
+
+      // Build quick-jump pills & 6 clickable 3D yellow street-view pins
+      const pinNodes = STREET_SPOTS.map(spot => {
+        const pill = document.createElement('button');
+        pill.className = 'sv-pill';
+        pill.dataset.spot = spot.id;
+        pill.textContent = spot.short;
+        pill.addEventListener('click', () => enterStreetView(spot.id));
+        svQuickPills.appendChild(pill);
+
+        const pin = document.createElement('button');
+        pin.className = 'street-pin';
+        pin.innerHTML = `<svg width="13" height="13" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5.2" r="2.7"/><path d="M12 9.2c-2.9 0-4.6 1.5-4.6 3.7V16h2.1v5.2h5V16h2.1v-3.1c0-2.2-1.7-3.7-4.6-3.7z"/></svg><span>360° ${spot.short}</span>`;
+        pin.addEventListener('click', e => {
+          e.stopPropagation();
+          enterStreetView(spot.id);
+        });
+        markersLayer.appendChild(pin);
+        return { spot, el: pin, worldPos: spot.pos.clone().setY(spot.pos.y + 1.2) };
+      });
+
+      const projVec = new THREE.Vector3();
+      function updatePins() {
+        if (!STATE.uiVisible) {
+          markersLayer.style.display = 'none';
+          return;
+        }
+        markersLayer.style.display = 'block';
+        const w = container.clientWidth || window.innerWidth;
+        const h = container.clientHeight || window.innerHeight;
+        pinNodes.forEach(({ spot, el, worldPos }) => {
+          if (STATE.streetViewMode && STATE.activeStreetSpotId === spot.id) {
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+            return;
+          }
+          projVec.copy(worldPos).project(camera);
+          if (projVec.z > 1.0) {
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+          } else {
+            el.style.left = `${(projVec.x * 0.5 + 0.5) * w}px`;
+            el.style.top = `${(-projVec.y * 0.5 + 0.5) * h}px`;
+            el.style.opacity = '0.94';
+            el.style.pointerEvents = 'auto';
+          }
+        });
+      }
+
+      btnStreetView.addEventListener('click', () => {
+        if (STATE.streetViewMode) exitStreetView();
+        else enterStreetView(STATE.activeStreetSpotId);
+      });
+      document.getElementById('btn-exit-sv').addEventListener('click', () => exitStreetView());
+
+      camButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.cam;
+          const preset = CAMERA_PRESETS[key];
+          if (!preset) return;
+          STATE.lastExteriorCam = key;
+          if (STATE.streetViewMode) {
+            exitStreetView(key);
+          } else {
+            camButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            transitionCameraTo(preset.pos, preset.target, 950);
+          }
+        });
+      });
+
+      const lightButtons = document.querySelectorAll('.light-btn');
+      const LIGHT_PRESETS = {
+        overcast: { hours: 11.5, overcast: 0.88 },
+        morning:  { hours: 9.2,  overcast: 0.05 },
+        sunset:   { hours: 17.7, overcast: 0.15 },
+        night:    { hours: 21.4, overcast: 0.05 }
+      };
+      lightButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cfg = LIGHT_PRESETS[btn.dataset.light];
+          if (!cfg) return;
+          lightButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          applyLighting(cfg.hours, cfg.overcast);
+        });
+      });
+
+      document.getElementById('time-slider').addEventListener('input', e => {
+        lightButtons.forEach(b => b.classList.remove('active'));
+        applyLighting(parseFloat(e.target.value), 0.08);
+      });
+
+      const btnOrbit = document.getElementById('btn-orbit');
+      btnOrbit.addEventListener('click', () => {
+        if (STATE.streetViewMode) exitStreetView();
+        STATE.autoOrbit = !STATE.autoOrbit;
+        controls.autoRotate = STATE.autoOrbit;
+        btnOrbit.classList.toggle('active', STATE.autoOrbit);
+      });
+
+      document.getElementById('btn-toggle-ui').addEventListener('click', () => {
+        STATE.uiVisible = !STATE.uiVisible;
+        ['ui-header', 'ui-controls', 'ui-top-actions'].forEach(id => {
+          document.getElementById(id).classList.toggle('ui-hidden', !STATE.uiVisible);
+        });
+        if (!STATE.uiVisible) svBanner.classList.remove('visible');
+        else if (STATE.streetViewMode) svBanner.classList.add('visible');
+        document.getElementById('icon-eye-open').classList.toggle('hidden', !STATE.uiVisible);
+        document.getElementById('icon-eye-closed').classList.toggle('hidden', STATE.uiVisible);
+      });
+
+      const handleResize = () => {
+        const w = container.clientWidth || window.innerWidth;
+        const h = container.clientHeight || window.innerHeight;
+        if (w > 0 && h > 0) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h, false);
+        }
+      };
+      new ResizeObserver(handleResize).observe(container);
+      window.addEventListener('resize', handleResize);
+
+      // =======================================================================
+      // 9. IMMEDIATE RENDER & ANIMATION LOOP (NO BLOCKING LOADING SCREEN)
+      // =======================================================================
+      const clock = new THREE.Clock();
+      const tmpPos = new THREE.Vector3();
+      const tmpTan = new THREE.Vector3();
+      const tmpRight = new THREE.Vector3();
+
+      applyLighting(11.5, 0.88);
+      handleResize();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const t = clock.elapsedTime;
+
+        if (STATE.camTransition) {
+          const tr = STATE.camTransition;
+          const p = Math.min((performance.now() - tr.startTime) / tr.duration, 1.0);
+          const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+          camera.position.lerpVectors(tr.startPos, tr.endPos, ease);
+          controls.target.lerpVectors(tr.startTarget, tr.endTarget, ease);
+          if (p >= 1.0) {
+            const cb = tr.onComplete;
+            STATE.camTransition = null;
+            if (cb) cb();
+          }
+        }
+
+        // Animated water ripples on Nubukalou Creek & Suva Harbour
+        const pa = waterGeo.attributes.position;
+        for (let i = 0; i < pa.count; i++) {
+          const vx = waterBasePos[i * 3], vz = waterBasePos[i * 3 + 2];
+          pa.setY(i, Math.sin(vx * 0.14 + t * 1.4) * 0.06 + Math.cos(vz * 0.18 + t * 1.1) * 0.05);
+        }
+        pa.needsUpdate = true;
+
+        // Bobbing punts & tugboats
+        boats.forEach(b => {
+          b.mesh.position.y = b.baseY + Math.sin(t * 1.4 + b.phase) * 0.07;
+          b.mesh.rotation.z = Math.cos(t * 1.1 + b.phase) * 0.025;
+        });
+
+        // Swaying palm trees
+        palmCrowns.forEach(({ crown, phase }) => {
+          crown.rotation.z = Math.sin(t * 1.1 + phase) * 0.04;
+        });
+
+        // Traffic moving smoothly across Stinson Parade Bridge & Harris Rd
+        animatedVehicles.forEach(v => {
+          v.t = (v.t + (v.rev ? -v.speed : v.speed) * dt + 1.0) % 1.0;
+          bridgeCurve.getPointAt(v.t, tmpPos);
+          bridgeCurve.getTangentAt(v.t, tmpTan).normalize();
+          tmpRight.set(-tmpTan.z, 0, tmpTan.x).normalize();
+          v.mesh.position.set(tmpPos.x + tmpRight.x * v.lane, tmpPos.y + 0.08, tmpPos.z + tmpRight.z * v.lane);
+          const s = v.rev ? -1 : 1;
+          v.mesh.rotation.y = Math.atan2(tmpTan.x * s, tmpTan.z * s);
+        });
+
+        controls.update();
+        updatePins();
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    } catch (err) {
+      console.error('Suva Market 3D Error:', err);
+      showError(err?.message || 'WebGL initialization failed.');
+    }
+  </script>
+</body>
+</html>

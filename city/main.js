@@ -31,6 +31,7 @@ import { createTraffic } from './life/traffic.js';
 import { chooseSuvaTurn } from './life/suva-routing.js';
 import { createPeople } from './life/people.js';
 import { lookFor } from './styles/global.js';
+import { createMarketArchitecture } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/architecture.js';
 import { buildTappooCity } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/model.js';
 import { tappooSite, connectTappooShowcase } from '../Divisions/central/city/suva/index.js';
 import { PLACES as DIVISION_OF, DIVISIONS, placeLabel } from '../Divisions/index.js';
@@ -173,6 +174,14 @@ function applyToggles() {
 }
 
 const suva = await setupArea(map, { busStand: true });
+const marketSite = map.businesses?.find(place => place.n === 'Suva Market' && place.k === 'amenity:marketplace');
+if (marketSite) {
+  const { marketComplex } = createMarketArchitecture(THREE);
+  marketComplex.name = 'suva-municipal-market';
+  marketComplex.rotation.y = -0.663;
+  marketComplex.position.set(marketSite.x, terrain.ground(marketSite.x, marketSite.z), marketSite.z);
+  scene.add(marketComplex);
+}
 const { roads, buildings } = suva, busStand = suva.busStand;
 
 const NEAR = 2;            // tiles each side of the camera's tile that get full detail
@@ -231,7 +240,7 @@ function findPlace(street, area) {
     let x = 0, z = 0, n = v.p.length / 2; for (let i = 0; i < v.p.length; i += 2) { x += v.p[i]; z += v.p[i + 1]; } return { x: x / n, z: z / n };
   }
   if (area) {
-    const a = map.areas.find(a => area === 'market' ? a.k === 'market' : area === 'busyard' ? a.k === 'busyard' : (a.n || '').toLowerCase().includes(area.toLowerCase()));
+    const a = map.areas.find(a => area === 'market' ? a.k === 'market' && a.n === 'Suva Market' : area === 'busyard' ? a.k === 'busyard' : (a.n || '').toLowerCase().includes(area.toLowerCase()));
     if (a) { let x = 0, z = 0, n = a.p.length / 2; for (let i = 0; i < a.p.length; i += 2) { x += a.p[i]; z += a.p[i + 1]; } return { x: x / n, z: z / n }; }
   }
   return null;
@@ -242,6 +251,7 @@ const openTappoo = suva.tappoo && connectTappooShowcase({
   dialog: tappooDialog, canvas: renderer.domElement, camera, site: suva.tappoo,
 });
 if (openTappoo) select.add(new Option('TappooCity · 3D showcase', 'showcase:tappoocity'));
+if (marketSite && openTappoo) select.add(new Option('Suva Municipal Market · 360° showcase', 'showcase:suva-market'));
 for (const [label, street, area] of PLACES) { if (findPlace(street, area)) { const o = document.createElement('option'); o.textContent = label; o.value = label; select.appendChild(o); } }
 // the towns along the highways: loaded when you go there
 // grouped by division (Central, Western, ...), then city before towns
@@ -272,6 +282,12 @@ function flyTo(p, dist = 160) {
 }
 select.onchange = () => {
   const v = select.value; let p = null;
+  if (v === 'showcase:suva-market' && marketSite && openTappoo) {
+    flyTo(marketSite, 120);
+    select.value = '';
+    openTappoo(select, new URL('../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/showcase.html', import.meta.url), 'Suva Municipal Market 360° showcase');
+    return;
+  }
   if (v === 'showcase:tappoocity' && openTappoo) {
     flyTo(suva.tappoo, 92);
     select.value = '';
