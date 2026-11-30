@@ -2,7 +2,7 @@
  {
   "id": "navua",
   "name": "Navua",
-  "file": "places/navua/map.json",
+  "file": "../../../Divisions/central/towns/navua/map.json",
   "kind": "town",
   "bounds": [
    -30149.4,
@@ -25,7 +25,7 @@
  {
   "id": "nausori",
   "name": "Nausori",
-  "file": "places/nausori/map.json",
+  "file": "../../../Divisions/central/towns/nausori/map.json",
   "kind": "town",
   "bounds": [
    8463.0,
@@ -68,7 +68,7 @@
  {
   "id": "pacificharbour",
   "name": "Pacific Harbour",
-  "file": "places/pacificharbour/map.json",
+  "file": "../../../Divisions/central/towns/pacificharbour/map.json",
   "kind": "town",
   "bounds": [
    -42843.8,
@@ -85,7 +85,7 @@
  {
   "id": "sigatoka",
   "name": "Sigatoka",
-  "file": "places/sigatoka/map.json",
+  "file": "../../../Divisions/western/towns/sigatoka/map.json",
   "kind": "town",
   "bounds": [
    -100497.9,
@@ -123,7 +123,7 @@
  {
   "id": "nadi",
   "name": "Nadi",
-  "file": "places/nadi/map.json",
+  "file": "../../../Divisions/western/towns/nadi/map.json",
   "kind": "town",
   "bounds": [
    -110018.7,
@@ -156,7 +156,7 @@
  {
   "id": "denarau",
   "name": "Denarau",
-  "file": "places/denarau/map.json",
+  "file": "../../../Divisions/western/towns/denarau/map.json",
   "kind": "town",
   "bounds": [
    -114540,
@@ -234,7 +234,7 @@
  {
   "id": "lautoka",
   "name": "Lautoka",
-  "file": "places/lautoka/map.json",
+  "file": "../../../Divisions/western/city/lautoka/map.json",
   "kind": "town",
   "bounds": [
    -106316.2,
@@ -292,7 +292,7 @@
  {
   "id": "ba",
   "name": "Ba",
-  "file": "places/ba/map.json",
+  "file": "../../../Divisions/western/towns/ba/map.json",
   "kind": "town",
   "bounds": [
    -81456.2,
@@ -315,7 +315,7 @@
  {
   "id": "tavua",
   "name": "Tavua",
-  "file": "places/tavua/map.json",
+  "file": "../../../Divisions/western/towns/tavua/map.json",
   "kind": "town",
   "bounds": [
    -61885.5,
@@ -332,7 +332,7 @@
  {
   "id": "vatukoula",
   "name": "Vatukoula",
-  "file": "places/vatukoula/map.json",
+  "file": "../../../Divisions/western/towns/vatukoula/map.json",
   "kind": "town",
   "bounds": [
    -63472.3,
@@ -349,7 +349,7 @@
  {
   "id": "rakiraki",
   "name": "Rakiraki",
-  "file": "places/rakiraki/map.json",
+  "file": "../../../Divisions/western/towns/rakiraki/map.json",
   "kind": "town",
   "bounds": [
    -31207.2,
@@ -366,7 +366,7 @@
  {
   "id": "korovou",
   "name": "Korovou",
-  "file": "places/korovou/map.json",
+  "file": "../../../Divisions/central/towns/korovou/map.json",
   "kind": "town",
   "bounds": [
    9520.9,

@@ -11,7 +11,7 @@
     roads          colours of roads, footpaths, kerbs and lines, and whether they get surface textures
   The page's panel and buttons are styled by global.css next to this file.
 */
-import { SUVA } from '../divisions/central/city/suva/style.js';
+import { SUVA } from '../../Divisions/central/city/suva/style.js';
 
 export const GLOBAL_LOOK = {
   exposure: 0.95,

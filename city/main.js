@@ -22,17 +22,17 @@ import { buildRoads } from './map/roads.js';
 import { buildStreetNames, pointAt } from './map/street-names.js';
 import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
 import { buildTreesTile, prepareAreas } from './map/planting.js';
-import { buildRadissonBlu, isRadissonFootprint } from './divisions/western/towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/site.js';
+import { buildRadissonBlu, isRadissonFootprint } from '../Divisions/western/towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/site.js';
 import { TILE, tileOf } from './map/grid.js';
-import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS } from './divisions/central/city/suva/buildings/index.js';
+import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS } from '../Divisions/central/city/suva/index.js';
 import { buildCrossings } from './map/crossings.js';
 import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
 import { createTraffic } from './life/traffic.js';
 import { chooseSuvaTurn } from './life/suva-routing.js';
 import { createPeople } from './life/people.js';
 import { lookFor } from './styles/global.js';
-import { tappooSite, connectTappooShowcase } from './divisions/central/city/suva/buildings/shopping/tappoo-city/showcase.js';
-import { PLACES as DIVISION_OF, DIVISIONS, placeLabel } from './divisions/index.js';
+import { tappooSite, connectTappooShowcase } from '../Divisions/central/city/suva/index.js';
+import { PLACES as DIVISION_OF, DIVISIONS, placeLabel } from '../Divisions/index.js';
 
 const $ = id => document.getElementById(id);
 const status = t => { $('status').textContent = t; };
@@ -70,7 +70,7 @@ const MANIFEST = await (await fetch(new URL('./map/data/areas.json', import.meta
 async function setupArea(m, { busStand = false } = {}) {
   if (land3d && m.id === 'denarau') {
     try {
-      const bounds = await land3d.pinDenarau(new URL('./map/data/places/denarau/terrain.png', import.meta.url));
+      const bounds = await land3d.pinDenarau(new URL('../Divisions/western/towns/denarau/terrain.png', import.meta.url));
       sea.addShoreSurface(bounds);
     } catch (error) {
       console.warn('Denarau terrain unavailable, using regional elevations', error);

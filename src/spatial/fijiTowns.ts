@@ -13,7 +13,7 @@ export const FIJI_TOWN_PRESETS: FijiTownPreset[] = [
     name: 'Suva Waterfront & CBD',
     lat: -18.14561,
     lon: 178.4230,
-    mapUrl: '/city/map/data/places/suva/map.json',
+    mapUrl: '/Divisions/central/city/suva/map.json',
     description: 'Holiday Inn, Grand Pacific Hotel, Government Buildings, HFC Stadium & Damodar City',
   },
   {
@@ -21,7 +21,7 @@ export const FIJI_TOWN_PRESETS: FijiTownPreset[] = [
     name: 'Suva — HFC Bank Stadium',
     lat: -18.14998,
     lon: 178.44956,
-    mapUrl: '/city/map/data/places/suva/map.json',
+    mapUrl: '/Divisions/central/city/suva/map.json',
     description: 'Laucala Bay National Stadium pitch, 8-lane track & main grandstand',
   },
   {
@@ -29,7 +29,7 @@ export const FIJI_TOWN_PRESETS: FijiTownPreset[] = [
     name: 'Suva — Damodar City',
     lat: -18.14585,
     lon: 178.44785,
-    mapUrl: '/city/map/data/places/suva/map.json',
+    mapUrl: '/Divisions/central/city/suva/map.json',
     description: 'Grantham Road shopping wings, V-Max Cinemas & courtyard plaza',
   },
   {
@@ -37,7 +37,7 @@ export const FIJI_TOWN_PRESETS: FijiTownPreset[] = [
     name: 'Navua Town',
     lat: -18.2192,
     lon: 178.1651,
-    mapUrl: '/city/map/data/places/navua/map.json',
+    mapUrl: '/Divisions/central/towns/navua/map.json',
     description: 'Queens Road corridor & Thompson Park',
   },
   {
@@ -45,7 +45,7 @@ export const FIJI_TOWN_PRESETS: FijiTownPreset[] = [
     name: 'Pacific Harbour',
     lat: -18.2558,
     lon: 178.0620,
-    mapUrl: '/city/map/data/places/pacificharbour/map.json',
+    mapUrl: '/Divisions/central/towns/pacificharbour/map.json',
     description: 'Resort canals, villas & coastal road network',
   },
   {
@@ -53,7 +53,7 @@ export const FIJI_TOWN_PRESETS: FijiTownPreset[] = [
     name: 'Sigatoka Town',
     lat: -18.1419,
     lon: 177.5067,
-    mapUrl: '/city/map/data/places/sigatoka/map.json',
+    mapUrl: '/Divisions/western/towns/sigatoka/map.json',
     description: 'Sigatoka River bridge, Lawaqa Park & market precinct',
   },
   {
@@ -61,7 +61,7 @@ export const FIJI_TOWN_PRESETS: FijiTownPreset[] = [
     name: 'Nadi Town',
     lat: -17.8007,
     lon: 177.4165,
-    mapUrl: '/city/map/data/places/nadi/map.json',
+    mapUrl: '/Divisions/western/towns/nadi/map.json',
     description: 'Queens Road commercial strip, Nadi Market & Bus Station',
   },
   {
@@ -69,7 +69,7 @@ export const FIJI_TOWN_PRESETS: FijiTownPreset[] = [
     name: 'Denarau Island',
     lat: -17.7755,
     lon: 177.3812,
-    mapUrl: '/city/map/data/places/denarau/map.json',
+    mapUrl: '/Divisions/western/towns/denarau/map.json',
     description: 'Denarau marina, golf course & beachfront resort circuit',
   },
   {
@@ -77,7 +77,7 @@ export const FIJI_TOWN_PRESETS: FijiTownPreset[] = [
     name: 'Lautoka City',
     lat: -17.6122,
     lon: 177.4526,
-    mapUrl: '/city/map/data/places/lautoka/map.json',
+    mapUrl: '/Divisions/western/city/lautoka/map.json',
     description: 'Sugar City grid, Churchill Park & wharf precinct',
   },
   {
@@ -85,7 +85,7 @@ export const FIJI_TOWN_PRESETS: FijiTownPreset[] = [
     name: 'Ba Town',
     lat: -17.5342,
     lon: 177.6742,
-    mapUrl: '/city/map/data/places/ba/map.json',
+    mapUrl: '/Divisions/western/towns/ba/map.json',
     description: 'Kings Road river crossing & Govind Park',
   },
   {
@@ -93,7 +93,7 @@ export const FIJI_TOWN_PRESETS: FijiTownPreset[] = [
     name: 'Tavua Town',
     lat: -17.4418,
     lon: 177.8623,
-    mapUrl: '/city/map/data/places/tavua/map.json',
+    mapUrl: '/Divisions/western/towns/tavua/map.json',
     description: 'North coast Kings Road commercial corridor',
   },
   {
@@ -101,7 +101,7 @@ export const FIJI_TOWN_PRESETS: FijiTownPreset[] = [
     name: 'Vatukoula',
     lat: -17.5128,
     lon: 177.855,
-    mapUrl: '/city/map/data/places/vatukoula/map.json',
+    mapUrl: '/Divisions/western/towns/vatukoula/map.json',
     description: 'Vatukoula gold mining town',
   },
   {
@@ -109,7 +109,7 @@ export const FIJI_TOWN_PRESETS: FijiTownPreset[] = [
     name: 'Rakiraki Town',
     lat: -17.3612,
     lon: 178.1583,
-    mapUrl: '/city/map/data/places/rakiraki/map.json',
+    mapUrl: '/Divisions/western/towns/rakiraki/map.json',
     description: 'Vaileka town centre & Suncoast junction',
   },
   {
@@ -117,7 +117,7 @@ export const FIJI_TOWN_PRESETS: FijiTownPreset[] = [
     name: 'Korovou Town',
     lat: -17.8132,
     lon: 178.5321,
-    mapUrl: '/city/map/data/places/korovou/map.json',
+    mapUrl: '/Divisions/central/towns/korovou/map.json',
     description: 'Tailevu dairy & Kings Road hub',
   },
   {
@@ -125,7 +125,7 @@ export const FIJI_TOWN_PRESETS: FijiTownPreset[] = [
     name: 'Nausori Town',
     lat: -18.0243,
     lon: 178.5416,
-    mapUrl: '/city/map/data/places/nausori/map.json',
+    mapUrl: '/Divisions/central/towns/nausori/map.json',
     description: 'Rewa Bridge gateway, Ratu Cakobau Park & Nausori Market',
   },
 ];
