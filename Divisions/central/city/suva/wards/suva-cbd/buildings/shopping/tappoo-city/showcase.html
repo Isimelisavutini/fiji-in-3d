@@ -324,6 +324,17 @@
   </footer>
 
   <!-- Main Three.js Application Module -->
+  <script>
+    function showStartupError() {
+      const overlay = document.getElementById('loading-screen');
+      if (overlay.classList.contains('loaded')) return;
+      overlay.querySelector('.loader-ring').hidden = true;
+      overlay.querySelector('p').textContent = 'The 3D view could not start. Check your connection and WebGL support, then reload.';
+    }
+    window.addEventListener('error', event => {
+      if (event.message || event.target?.type === 'module') showStartupError();
+    }, true);
+  </script>
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -1706,9 +1717,7 @@
       pole.castShadow = true;
       const arm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.1, 0.1), matDarkAlu);
       arm.position.set(0.65, 6.7, 0);
-      const head = new (node:3739) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
-THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.28), matBulb);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.28), matBulb);
       head.position.set(1.25, 6.62, 0);
 
       const spriteMat = new THREE.SpriteMaterial({
@@ -2277,7 +2286,7 @@ THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.28), matBulb);
         }, 200);
       } catch (err) {
         console.error('Error initializing TappooCity 3D scene:', err);
-        loadingScreen.classList.add('loaded');
+        showStartupError();
       }
     }
 
