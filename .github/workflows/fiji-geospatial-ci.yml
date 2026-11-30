@@ -1,0 +1,65 @@
+name: Fiji geospatial CI
+on:
+  push:
+    branches: [feat/fiji-lulc-and-terrain-extension]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fiji-geospatial-extension
+  cancel-in-progress: false
+
+jobs:
+  verify-web-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/fiji-lulc-and-terrain-extension
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: node tests/geospatial.js
+      - run: npm run build
+
+  generate-and-verify-lulc:
+    if: "!contains(github.event.head_commit.message, 'Update generated Fiji LULC data')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/fiji-lulc-and-terrain-extension
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install requests numpy rasterio pyproj
+      - run: python tools/fetch-fiji-lulc.py
+      - name: Publish raster metadata
+        run: |
+          {
+            echo '## Fiji LULC metadata'
+            echo '```json'
+            cat city/map/data/global/fiji-lulc-meta.json
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit generated LULC only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- city/map/data/global/fiji-lulc-meta.json city/map/data/global/fiji-lulc.bin
+          if git diff --cached --quiet; then
+            echo 'Generated data unchanged.'
+            exit 0
+          fi
+          git commit -m 'Update generated Fiji LULC data'
+          git push origin HEAD:refs/heads/feat/fiji-lulc-and-terrain-extension

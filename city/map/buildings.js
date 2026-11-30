@@ -19,6 +19,8 @@ import { tileKey, Grid } from './grid.js';
 import { nearestRoad } from './roads.js';
 import { drape, seat, seatAll, groundRange } from '../world/terrain/drape.js';
 
+import { createRoadClearance, isProcedural } from './road-building-clearance.js';
+
 const MODELS = Object.fromEntries(Object.values(BUILDINGS).flat().map(m => [m.meta.id, m]));
 
 /* far-view colours: [walls, roof] per model */
@@ -92,12 +94,16 @@ const heightOf = (id, s) => id === 'warehouse' ? 8 : id === 'market-shed' ? 7 : 
 
 /* analyse every footprint once; returns the plan the tiles are built from */
 export function planBuildings(map, roads) {
-  const plan = [], grid = new Grid();
+  const plan = [], grid = new Grid(), clearance = createRoadClearance(map.roads), stats = { clipped: 0, skipped: 0, unchanged: 0 };
   map.buildings.forEach((b, i) => {
     if (b.v) return;                                    // venues (stadium, Damodar City) are built by their own layer
-    const P = points(b.p); if (P.length < 3) return;
+    const original = points(b.p);
+    const result = clearance.clear(original, isProcedural(b)); stats[result.status]++;
+    if (!result.parts.length) return;
+    const P = result.parts.length === 1 ? result.parts[0] : original;
+    const parts = result.parts;
     const rect = fitRect(P); if (!rect) return;
-    const area = polyArea(P);
+    const area = parts.reduce((sum,p)=>sum+polyArea(p),0);
     const choice = chooseModel(b, area, i + 1, { maxGuess: map.kind === 'town' ? 2 : 14 });
     // turn the model's front (+z) towards the nearest road
     const near = nearestRoad(roads, rect.x, rect.z, 60);
@@ -110,12 +116,15 @@ export function planBuildings(map, roads) {
       for (const [ux, uz, w, d] of axes) { const fx = -uz, fz = ux, dot = fx * tx + fz * tz; if (dot > bestDot) { bestDot = dot; face = { fx, fz, w, d }; } }
     }
     const mappedHeight = mappedBuildingHeight(b, map.id);
-    const item = { i, P, mappedHeight, name: b.n, x: rect.x, z: rect.z, w: face.w, d: face.d, yaw: Math.atan2(face.fx, face.fz), area, ...choice, h: mappedHeight ?? heightOf(choice.id, choice.storeys) };
+    const corners = [-1,1].flatMap(a=>[-1,1].map(c=>({x:rect.x+a*rect.ux*rect.w/2-c*rect.uz*rect.d/2,z:rect.z+a*rect.uz*rect.w/2+c*rect.ux*rect.d/2})));
+    [corners[2],corners[3]]=[corners[3],corners[2]];
+    const outlineOnly = result.status === 'clipped' || clearance.intersects(corners);
+    const item = { i, P, parts, outlineOnly, mappedHeight, name: b.n, x: rect.x, z: rect.z, w: face.w, d: face.d, yaw: Math.atan2(face.fx, face.fz), area, ...choice, h: mappedHeight ?? heightOf(choice.id, choice.storeys) };
     // on a slope: stand a little above the lowest corner, on a concrete base (y0) down to the ground
-    const [lo, hi] = groundRange(P); item.y = lo + Math.min(1.5, (hi - lo) * 0.5); item.y0 = lo - 0.3;
+    const [lo, hi] = groundRange(parts.flat()); item.y = lo + Math.min(1.5, (hi - lo) * 0.5); item.y0 = lo - 0.3;
     plan.push(item); grid.add(item.x, item.z, item);
   });
-  return { plan, grid };
+  return { plan, grid, clearance, stats };
 }
 
 /* far view for one tile: all its footprints extruded, walls and roofs as vertex colours, one mesh */
@@ -124,7 +133,8 @@ export function buildFarTile(items) {
   const pos = [], col = [], cw = new THREE.Color(), cr = new THREE.Color();
   for (const b of items) {
     const [wall, roof] = FAR[b.id] || FAR.shed; cw.set(wall); cr.set(roof);
-    const P = b.P, y0 = b.y0 || 0, h = (b.y || 0) + b.h;
+    for (const P of b.parts || [b.P]) {
+    const y0 = b.y0 || 0, h = (b.y || 0) + b.h;
     for (let i = 0; i < P.length; i++) {
       const a = P[i], c = P[(i + 1) % P.length];
       pos.push(a.x, y0, a.z, c.x, y0, c.z, c.x, h, c.z, a.x, y0, a.z, c.x, h, c.z, a.x, h, a.z);
@@ -132,6 +142,7 @@ export function buildFarTile(items) {
     }
     const tri = THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p.x, p.z)), []);
     for (const t of tri) for (const k of t) { pos.push(P[k].x, h, P[k].z); col.push(cr.r, cr.g, cr.b); }
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -151,7 +162,7 @@ export function buildNearTile(items) {
   const root = new THREE.Group();
   for (const b of items) {
     const model = MODELS[b.id];
-    if (!model) continue;                              // sheds stay as their far shape
+    if (!model || b.outlineOnly) continue;                              // sheds stay as their far shape
     // models that follow the real outline get it in their own frame (turned back by the yaw)
     const c = Math.cos(b.yaw), s = Math.sin(b.yaw);
     const outline = model.meta.id === 'bus-terminal-shelter' ? b.P.map(p => { const dx = p.x - b.x, dz = p.z - b.z; return { x: dx * c - dz * s, z: dx * s + dz * c }; }) : null;
@@ -167,7 +178,7 @@ export function buildNearTile(items) {
     }
   }
   const merged = batch(root, 'near-buildings');
-  const sheds = items.filter(b => !MODELS[b.id]);
+  const sheds = items.filter(b => !MODELS[b.id] || b.outlineOnly);
   if (sheds.length) merged.add(buildFarTile(sheds));
   return merged;
 }

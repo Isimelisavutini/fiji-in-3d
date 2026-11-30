@@ -17,11 +17,11 @@ import { drape, seat, seatAll } from '../world/terrain/drape.js';
 import { GLOBAL_LOOK } from '../styles/global.js';
 import { asphaltTexture, pavingTexture, worldUV } from '../styles/textures.js';
 
-const DRIVE = new Set(['trunk', 'trunk_link', 'primary', 'primary_link', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'busway']);
+import { DRIVE, PATHS, roadWidth } from './road-width.js';
 const MAIN = new Set(['trunk', 'primary', 'secondary', 'tertiary']);
 const SIDEWALK = new Set(['residential', 'unclassified', 'living_street']);
 const KERB_H = 0.14;                       // footpaths stand a kerb's height above the road
-const PATHS = new Set(['footway', 'footpath', 'path', 'pedestrian', 'cycleway', 'steps', 'corridor', 'track']);
+
 
 export { ribbon };
 
@@ -38,8 +38,8 @@ export function buildRoads(scene, map, look = GLOBAL_LOOK) {
   const drive = [];
   for (const r of map.roads) {
     const P = points(r.p); if (P.length < 2) continue;
-    if (DRIVE.has(r.t)) drive.push({ r, P, w: r.l ? Math.max(r.w, r.l * 3.1 + 1) : r.w });
-    else if (PATHS.has(r.t)) { paths.push(ribbon(roundCorners(P, 2), r.w / 2, 0.05)); walks.push({ P, side: 0, name: r.n || '' }); }
+    if (DRIVE.has(r.t)) drive.push({ r, P, w: roadWidth(r) });
+    else if (PATHS.has(r.t)) { paths.push(ribbon(roundCorners(P, 2), roadWidth(r) / 2, 0.05)); walks.push({ P, side: 0, name: r.n || '' }); }
   }
   // junctions: points where roads meet (OSM roads share their junction nodes), sized by the widest road there
   const key = p => p.x.toFixed(1) + ',' + p.z.toFixed(1), meet = new Map();

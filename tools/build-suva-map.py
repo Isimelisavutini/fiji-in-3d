@@ -97,9 +97,9 @@ for ch in chains:
     if len(c) > 2: land.append(flat(c))
 
 # --- roads
-WIDTH = {'trunk': 11, 'trunk_link': 7, 'primary': 10, 'primary_link': 7, 'secondary': 9, 'tertiary': 8,
-         'unclassified': 7, 'residential': 6.5, 'living_street': 5, 'service': 4.5, 'busway': 7,
-         'track': 3.5, 'footway': 2, 'footpath': 2, 'path': 1.6, 'pedestrian': 4, 'cycleway': 2, 'steps': 2, 'corridor': 2}
+WIDTH = {'trunk': 10, 'trunk_link': 9, 'primary': 9.5, 'primary_link': 9, 'secondary': 8, 'secondary_link': 7.5, 'tertiary': 7, 'tertiary_link': 7,
+         'unclassified': 6, 'residential': 5.5, 'living_street': 5.5, 'service': 3.5, 'busway': 6.4,
+         'track': 3.5, 'footway': 2.5, 'footpath': 2.5, 'path': 2.5, 'pedestrian': 3.5, 'cycleway': 2.5, 'steps': 2.5, 'corridor': 2.5}
 roads = []
 for nds, t in ways.values():
     h = t.get('highway')
@@ -110,6 +110,7 @@ for nds, t in ways.values():
     if t.get('name'): r['n'] = t['name']
     if t.get('oneway') == 'yes': r['o'] = 1
     if t.get('lanes', '').isdigit(): r['l'] = int(t['lanes'])
+    if t.get('width'): r['width'] = t['width']  # explicit OSM width, not legacy default
     roads.append(r)
 
 # --- areas (ground colours and planting zones)

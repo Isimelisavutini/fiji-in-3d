@@ -7,6 +7,9 @@
 */
 import * as THREE from '../../shared/three.js';
 
+import { getLandCoverAt, PALETTE } from './landcover.js';
+const landColours = Object.fromEntries(Object.entries(PALETTE).map(([k,v])=>[k,new THREE.Color(v)]));
+
 const C = {
   flat: new THREE.Color('#9db66b'), slope: new THREE.Color('#7ea553'), hill: new THREE.Color('#5f8f44'),
   bush: new THREE.Color('#47763a'), steep: new THREE.Color('#9a9a62'), shore: new THREE.Color('#c9c08f')
@@ -40,6 +43,8 @@ export function terrainGeometry(h, size, x0, z0, cell, { skirt = 20, paint } = {
     const dx = (at(i + 1, j) - at(i - 1, j)) / (2 * cell), dz = (at(i, j + 1) - at(i, j - 1)) / (2 * cell);
     const L = Math.hypot(dx, 1, dz); nrm[k * 3] = -dx / L; nrm[k * 3 + 1] = 1 / L; nrm[k * 3 + 2] = -dz / L;
     baseColour(y, Math.hypot(dx, dz), x, z, tmp);
+    const cover = getLandCoverAt(x,z);
+    if (cover && y >= 0) tmp.copy(landColours[cover]);
     if (paint) paint(i, j, tmp);
     // a soft hill shade (light from the same side as the sun in world/sky.js), so ridges and valleys read from above
     const sh = 1 + 0.4 * ((-dx * SUN[0] + SUN[1] - dz * SUN[2]) / L - SUN[1]) / 0.4;
