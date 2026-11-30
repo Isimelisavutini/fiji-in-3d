@@ -1,9 +1,9 @@
 /*
-  Upgraded 4x4 Hilux: lifted double-cab 4x4 pickup (5.35 m long, 1.90 m wide, 1.88 m tall,
+  Upgraded 4x4 ute: generic lifted double-cab 4x4 pickup, no brand (5.35 m long, 1.90 m wide, 1.88 m tall,
   3.10 m wheelbase on 18-inch all-terrain alloys).
 
   Upgrades over the stock single-cab ute: sculpted body with deep wheel arches and hood scoop,
-  bold trapezoidal Hilux grille, swept LED headlights with DRLs, matte-black steel bullbar with
+  plain rectangular slatted grille, swept LED headlights with DRLs, matte-black steel bullbar with
   twin LED spotlights and silver bash plate, right-hand A-pillar snorkel, four-door double cab
   with visible RHD interior, side steps, black fender flares, sports roll bar in a spray-lined
   tray, vertical wrap-around LED tail lights, rear step bumper with tow hitch, and Fiji plates.
@@ -14,7 +14,7 @@ import { group } from '../shared/parts.js';
 import { mat, C } from '../shared/materials.js';
 import { rng, pick } from '../shared/rng.js';
 
-export const meta = { id: 'single-cab-ute', name: 'Hilux 4x4', length: 5.35 };
+export const meta = { id: 'single-cab-ute', name: '4x4 ute', length: 5.35 };
 
 const HALF = 0.95;                      // half body width (1.90 m)
 const WB = [1.56, -1.54];               // front and rear axle (z)
@@ -84,8 +84,8 @@ function add(g, geos, material, crease = 0.36, cast = true) {
   return m;
 }
 
-/* lower Hilux body profile: aggressive nose, bonnet, double-cab doors & rear tray with arches cut out */
-function hiluxBodyShape() {
+/* lower ute body profile: aggressive nose, bonnet, double-cab doors & rear tray with arches cut out */
+function pickupBodyShape() {
   const s = new THREE.Shape(), ar = 0.52, low = 0.38, a = Math.asin((R - low) / ar);
   s.moveTo(-2.62, low);
   s.lineTo(WB[1] - ar * Math.cos(a), low);
@@ -94,7 +94,7 @@ function hiluxBodyShape() {
   s.absarc(WB[0], R, ar, Math.PI + a, -a, true);
   s.lineTo(2.50, low);
   s.quadraticCurveTo(2.64, low, 2.66, 0.50);        // lower front bumper
-  s.lineTo(2.67, 1.02);                             // upright Hilux grille face
+  s.lineTo(2.67, 1.02);                             // upright grille face
   s.quadraticCurveTo(2.64, 1.18, 2.40, 1.22);       // bonnet leading edge
   s.quadraticCurveTo(1.75, 1.26, 1.06, 1.28);       // bonnet rising to windscreen
   s.lineTo(-2.60, 1.30);                            // rising beltline & tray top
@@ -147,7 +147,7 @@ function makeTyreGeo() {
   return new THREE.LatheGeometry(pts, 28).rotateZ(Math.PI / 2);
 }
 
-/* 6-spoke gunmetal/machined Hilux 4x4 alloy with lug nuts, ventilated rotor & stationary caliper */
+/* 6-spoke gunmetal/machined 4x4 alloy with lug nuts, ventilated rotor & stationary caliper */
 function wheel(g, x, z, side, rimMat, tyreMat, darkMat, rotorMat, caliperMat, chromeMat) {
   const caliper = new THREE.Mesh(
     boxGeo(0.06, 0.13, 0.09, x - side * 0.028, R + 0.02, z + (z > 0 ? -0.12 : 0.12)),
@@ -205,7 +205,7 @@ export function build({ seed = 1 } = {}) {
   g.userData.wheels = [];
   g.userData.wheelRadius = R;
 
-  // factory Hilux paint palette
+  // common Fiji paint colours
   const bodyColor = pick(r, ['#f3f4f1', '#4b5056', '#9e1b18', '#1b365d', '#1b1d20', '#c0c5ca']);
   const paint = new THREE.MeshPhysicalMaterial({
     color: bodyColor,
@@ -253,8 +253,8 @@ export function build({ seed = 1 } = {}) {
   const PAINT = [], TRIM = [], BED = [], GLASS = [], CHROME = [], SILVER = [], LAMP = [], DRL = [];
   const BRAKE = [], AMBER = [], INK = [], GRILLE = [], HOUSING = [], LENS = [], CABIN = [], SCREEN = [];
 
-  // 1. Main body & sculpted Hilux turbo hood scoop
-  PAINT.push(prism(hiluxBodyShape(), -HALF, HALF, 0.06));
+  // 1. Main body & sculpted bonnet scoop
+  PAINT.push(prism(pickupBodyShape(), -HALF, HALF, 0.06));
   PAINT.push(prism([[2.12, 1.24], [1.46, 1.27], [1.54, 1.34], [2.04, 1.31]], -0.26, 0.26, 0.025));
   TRIM.push(boxGeo(0.46, 0.045, 0.04, 0, 1.295, 2.08));                                // scoop intake mesh
 
@@ -342,7 +342,7 @@ export function build({ seed = 1 } = {}) {
     TRIM.push(boxGeo(0.24, 0.03, 0.13, s * 1.06, 1.32, 0.76, 0, s * 0.12));
     AMBER.push(boxGeo(0.15, 0.02, 0.02, s * 1.08, 1.35, 0.825, 0, s * 0.12));
 
-    // swept Hilux angular LED headlights & DRLs
+    // swept angular LED headlights & DRLs
     const hlOutline = [[0.48, 0.96], [0.89, 1.00], [0.91, 1.14], [0.54, 1.12]].map(([x, y]) => [s * x, y]);
     HOUSING.push(plaque(hlOutline, 2.64, 0.10));
     LENS.push(plaque(hlOutline, 2.695, 0.016));
@@ -351,20 +351,20 @@ export function build({ seed = 1 } = {}) {
     DRL.push(boxGeo(0.38, 0.02, 0.02, s * 0.70, 0.98, 2.692, 0, 0, s * 0.08));
     AMBER.push(boxGeo(0.06, 0.09, 0.025, s * 0.90, 1.06, 2.65));
 
-    // vertical wrap-around Hilux LED tail lights
+    // vertical wrap-around LED tail lights
     const tlOutline = [[0.72, 0.78], [0.92, 0.78], [0.92, 1.22], [0.72, 1.22]].map(([x, y]) => [s * x, y]);
     BRAKE.push(plaque(tlOutline, -2.65, 0.08));
     BRAKE.push(boxGeo(0.024, 0.40, 0.15, s * 0.952, 1.00, -2.58));
     DRL.push(boxGeo(0.11, 0.045, 0.02, s * 0.82, 0.88, -2.695));
   }
 
-  // 7. Bold trapezoidal Hilux grille, matte-black steel bullbar, twin LED spotlights & bash plate
-  const grilleOutline = [[-0.50, 1.14], [0.50, 1.14], [0.44, 0.80], [-0.44, 0.80]];
+  // 7. Generic rectangular grille (no badge), matte-black steel bullbar, twin LED spotlights & bash plate
+  const grilleOutline = [[-0.47, 1.12], [0.47, 1.12], [0.47, 0.82], [-0.47, 0.82]];
   GRILLE.push(plaque(grilleOutline, 2.66, 0.07));
   const grilleFrame = new THREE.Shape(grilleOutline.map(([x, y]) => new THREE.Vector2(x * 1.09, (y - 0.97) * 1.14 + 0.97)));
   grilleFrame.holes.push(new THREE.Path(grilleOutline.map(([x, y]) => new THREE.Vector2(x, y)).reverse()));
   TRIM.push(plaque(grilleFrame, 2.692, 0.036, 0.006));
-  for (const y of [0.89, 0.97, 1.05]) HOUSING.push(boxGeo(0.86, 0.024, 0.025, 0, y, 2.70));
+  for (const y of [0.87, 0.92, 0.97, 1.02, 1.07]) HOUSING.push(boxGeo(0.9, 0.018, 0.02, 0, y, 2.70));
 
   // heavy-duty steel bullbar / nudge bar + twin round LED spotlights + silver skid plate
   TRIM.push(boxGeo(1.94, 0.24, 0.16, 0, 0.62, 2.74));                                 // main steel bullbar bumper

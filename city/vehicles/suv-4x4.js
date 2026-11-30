@@ -1,8 +1,8 @@
 /*
-  Ram 1500 Crew Cab 4x4: full-size American pickup truck (5.82 m long, 2.04 m wide, 1.96 m tall,
-  3.60 m wheelbase on 20-inch all-terrain alloys).
+  Full-size crew-cab 4x4 pickup: a generic large pickup truck (5.82 m long, 2.04 m wide, 1.96 m tall,
+  3.60 m wheelbase on 20-inch all-terrain alloys). No brand: generic grille, lights and badging.
 
-  Features a tall power-dome bonnet, bold hexagonal grille, swept LED headlights with C-clamp DRLs,
+  Features a tall domed bonnet, plain rectangular slatted grille, swept LED headlights with a DRL strip,
   heavy-duty front bumper with tow hooks and skid plate, four-door crew cab with visible RHD
   interior, side steps, open pickup bed with dark bedliner and rail caps, vertical LED tail lights,
   dual chrome exhaust tips, and seeded factory paint colours.
@@ -13,7 +13,7 @@ import { group } from '../shared/parts.js';
 import { mat, C } from '../shared/materials.js';
 import { rng, pick } from '../shared/rng.js';
 
-export const meta = { id: 'suv-4x4', name: 'Ram 1500 4x4', length: 5.82 };
+export const meta = { id: 'suv-4x4', name: 'Crew-cab 4x4 pickup', length: 5.82 };
 
 const HALF = 1.02;                      // half the body width
 const WB = [1.82, -1.78];               // front and rear axle (z)
@@ -93,7 +93,7 @@ function truckBodyShape() {
   s.absarc(WB[0], R, ar, Math.PI + a, -a, true);
   s.lineTo(2.74, low);
   s.quadraticCurveTo(2.86, low, 2.88, 0.52);       // front lower bumper
-  s.lineTo(2.89, 1.12);                            // bold upright Ram nose
+  s.lineTo(2.89, 1.12);                            // bold upright pickup nose
   s.quadraticCurveTo(2.88, 1.28, 2.66, 1.32);      // hood leading edge
   s.lineTo(1.24, 1.35);                            // long muscular bonnet
   s.lineTo(-2.84, 1.35);                           // straight pickup beltline & bed top
@@ -204,7 +204,7 @@ export function build({ seed = 1 } = {}) {
   g.userData.wheels = [];
   g.userData.wheelRadius = R;
 
-  // factory Ram paint palette
+  // common Fiji paint colours
   const bodyColor = pick(r, ['#f3f4f1', '#1a1c1f', '#5c6268', '#9c1915', '#1d324d', '#b8bdc2']);
   const paint = new THREE.MeshPhysicalMaterial({
     color: bodyColor,
@@ -255,7 +255,7 @@ export function build({ seed = 1 } = {}) {
   // Build the main body up to the rear of the cab (z = -0.82), then hollow bed sides behind it
   PAINT.push(prism(truckBodyShape(), -HALF, HALF, 0.06));
 
-  // sculpted Ram power-dome hood
+  // sculpted domed hood
   PAINT.push(prism([[2.72, 1.32], [1.3, 1.35], [1.35, 1.43], [2.62, 1.38]], -0.58, 0.58, 0.04));
   for (const s of [-1, 1]) {
     TRIM.push(boxGeo(0.14, 0.018, 0.32, s * 0.54, 1.41, 1.82, -0.04)); // hood side vents
@@ -286,7 +286,7 @@ export function build({ seed = 1 } = {}) {
     INK.push(new THREE.CylinderGeometry(0.52, 0.52, 1.78, 20, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).translate(0, R, z));
   }
 
-  // visible right-hand-drive cabin interior (vertical Ram-style touchscreen)
+  // visible right-hand-drive cabin interior (central touchscreen)
   CABIN.push(boxGeo(1.66, 0.3, 0.52, 0, 1.3, 0.96));
   SCREEN.push(boxGeo(0.18, 0.26, 0.02, 0, 1.44, 0.72, -0.14));
   CABIN.push(new THREE.TorusGeometry(0.17, 0.024, 8, 20).rotateX(0.35).translate(-0.44, 1.44, 0.66));
@@ -328,14 +328,13 @@ export function build({ seed = 1 } = {}) {
     TRIM.push(boxGeo(0.28, 0.04, 0.14, s * 1.15, 1.39, 0.9, 0, s * 0.1));
     AMBER.push(boxGeo(0.18, 0.022, 0.02, s * 1.17, 1.42, 0.975, 0, s * 0.1));
 
-    // swept Ram LED headlights with C-clamp DRLs & amber side markers
+    // swept LED headlights with a single DRL strip & amber side markers
     const hlOutline = [[0.54, 1.04], [0.96, 1.06], [0.98, 1.24], [0.58, 1.22]].map(([x, y]) => [s * x, y]);
     HOUSING.push(plaque(hlOutline, 2.86, 0.1));
     LENS.push(plaque(hlOutline, 2.918, 0.016));
     LAMP.push(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 14).rotateX(Math.PI / 2).translate(s * 0.84, 1.14, 2.905));
     LAMP.push(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 14).rotateX(Math.PI / 2).translate(s * 0.68, 1.13, 2.908));
-    // upper & lower LED DRL bars
-    DRL.push(boxGeo(0.42, 0.022, 0.02, s * 0.76, 1.225, 2.912));
+    // LED DRL strip along the bottom edge of the lamp
     DRL.push(boxGeo(0.42, 0.022, 0.02, s * 0.76, 1.055, 2.912));
     AMBER.push(boxGeo(0.06, 0.14, 0.03, s * 0.98, 1.14, 2.86));
 
@@ -344,7 +343,7 @@ export function build({ seed = 1 } = {}) {
     LAMP.push(boxGeo(0.16, 0.07, 0.02, s * 0.76, 0.64, 2.948));
     TRIM.push(new THREE.TorusGeometry(0.055, 0.018, 6, 12).rotateX(Math.PI / 2).translate(s * 0.42, 0.56, 2.95));
 
-    // vertical wrap-around Ram LED tail lights
+    // vertical wrap-around LED tail lights
     const tlOutline = [[0.76, 0.82], [0.98, 0.82], [0.98, 1.26], [0.76, 1.26]].map(([x, y]) => [s * x, y]);
     BRAKE.push(plaque(tlOutline, -2.89, 0.08));
     BRAKE.push(boxGeo(0.025, 0.42, 0.16, s * 1.022, 1.04, -2.82));
@@ -354,13 +353,13 @@ export function build({ seed = 1 } = {}) {
     CHROME.push(new THREE.CylinderGeometry(0.052, 0.056, 0.18, 16).rotateX(Math.PI / 2).translate(s * 0.62, 0.42, -2.93));
   }
 
-  // iconic bold hexagonal Ram grille with chrome surround & twin horizontal bars
-  const grilleOutline = [[-0.54, 1.24], [0.54, 1.24], [0.6, 1.02], [0.46, 0.82], [-0.46, 0.82], [-0.6, 1.02]];
+  // generic rectangular grille: dark mesh, thin satin surround & fine horizontal slats (no badge)
+  const grilleOutline = [[-0.52, 1.22], [0.52, 1.22], [0.52, 0.84], [-0.52, 0.84]];
   GRILLE.push(plaque(grilleOutline, 2.89, 0.07));
-  const grilleFrame = new THREE.Shape(grilleOutline.map(([x, y]) => new THREE.Vector2(x * 1.08, (y - 1.03) * 1.12 + 1.03)));
+  const grilleFrame = new THREE.Shape(grilleOutline.map(([x, y]) => new THREE.Vector2(x * 1.05, (y - 1.03) * 1.08 + 1.03)));
   grilleFrame.holes.push(new THREE.Path(grilleOutline.map(([x, y]) => new THREE.Vector2(x, y)).reverse()));
-  CHROME.push(plaque(grilleFrame, 2.922, 0.036, 0.006));
-  for (const y of [0.94, 1.03, 1.12]) CHROME.push(boxGeo(1.04, 0.022, 0.025, 0, y, 2.935));
+  SILVER.push(plaque(grilleFrame, 2.922, 0.03, 0.004));
+  for (const y of [0.9, 0.96, 1.02, 1.08, 1.14]) TRIM.push(boxGeo(1.0, 0.018, 0.02, 0, y, 2.93));
 
   // heavy-duty chrome front bumper, black lower valance & silver skid plate
   CHROME.push(boxGeo(2.04, 0.24, 0.12, 0, 0.64, 2.91));
