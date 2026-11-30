@@ -1,7 +1,7 @@
 name: Fiji geospatial CI
 on:
   push:
-    branches: [feat/fiji-lulc-and-terrain-extension]
+    branches: [main, feat/fiji-lulc-and-terrain-extension]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -19,7 +19,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feat/fiji-lulc-and-terrain-extension
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -31,7 +30,7 @@ jobs:
       - run: npm run build
 
   generate-and-verify-lulc:
-    if: "!contains(github.event.head_commit.message, 'Update generated Fiji LULC data')"
+    if: github.ref == 'refs/heads/feat/fiji-lulc-and-terrain-extension' && !contains(github.event.head_commit.message, 'Update generated Fiji LULC data')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
