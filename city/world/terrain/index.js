@@ -13,13 +13,15 @@ import { terrain, loadTerrain, loadFine, fineKey, loadDenarauTerrain } from './h
 import { terrainGeometry, terrainMaterial } from './mesh.js';
 import { addTint, painter } from './tint.js';
 
+import { loadLandCover } from './landcover.js';
+
 export { terrain };
 
 const COARSE_SHOW = 16000, COARSE_DROP = 20000;   // metres from the camera target
 const FINE_SHOW = 2600, PINNED_SHOW = 7000, FINE_DROP = 9000;
 
 export async function createTerrain(scene, base) {
-  await loadTerrain(base);
+  await Promise.all([loadTerrain(base), loadLandCover(new URL('../',base))]);
   const ix = terrain.index, T = ix.fine.tile, Cc = ix.coarse;
   const group = new THREE.Group(); group.name = 'terrain'; scene.add(group);
   let denarauMesh, denarauLoad;
