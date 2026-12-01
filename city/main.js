@@ -32,7 +32,9 @@ import { createTraffic } from './life/traffic.js';
 import { chooseSuvaTurn } from './life/suva-routing.js';
 import { createPeople } from './life/people.js';
 import { lookFor } from './styles/global.js';
+import { createMHCC } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/mhcc/architecture.js';
 import { createMarketArchitecture } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/architecture.js';
+import { addTappooFrontage } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/site.js';
 import { buildTappooCity } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/model.js';
 import { tappooSite, connectTappooShowcase } from '../Divisions/central/city/suva/index.js';
 import { PLACES as DIVISION_OF, DIVISIONS, placeLabel } from '../Divisions/index.js';
@@ -106,11 +108,30 @@ async function setupArea(m, { busStand = false } = {}) {
   }
   const coastNear = (x, z) => { for (let i = 0; i < coastPts.length; i += 2) if (Math.abs(coastPts[i] - x) < 60 && Math.abs(coastPts[i + 1] - z) < 60 && Math.hypot(coastPts[i] - x, coastPts[i + 1] - z) < 60) return true; return false; };
   const ctx = { map: m, roads, buildings, areas: prepareAreas(m), coastNear };
+  const mhcc = m === map && m.businesses?.find(b => b.n === 'MHCC Mall' && b.k === 'shop:mall');
   // tiles: far blocks for all, near detail around the camera
   for (const [key, cellItems] of buildings.grid.cells) {
     const mall = cellItems.find(item => item.landmark === 'tappoo-city');
-    if (mall) scene.add(buildTappooCity(mall));
-    const items = mall ? cellItems.filter(item => item !== mall) : cellItems;
+    if (mall) {
+      addTappooFrontage(scene);
+      scene.add(buildTappooCity(mall));
+    }
+    const mallFootprint = mhcc && cellItems.find(item => item.i === mhcc.b);
+    if (mallFootprint) {
+      const { podiumGroup } = createMHCC(THREE);
+      // Align the colonnade with the creek bank and the entrance with Thomson Street.
+      const site = new THREE.Group();
+      site.name = 'MHCC Mall';
+      podiumGroup.position.set(-8.5, 0, 3);
+      site.add(podiumGroup);
+      site.rotation.y = Math.atan2(-56.7, -81.7);
+      site.scale.setScalar(0.96);
+      site.position.set(-994, mallFootprint.y, -186);
+      scene.add(site);
+    }
+    const items = mall || mallFootprint
+      ? cellItems.filter(item => item !== mall && item !== mallFootprint)
+      : cellItems;
     const [tx, tz] = key.split(',').map(Number);
     const far = buildFarTile(items); scene.add(far);
     tiles.set(key, { tx, tz, items, far, near: null, trees: null, ctx });
@@ -253,6 +274,8 @@ const openTappoo = suva.tappoo && connectTappooShowcase({
   dialog: tappooDialog, canvas: renderer.domElement, camera, site: suva.tappoo,
 });
 if (openTappoo) select.add(new Option('TappooCity · 3D showcase', 'showcase:tappoocity'));
+const mhccSite = businessPlace(map, 'MHCC Mall');
+if (mhccSite && openTappoo) select.add(new Option('MHCC Mall · 3D showcase', 'showcase:mhcc'));
 if (marketSite && openTappoo) select.add(new Option('Suva Municipal Market · 360° showcase', 'showcase:suva-market'));
 for (const [label, street, area] of PLACES) { if (findPlace(street, area)) { const o = document.createElement('option'); o.textContent = label; o.value = label; select.appendChild(o); } }
 // the towns along the highways: loaded when you go there
@@ -284,6 +307,24 @@ function flyTo(p, dist = 160) {
 }
 select.onchange = () => {
   const v = select.value; let p = null;
+  if (v === 'biz:MHCC Mall' && mhccSite) {
+    const ground = terrain.ground(-994, -186);
+    controls.target.set(-994, ground + 26, -186);
+    camera.position.set(-989, ground + 48, -259);
+    controls.update();
+    for (const area of areas) {
+      area.traffic.start(controls.target);
+      area.people?.start(controls.target);
+    }
+    select.blur();
+    return;
+  }
+  if (v === 'showcase:mhcc' && mhccSite && openTappoo) {
+    flyTo(mhccSite, 120);
+    select.value = '';
+    openTappoo(select, new URL('../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/mhcc/showcase.html', import.meta.url), 'MHCC Mall 3D showcase');
+    return;
+  }
   if (v === 'showcase:suva-market' && marketSite && openTappoo) {
     flyTo(marketSite, 120);
     select.value = '';
