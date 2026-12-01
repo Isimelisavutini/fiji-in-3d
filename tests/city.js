@@ -305,7 +305,7 @@ if (denarau) {
 }
 const { MAPPED_BUILDING_HEIGHTS, mappedBuildingHeight } = await imp('map/mapped-building-heights.js');
 for (const [id, heights] of Object.entries(MAPPED_BUILDING_HEIGHTS)) {
-  const place = id === 'suva' ? map : JSON.parse(readFileSync(join(CITY, 'map/data/places', id, 'map.json'), 'utf8'));
+  const place = id === 'suva' ? map : JSON.parse(readFileSync(join(CITY, 'map/data', manifest.find(a => a.id === id).file), 'utf8'));
   const byFootprint = new Map(place.buildings.map(building => [building.p.join(','), building]));
   ok(id + ': every published metre height matches a non-landmark footprint',
     Object.entries(heights).every(([key, height]) => {
