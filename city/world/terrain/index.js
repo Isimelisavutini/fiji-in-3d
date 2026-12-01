@@ -17,6 +17,7 @@ import { loadLandCover } from './landcover.js';
 
 export { terrain };
 
+const SEA_LINE = -0.3;                           // metres: terrain below this is under the sea
 const COARSE_SHOW = 16000, COARSE_DROP = 20000;   // metres from the camera target
 const FINE_SHOW = 2600, PINNED_SHOW = 7000, FINE_DROP = 9000;
 
@@ -44,7 +45,9 @@ export async function createTerrain(scene, base) {
   clipMaterial(baseMaterial, 'denarau-cutout', `
     if (vTerrainPosition.x >= uDenarauBounds.x && vTerrainPosition.z >= uDenarauBounds.y &&
         vTerrainPosition.x <= uDenarauBounds.z && vTerrainPosition.z <= uDenarauBounds.w) discard;
-  `);
+    // the sea floor is not drawn: below the water line the sea (world/sea.js) shows instead of sand
+    if (vTerrainPosition.y < SEA_LINE) discard;
+  `.replace('SEA_LINE', SEA_LINE.toFixed(2)));
   clipMaterial(localMaterial, 'denarau-coast', 'if (vTerrainPosition.y < 0.0) discard;');
 
   function drawDenarau() {

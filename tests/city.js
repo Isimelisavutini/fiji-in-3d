@@ -8,6 +8,7 @@
     6. Bus station  the Suva Bus Station shelters, stops, bays and buses from the map
     7. Towns        Navua and Nausori, and the highways that join them to Suva
     8. Traffic      vehicles keep to the LEFT of the road, as in Fiji
+    4b. Water       rivers, lakes and coast cut into squares and laid on the ground; the OSM water data
   These run in Node with no browser. After a change, also open city/index.html and look around.
 */
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
@@ -105,6 +106,39 @@ const [x0, z0, x1, z1] = map.bounds;
 const outside = map.buildings.filter(b => b.p.some((v, i) => i % 2 ? v < z0 - 1 || v > z1 + 1 : v < x0 - 1 || v > x1 + 1)).length;
 ok('every footprint lies inside the map', outside === 0, outside + ' outside');
 ok('the coastline closes into land', map.land.length >= 1 && map.land[0].length > 200);
+
+console.log('\nCity 4b. Water');
+{
+  const { shareOut, buildSquare, SQUARE } = await imp('world/water/index.js');
+  const { widthOf } = await imp('world/water/rivers.js');
+  const { toXZ } = await imp('map/projection.js');
+  // a river crossing three squares, a lake across a square edge, and a piece of coast
+  const river = { kind: 'river', width: NaN, name: 'Test', P: [{ x: -100, z: 50 }, { x: SQUARE + 100, z: 60 }, { x: SQUARE + 120, z: SQUARE + 40 }] };
+  const lake = { kind: 'lake', name: '', P: [{ x: -50, z: 100 }, { x: 50, z: 100 }, { x: 50, z: 200 }, { x: -50, z: 200 }, { x: -50, z: 100 }] };
+  const sq = shareOut({ lines: [river], bodies: [lake], coast: [{ P: [{ x: 10, z: 10 }, { x: 20, z: 30 }] }] });
+  ok('a river crossing squares is cut into one piece per square (' + [...sq.keys()].join(' ') + ')', ['-1,0', '0,0', '1,0'].every(k => sq.get(k) && sq.get(k).lines.length === 1) && sq.get('1,0').lines[0].P.at(-1).z === SQUARE);
+  const len = P => P.slice(1).reduce((a, p, i) => a + Math.hypot(p.x - P[i].x, p.z - P[i].z), 0);
+  const total = [...sq.values()].flatMap(s => s.lines).reduce((a, l) => a + len(l.P), 0);
+  ok('the cut pieces add up to the whole river (' + total.toFixed(1) + ' m)', Math.abs(total - len(river.P)) < 0.01);
+  ok('a lake across a square edge is clipped into both squares', sq.get('-1,0').bodies.length === 1 && sq.get('0,0').bodies.length === 1);
+  const g = buildSquare(sq.get('0,0'));
+  const names = g.children.map(m => m.name).sort().join(',');
+  const ys = g.children.flatMap(m => [...m.geometry.attributes.position.array].filter((_, i) => i % 3 === 1));
+  ok('a square builds its lakes, rivers and surf (' + names + '), just above the flat ground', names === 'lakes,rivers,surf' && ys.every(y => y > 0 && y < 0.05));
+  ok('rivers take the OSM width, or a width for their kind', widthOf({ kind: 'river', width: 25 }) === 25 && widthOf({ kind: 'stream', width: NaN }) === 3 && widthOf({ kind: 'drain' }) === 2);
+  // the data files: GeoJSON from OpenStreetMap, inside Viti Levu's box, and in the game's own frame
+  const dir = join(CITY, 'map/data/global/water');
+  for (const f of ['waterways.geojson', 'water-bodies.geojson', 'coastline.geojson']) {
+    const fc = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+    const pts = fc.features.flatMap(x => x.geometry.type === 'Polygon' ? x.geometry.coordinates[0] : x.geometry.coordinates);
+    const inBox = pts.filter(([lon, lat]) => lon > 177.1 && lon < 178.85 && lat > -18.4 && lat < -17.2).length / pts.length;
+    ok(f + ': ' + fc.features.length + ' features from OpenStreetMap, inside Viti Levu', fc.attribution.includes('OpenStreetMap') && fc.features.length > 0 && inBox > 0.99);
+  }
+  const ww = JSON.parse(readFileSync(join(dir, 'waterways.geojson'), 'utf8'));
+  const rewa = ww.features.filter(x => /rewa/i.test(x.properties.name || ''));
+  const near = rewa.some(x => x.geometry.coordinates.some(([lon, lat]) => { const p = toXZ(lat, lon), n = toXZ(-18.03, 178.56); return Math.hypot(p.x - n.x, p.z - n.z) < 15000; }));
+  ok('the Rewa River is there, near Nausori (' + rewa.length + ' pieces)', rewa.length > 0 && near);
+}
 
 console.log('\nCity 5. Placement');
 const { buildRoads, nearestRoad } = await imp('map/roads.js');
@@ -271,7 +305,7 @@ if (denarau) {
 }
 const { MAPPED_BUILDING_HEIGHTS, mappedBuildingHeight } = await imp('map/mapped-building-heights.js');
 for (const [id, heights] of Object.entries(MAPPED_BUILDING_HEIGHTS)) {
-  const place = id === 'suva' ? map : JSON.parse(readFileSync(join(CITY, 'map/data/places', id, 'map.json'), 'utf8'));
+  const place = id === 'suva' ? map : JSON.parse(readFileSync(join(CITY, 'map/data', manifest.find(a => a.id === id).file), 'utf8'));
   const byFootprint = new Map(place.buildings.map(building => [building.p.join(','), building]));
   ok(id + ': every published metre height matches a non-landmark footprint',
     Object.entries(heights).every(([key, height]) => {
@@ -329,6 +363,7 @@ for (let f = 0; f < 300; f++) {
   }
 }
 ok('vehicles keep left (' + left + ' on the left, ' + right + ' on the right)', left > 20 && right / (left + right) < 0.05);
+
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exitCode = failed ? 1 : 0;
