@@ -7,6 +7,9 @@ import { PEOPLE, CARS, checkPlayer, findCar } from '../city/account/looks.js';
 import { existsSync } from 'node:fs';
 import { inVitiLevu, fixToSpot, atRoadSpeed, roundForSaving } from '../city/account/geo.js';
 import { createAvatar } from '../city/account/avatar.js';
+import { tipsFor } from '../city/account/tips.js';
+import { needsLocationChoice, locationChoiceFields } from '../city/account/location-choice.js';
+import { readFileSync } from 'node:fs';
 
 let failed = 0, passed = 0;
 const ok = (name, cond, detail = '') => { if (cond) { passed++; console.log('  pass  ' + name); } else { failed++; console.log('  FAIL  ' + name + (detail ? '\n        ' + detail : '')); } };
@@ -44,6 +47,27 @@ ok('north is -z (about 1.1 km for 0.01 degrees)', north && north.z < -1100 && no
 ok('walking pace is not road speed', !atRoadSpeed(1.5) && atRoadSpeed(12) && !atRoadSpeed(null));
 ok('saved spots are rounded to 4 decimals (about 10 m)', roundForSaving(-18.1412345) === -18.1412);
 ok('avatar module loads', typeof createAvatar === 'function');
+
+console.log('\nAccounts: welcome tips and deleting');
+ok('three tips, live and not live', tipsFor(true).length === 3 && tipsFor(false).length === 3);
+ok('the first tip changes with live location', tipsFor(true)[0][1] !== tipsFor(false)[0][1]);
+const del = readFileSync(new URL('../city/account/delete-account.js', import.meta.url), 'utf8');
+ok('delete calls the database function that removes the account', del.includes("rpc('delete_my_account')"));
+const chip = readFileSync(new URL('../city/account/player-chip.js', import.meta.url), 'utf8');
+ok('the player menu has Delete my account', chip.includes('Delete my account'));
+
+console.log('\nAccounts: Allow / Don\'t allow location (issue #35)');
+ok('a brand-new player is asked', needsLocationChoice(null));
+ok('an existing player never asked is asked', needsLocationChoice({ live_location: true, location_choice: null }));
+ok('a player who allowed is not asked again', !needsLocationChoice({ location_choice: 'allowed' }));
+ok('a player who declined is not asked again', !needsLocationChoice({ location_choice: 'declined' }));
+const yes = locationChoiceFields(true, new Date('2026-12-06T00:00:00Z')), no = locationChoiceFields(false);
+ok('Allow saves allowed, the time, and turns live location on', yes.location_choice === 'allowed' && yes.live_location === true && yes.location_choice_at === '2026-12-06T00:00:00.000Z');
+ok("Don't allow saves declined and keeps live location off", no.location_choice === 'declined' && no.live_location === false);
+const idx = readFileSync(new URL('../city/account/index.js', import.meta.url), 'utf8');
+ok('the choice is asked before Create your player', idx.indexOf('askLocationChoice()') > 0 && idx.indexOf('askLocationChoice()') < idx.indexOf('askForPlayer('));
+const priv = readFileSync(new URL('../privacy/index.html', import.meta.url), 'utf8');
+ok('the Privacy page describes Allow / Don\'t allow', priv.includes('Allow') && priv.includes("Don't allow"));
 
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

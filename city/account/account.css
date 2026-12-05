@@ -69,3 +69,15 @@
 .acct-menu .acct-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 4px 4px 8px; }
 .acct-menu .acct-switch button { text-align: center; font-weight: 700; background: rgba(30, 41, 59, .9); border: 1px solid rgba(255, 255, 255, .18); }
 .acct-menu .acct-switch button[aria-pressed="true"] { background: #0369a1; border-color: #7dd3fc; }
+
+/* Screen 6: welcome tips */
+#acct-tips { position: fixed; z-index: 72; left: 50%; bottom: 36px; transform: translateX(-50%); width: 470px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 20px 22px; border-radius: 14px; background: rgba(15, 23, 42, .9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 14px 34px rgba(2, 6, 23, .45); color: #f8fafc; display: flex; flex-direction: column; gap: 8px; }
+#acct-tips h2 { margin: 0; font-size: 20px; }
+#acct-tips p { margin: 0; font-size: 14px; line-height: 1.5; color: #cbd5e1; }
+.acct-tips-row { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+.acct-tips-row .acct-primary { min-height: 44px; padding: 0 18px; }
+.acct-tips-row .acct-link { color: #cbd5e1; min-height: 44px; }
+
+/* Delete my account */
+.acct-danger { font: inherit; min-height: 46px; border-radius: 10px; background: #b91c1c; border: 1px solid #fca5a5; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+.acct-menu .acct-menu-danger { color: #fda4af; border-top: 1px solid rgba(255, 255, 255, .12); border-radius: 0 0 8px 8px; margin-top: 4px; }

@@ -11,7 +11,7 @@ box.id = 'acct-chip';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* player: { player_name, mode, person, car, live_location } */
-export function showMember(player, { onChange, onSignOut, onMode, onLive }) {
+export function showMember(player, { onChange, onSignOut, onMode, onLive, onDelete }) {
   const name = player.player_name || 'Player';
   const walking = player.mode !== 'drive';
   const colour = walking ? findPerson(player.person).colour : findCar(player.car).colour;
@@ -29,6 +29,7 @@ export function showMember(player, { onChange, onSignOut, onMode, onLive }) {
       <button type="button" data-act="change">Change person or car</button>
       <button type="button" data-act="live">${player.live_location ? 'Turn off live location' : 'Turn on live location'}</button>
       <button type="button" data-act="signout">Sign out</button>
+      <button type="button" data-act="delete" class="acct-menu-danger">Delete my account</button>
     </div>`;
   const btn = box.querySelector('.acct-chip-btn'), menu = box.querySelector('.acct-menu');
   const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
@@ -38,6 +39,7 @@ export function showMember(player, { onChange, onSignOut, onMode, onLive }) {
   menu.querySelector('[data-act="drive"]').addEventListener('click', () => { close(); if (walking) onMode('drive'); });
   menu.querySelector('[data-act="live"]').addEventListener('click', () => { close(); onLive(!player.live_location); });
   menu.querySelector('[data-act="signout"]').addEventListener('click', () => { close(); onSignOut(); });
+  menu.querySelector('[data-act="delete"]').addEventListener('click', () => { close(); onDelete(); });
   mount();
 }
 
