@@ -1,0 +1,35 @@
+/* The account cards and chip: the same dark glass as the HUD (styles/global.css #hud). */
+#acct-card { position: fixed; z-index: 70; top: 16px; right: 16px; width: 360px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 22px; border-radius: 14px; background: rgba(15, 23, 42, .86); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 14px 34px rgba(2, 6, 23, .45); color: #f8fafc; display: flex; flex-direction: column; gap: 12px; }
+#acct-card.acct-center { top: 50%; left: 50%; right: auto; transform: translate(-50%, -50%); align-items: center; text-align: center; }
+#acct-card h2 { margin: 0; font-size: 22px; line-height: 1.2; }
+#acct-card p { margin: 0; font-size: 13.5px; line-height: 1.5; color: #cbd5e1; }
+#acct-card .acct-fine { font-size: 12px; }
+.acct-kicker { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: #7dd3fc; }
+.acct-google, .acct-guest { font: inherit; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 46px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.acct-google { background: #fff; color: #1f2937; border: 1px solid #fff; }
+.acct-guest { background: transparent; color: #e0f2fe; border: 1px solid rgba(125, 211, 252, .45); font-size: 14px; }
+.acct-google:focus-visible, .acct-guest:focus-visible, .acct-chip-btn:focus-visible, .acct-menu button:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
+.acct-g { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #1f2937; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+.acct-spinner { width: 44px; height: 44px; border-radius: 50%; border: 4px solid rgba(125, 211, 252, .25); border-top-color: #38bdf8; box-sizing: border-box; animation: acct-spin 1s linear infinite; }
+@keyframes acct-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .acct-spinner { animation: none; } }
+.acct-note, .acct-alert { padding: 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; }
+.acct-note { background: rgba(251, 191, 36, .14); border: 1px solid rgba(251, 191, 36, .5); color: #fef3c7; }
+.acct-alert { background: rgba(248, 113, 113, .14); border: 1px solid rgba(248, 113, 113, .55); color: #fecaca; display: flex; flex-direction: column; gap: 4px; }
+.acct-alert strong { color: #fee2e2; font-size: 14px; }
+
+#acct-chip { position: fixed; z-index: 65; top: 16px; right: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; color: #f8fafc; }
+.acct-chip-btn, .acct-menu, .acct-guest-card { background: rgba(15, 23, 42, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, .16); border-radius: 14px; box-shadow: 0 14px 34px rgba(2, 6, 23, .45); color: inherit; }
+.acct-chip-btn { font: inherit; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 14px 6px 6px; cursor: pointer; }
+.acct-avatar { width: 32px; height: 32px; border-radius: 50%; background: #1d4ed8; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+.acct-chip-text { display: flex; flex-direction: column; align-items: flex-start; }
+.acct-chip-name { font-size: 13.5px; font-weight: 700; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-chip-sub { font-size: 11.5px; color: #86efac; }
+.acct-menu { width: 220px; padding: 6px; display: flex; flex-direction: column; }
+.acct-menu[hidden] { display: none; }
+.acct-menu button { font: inherit; text-align: left; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 8px; background: transparent; color: #f8fafc; font-size: 13.5px; cursor: pointer; }
+.acct-menu button:hover { background: rgba(255, 255, 255, .08); }
+.acct-guest-card { width: 260px; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.acct-guest-card p { margin: 0; font-size: 12.5px; line-height: 1.45; color: #cbd5e1; }
+.acct-guest-card .acct-google { min-height: 44px; font-size: 14px; }
+@media (max-width: 600px) { #acct-card { top: auto; bottom: 40px; left: 16px; right: 16px; width: auto; } }
