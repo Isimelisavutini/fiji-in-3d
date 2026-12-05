@@ -10,10 +10,12 @@ terrain.coarse=Float32Array.from([1,2,3,4,5,6,7,8,9]);
 terrain.fine.set('0,0',{h:Float32Array.from([10,20,30,40])});
 const points=[[0,0],[15,15],[20,20],[-240,-240],[-120,-120],[240,240]];
 const expected=[10,25,30,1,3,9];
-assert.deepEqual(points.map(p=>terrain.heightAt(...p)),expected);
+// heights are interpolated in floating point, so compare to within a micrometre
+const close=(actual,want)=>assert.deepEqual(actual.map(v=>Math.round(v*1e6)/1e6),want);
+close(points.map(p=>terrain.heightAt(...p)),expected);
 let fetched=0;
 enableOuterTerrain({provider:{sample:()=>123,ensurePoint:async()=>{fetched++;}}});
-assert.deepEqual(points.map(p=>terrain.heightAt(...p)),expected);
+close(points.map(p=>terrain.heightAt(...p)),expected);
 await prefetchOuterHeight(0,0); assert.equal(fetched,0);
 assert.equal(await prefetchOuterHeight(100000,100000),123); assert.equal(fetched,1);
 terrain.denarau={bounds:[-10,-10,10,10],size:2,cell:20,h:Float32Array.from([1,3,5,7])};
