@@ -17,11 +17,12 @@ export function showMember(player, { onChange, onSignOut, onMode, onLive, onDele
   const colour = walking ? findPerson(player.person).colour : findCar(player.car).colour;
   const sub = (player.live_location ? 'Live location on · ' : '') + (walking ? 'Walking · ' + findPerson(player.person).label : 'Driving · ' + findCar(player.car).label);
   box.innerHTML = `
-    <button type="button" class="acct-chip-btn" aria-expanded="false" aria-controls="acct-menu">
+    <button type="button" class="acct-chip-btn" aria-expanded="false" aria-controls="acct-menu" aria-label="${esc(name)}: ${esc(sub)}. Open player menu">
       <span class="acct-avatar" aria-hidden="true" style="background:${colour};color:${['#f8fafc', '#e5e7eb', '#f4f6f2'].includes(colour) ? '#0f172a' : '#fff'}">${esc((name.trim()[0] || '?').toUpperCase())}</span>
       <span class="acct-chip-text"><span class="acct-chip-name">${esc(name)}</span><span class="acct-chip-sub">${esc(sub)}</span></span>
     </button>
     <div id="acct-menu" class="acct-menu" hidden>
+      <div class="acct-menu-who"><span class="acct-chip-name">${esc(name)}</span><span class="acct-chip-sub">${esc(sub)}</span></div>
       <div class="acct-switch" role="group" aria-label="How you get around">
         <button type="button" data-act="walk" aria-pressed="${walking}">Walking</button>
         <button type="button" data-act="drive" aria-pressed="${!walking}">Driving</button>

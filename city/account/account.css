@@ -33,7 +33,20 @@
 .acct-guest-card { width: 260px; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .acct-guest-card p { margin: 0; font-size: 12.5px; line-height: 1.45; color: #cbd5e1; }
 .acct-guest-card .acct-google { min-height: 44px; font-size: 14px; }
-@media (max-width: 600px) { #acct-card { top: auto; bottom: 40px; left: 16px; right: 16px; width: auto; } }
+.acct-menu-who { display: none; flex-direction: column; padding: 8px 12px 10px; margin-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, .12); }
+@media (max-width: 600px) {
+  #acct-card { top: auto; bottom: 40px; left: 16px; right: 16px; width: auto; }
+  /* Phones: the chip is just the round avatar at top right, beside the panel (styles/global.css #hud);
+     the name and how you get around show at the top of the menu instead. */
+  #acct-chip { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+  #acct-chip .acct-chip-btn { padding: 5px; min-height: 0; min-width: 0; border-radius: 50%; }
+  #acct-chip .acct-chip-btn .acct-chip-text { display: none; }
+  #acct-chip .acct-avatar { width: 34px; height: 34px; }
+  .acct-menu-who { display: flex; }
+  /* A guest's sign-up card would cover the panel at the top, so on a phone it sits at the bottom, above the credit line. */
+  #acct-chip:has(.acct-guest-card) { top: auto; bottom: calc(max(6px, env(safe-area-inset-bottom)) + 44px); left: 10px; right: 10px; align-items: stretch; }
+  #acct-chip .acct-guest-card { width: auto; padding: 12px; gap: 8px; }
+}
 
 /* Screen 4: create or change your player */
 #acct-create { position: fixed; z-index: 75; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding: 24px 16px; box-sizing: border-box; background: rgba(2, 6, 23, .45); overflow-y: auto; color: #f8fafc; }
