@@ -1,6 +1,6 @@
 /*
   The looks a player can pick, by how they get around. Walking: a person (shirt colour).
-  Driving: a car, named after the game's own models in vehicles/ (no brands).
+  Driving: a car, named after the game's own models in vehicles/ (no brands); seed picks the paint the preview shows.
   Pure data plus small SVG previews, so tests/account.js can check the lists.
 */
 export const PEOPLE = [
@@ -10,10 +10,10 @@ export const PEOPLE = [
   { id: 'sunset-orange', label: 'Sunset orange', colour: '#ea580c' },
 ];
 export const CARS = [
-  { id: 'hatchback', label: 'Hatchback', colour: '#e5e7eb', model: 'vehicles/hatchback.js', body: 'M4 26 L10 12 L40 12 L54 22 L60 24 L60 30 L4 30 Z', glass: [12, 26] },
-  { id: 'taxi-sedan', label: 'Sedan', colour: '#1d4ed8', model: 'vehicles/taxi-sedan.js', body: 'M2 26 L14 12 L40 12 L50 20 L62 22 L62 30 L2 30 Z', glass: [16, 22] },
-  { id: 'suv-white', label: 'SUV', colour: '#f8fafc', model: 'vehicles/suv-white.js', body: 'M2 30 L2 10 L44 10 L56 20 L62 22 L62 30 Z', glass: [6, 34] },
-  { id: 'double-cab-ute', label: 'Twin-cab ute', colour: '#b91c1c', model: 'vehicles/double-cab-ute.js', body: 'M2 30 L2 20 L10 10 L36 10 L36 20 L62 20 L62 30 Z', glass: [12, 20] },
+  { id: 'hatchback', label: 'Hatchback', colour: '#c0392b', seed: 3, model: 'vehicles/hatchback.js', body: 'M4 26 L10 12 L40 12 L54 22 L60 24 L60 30 L4 30 Z', glass: [12, 26] },
+  { id: 'taxi-sedan', label: 'Sedan', colour: '#f4f6f2', seed: 1, model: 'vehicles/taxi-sedan.js', body: 'M2 26 L14 12 L40 12 L50 20 L62 22 L62 30 L2 30 Z', glass: [16, 22] },
+  { id: 'suv-white', label: 'SUV', colour: '#e5e7eb', seed: 1, model: 'vehicles/suv-white.js', body: 'M2 30 L2 10 L44 10 L56 20 L62 22 L62 30 Z', glass: [6, 34] },
+  { id: 'double-cab-ute', label: 'Twin-cab ute', colour: '#23395d', seed: 8, model: 'vehicles/double-cab-ute.js', body: 'M2 30 L2 20 L10 10 L36 10 L36 20 L62 20 L62 30 Z', glass: [12, 20] },
 ];
 export const MODES = ['walk', 'drive'];
 

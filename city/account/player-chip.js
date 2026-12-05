@@ -10,25 +10,33 @@ box.id = 'acct-chip';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-/* player: { player_name, mode, person, car } */
-export function showMember(player, { onChange, onSignOut }) {
+/* player: { player_name, mode, person, car, live_location } */
+export function showMember(player, { onChange, onSignOut, onMode, onLive }) {
   const name = player.player_name || 'Player';
   const walking = player.mode !== 'drive';
   const colour = walking ? findPerson(player.person).colour : findCar(player.car).colour;
-  const sub = walking ? 'Walking · ' + findPerson(player.person).label : 'Driving · ' + findCar(player.car).label;
+  const sub = (player.live_location ? 'Live location on · ' : '') + (walking ? 'Walking · ' + findPerson(player.person).label : 'Driving · ' + findCar(player.car).label);
   box.innerHTML = `
     <button type="button" class="acct-chip-btn" aria-expanded="false" aria-controls="acct-menu">
-      <span class="acct-avatar" aria-hidden="true" style="background:${colour};color:${colour === '#f8fafc' || colour === '#e5e7eb' ? '#0f172a' : '#fff'}">${esc((name.trim()[0] || '?').toUpperCase())}</span>
+      <span class="acct-avatar" aria-hidden="true" style="background:${colour};color:${['#f8fafc', '#e5e7eb', '#f4f6f2'].includes(colour) ? '#0f172a' : '#fff'}">${esc((name.trim()[0] || '?').toUpperCase())}</span>
       <span class="acct-chip-text"><span class="acct-chip-name">${esc(name)}</span><span class="acct-chip-sub">${esc(sub)}</span></span>
     </button>
     <div id="acct-menu" class="acct-menu" hidden>
+      <div class="acct-switch" role="group" aria-label="How you get around">
+        <button type="button" data-act="walk" aria-pressed="${walking}">Walking</button>
+        <button type="button" data-act="drive" aria-pressed="${!walking}">Driving</button>
+      </div>
       <button type="button" data-act="change">Change person or car</button>
+      <button type="button" data-act="live">${player.live_location ? 'Turn off live location' : 'Turn on live location'}</button>
       <button type="button" data-act="signout">Sign out</button>
     </div>`;
   const btn = box.querySelector('.acct-chip-btn'), menu = box.querySelector('.acct-menu');
   const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   btn.addEventListener('click', () => { menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); });
   menu.querySelector('[data-act="change"]').addEventListener('click', () => { close(); onChange(); });
+  menu.querySelector('[data-act="walk"]').addEventListener('click', () => { close(); if (!walking) onMode('walk'); });
+  menu.querySelector('[data-act="drive"]').addEventListener('click', () => { close(); if (walking) onMode('drive'); });
+  menu.querySelector('[data-act="live"]').addEventListener('click', () => { close(); onLive(!player.live_location); });
   menu.querySelector('[data-act="signout"]').addEventListener('click', () => { close(); onSignOut(); });
   mount();
 }

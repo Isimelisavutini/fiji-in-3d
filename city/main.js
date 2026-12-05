@@ -402,4 +402,5 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
   if (++frames === 30) window.__cityReady = true;      // for tests
 });
-window.__city = { scene, camera, controls, map, roads, buildings, tiles, busStand, areas, loadArea, water, onLand: (x, z) => onLand(map, x, z) };
+window.__city = { scene, camera, controls, map, roads, buildings, tiles, busStand, areas, loadArea, water, onLand: (x, z) => onLand(map, x, z), ground: (x, z) => terrain.ground(x, z) };
+window.dispatchEvent(new Event('city-ready'));      // account/ puts the player's person or car in once the city is up
