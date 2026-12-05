@@ -112,24 +112,3 @@ export function addTappooFrontage(scene) {
   scene.add(surface(block,0.025,'#c6bfae','TappooCity forecourt'));
   scene.add(surface(channelOutline(),0.037,'#287f97','Nabukalou Creek'));
 }
-
-export function fitMallToBlock(group, yaw) {
-  const bounds = new THREE.Box3().setFromObject(group);
-  const size = bounds.getSize(new THREE.Vector3());
-  const middle = bounds.getCenter(new THREE.Vector3());
-  const c = Math.cos(yaw), s = Math.sin(yaw);
-  const x = -1008, z = -296;
-  let scale = Infinity;
-  for (let i = 0; i < block.length; i++) {
-    const [ax,az,clearance] = block[i], [bx,bz] = block[(i+1)%block.length];
-    const length = Math.hypot(bx-ax,bz-az);
-    const nx = (az-bz)/length, nz = (bx-ax)/length;
-    const distance = Math.abs((x-ax)*nx + (z-az)*nz) - clearance;
-    const radius = (size.x*Math.abs(nx*c-nz*s) + size.z*Math.abs(nx*s+nz*c))/2;
-    scale = Math.min(scale,distance/radius);
-  }
-  group.scale.setScalar(scale);
-  group.rotation.y = yaw;
-  group.position.x = x - scale*(middle.x*c+middle.z*s);
-  group.position.z = z - scale*(-middle.x*s+middle.z*c);
-}

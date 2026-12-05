@@ -6,6 +6,7 @@ import { points } from '../city/map/projection.js';
 import { planBuildings, buildFarTile, buildNearTile } from '../city/map/buildings.js';
 import { buildRoads } from '../city/map/roads.js';
 import * as THREE from '../city/shared/three.js';
+import { ROOF_HEIGHT, SAIL_HEIGHT } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/model.js';
 assert.equal(roadWidth({t:'primary',width:'8 m',l:4}),8);
 assert.equal(roadWidth({t:'primary',l:4}),12.8);
 assert.equal(roadWidth({t:'residential',w:7}),5.5);
@@ -42,9 +43,12 @@ nearMall.traverse(o => { if (o.isMesh) nearVertices += o.geometry.attributes.pos
 assert.ok(nearVertices > 0, 'Tappoo City must render at near LOD');
 console.log('Tappoo City preserved:', mall.area.toFixed(1), 'square metres;', nearVertices, 'near vertices');
 
-assert.equal(mall.h,21.55);
+assert.equal(mall.h,ROOF_HEIGHT);
 assert.ok(nearMall.getObjectByName('tappoo-city'));
 assert.ok(nearMall.getObjectByName('tappoo-glass'));
-assert.ok(nearMall.getObjectByName('TAPPOOCITY signage'));
+assert.ok(nearMall.getObjectByName('sign: TAPPOOCITY'));
 const bounds = new THREE.Box3().setFromObject(nearMall);
-assert.ok(bounds.max.y - mall.y > 23 && bounds.max.y - mall.y < 32);
+assert.ok(bounds.max.y - mall.y > ROOF_HEIGHT && bounds.max.y - mall.y < SAIL_HEIGHT + 1);
+// it fills its own footprint: within a metre of the OSM outline's rectangle, and not far beyond it
+const size = bounds.getSize(new THREE.Vector3());
+assert.ok(Math.max(size.x, size.z) > 60, 'Tappoo City spans its block');

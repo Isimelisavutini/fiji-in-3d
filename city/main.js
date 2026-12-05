@@ -32,7 +32,7 @@ import { createTraffic } from './life/traffic.js';
 import { chooseSuvaTurn } from './life/suva-routing.js';
 import { createPeople } from './life/people.js';
 import { lookFor } from './styles/global.js';
-import { createMHCC } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/mhcc/architecture.js';
+import { buildMHCC } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/mhcc/model.js';
 import { createMarketArchitecture } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/architecture.js';
 import { addTappooFrontage } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/site.js';
 import { buildTappooCity } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/model.js';
@@ -117,18 +117,7 @@ async function setupArea(m, { busStand = false } = {}) {
       scene.add(buildTappooCity(mall));
     }
     const mallFootprint = mhcc && cellItems.find(item => item.i === mhcc.b);
-    if (mallFootprint) {
-      const { podiumGroup } = createMHCC(THREE);
-      // Align the colonnade with the creek bank and the entrance with Thomson Street.
-      const site = new THREE.Group();
-      site.name = 'MHCC Mall';
-      podiumGroup.position.set(-8.5, 0, 3);
-      site.add(podiumGroup);
-      site.rotation.y = Math.atan2(-56.7, -81.7);
-      site.scale.setScalar(0.96);
-      site.position.set(-994, mallFootprint.y, -186);
-      scene.add(site);
-    }
+    if (mallFootprint) scene.add(buildMHCC(m.buildings[mhcc.b].p, mallFootprint.y));   // on its OSM outline
     const items = mall || mallFootprint
       ? cellItems.filter(item => item !== mall && item !== mallFootprint)
       : cellItems;
