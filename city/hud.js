@@ -1,7 +1,8 @@
 /*
-  Phone layout helpers for the top-left panel and the credit line (styles in styles/global.css).
-  On a narrow screen the panel can fold down to its title bar so the world is not hidden,
-  and the credit line keeps the map and height credits showing while the other links sit behind "⋯".
+  The top-left panel and the credit line (styles in styles/global.css).
+  The panel folds down to its title bar on any screen (remembered on this device); on a phone it also
+  folds after you pick a place. On a phone the credit line keeps the map and height credits showing
+  while the other links sit behind "⋯", and its height is shared as --credit-h so cards above it never cover it.
 */
 const NARROW = matchMedia('(max-width: 600px)');
 const KEY = 'vc-hud-folded';
@@ -17,11 +18,8 @@ function setFolded(folded) {
   toggle.setAttribute('aria-label', folded ? 'Show controls' : 'Hide controls');
 }
 
-// Folding only applies on a phone; on a wide screen the panel always stays open.
-function apply() { setFolded(NARROW.matches && read() === '1'); }
+setFolded(read() === '1');
 toggle.addEventListener('click', () => { const f = !hud.classList.contains('folded'); setFolded(f); save(f); });
-NARROW.addEventListener('change', apply);
-apply();
 
 // Picking a place on a phone folds the panel so the view opens up.
 document.getElementById('goto').addEventListener('change', e => { if (NARROW.matches && e.target.value) setFolded(true); });
@@ -33,3 +31,8 @@ creditToggle.addEventListener('click', () => {
   credit.classList.toggle('open', open);
   creditToggle.setAttribute('aria-expanded', String(open));
 });
+
+// Share the credit line's height so the guest card (account/account.css) sits above it, open or closed.
+const setCreditH = () => document.documentElement.style.setProperty('--credit-h', credit.offsetHeight + 'px');
+if ('ResizeObserver' in window) new ResizeObserver(setCreditH).observe(credit);
+setCreditH();
