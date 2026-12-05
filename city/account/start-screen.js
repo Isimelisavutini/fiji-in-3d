@@ -23,7 +23,7 @@ const buttons = (googleLabel) => `
   <button type="button" class="acct-google" data-act="google">${GOOGLE_MARK}${googleLabel}</button>
   <button type="button" class="acct-guest" data-act="guest">Play as guest</button>`;
 
-const fine = `<p class="acct-fine">We only receive your name, email and a Google account ID. We never post to your Google account.</p>`;
+const fine = `<p class="acct-fine">We only receive your name, email and a Google account ID. We never post to your Google account. <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></p>`;
 
 export function showStart() {
   show(`
