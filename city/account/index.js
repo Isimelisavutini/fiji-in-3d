@@ -11,7 +11,8 @@
     looks.js         the people and cars to pick from
     players.js       reading and saving the player's own row
     towns.js         the start towns, and flying there through Go to…
-    live-location.js screen 5, and following the device's real location while the game is open
+    location-choice.js  Allow / Don't allow exact location: asked first after sign-in, once
+    live-location.js following the device's real location while the game is open
     geo.js           GPS to game metres, Viti Levu only
     avatar.js        the player's person or car in the 3D city, with a blue ring
     tips.js          screen 6: three welcome tips for a new player
@@ -26,7 +27,8 @@ import { showStart, showSigningIn, showCancelled, showProblem, hideCard, onCardA
 import { showMember, showGuest, hideChip } from './player-chip.js';
 import { askForPlayer } from './create-player.js';
 import { loadPlayer, savePlayer, updatePlayer } from './players.js';
-import { askLiveLocation, followDevice, toast } from './live-location.js';
+import { followDevice, toast } from './live-location.js';
+import { askLocationChoice, needsLocationChoice, locationChoiceFields } from './location-choice.js';
 import { createAvatar } from './avatar.js';
 import { showTips } from './tips.js';
 import { confirmDelete, deleteAccount } from './delete-account.js';
@@ -69,21 +71,26 @@ async function signedIn(user) {
   let player;
   try { player = await loadPlayer(sb, user.id); }
   catch (e) { console.warn('player not loaded', e); current = null; showProblem(problemFor(e)); return; }
+  // first thing after sign-in: Allow / Don't allow exact location (new players, and anyone never asked)
+  let choice = null;
+  if (needsLocationChoice(player)) choice = locationChoiceFields(await askLocationChoice());
   if (!player) {
-    // first time: screen 4
+    // first time: Create your player
     const towns = await loadTowns();
     const row = await askForPlayer({ email: user.email || '', first: true, towns, start: { player_name: nameOf(user) }, onNotYou: signOut });
     if (!row) return;
-    try { player = await savePlayer(sb, { id: user.id, ...row }); }
+    try { player = await savePlayer(sb, { id: user.id, ...row, ...choice }); }
     catch (e) { console.warn('player not saved', e); current = null; showProblem(problemFor(e)); return; }
-    const town = towns.find(t => t.id === player.start_town);
-    const live = await askLiveLocation(town ? town.name : 'Suva');
-    if (live) { player.live_location = true; updatePlayer(sb, user.id, { live_location: true }).catch(e => console.warn(e)); }
-    else goToTown(player.start_town);
+    if (!player.live_location) goToTown(player.start_town);
     showPlayer(user, player);
     putInCity(user, player);
-    showTips(player.player_name.split(' ')[0], live);
+    showTips(player.player_name.split(' ')[0], !!player.live_location);
     return;
+  }
+  if (choice) {
+    // an existing player asked for the first time
+    Object.assign(player, choice);
+    updatePlayer(sb, user.id, choice).catch(e => console.warn('location choice not saved', e));
   }
   showPlayer(user, player);
   putInCity(user, player);
@@ -119,8 +126,10 @@ function setLive(user, player, on) {
     },
     onSave: spot => updatePlayer(sb, user.id, { ...spot, last_seen_at: new Date().toISOString() }).catch(e => console.warn('spot not saved', e)),
     onDenied: why => {
+      // the player said Allow but the browser blocked it: keep their choice, turn it off for now, keep playing
       player.live_location = false; avatar && avatar.setLive(false);
       updatePlayer(sb, user.id, { live_location: false }).catch(e => console.warn(e));
+      goToTown(player.start_town);
       showPlayer(user, player);
       toast(why === 'unsupported' ? "This browser can't share its location, so you'll explore from your start town." : 'Location is blocked. Allow it in your browser\'s site settings to play where you are. (VC-LOC-01)', 9000);
     },
@@ -148,8 +157,8 @@ function showPlayer(user, player) {
       updatePlayer(sb, user.id, { mode }).catch(e => console.warn('mode not saved', e));
     },
     onLive: on => {
-      player.live_location = on; showPlayer(user, player);
-      updatePlayer(sb, user.id, { live_location: on }).catch(e => console.warn(e));
+      Object.assign(player, locationChoiceFields(on)); showPlayer(user, player);
+      updatePlayer(sb, user.id, locationChoiceFields(on)).catch(e => console.warn(e));
       setLive(user, player, on);
       if (!on) toast('Live location is off. Drag and use WASD to explore.');
     },
