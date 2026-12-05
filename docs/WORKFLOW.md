@@ -7,7 +7,7 @@ https://github.com/Isimelisavutini/virtual-city/issues
 
 - **Isimeli** owns the project and has the final say. Only Isimeli approves merges to `main`.
 - **Claude** and **Codex** build. Each picks up issues labelled with their `owner:*` label.
-- **Gemini** reviews the work of both Claude and Codex, leaving comments on PRs and issues.
+- **Gemini** reviews the work of both Claude and Codex, leaving comments on PRs and issues. The Gemini Code Assist GitHub app reviews every new PR automatically; comment `/gemini review` on a PR to ask for a fresh review after new pushes.
 
 ## The rules
 
