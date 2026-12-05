@@ -41,7 +41,7 @@ export function toast(text, ms = 6000) {
 
 /*
   Start following the device. onSpot(x, z, first) for each fix on Viti Levu; onSave({ last_lat, last_lng }) to store.
-  Returns stop(). onDenied() if the browser or player says no.
+  Returns stop(save = true): stop(false) stops without saving (used when deleting the account). onDenied() if the browser or player says no.
 */
 export function followDevice({ onSpot, onSave, onDenied }) {
   if (!('geolocation' in navigator)) { onDenied('unsupported'); return () => {}; }
@@ -64,5 +64,5 @@ export function followDevice({ onSpot, onSave, onDenied }) {
   }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
   const onHide = () => { if (document.visibilityState === 'hidden') save(); };
   document.addEventListener('visibilitychange', onHide);
-  return () => { navigator.geolocation.clearWatch(id); document.removeEventListener('visibilitychange', onHide); save(); };
+  return (andSave = true) => { navigator.geolocation.clearWatch(id); document.removeEventListener('visibilitychange', onHide); if (andSave) save(); };
 }

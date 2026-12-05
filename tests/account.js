@@ -7,6 +7,8 @@ import { PEOPLE, CARS, checkPlayer, findCar } from '../city/account/looks.js';
 import { existsSync } from 'node:fs';
 import { inVitiLevu, fixToSpot, atRoadSpeed, roundForSaving } from '../city/account/geo.js';
 import { createAvatar } from '../city/account/avatar.js';
+import { tipsFor } from '../city/account/tips.js';
+import { readFileSync } from 'node:fs';
 
 let failed = 0, passed = 0;
 const ok = (name, cond, detail = '') => { if (cond) { passed++; console.log('  pass  ' + name); } else { failed++; console.log('  FAIL  ' + name + (detail ? '\n        ' + detail : '')); } };
@@ -44,6 +46,14 @@ ok('north is -z (about 1.1 km for 0.01 degrees)', north && north.z < -1100 && no
 ok('walking pace is not road speed', !atRoadSpeed(1.5) && atRoadSpeed(12) && !atRoadSpeed(null));
 ok('saved spots are rounded to 4 decimals (about 10 m)', roundForSaving(-18.1412345) === -18.1412);
 ok('avatar module loads', typeof createAvatar === 'function');
+
+console.log('\nAccounts: welcome tips and deleting');
+ok('three tips, live and not live', tipsFor(true).length === 3 && tipsFor(false).length === 3);
+ok('the first tip changes with live location', tipsFor(true)[0][1] !== tipsFor(false)[0][1]);
+const del = readFileSync(new URL('../city/account/delete-account.js', import.meta.url), 'utf8');
+ok('delete calls the database function that removes the account', del.includes("rpc('delete_my_account')"));
+const chip = readFileSync(new URL('../city/account/player-chip.js', import.meta.url), 'utf8');
+ok('the player menu has Delete my account', chip.includes('Delete my account'));
 
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

@@ -14,6 +14,8 @@
     live-location.js screen 5, and following the device's real location while the game is open
     geo.js           GPS to game metres, Viti Levu only
     avatar.js        the player's person or car in the 3D city, with a blue ring
+    tips.js          screen 6: three welcome tips for a new player
+    delete-account.js  Delete my account (confirm, then the database removes everything)
     errors.js        what each problem says
 */
 import { getClient } from './client.js';
@@ -26,6 +28,8 @@ import { askForPlayer } from './create-player.js';
 import { loadPlayer, savePlayer, updatePlayer } from './players.js';
 import { askLiveLocation, followDevice, toast } from './live-location.js';
 import { createAvatar } from './avatar.js';
+import { showTips } from './tips.js';
+import { confirmDelete, deleteAccount } from './delete-account.js';
 import { loadTowns, goToTown } from './towns.js';
 
 const sb = getClient();
@@ -76,6 +80,10 @@ async function signedIn(user) {
     const live = await askLiveLocation(town ? town.name : 'Suva');
     if (live) { player.live_location = true; updatePlayer(sb, user.id, { live_location: true }).catch(e => console.warn(e)); }
     else goToTown(player.start_town);
+    showPlayer(user, player);
+    putInCity(user, player);
+    showTips(player.player_name.split(' ')[0], live);
+    return;
   }
   showPlayer(user, player);
   putInCity(user, player);
@@ -122,6 +130,18 @@ function setLive(user, player, on) {
 function showPlayer(user, player) {
   showMember(player, {
     onSignOut: signOut,
+    onDelete: async () => {
+      if (!(await confirmDelete())) return;
+      try {
+        if (stopFollowing) { stopFollowing(false); stopFollowing = null; }      // stop without saving a last spot for an account that is going
+        await deleteAccount(sb);
+      } catch (e) { console.warn('account not deleted', e); toast("We couldn't delete your account just now. Please try again, or email us from the Privacy page.", 9000); return; }
+      current = null;
+      avatar && avatar.setLive(false);
+      hideChip();
+      showStart();
+      toast('Your account and everything in it has been deleted.');
+    },
     onMode: async mode => {
       player.mode = mode; showPlayer(user, player);
       avatar && avatar.setLook(player);
