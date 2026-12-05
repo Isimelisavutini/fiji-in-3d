@@ -5,6 +5,8 @@
 import { returnState, cleanUrl } from '../city/account/return-state.js';
 import { PEOPLE, CARS, checkPlayer, findCar } from '../city/account/looks.js';
 import { existsSync } from 'node:fs';
+import { inVitiLevu, fixToSpot, atRoadSpeed, roundForSaving } from '../city/account/geo.js';
+import { createAvatar } from '../city/account/avatar.js';
 
 let failed = 0, passed = 0;
 const ok = (name, cond, detail = '') => { if (cond) { passed++; console.log('  pass  ' + name); } else { failed++; console.log('  FAIL  ' + name + (detail ? '\n        ' + detail : '')); } };
@@ -29,6 +31,19 @@ ok('a 25-letter name is stopped', checkPlayer({ ...good, player_name: 'x'.repeat
 ok('only walk or drive', checkPlayer({ ...good, mode: 'fly' }) !== null);
 ok('an unknown car is stopped', checkPlayer({ ...good, car: 'brand-x' }) !== null);
 ok('an unknown car id falls back to the first car', findCar('nope') === CARS[0]);
+
+console.log('\nAccounts: live location');
+ok('Suva is on Viti Levu', inVitiLevu(-18.14, 178.44));
+ok('Nadi is on Viti Levu', inVitiLevu(-17.80, 177.42));
+ok('Labasa (Vanua Levu) is not', !inVitiLevu(-16.43, 179.37));
+ok('Auckland is not', fixToSpot(-36.85, 174.76) === null);
+const albert = fixToSpot(-18.140, 178.435);
+ok('the map origin near Albert Park is 0,0', albert && Math.abs(albert.x) < 1e-6 && Math.abs(albert.z) < 1e-6);
+const north = fixToSpot(-18.130, 178.435);
+ok('north is -z (about 1.1 km for 0.01 degrees)', north && north.z < -1100 && north.z > -1112, JSON.stringify(north));
+ok('walking pace is not road speed', !atRoadSpeed(1.5) && atRoadSpeed(12) && !atRoadSpeed(null));
+ok('saved spots are rounded to 4 decimals (about 10 m)', roundForSaving(-18.1412345) === -18.1412);
+ok('avatar module loads', typeof createAvatar === 'function');
 
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

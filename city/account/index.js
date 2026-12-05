@@ -11,6 +11,9 @@
     looks.js         the people and cars to pick from
     players.js       reading and saving the player's own row
     towns.js         the start towns, and flying there through Go to…
+    live-location.js screen 5, and following the device's real location while the game is open
+    geo.js           GPS to game metres, Viti Levu only
+    avatar.js        the player's person or car in the 3D city, with a blue ring
     errors.js        what each problem says
 */
 import { getClient } from './client.js';
@@ -20,7 +23,9 @@ import { problemFor, PROBLEMS } from './errors.js';
 import { showStart, showSigningIn, showCancelled, showProblem, hideCard, onCardAction } from './start-screen.js';
 import { showMember, showGuest, hideChip } from './player-chip.js';
 import { askForPlayer } from './create-player.js';
-import { loadPlayer, savePlayer } from './players.js';
+import { loadPlayer, savePlayer, updatePlayer } from './players.js';
+import { askLiveLocation, followDevice, toast } from './live-location.js';
+import { createAvatar } from './avatar.js';
 import { loadTowns, goToTown } from './towns.js';
 
 const sb = getClient();
@@ -67,21 +72,75 @@ async function signedIn(user) {
     if (!row) return;
     try { player = await savePlayer(sb, { id: user.id, ...row }); }
     catch (e) { console.warn('player not saved', e); current = null; showProblem(problemFor(e)); return; }
-    goToTown(player.start_town);
+    const town = towns.find(t => t.id === player.start_town);
+    const live = await askLiveLocation(town ? town.name : 'Suva');
+    if (live) { player.live_location = true; updatePlayer(sb, user.id, { live_location: true }).catch(e => console.warn(e)); }
+    else goToTown(player.start_town);
   }
   showPlayer(user, player);
+  putInCity(user, player);
+}
+
+/* the person or car in the 3D city, and live location */
+let avatar = null, stopFollowing = null;
+function whenCityReady(fn) {
+  if (window.__city) fn(window.__city);
+  else addEventListener('city-ready', () => fn(window.__city), { once: true });
+}
+function putInCity(user, player) {
+  whenCityReady(async city => {
+    if (!avatar) avatar = createAvatar(city);
+    await avatar.setLook(player);
+    setLive(user, player, !!player.live_location);
+  });
+}
+function setLive(user, player, on) {
+  if (stopFollowing) { stopFollowing(); stopFollowing = null; }
+  avatar && avatar.setLive(false);
+  if (!on) return;
+  stopFollowing = followDevice({
+    onSpot: (x, z, first) => {
+      avatar.setLive(true);
+      if (first) {                                   // fly to the player once, then follow
+        const c = window.__city, y = c.ground(x, z);
+        avatar.jumpTo(x, z);
+        c.controls.target.set(x, y, z);
+        c.camera.position.set(x + 30, y + 40, z + 45);
+        c.controls.update();
+      } else avatar.moveTo(x, z);
+    },
+    onSave: spot => updatePlayer(sb, user.id, { ...spot, last_seen_at: new Date().toISOString() }).catch(e => console.warn('spot not saved', e)),
+    onDenied: why => {
+      player.live_location = false; avatar && avatar.setLive(false);
+      updatePlayer(sb, user.id, { live_location: false }).catch(e => console.warn(e));
+      showPlayer(user, player);
+      toast(why === 'unsupported' ? "This browser can't share its location, so you'll explore from your start town." : 'Location is blocked. Allow it in your browser\'s site settings to play where you are. (VC-LOC-01)', 9000);
+    },
+  });
 }
 
 function showPlayer(user, player) {
   showMember(player, {
     onSignOut: signOut,
+    onMode: async mode => {
+      player.mode = mode; showPlayer(user, player);
+      avatar && avatar.setLook(player);
+      updatePlayer(sb, user.id, { mode }).catch(e => console.warn('mode not saved', e));
+    },
+    onLive: on => {
+      player.live_location = on; showPlayer(user, player);
+      updatePlayer(sb, user.id, { live_location: on }).catch(e => console.warn(e));
+      setLive(user, player, on);
+      if (!on) toast('Live location is off. Drag and use WASD to explore.');
+    },
     onChange: async () => {
       hideChip();
       const towns = await loadTowns();
       const row = await askForPlayer({ email: user.email || '', first: false, towns, start: player, onNotYou: signOut });
       if (row) {
-        try { player = await savePlayer(sb, { id: user.id, ...row }); }
+        try { player = { ...player, ...(await savePlayer(sb, { id: user.id, ...row })) }; }
         catch (e) { console.warn('player not saved', e); }
+        avatar && avatar.setLook(player);
       }
       showPlayer(user, player);
     },
@@ -90,6 +149,8 @@ function showPlayer(user, player) {
 
 async function signOut() {
   current = null;
+  if (stopFollowing) { stopFollowing(); stopFollowing = null; }
+  avatar && avatar.setLive(false);
   await sb.auth.signOut();
   hideChip();
   showStart();

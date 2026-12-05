@@ -1,0 +1,66 @@
+/*
+  The player's own person or car in the 3D city, with a blue ring round it so it's easy to find.
+  Live location on: it stands at the player's real spot and moves as they move, and the camera follows.
+  Live location off: it stands where the camera is looking, so WASD and dragging carry it round.
+*/
+import * as THREE from '../shared/three.js';
+import { human } from '../characters/shared/human.js';
+import { findPerson, findCar } from './looks.js';
+
+const CAR_BUILDERS = {
+  'hatchback': () => import('../vehicles/hatchback.js'),
+  'taxi-sedan': () => import('../vehicles/taxi-sedan.js'),
+  'suv-white': () => import('../vehicles/suv-white.js'),
+  'double-cab-ute': () => import('../vehicles/double-cab-ute.js'),
+};
+
+export function createAvatar(city) {
+  const root = new THREE.Group(); root.name = 'Player';
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.0, 40), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; ring.renderOrder = 2;
+  root.add(ring);
+  city.scene.add(root);
+
+  let body = null, walking = true, live = false, t = 0;
+  const pos = new THREE.Vector3(city.controls.target.x, 0, city.controls.target.z);
+  const goal = pos.clone();
+  let heading = 0, last = performance.now();
+
+  async function setLook(player) {
+    walking = player.mode !== 'drive';
+    let next;
+    if (walking) {
+      next = human('Me', { height: 1.74, build: 1.05, skin: '#8d5d3f', hair: '#151311', hairStyle: 'short', top: findPerson(player.person).colour, sleeves: 'short', bottom: 'sulu', bottomColor: '#2d3e50', shoes: '#2a2a2a' });
+    } else {
+      const car = findCar(player.car);
+      next = (await CAR_BUILDERS[car.id]()).build({ seed: car.seed || 1 });
+    }
+    if (body) root.remove(body);
+    body = next; root.add(body);
+    ring.scale.setScalar(walking ? 0.6 : 1.4);
+  }
+
+  function setLive(on) { live = on; }
+  function moveTo(x, z) { goal.set(x, 0, z); }
+  function jumpTo(x, z) { goal.set(x, 0, z); pos.copy(goal); }
+
+  function frame() {
+    const now = performance.now(), dt = Math.min((now - last) / 1000, 0.1); last = now; t += dt;
+    if (!live) goal.set(city.controls.target.x, 0, city.controls.target.z);
+    const before = pos.clone();
+    pos.lerp(goal, live ? Math.min(1, dt * 1.5) : 1);       // GPS fixes come every second or so: glide between them
+    const step = before.distanceTo(pos);
+    if (step > 0.01) heading = Math.atan2(pos.x - before.x, pos.z - before.z);
+    root.position.set(pos.x, city.ground(pos.x, pos.z), pos.z);
+    if (body) body.rotation.y = heading;
+    if (live && step > 0) {                                  // keep the camera's angle, move it with the player
+      const d = new THREE.Vector3(pos.x - before.x, 0, pos.z - before.z);
+      city.controls.target.add(d); city.camera.position.add(d);
+    }
+    if (walking && body && body.userData.walk) body.userData.walk(t, step / Math.max(dt, 1e-3) > 0.2 ? 1 : 0);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  return { setLook, setLive, moveTo, jumpTo, get position() { return pos; } };
+}
