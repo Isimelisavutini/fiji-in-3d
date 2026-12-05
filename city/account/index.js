@@ -7,6 +7,10 @@
     return-state.js  reading the address bar after Google sends the player back
     start-screen.js  start, signing in, cancelled and error cards
     player-chip.js   the name chip (signed in) or sign-up card (guest), top right
+    create-player.js screen 4: name, walking (person) or driving (car), start town
+    looks.js         the people and cars to pick from
+    players.js       reading and saving the player's own row
+    towns.js         the start towns, and flying there through Go to…
     errors.js        what each problem says
 */
 import { getClient } from './client.js';
@@ -15,6 +19,9 @@ import { returnState, cleanUrl } from './return-state.js';
 import { problemFor, PROBLEMS } from './errors.js';
 import { showStart, showSigningIn, showCancelled, showProblem, hideCard, onCardAction } from './start-screen.js';
 import { showMember, showGuest, hideChip } from './player-chip.js';
+import { askForPlayer } from './create-player.js';
+import { loadPlayer, savePlayer } from './players.js';
+import { loadTowns, goToTown } from './towns.js';
 
 const sb = getClient();
 const back = returnState(location.href);
@@ -41,15 +48,51 @@ function playAsGuest() {
 
 function nameOf(user) {
   const m = user.user_metadata || {};
-  return m.full_name || m.name || (user.email || 'Player').split('@')[0];
+  return (m.full_name || m.name || (user.email || 'Player').split('@')[0]).slice(0, 24);
 }
 
-function signedIn(user) {
+let current = null;        // the signed-in user's id, so a repeated SIGNED_IN event doesn't ask twice
+async function signedIn(user) {
+  if (current === user.id) return;
+  current = user.id;
   localStorage.removeItem(GUEST_FLAG);
   hideCard();
-  showMember(nameOf(user), {
-    onSignOut: async () => { await sb.auth.signOut(); hideChip(); showStart(); },
+  let player;
+  try { player = await loadPlayer(sb, user.id); }
+  catch (e) { console.warn('player not loaded', e); current = null; showProblem(problemFor(e)); return; }
+  if (!player) {
+    // first time: screen 4
+    const towns = await loadTowns();
+    const row = await askForPlayer({ email: user.email || '', first: true, towns, start: { player_name: nameOf(user) }, onNotYou: signOut });
+    if (!row) return;
+    try { player = await savePlayer(sb, { id: user.id, ...row }); }
+    catch (e) { console.warn('player not saved', e); current = null; showProblem(problemFor(e)); return; }
+    goToTown(player.start_town);
+  }
+  showPlayer(user, player);
+}
+
+function showPlayer(user, player) {
+  showMember(player, {
+    onSignOut: signOut,
+    onChange: async () => {
+      hideChip();
+      const towns = await loadTowns();
+      const row = await askForPlayer({ email: user.email || '', first: false, towns, start: player, onNotYou: signOut });
+      if (row) {
+        try { player = await savePlayer(sb, { id: user.id, ...row }); }
+        catch (e) { console.warn('player not saved', e); }
+      }
+      showPlayer(user, player);
+    },
   });
+}
+
+async function signOut() {
+  current = null;
+  await sb.auth.signOut();
+  hideChip();
+  showStart();
 }
 
 onCardAction(act => act === 'google' ? signInWithGoogle() : playAsGuest());
@@ -68,7 +111,8 @@ async function start() {
 }
 
 sb && sb.auth.onAuthStateChange((event, session) => {
-  if (event === 'SIGNED_IN' && session) signedIn(session.user);
+  // run outside the callback: Supabase calls made inside it can stall
+  if (event === 'SIGNED_IN' && session) setTimeout(() => signedIn(session.user), 0);
 });
 
 start();

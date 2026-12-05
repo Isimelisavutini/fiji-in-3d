@@ -1,0 +1,13 @@
+/* The Privacy and Terms pages (/privacy/, /terms/): plain reading pages in the game's dark glass colours. */
+html, body { margin: 0; background: #0f172a; color: #e2e8f0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 40px 20px 64px; }
+.kicker { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: #7dd3fc; text-decoration: none; }
+h1 { font-size: 32px; line-height: 1.2; margin: 8px 0 4px; color: #f8fafc; }
+h2 { font-size: 20px; margin: 32px 0 8px; color: #f8fafc; }
+p, li { color: #cbd5e1; }
+ul { padding-left: 22px; }
+a { color: #7dd3fc; } a:hover { color: #bae6fd; }
+a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
+.updated { font-size: 14px; color: #94a3b8; margin: 0 0 24px; }
+.box { padding: 14px 16px; border-radius: 12px; background: rgba(30, 41, 59, .7); border: 1px solid rgba(255, 255, 255, .12); }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .12); font-size: 13px; color: #94a3b8; }

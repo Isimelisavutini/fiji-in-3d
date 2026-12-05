@@ -3,6 +3,8 @@
   Only the parts that need no browser: reading the address bar after Google sends the player back.
 */
 import { returnState, cleanUrl } from '../city/account/return-state.js';
+import { PEOPLE, CARS, checkPlayer, findCar } from '../city/account/looks.js';
+import { existsSync } from 'node:fs';
 
 let failed = 0, passed = 0;
 const ok = (name, cond, detail = '') => { if (cond) { passed++; console.log('  pass  ' + name); } else { failed++; console.log('  FAIL  ' + name + (detail ? '\n        ' + detail : '')); } };
@@ -16,6 +18,17 @@ ok('an error in the #hash is read too', returnState(BASE + '#error=access_denied
 ok('any other error is "error"', returnState(BASE + '?error=server_error') === 'error');
 ok('a broken address is ignored', returnState('not a url') === null);
 ok('cleanUrl drops the sign-in bits and keeps the rest', cleanUrl(BASE + '?place=suva&code=abc&state=x#frag') === '/city/?place=suva', cleanUrl(BASE + '?place=suva&code=abc&state=x#frag'));
+
+console.log('\nAccounts: picking a person or a car');
+ok('4 people and 4 cars to pick from', PEOPLE.length === 4 && CARS.length === 4);
+ok('every car is one of the game\'s own models', CARS.every(c => existsSync(new URL('../city/' + c.model, import.meta.url))), CARS.map(c => c.model).join(', '));
+const good = { player_name: 'Mere', mode: 'drive', person: 'sulu-blue', car: 'suv-white' };
+ok('a good player passes', checkPlayer(good) === null);
+ok('an empty name is stopped', checkPlayer({ ...good, player_name: '  ' }) !== null);
+ok('a 25-letter name is stopped', checkPlayer({ ...good, player_name: 'x'.repeat(25) }) !== null);
+ok('only walk or drive', checkPlayer({ ...good, mode: 'fly' }) !== null);
+ok('an unknown car is stopped', checkPlayer({ ...good, car: 'brand-x' }) !== null);
+ok('an unknown car id falls back to the first car', findCar('nope') === CARS[0]);
 
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
