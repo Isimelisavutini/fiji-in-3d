@@ -1,0 +1,42 @@
+{
+ "origin": [
+  -18.14,
+  178.435
+ ],
+ "businesses": [
+  {
+   "n": "5 Princes Restaurant",
+   "k": "amenity:restaurant",
+   "x": 442.8,
+   "z": -1537.4,
+   "b": 8879,
+   "m": "in"
+  },
+  {
+   "n": "No position",
+   "k": "shop:x"
+  },
+  {
+   "n": "",
+   "x": 1,
+   "z": 2
+  },
+  "not an object",
+  {
+   "n": "Text x",
+   "x": "12",
+   "z": 3
+  },
+  {
+   "n": "786 Hypermart",
+   "k": "shop:supermarket",
+   "x": -390.1,
+   "z": -130.5,
+   "b": 3792,
+   "m": "in"
+  }
+ ],
+ "extra_new_field": {
+  "a": 1
+ }
+}

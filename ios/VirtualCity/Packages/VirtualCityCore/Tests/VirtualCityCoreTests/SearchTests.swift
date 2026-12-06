@@ -1,0 +1,31 @@
+import XCTest
+@testable import VirtualCityCore
+
+final class SearchTests: XCTestCase {
+    var search: PlaceSearch!
+    var places: [Place] = []
+
+    override func setUpWithError() throws {
+        places = try CityMap.decode(fixture("suva-businesses.json")).places
+        search = PlaceSearch(places)
+    }
+
+    func top(_ q: String) -> String? { search.search(q).first?.name }
+
+    func testInitials() { XCTAssertEqual(top("cwm"), "Colonial War Memorial Hospital") }
+    func testExactShortName() { XCTAssertEqual(top("mhcc"), "MHCC") }
+    func testWordStarts() { XCTAssertEqual(top("col war mem"), "Colonial War Memorial Hospital") }
+    func testShorterNamesFirst() { XCTAssertEqual(top("albert park"), "Albert Park") }
+    func testCaseAndAccentsIgnored() { XCTAssertEqual(top("ALBÉRT PARK"), "Albert Park") }
+    func testShortForms() { XCTAssertEqual(PlaceSearch.words("Ratu Sukuna Rd."), ["ratu", "sukuna", "road"]) }
+    func testNothingForNonsenseOrBlank() {
+        XCTAssertTrue(search.search("zzqxw").isEmpty)
+        XCTAssertTrue(search.search("   ").isEmpty)
+    }
+    func testLimit() { XCTAssertEqual(search.search("a", limit: 5).count, 5) }
+
+    func testEveryPlaceCanBeFoundByItsOwnName() {
+        let missing = places.filter { p in !search.search(p.name, limit: 30).contains(where: { $0.id == p.id }) }
+        XCTAssertTrue(missing.isEmpty, "not found: \(missing.prefix(5).map(\.name))")
+    }
+}

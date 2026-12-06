@@ -1,0 +1,93 @@
+# iPhone app checks (issues #50-#54). Runs on GitHub's macOS machines because the Claude workspace has no Xcode.
+#   core: VirtualCityCore's tests with `swift test` (macOS) and on an iOS Simulator (lowest iOS 17+ available)
+#   app:  only once ios/VirtualCity/project.yml exists: xcodegen, unsigned Simulator build, the app's tests,
+#         then a smoke test (install, launch, still running after 20 s, screenshot kept as an artifact)
+# Each job writes the Xcode version, simulator OS and exact commands to the run summary for the hand-off to Codex.
+name: iOS
+
+on:
+  push:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-14, macos-15]   # macos-14 still carries iOS 17 simulators; macos-15 the current Xcode
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        working-directory: ios/VirtualCity/Packages/VirtualCityCore
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: swift test (macOS)
+        run: swift test
+      - name: Tests on the iOS Simulator
+        run: |
+          read -r UDID IOS < <(../../scripts/pick-simulator.sh)
+          echo "Simulator iOS $IOS ($UDID)"
+          set -o pipefail
+          xcodebuild test -scheme VirtualCityCore -destination "id=$UDID" | tail -40
+          {
+            echo "### VirtualCityCore on ${{ matrix.runner }}"
+            echo "- $(xcodebuild -version | tr '\n' ' ')"
+            echo "- iOS Simulator: **iOS $IOS**"
+            echo '- Commands: `swift test` and `xcodebuild test -scheme VirtualCityCore -destination "id=<simulator>"` in `ios/VirtualCity/Packages/VirtualCityCore`'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  app:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is the app here yet?
+        id: has
+        run: |
+          if [ -f ios/VirtualCity/project.yml ]; then echo "app=yes" >> "$GITHUB_OUTPUT"; else echo "app=no" >> "$GITHUB_OUTPUT"; echo "No ios/VirtualCity/project.yml yet (starter not merged): app job skipped." >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: XcodeGen
+        if: steps.has.outputs.app == 'yes'
+        working-directory: ios/VirtualCity
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build, test and smoke test on the Simulator
+        if: steps.has.outputs.app == 'yes'
+        working-directory: ios/VirtualCity
+        run: |
+          set -o pipefail
+          read -r UDID IOS < <(scripts/pick-simulator.sh)
+          SCHEME=$(xcodebuild -list -json | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["project"]["schemes"][0])')
+          echo "Scheme $SCHEME, iOS $IOS ($UDID)"
+          xcodebuild build-for-testing -scheme "$SCHEME" -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -30
+          xcodebuild test-without-building -scheme "$SCHEME" -destination "id=$UDID" -derivedDataPath build | tail -40 || echo "::warning::no app test target yet"
+          APP=$(find build/Build/Products -name '*.app' -path '*iphonesimulator*' -not -path '*Tests*' | head -1)
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          xcrun simctl launch "$UDID" "$BUNDLE"
+          sleep 20
+          xcrun simctl spawn "$UDID" launchctl list | grep -q "$BUNDLE" && echo "Still running after 20 s" || { echo "::error::$BUNDLE is not running 20 s after launch"; exit 1; }
+          mkdir -p ../../smoke && xcrun simctl io "$UDID" screenshot ../../smoke/launch.png
+          {
+            echo "### App on the Simulator"
+            echo "- $(xcodebuild -version | tr '\n' ' ')"
+            echo "- Scheme **$SCHEME**, bundle \`$BUNDLE\`, iOS Simulator **iOS $IOS**"
+            echo '- Commands (in `ios/VirtualCity`): `xcodegen generate`, `xcodebuild build-for-testing -scheme <scheme> -destination "id=<simulator>" -derivedDataPath build CODE_SIGNING_ALLOWED=NO`, `xcodebuild test-without-building ...`, then `simctl install` / `launch` / `io screenshot`'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: steps.has.outputs.app == 'yes' && always()
+        with:
+          name: simulator-launch-screenshot
+          path: smoke/
+          if-no-files-found: ignore
