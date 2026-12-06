@@ -12,7 +12,7 @@ const toggle = document.getElementById('hud-toggle');
 function read() { try { return localStorage.getItem(KEY); } catch { return null; } }
 function save(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* storage may be off */ } }
 
-function setFolded(folded) {
+export function setFolded(folded) {
   hud.classList.toggle('folded', folded);
   toggle.setAttribute('aria-expanded', String(!folded));
   toggle.setAttribute('aria-label', folded ? 'Show controls' : 'Hide controls');
