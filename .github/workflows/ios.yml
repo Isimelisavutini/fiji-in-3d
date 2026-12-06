@@ -1,5 +1,6 @@
 # iPhone app checks (issues #50-#54). Runs on GitHub's macOS machines because the Claude workspace has no Xcode.
-#   core: VirtualCityCore's tests with `swift test` (macOS) and on an iOS Simulator (lowest iOS 17+ available)
+#   core: VirtualCityCore's tests with `swift test` (macOS) and on iOS Simulators: the newest the runner has,
+#         and iOS 17.5 (the app's minimum), downloaded first because macos-15 only carries iOS 18
 #   app:  only once ios/VirtualCity/project.yml exists: xcodegen, unsigned Simulator build, the app's tests,
 #         then a smoke test (install, launch, still running after 20 s, screenshot kept as an artifact)
 # Each job writes the Xcode version, simulator OS and exact commands to the run summary for the hand-off to Codex.
@@ -20,8 +21,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-14, macos-15]   # macos-14 still carries iOS 17 simulators; macos-15 the current Xcode
-    runs-on: ${{ matrix.runner }}
+        # macos-15 ships iOS 18 simulators only; "ios17" first downloads the iOS 17.5 simulator (the app's minimum)
+        include:
+          - name: latest
+            ios17: false
+          - name: ios17
+            ios17: true
+    name: core (${{ matrix.name }})
+    runs-on: macos-15
     defaults:
       run:
         working-directory: ios/VirtualCity/Packages/VirtualCityCore
@@ -32,7 +39,13 @@ jobs:
           xcodebuild -version
           swift --version
       - name: swift test (macOS)
+        if: ${{ !matrix.ios17 }}
         run: swift test
+      - name: Download the iOS 17.5 simulator
+        if: ${{ matrix.ios17 }}
+        run: |
+          xcrun simctl list runtimes | grep -q "iOS 17" || xcodebuild -downloadPlatform iOS -buildVersion 17.5
+          xcrun simctl list runtimes
       - name: Tests on the iOS Simulator
         run: |
           read -r UDID IOS < <(../../scripts/pick-simulator.sh)
@@ -40,7 +53,7 @@ jobs:
           set -o pipefail
           xcodebuild test -scheme VirtualCityCore -destination "id=$UDID" | tail -40
           {
-            echo "### VirtualCityCore on ${{ matrix.runner }}"
+            echo "### VirtualCityCore (${{ matrix.name }})"
             echo "- $(xcodebuild -version | tr '\n' ' ')"
             echo "- iOS Simulator: **iOS $IOS**"
             echo '- Commands: `swift test` and `xcodebuild test -scheme VirtualCityCore -destination "id=<simulator>"` in `ios/VirtualCity/Packages/VirtualCityCore`'
