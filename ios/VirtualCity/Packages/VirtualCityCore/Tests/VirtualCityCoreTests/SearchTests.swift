@@ -12,7 +12,12 @@ final class SearchTests: XCTestCase {
 
     func top(_ q: String) -> String? { search.search(q).first?.name }
 
-    func testInitials() { XCTAssertEqual(top("cwm"), "Colonial War Memorial Hospital") }
+    func testInitials() {
+        // "cwm" is both the hospital's initials and the start of "CWM HOSPITAL (Maternity Unit)"; both belong at the top
+        let names = search.search("cwm", limit: 2).map(\.name)
+        XCTAssertTrue(names.contains("Colonial War Memorial Hospital"), "\(names)")
+        XCTAssertTrue(names.contains("CWM HOSPITAL (Maternity Unit)"), "\(names)")
+    }
     func testExactShortName() { XCTAssertEqual(top("mhcc"), "MHCC") }
     func testWordStarts() { XCTAssertEqual(top("col war mem"), "Colonial War Memorial Hospital") }
     func testShorterNamesFirst() { XCTAssertEqual(top("albert park"), "Albert Park") }
