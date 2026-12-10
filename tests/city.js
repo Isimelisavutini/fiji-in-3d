@@ -64,7 +64,10 @@ const listed = (dir, mods) => {
     !!resort.getObjectByName('Main lobby pavilion') &&
     !!resort.getObjectByName('Beachfront dining pavilion') &&
     !!resort.getObjectByName('Poolside bure') &&
-    !!resort.getObjectByName('Lagoon footbridge'));
+    resort.children.filter(child => child.name === 'Lagoon footbridge').length === 2 &&
+    resort.children.filter(child => child.name === 'Lagoon shade sail').length === 3 &&
+    !!resort.getObjectByName('Oceanfront boulder seawall') &&
+    resort.children.filter(child => child.name === 'Beachfront daybed cabana').length === 3);
   const suvaFiles = walk(join(ROOT, 'Divisions', 'central', 'city', 'suva', 'wards')).filter(f => f.endsWith('.js') && basename(f) !== 'index.js' && basename(f) !== 'site.js');
   const suvaMods = await Promise.all(suvaFiles.map(f => import(pathToFileURL(f).href)));
   const placeFiles = suvaFiles.filter((f, i) => typeof suvaMods[i].build === 'function'), placeMods = suvaMods.filter(m => typeof m.build === 'function');
@@ -313,7 +316,7 @@ if (denarau) {
   const radBox = new THREE.Box3().setFromObject(radGroup);
   ok('Denarau: Radisson Blu covers all 13 mapped footprints, 2 lagoon pools and batches cleanly',
     radBuildings.length === 13 && radPools.length === 2 &&
-    radGroup.children.length > 0 && radGroup.children.length <= 32 &&
+    radGroup.children.length > 0 && radGroup.children.length <= 44 &&
     radBox.max.y > 12 && radBox.max.y < 25,
     `buildings=${radBuildings.length}, pools=${radPools.length}, meshes=${radGroup.children.length}, maxY=${radBox.max.y.toFixed(1)}`);
 }
