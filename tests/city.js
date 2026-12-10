@@ -58,9 +58,13 @@ const listed = (dir, mods) => {
   ok('buildings: ' + files.length + ' ordinary models, each in its own folder (<storey>/<id>/model.js), all listed', !unlisted.length && files.length === generic.length, unlisted.map(f => relative(CITY, f)).join(', '));
   const radisson = await imp('../Divisions/western/towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/model.js');
   const resort = radisson.build();
-  ok('divisions/western/towns/denarau/buildings: Radisson Blu builds nine guest wings and an entrance canopy',
-    resort.children.filter(child => child.name === 'Guest wing').length === 9 &&
-    !!resort.getObjectByName('Resort Drive porte-cochère'));
+  ok('divisions/western/towns/denarau/buildings: Radisson Blu builds twelve guest wings, entrance canopy and resort pavilions',
+    resort.children.filter(child => child.name === 'Guest wing').length === 12 &&
+    !!resort.getObjectByName('Resort Drive porte-cochère') &&
+    !!resort.getObjectByName('Main lobby pavilion') &&
+    !!resort.getObjectByName('Beachfront dining pavilion') &&
+    !!resort.getObjectByName('Poolside bure') &&
+    !!resort.getObjectByName('Lagoon footbridge'));
   const suvaFiles = walk(join(ROOT, 'Divisions', 'central', 'city', 'suva', 'wards')).filter(f => f.endsWith('.js') && basename(f) !== 'index.js' && basename(f) !== 'site.js');
   const suvaMods = await Promise.all(suvaFiles.map(f => import(pathToFileURL(f).href)));
   const placeFiles = suvaFiles.filter((f, i) => typeof suvaMods[i].build === 'function'), placeMods = suvaMods.filter(m => typeof m.build === 'function');
@@ -302,6 +306,16 @@ if (denarau) {
   ok('Denarau borders Nadi and Narewa Road crosses the map boundary',
     !!nadi && dm.bounds[2] === nadi.bounds[0] &&
     dm.roads.some(r => r.n === 'Narewa Road' && r.p.some((x, i) => i % 2 === 0 && x >= nadi.bounds[0])));
+  const radSite = await imp('../Divisions/western/towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/site.js');
+  const radBuildings = dm.buildings.filter(radSite.isRadissonFootprint);
+  const radPools = (dm.areas || []).filter(radSite.isRadissonPool);
+  const radGroup = radSite.buildRadissonBlu(new THREE.Scene(), dm);
+  const radBox = new THREE.Box3().setFromObject(radGroup);
+  ok('Denarau: Radisson Blu covers all 13 mapped footprints, 2 lagoon pools and batches cleanly',
+    radBuildings.length === 13 && radPools.length === 2 &&
+    radGroup.children.length > 0 && radGroup.children.length <= 32 &&
+    radBox.max.y > 12 && radBox.max.y < 25,
+    `buildings=${radBuildings.length}, pools=${radPools.length}, meshes=${radGroup.children.length}, maxY=${radBox.max.y.toFixed(1)}`);
 }
 const { MAPPED_BUILDING_HEIGHTS, mappedBuildingHeight } = await imp('map/mapped-building-heights.js');
 for (const [id, heights] of Object.entries(MAPPED_BUILDING_HEIGHTS)) {
