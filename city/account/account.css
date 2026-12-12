@@ -19,7 +19,7 @@
 .acct-alert { background: rgba(248, 113, 113, .14); border: 1px solid rgba(248, 113, 113, .55); color: #fecaca; display: flex; flex-direction: column; gap: 4px; }
 .acct-alert strong { color: #fee2e2; font-size: 14px; }
 
-#acct-chip { position: fixed; z-index: 65; top: 16px; right: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; color: #f8fafc; }
+#acct-chip { position: fixed; z-index: 65; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; color: #f8fafc; }
 .acct-chip-btn, .acct-menu, .acct-guest-card { background: rgba(15, 23, 42, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, .16); border-radius: 14px; box-shadow: 0 14px 34px rgba(2, 6, 23, .45); color: inherit; }
 .acct-chip-btn { font: inherit; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 14px 6px 6px; cursor: pointer; }
 .acct-avatar { width: 32px; height: 32px; border-radius: 50%; background: #1d4ed8; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
@@ -33,7 +33,20 @@
 .acct-guest-card { width: 260px; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .acct-guest-card p { margin: 0; font-size: 12.5px; line-height: 1.45; color: #cbd5e1; }
 .acct-guest-card .acct-google { min-height: 44px; font-size: 14px; }
-@media (max-width: 600px) { #acct-card { top: auto; bottom: 40px; left: 16px; right: 16px; width: auto; } }
+.acct-menu-who { display: none; flex-direction: column; padding: 8px 12px 10px; margin-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, .12); }
+@media (max-width: 600px) {
+  #acct-card { top: auto; bottom: 40px; left: 16px; right: 16px; width: auto; }
+  /* Phones: the chip is just the round avatar at top right, beside the panel (styles/global.css #hud);
+     the name and how you get around show at the top of the menu instead. */
+  #acct-chip { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+  #acct-chip .acct-chip-btn { padding: 5px; min-height: 0; min-width: 0; border-radius: 50%; }
+  #acct-chip .acct-chip-btn .acct-chip-text { display: none; }
+  #acct-chip .acct-avatar { width: 34px; height: 34px; }
+  .acct-menu-who { display: flex; }
+  /* A guest's sign-up card would cover the panel at the top, so on a phone it sits at the bottom, above the credit line. */
+  #acct-chip:has(.acct-guest-card) { top: auto; bottom: calc(max(6px, env(safe-area-inset-bottom)) + var(--credit-h, 36px) + 8px); left: 10px; right: 10px; align-items: stretch; }
+  #acct-chip .acct-guest-card { width: auto; padding: 12px; gap: 8px; }
+}
 
 /* Screen 4: create or change your player */
 #acct-create { position: fixed; z-index: 75; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding: 24px 16px; box-sizing: border-box; background: rgba(2, 6, 23, .45); overflow-y: auto; color: #f8fafc; }
