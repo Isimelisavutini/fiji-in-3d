@@ -96,6 +96,7 @@ jobs:
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           echo "ios=$IOS" >> "$GITHUB_OUTPUT"
       - name: Build for testing (unsigned)
+        id: build
         run: |
           set -o pipefail
           xcodebuild build-for-testing -project VirtualCity.xcodeproj -scheme "$SCHEME" \
@@ -104,17 +105,29 @@ jobs:
           tail -5 build.log
       - name: Unit tests (location, trips, search; simulated fixes)
         run: |
-          set -o pipefail
           xcodebuild test-without-building -project VirtualCity.xcodeproj -scheme "$SCHEME" -only-testing:VirtualCityTests \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build -resultBundlePath ../../results/unit.xcresult \
-            2>&1 | tee unit.log | grep -E "Test Case .*(passed|failed)|error:|Executed|TEST (SUCCEEDED|FAILED)"
+            > unit.log 2>&1 && ok=1 || ok=0
+          grep -E "Test Case .*(passed|failed)|error:|Executed|TEST (SUCCEEDED|FAILED)" unit.log || true
+          if [ $ok = 0 ]; then
+            echo "::group::Last 120 lines of the unit test log"; tail -120 unit.log; echo "::endgroup::"
+            exit 1
+          fi
       - name: UI tests (search, Directions, Nadi message; live 3D city)
+        # each check reports on its own; any failure still fails the job
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          set -o pipefail
           xcodebuild test-without-building -project VirtualCity.xcodeproj -scheme "$SCHEME" -only-testing:VirtualCityUITests \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build -resultBundlePath ../../results/ui.xcresult \
-            2>&1 | tee ui.log | grep -E "Test Case .*(passed|failed)|error:|Executed|TEST (SUCCEEDED|FAILED)"
+            > ui.log 2>&1 && ok=1 || ok=0
+          grep -E "Test Case .*(passed|failed)|error:|Executed|TEST (SUCCEEDED|FAILED)" ui.log || true
+          if [ $ok = 0 ]; then
+            echo "::group::Last 120 lines of the ui test log"; tail -120 ui.log; echo "::endgroup::"
+            exit 1
+          fi
       - name: Launch smoke test
+        # each check reports on its own; any failure still fails the job
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           UDID=${{ steps.sim.outputs.udid }}
           APP=$(find build/Build/Products -name 'VirtualCity.app' -path '*iphonesimulator*' -not -path '*Tests*' | head -1)
