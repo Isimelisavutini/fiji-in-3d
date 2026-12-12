@@ -9,7 +9,7 @@
     "build": "tsc --noEmit -p tsconfig.json && vite build",
     "dev": "vite",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "node tests/run.js && node tests/city.js && node tests/geospatial.js && node tests/road-building-clearance.js && node tests/account.js",
+    "test": "node tests/run.js && node tests/city.js && node tests/geospatial.js && node tests/road-building-clearance.js && node tests/account.js && node tests/bridges.js",
     "accept-content": "node tests/run.js --accept-content"
   },
   "dependencies": {
