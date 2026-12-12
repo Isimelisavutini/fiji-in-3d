@@ -3,6 +3,7 @@ import SwiftUI
 struct TripTurnBanner: View {
     let trip: DriveTrip
     let mapReady: Bool
+    var approximate = false
 
     var body: some View {
         let step = trip.nextStep
@@ -10,7 +11,9 @@ struct TripTurnBanner: View {
         let title = !mapReady ? "Map unavailable" : trip.calculating ? "Updating route…" : trip.waitingForGPS ? "Waiting for GPS"
             : trip.offRoute ? "Off route" : TripDisplay.metres(max(0, (step?.at ?? 0) - trip.travelled))
         let detail = !mapReady ? "Guidance paused until the 3D map reloads."
-            : trip.error ?? (trip.waitingForGPS ? "Guidance paused until your location is accurate."
+            : trip.error ?? (trip.waitingForGPS ? (approximate
+                                    ? "Precise Location is off. Turn it on in Settings › Virtual City › Location."
+                                    : "Guidance paused until your location is accurate.")
                                    : trip.offRoute ? "Looking for a new route."
                                    : step?.text ?? "Follow the highlighted route.")
         HStack(spacing: 14) {
