@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import WebKit
 
 struct CityPlace: Decodable, Equatable, Identifiable {
@@ -36,6 +37,7 @@ final class CityMapSession {
     private(set) var places: [CityPlace] = []
     private(set) var layers = Set(MapLayer.allCases)
     private(set) var updatingLayers: Set<MapLayer> = []
+    @ObservationIgnored private let log = Logger(subsystem: "fj.virtualcity.iphone", category: "CityMap")
     @ObservationIgnored private weak var webView: WKWebView?
     @ObservationIgnored private var locationRevision = 0
     @ObservationIgnored private var documentRevision = 0
@@ -61,6 +63,7 @@ final class CityMapSession {
 
     func loadPlaces(_ view: WKWebView) async -> Bool {
         let revision = documentRevision
+        let startedAt = Date()
         let result = try? await view.callAsyncJavaScript(
             """
             if (!window.__city) {
@@ -84,10 +87,15 @@ final class CityMapSession {
             """,
             contentWorld: .page
         )
+        let elapsed = Date().timeIntervalSince(startedAt)
         guard isAttached(view), documentRevision == revision, let json = result as? String,
               let decoded = try? JSONDecoder().decode([CityPlace].self, from: Data(json.utf8)),
-              !decoded.isEmpty else { return false }
+              !decoded.isEmpty else {
+            log.error("City startup wait failed after \(elapsed, format: .fixed(precision: 2))s.")
+            return false
+        }
         places = decoded
+        log.notice("Loaded \(decoded.count) city places in \(elapsed, format: .fixed(precision: 2))s (compact=\(Self.compactRendering)).")
         return true
     }
 
@@ -95,6 +103,7 @@ final class CityMapSession {
     func show(_ place: CityPlace, moveCamera: Bool = true) async -> (shown: Bool, point: CityPoint?) {
         guard isReady, let view = webView, view.url?.host == CityWebView.home.host else { return (false, nil) }
         let revision = documentRevision
+        let startedAt = Date()
         let lighterTownView = moveCamera && place.isTown && Self.compactRendering
         let result = try? await view.callAsyncJavaScript(
             """
@@ -106,9 +115,15 @@ final class CityMapSession {
             if (id.startsWith('town:')) {
               const [, town, x, z] = id.split(':');
               if (!moveCamera) return [Number(x), Number(z)];
+              const detail = document.getElementById('detail');
+              const hadDetail = detail ? detail.checked : false;
+              const restoreDetail = () => {
+                if (!lighterTownView || !detail || !hadDetail || window.__vcPlaceRevision !== revision) return;
+                detail.checked = true;
+                detail.dispatchEvent(new Event('change', { bubbles: true }));
+              };
               if (lighterTownView) {
-                const detail = document.getElementById('detail');
-                if (detail) {
+                if (detail && detail.checked) {
                   detail.checked = false;
                   detail.dispatchEvent(new Event('change', { bubbles: true }));
                 }
@@ -129,8 +144,12 @@ final class CityMapSession {
               try {
                 const timeout = new Promise(resolve => { timer = setTimeout(() => resolve(null), 24000); });
                 const area = await Promise.race([city.loadArea(town), timeout]);
-                if (!area || window.__vcPlaceRevision !== revision) return null;
+                if (!area || window.__vcPlaceRevision !== revision) {
+                  restoreDetail();
+                  return null;
+                }
               } catch {
+                restoreDetail();
                 return null;
               } finally {
                 clearTimeout(timer);
@@ -145,9 +164,18 @@ final class CityMapSession {
             arguments: ["id": place.id, "moveCamera": moveCamera, "lighterTownView": lighterTownView],
             contentWorld: .page
         )
+        let elapsed = Date().timeIntervalSince(startedAt)
         guard isAttached(view), documentRevision == revision else { return (false, nil) }
+        guard let coordinate = result as? [Double] else {
+            if place.isTown && moveCamera {
+                log.error("Town load failed or timed out for \(place.name, privacy: .public) after \(elapsed, format: .fixed(precision: 2))s.")
+            }
+            return (false, nil)
+        }
         if lighterTownView { setLayer(.detail, enabled: false) }
-        guard let coordinate = result as? [Double] else { return (false, nil) }
+        if place.isTown && moveCamera {
+            log.notice("Town \(place.name, privacy: .public) ready in \(elapsed, format: .fixed(precision: 2))s (compact=\(lighterTownView)).")
+        }
         guard coordinate.count == 2, coordinate.allSatisfy(\.isFinite) else { return (true, nil) }
         return (true, CityPoint(x: coordinate[0], z: coordinate[1]))
     }
@@ -406,16 +434,31 @@ final class CityMapSession {
         };
       }
       let rendererTimer;
+      let contextLost = false;
+      const scheduleContextRecovery = () => {
+        clearTimeout(rendererTimer);
+        if (!contextLost || document.hidden) return;
+        rendererTimer = setTimeout(() => {
+          if (contextLost && !document.hidden) {
+            window.webkit?.messageHandlers.virtualCityMapHealth?.postMessage('context-lost');
+          }
+        }, 2500);
+      };
       document.addEventListener('webglcontextlost', (event) => {
         if (event.target?.id !== 'view') return;
-        clearTimeout(rendererTimer);
-        rendererTimer = setTimeout(() => {
-          window.webkit?.messageHandlers.virtualCityMapHealth?.postMessage('context-lost');
-        }, 2500);
+        event.preventDefault();
+        contextLost = true;
+        scheduleContextRecovery();
       }, true);
       document.addEventListener('webglcontextrestored', (event) => {
-        if (event.target?.id === 'view') clearTimeout(rendererTimer);
+        if (event.target?.id !== 'view') return;
+        contextLost = false;
+        clearTimeout(rendererTimer);
       }, true);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) clearTimeout(rendererTimer);
+        else scheduleContextRecovery();
+      });
       const apply = () => {
         const style = document.createElement('style');
         style.textContent = `
