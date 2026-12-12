@@ -1,0 +1,2 @@
+// Developer machines can opt into signing without altering the shared project.
+#include? "Local.xcconfig"

@@ -1,0 +1,9 @@
+/Local.xcconfig
+/*.xcodeproj/
+/DerivedData/
+xcuserdata/
+*.app/
+*.ipa
+*.mobileprovision
+*.cer
+*.p12
