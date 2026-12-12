@@ -34,9 +34,8 @@ struct CityMapScreen: View {
         guard searching else { return [] }
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !term.isEmpty else { return [] }
-        let matches = map.places.filter { $0.name.localizedStandardContains(term) }
-        let exact = matches.filter { $0.name.caseInsensitiveCompare(term) == .orderedSame }
-        return Array((exact + matches.filter { $0.name.caseInsensitiveCompare(term) != .orderedSame }).prefix(10))
+        // Exact names first, then initials ("cwm", "mhcc") and word starts, then any name that contains the text.
+        return PlaceSearch.rank(map.places, query: term, limit: 10) { $0.name }
     }
 
     var body: some View {

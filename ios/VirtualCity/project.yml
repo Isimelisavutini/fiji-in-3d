@@ -5,11 +5,17 @@ options:
 configFiles:
   Debug: Signing.xcconfig
   Release: Signing.xcconfig
+packages:
+  # Screen-free logic (projection, Suva router, search ranking), tested on its own by the core CI job
+  VirtualCityCore:
+    path: Packages/VirtualCityCore
 targets:
   VirtualCity:
     type: application
     platform: iOS
     sources: [Sources]
+    dependencies:
+      - package: VirtualCityCore
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: fj.virtualcity.iphone
       CURRENT_PROJECT_VERSION: 8
@@ -18,3 +24,37 @@ targets:
       INFOPLIST_KEY_CFBundleDisplayName: Virtual City
       INFOPLIST_KEY_UILaunchScreen_Generation: YES
       INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Show your position, follow you, or guide a Suva trip while you use Virtual City.
+  # Unit tests run inside the app (so they see the bundled Suva road data): location and trip logic with simulated fixes
+  VirtualCityTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests/VirtualCityTests]
+    dependencies:
+      - target: VirtualCity
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: fj.virtualcity.iphone.tests
+      GENERATE_INFOPLIST_FILE: YES
+  # UI tests drive the real app and the live 3D city: search, Directions, and the Suva-only message for Nadi
+  VirtualCityUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests/VirtualCityUITests]
+    dependencies:
+      - target: VirtualCity
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: fj.virtualcity.iphone.uitests
+      GENERATE_INFOPLIST_FILE: YES
+schemes:
+  VirtualCity:
+    build:
+      targets:
+        VirtualCity: all
+        VirtualCityTests: [test]
+        VirtualCityUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - VirtualCityTests
+        - VirtualCityUITests

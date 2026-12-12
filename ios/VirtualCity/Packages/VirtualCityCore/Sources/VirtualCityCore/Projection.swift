@@ -8,7 +8,7 @@ public struct LatLon: Equatable, Hashable, Sendable {
 }
 
 /// A position in the city's own metres: x runs east, z runs south (north is -z), from the map's origin.
-public struct CityPoint: Equatable, Hashable, Sendable {
+public struct CityPoint: Equatable, Hashable, Codable, Sendable {
     public var x: Double
     public var z: Double
     public init(x: Double, z: Double) { self.x = x; self.z = z }

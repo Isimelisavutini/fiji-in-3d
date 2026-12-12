@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking  // URLSession on Linux, so `swift test` also runs off a Mac
+#endif
 
 /// Fetches bytes over HTTPS. Swapped for a fake in tests.
 public protocol HTTPTransport: Sendable {

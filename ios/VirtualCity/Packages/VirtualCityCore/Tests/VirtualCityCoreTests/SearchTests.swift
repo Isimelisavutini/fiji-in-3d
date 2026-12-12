@@ -34,3 +34,26 @@ final class SearchTests: XCTestCase {
         XCTAssertTrue(missing.isEmpty, "not found: \(missing.prefix(5).map(\.name))")
     }
 }
+
+/// The ranking the app's search box uses on the 3D city's place list.
+final class RankTests: XCTestCase {
+    let names = ["Suva", "Nadi", "Colonial War Memorial Hospital", "CWM HOSPITAL (Maternity Unit)", "MHCC",
+                 "Albert Park", "Suva Bus Station", "Lautoka"]
+
+    func rank(_ q: String, limit: Int = 10) -> [String] { PlaceSearch.rank(names, query: q, limit: limit) { $0 } }
+
+    func testExactNameFirst() { XCTAssertEqual(rank("suva").first, "Suva") }
+    func testInitials() { XCTAssertEqual(Set(rank("cwm", limit: 2)), ["Colonial War Memorial Hospital", "CWM HOSPITAL (Maternity Unit)"]) }
+    func testOldContainsHitsStillThere() {
+        // the old search was a plain "name contains text"; every one of those hits must still come back
+        for q in ["uva", "ospital", "di", "us St", "Park"] {
+            let old = names.filter { $0.localizedStandardContains(q) }
+            XCTAssertTrue(Set(old).isSubset(of: Set(rank(q))), "\(q): \(rank(q)) misses some of \(old)")
+        }
+    }
+    func testNadi() { XCTAssertEqual(rank("Nadi"), ["Nadi"]) }
+    func testBlankAndLimit() {
+        XCTAssertTrue(rank("  ").isEmpty)
+        XCTAssertEqual(rank("a", limit: 2).count, 2)
+    }
+}

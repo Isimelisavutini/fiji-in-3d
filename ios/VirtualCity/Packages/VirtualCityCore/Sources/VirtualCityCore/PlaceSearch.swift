@@ -34,6 +34,26 @@ public struct PlaceSearch: Sendable {
         return hits.prefix(limit).map { $0.1 }
     }
 
+    /// Ranks any list of named things (the app's search box uses it on the 3D city's place list).
+    /// Best matches by the rules above come first; anything else whose name merely contains the typed
+    /// text follows, so every hit the plain "contains" search used to give is still there.
+    public static func rank<T>(_ items: [T], query: String, limit: Int = 10, name: (T) -> String) -> [T] {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return [] }
+        let q = words(trimmed)
+        let qj = q.joined(separator: " ")
+        var scored: [(score: Int, order: Int)] = []
+        var contains: [Int] = []
+        for (i, item) in items.enumerated() {
+            let w = words(name(item))
+            let s = q.isEmpty ? 0 : score(w, w.joined(separator: " "), initials(w), q, qj)
+            if s > 0 { scored.append((s, i)) }
+            else if name(item).localizedStandardContains(trimmed) { contains.append(i) }
+        }
+        scored.sort { $0.score != $1.score ? $0.score > $1.score : $0.order < $1.order }
+        return (scored.map(\.order) + contains).prefix(limit).map { items[$0] }
+    }
+
     static let short: [String: String] = [
         "st": "street", "str": "street", "rd": "road", "ave": "avenue", "av": "avenue", "dr": "drive", "pde": "parade",
         "pl": "place", "hwy": "highway", "ln": "lane", "hosp": "hospital", "uni": "university", "univ": "university",
