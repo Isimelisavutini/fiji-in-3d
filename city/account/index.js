@@ -116,6 +116,8 @@ function setLive(user, player, on) {
   stopFollowing = followDevice({
     onSpot: (x, z, first) => {
       avatar.setLive(true);
+      window.__playerSpot = { x, z };                // trips use this for "My location" (trip/panel.js)
+      dispatchEvent(new CustomEvent('player-spot', { detail: { x, z } }));
       if (first) {                                   // fly to the player once, then follow
         const c = window.__city, y = c.ground(x, z);
         avatar.jumpTo(x, z);
