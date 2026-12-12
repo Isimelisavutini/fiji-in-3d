@@ -62,7 +62,10 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   app:
-    runs-on: macos-15
+    # Build 8 was built and device-tested with Xcode 27.1. With the runner's default Xcode 16.4 the app links
+    # libswiftWebKit, which the iOS 18.5 Simulator lacks, so it aborts at launch. Use the newest Xcode instead.
+    runs-on: macos-26
+    timeout-minutes: 60
     env:
       SCHEME: VirtualCity
     defaults:
@@ -70,6 +73,13 @@ jobs:
         working-directory: ios/VirtualCity
     steps:
       - uses: actions/checkout@v4
+      - name: Newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -E 'Xcode_[0-9.]+\.app$' | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          xcrun simctl list runtimes
       - name: XcodeGen
         run: |
           xcodebuild -version
@@ -104,6 +114,7 @@ jobs:
             || { grep -E 'error:|BUILD FAILED' build.log | head -60; tail -40 build.log; exit 1; }
           tail -5 build.log
       - name: Unit tests (location, trips, search; simulated fixes)
+        timeout-minutes: 15
         run: |
           xcodebuild test-without-building -project VirtualCity.xcodeproj -scheme "$SCHEME" -only-testing:VirtualCityTests \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build -resultBundlePath ../../results/unit.xcresult \
@@ -116,6 +127,7 @@ jobs:
       - name: UI tests (search, Directions, Nadi message; live 3D city)
         # each check reports on its own; any failure still fails the job
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 25
         run: |
           xcodebuild test-without-building -project VirtualCity.xcodeproj -scheme "$SCHEME" -only-testing:VirtualCityUITests \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build -resultBundlePath ../../results/ui.xcresult \
