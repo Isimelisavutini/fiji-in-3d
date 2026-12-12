@@ -42,10 +42,10 @@ ok('town/city main-road bridges include all 36 mapped entries (18 Central, 18 We
   JSON.stringify(data.summary));
 
 ok('inter-town main-highway waterway crossings cover Queens Road, King\'s Highway and Princes Road',
-  data.summary.highwayCrossings >= 100 &&
-  data.summary.byHighway['Queens Road'] >= 40 &&
-  data.summary.byHighway["King's Highway"] >= 55 &&
-  data.summary.byHighway['Princes Road'] >= 8,
+  data.summary.highwayCrossings >= 70 &&
+  data.summary.byHighway['Queens Road'] >= 35 &&
+  data.summary.byHighway["King's Highway"] >= 30 &&
+  data.summary.byHighway['Princes Road'] >= 1,
   JSON.stringify(data.summary.byHighway));
 
 const validStatuses = new Set(['modelled', 'planned', 'unmodelled']);

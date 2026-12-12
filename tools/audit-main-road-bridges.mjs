@@ -13,24 +13,19 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { toLatLon as projToLatLon, toXZ as projToXZ } from '../city/map/projection.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-// Exact projection constants from city/map/projection.js (Albert Park, Suva origin)
-const LAT0 = -18.1416;
-const LON0 = 178.4233;
-const R = 6378137;
-const COS0 = Math.cos((LAT0 * Math.PI) / 180);
+const toXZ = (lon, lat) => {
+  const p = projToXZ(lat, lon);
+  return [p.x, p.z];
+};
 
-const toXZ = (lon, lat) => [
-  ((lon - LON0) * Math.PI) / 180 * R * COS0,
-  -((lat - LAT0) * Math.PI) / 180 * R,
-];
-
-const toLatLon = (x, z) => [
-  Number((LAT0 - (z / R) * (180 / Math.PI)).toFixed(5)),
-  Number((LON0 + (x / (R * COS0)) * (180 / Math.PI)).toFixed(5)),
-];
+const toLatLon = (x, z) => {
+  const p = projToLatLon(x, z);
+  return [Number(p.lat.toFixed(5)), Number(p.lon.toFixed(5))];
+};
 
 function walkBridgeReadmes(dir) {
   const out = [];
@@ -384,6 +379,32 @@ const townBridges = auditTownMainRoadBridges(townCenters);
 const highwayCrossings = auditHighwayWaterwayCrossings(townCenters);
 const bridges = [...townBridges, ...highwayCrossings];
 
+// Cross-reference explicit Overture Maps is_bridge spans (when city/map/data/global/overture-main-bridges.json exists)
+const overturePath = join(ROOT, 'city/map/data/global/overture-main-bridges.json');
+let overtureCount = 0;
+let overtureMatched = 0;
+if (existsSync(overturePath)) {
+  const ov = JSON.parse(readFileSync(overturePath, 'utf8'));
+  const ovBridges = ov.bridges || [];
+  overtureCount = ovBridges.length;
+  for (const b of bridges) {
+    let best = null;
+    let bestD = 120;
+    for (const o of ovBridges) {
+      const d = Math.hypot(o.x - b.x, o.z - b.z);
+      if (d < bestD) { bestD = d; best = o; }
+    }
+    if (best) {
+      b.overtureVerified = true;
+      b.overtureId = best.id;
+      b.overtureLengthM = best.lengthM;
+      overtureMatched++;
+    } else {
+      b.overtureVerified = false;
+    }
+  }
+}
+
 const byHighway = {};
 const byStatus = { modelled: 0, planned: 0, unmodelled: 0 };
 for (const b of bridges) {
@@ -392,7 +413,7 @@ for (const b of bridges) {
 }
 
 const output = {
-  attribution: 'Map data © OpenStreetMap contributors (ODbL)',
+  attribution: 'Map data © OpenStreetMap contributors (ODbL) & Overture Maps Foundation',
   scope: 'Viti Levu main roads only (trunk, primary, and mapped Main road town/city arterials)',
   summary: {
     total: bridges.length,
@@ -400,6 +421,8 @@ const output = {
     centralTown: townBridges.filter(b => b.division === 'central').length,
     westernTown: townBridges.filter(b => b.division === 'western').length,
     highwayCrossings: highwayCrossings.length,
+    overtureMainBridges: overtureCount,
+    overtureMatched,
     byHighway,
     byStatus,
   },
