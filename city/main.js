@@ -160,16 +160,24 @@ async function setupArea(m, { busStand = false } = {}) {
 /* the other areas load only when the camera comes near them, so the first load stays small */
 const loading = new Map();
 function loadArea(id) {
-  if (!loading.has(id)) loading.set(id, (async () => {
-    const a = MANIFEST.find(x => x.id === id);
-    status('Loading ' + a.name + '…');
-    const m = await loadMap(new URL('./map/data/' + a.file, import.meta.url));
-    const area = await setupArea(m);
-    area.traffic.start(controls.target); if (area.people) area.people.start(controls.target);
-    applyToggles();
-    status('');
-    return area;
-  })());
+  if (!loading.has(id)) {
+    const task = (async () => {
+      const a = MANIFEST.find(x => x.id === id);
+      if (!a) throw new Error('Unknown area: ' + id);
+      status('Loading ' + a.name + '…');
+      const m = await loadMap(new URL('./map/data/' + a.file, import.meta.url));
+      const area = await setupArea(m);
+      area.traffic.start(controls.target); if (area.people) area.people.start(controls.target);
+      applyToggles();
+      status('');
+      return area;
+    })().catch(error => {
+      loading.delete(id);
+      status('');
+      throw error;
+    });
+    loading.set(id, task);
+  }
   return loading.get(id);
 }
 const distToBox = (p, [x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - p.x, 0, p.x - x1), Math.max(z0 - p.z, 0, p.z - z1));

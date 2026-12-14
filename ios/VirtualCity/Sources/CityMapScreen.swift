@@ -7,10 +7,17 @@ struct CityMapScreen: View {
         var id: Self { self }
     }
 
+    private struct FailedSelection {
+        let place: CityPlace
+        let directions: Bool
+        let startDirections: Bool
+    }
+
     @State private var map = CityMapSession()
     @State private var location = MapLocation()
     @State private var panel: Panel?
     @State private var notice: String?
+    @State private var failedSelection: FailedSelection?
     @State private var showLocationConsent = false
     @State private var showLocationSettings = false
     @State private var locationShown = false
@@ -90,6 +97,7 @@ struct CityMapScreen: View {
                     clearSearch()
                     selectionID = UUID()
                     loadingPlace = nil
+                    failedSelection = nil
                     locationShown = false
                     if location.mode == .follow { location.stop(clear: true) }
                     trip?.pauseGPS()
@@ -127,6 +135,20 @@ struct CityMapScreen: View {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text("Allow location while using Virtual City to show your position.")
+            }
+            .alert("Couldn’t load \(failedSelection?.place.name ?? "town")", isPresented: Binding(
+                get: { failedSelection != nil },
+                set: { if !$0 { failedSelection = nil } }
+            )) {
+                Button("Try Again") {
+                    if let retry = failedSelection {
+                        failedSelection = nil
+                        select(retry.place, directions: retry.directions, startDirections: retry.startDirections)
+                    }
+                }
+                Button("Cancel", role: .cancel) { failedSelection = nil }
+            } message: {
+                Text("Your current map is still open. Check your connection and try again.")
             }
             .alert("Virtual City", isPresented: Binding(
                 get: { notice != nil },
@@ -338,8 +360,13 @@ struct CityMapScreen: View {
     private func select(_ place: CityPlace, directions: Bool = true, startDirections: Bool = false) {
         clearSearch()
         panel = nil
+        failedSelection = nil
         endTrip()
-        if location.mode == .follow { location.stop() }
+        if location.mode == .follow {
+            location.stop(clear: true)
+            locationShown = false
+            Task { await map.removeLocation() }
+        }
         let selection = UUID()
         selectionID = selection
         let needsCoverageOnly = startDirections && place.townPoint?.inSuva == false
@@ -349,8 +376,11 @@ struct CityMapScreen: View {
             guard selectionID == selection else { return }
             loadingPlace = nil
             guard result.shown else {
-                notice = place.isTown ? "The 3D view for \(place.name) couldn’t load. Use Reload map in Menu to try again."
-                    : "This place is unavailable right now."
+                if place.isTown {
+                    failedSelection = FailedSelection(place: place, directions: directions, startDirections: startDirections)
+                } else {
+                    notice = "This place is unavailable right now."
+                }
                 return
             }
             guard directions, !place.isShowcase else { return }
