@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "scott-street-way-23943591",
+  "bridgeId": "town-suva-23943591",
+  "name": "Scott Street",
+  "scope": "town",
+  "corridor": "Scott Street",
+  "routeType": "Main road",
+  "division": "central",
+  "placeId": "suva",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 23943591,
+  "osmUrl": "https://www.openstreetmap.org/way/23943591",
+  "x": -1035,
+  "z": -341,
+  "lat": -18.13692,
+  "lon": 178.42522,
+  "overtureVerified": true,
+  "overtureLengthM": 32.3,
+  "status": "planned"
+});

@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-003-kings-highway",
+  "bridgeId": "hw-003",
+  "name": "King's Highway crossing (river, near Tavua)",
+  "scope": "highway",
+  "corridor": "King's Highway",
+  "routeType": "Trunk highway",
+  "division": "western",
+  "placeId": "tavua",
+  "waterway": "Unnamed waterway (river)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-17.44183/177.88721",
+  "x": -57949,
+  "z": -77199,
+  "lat": -17.44183,
+  "lon": 177.88721,
+  "overtureVerified": true,
+  "overtureLengthM": 32.6,
+  "status": "planned"
+});

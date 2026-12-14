@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "thomson-street-way-23943611",
+  "bridgeId": "town-suva-23943611",
+  "name": "Thomson Street",
+  "scope": "town",
+  "corridor": "Thomson Street",
+  "routeType": "Main road",
+  "division": "central",
+  "placeId": "suva",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 23943611,
+  "osmUrl": "https://www.openstreetmap.org/way/23943611",
+  "x": -981,
+  "z": -252,
+  "lat": -18.13772,
+  "lon": 178.42573,
+  "overtureVerified": true,
+  "overtureLengthM": 22.8,
+  "status": "planned"
+});

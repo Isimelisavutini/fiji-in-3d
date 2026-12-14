@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "queens-road-way-319888136",
+  "bridgeId": "town-nadi-319888136",
+  "name": "Queens Road",
+  "scope": "town",
+  "corridor": "Queens Road",
+  "routeType": "Main road",
+  "division": "western",
+  "placeId": "nadi",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 319888136,
+  "osmUrl": "https://www.openstreetmap.org/way/319888136",
+  "x": -108400,
+  "z": -36381,
+  "lat": -17.81098,
+  "lon": 177.4103,
+  "overtureVerified": true,
+  "overtureLengthM": 80.6,
+  "status": "planned"
+});

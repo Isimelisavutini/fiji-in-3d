@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-011-kings-highway",
+  "bridgeId": "hw-011",
+  "name": "King's Highway crossing (river, near Rakiraki)",
+  "scope": "highway",
+  "corridor": "King's Highway",
+  "routeType": "Trunk highway",
+  "division": "western",
+  "placeId": "rakiraki",
+  "waterway": "Unnamed waterway (river)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-17.46017/178.22636",
+  "x": -22071,
+  "z": -75171,
+  "lat": -17.46017,
+  "lon": 178.22636,
+  "overtureVerified": true,
+  "overtureLengthM": 37.4,
+  "status": "planned"
+});

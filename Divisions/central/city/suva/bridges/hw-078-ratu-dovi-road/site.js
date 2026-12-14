@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-078-ratu-dovi-road",
+  "bridgeId": "hw-078",
+  "name": "Ratu Dovi Road crossing (stream, near Suva)",
+  "scope": "highway",
+  "corridor": "Ratu Dovi Road",
+  "routeType": "Primary road",
+  "division": "central",
+  "placeId": "suva",
+  "waterway": "Unnamed waterway (stream)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-18.11158/178.46844",
+  "x": 3537,
+  "z": -3142,
+  "lat": -18.11158,
+  "lon": 178.46844,
+  "overtureVerified": true,
+  "overtureLengthM": 15.8,
+  "status": "planned"
+});

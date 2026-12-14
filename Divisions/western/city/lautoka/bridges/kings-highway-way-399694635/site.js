@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "kings-highway-way-399694635",
+  "bridgeId": "town-lautoka-399694635",
+  "name": "King's Highway",
+  "scope": "town",
+  "corridor": "King's Highway",
+  "routeType": "Main road",
+  "division": "western",
+  "placeId": "lautoka",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 399694635,
+  "osmUrl": "https://www.openstreetmap.org/way/399694635",
+  "x": -100494,
+  "z": -59469,
+  "lat": -17.60218,
+  "lon": 177.48504,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "unnamed-crossing-way-275127659",
+  "bridgeId": "town-suva-275127659",
+  "name": "Unnamed crossing",
+  "scope": "town",
+  "corridor": "Suva Main Road",
+  "routeType": "Main road",
+  "division": "central",
+  "placeId": "suva",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 275127659,
+  "osmUrl": "https://www.openstreetmap.org/way/275127659",
+  "x": 0,
+  "z": 0,
+  "lat": -18.14,
+  "lon": 178.435,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

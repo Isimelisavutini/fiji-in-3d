@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-001-jerusalem-road",
+  "bridgeId": "hw-001",
+  "name": "Jerusalem Road crossing (drain, near Suva)",
+  "scope": "highway",
+  "corridor": "Jerusalem Road",
+  "routeType": "Primary road",
+  "division": "central",
+  "placeId": "suva",
+  "waterway": "Unnamed waterway (drain)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-18.12039/178.46517",
+  "x": 3192,
+  "z": -2168,
+  "lat": -18.12039,
+  "lon": 178.46517,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

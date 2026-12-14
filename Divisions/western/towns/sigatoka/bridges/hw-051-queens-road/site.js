@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-051-queens-road",
+  "bridgeId": "hw-051",
+  "name": "Queens Road crossing (stream, near Sigatoka)",
+  "scope": "highway",
+  "corridor": "Queens Road",
+  "routeType": "Trunk highway",
+  "division": "western",
+  "placeId": "sigatoka",
+  "waterway": "Unnamed waterway (stream)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-18.16491/177.47064",
+  "x": -102017,
+  "z": 2754,
+  "lat": -18.16491,
+  "lon": 177.47064,
+  "overtureVerified": true,
+  "overtureLengthM": 20.5,
+  "status": "planned"
+});

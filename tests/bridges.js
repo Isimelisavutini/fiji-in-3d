@@ -1,7 +1,7 @@
 /*
   Checks for Viti Levu main-road bridges inventory and interactive web explorer.
 */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -66,6 +66,20 @@ ok('key iconic main-road bridges are present (Rewa Bridge, Melrose Bridge, Denar
   data.bridges.some(b => /Rewa Bridge/i.test(b.name)) &&
   data.bridges.some(b => /Melrose Bridge/i.test(b.name)) &&
   data.bridges.some(b => /Denarau Island Bridge/i.test(b.name)));
+
+const placeGroups = { suva: 'city', lautoka: 'city' };
+const placeDirs = [...new Set(data.bridges.map(b => join(ROOT, 'Divisions', b.division, placeGroups[b.placeId] || 'towns', b.placeId, 'bridges')))];
+let folderCount = 0;
+let allHaveIndex = true;
+for (const dir of placeDirs) {
+  if (!existsSync(join(dir, 'index.js'))) allHaveIndex = false;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    if (existsSync(join(dir, entry.name, 'site.js')) && existsSync(join(dir, entry.name, 'model.js'))) folderCount++;
+  }
+}
+ok(`every location has bridges/index.js and all ${data.bridges.length} main-road bridge folders exist (${folderCount} total incl. Suva stubs)`,
+  allHaveIndex && folderCount >= data.bridges.length);
 
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

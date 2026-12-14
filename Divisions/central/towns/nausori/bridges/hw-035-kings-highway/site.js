@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-035-kings-highway",
+  "bridgeId": "hw-035",
+  "name": "King's Highway over Waisere",
+  "scope": "highway",
+  "corridor": "King's Highway",
+  "routeType": "Trunk highway",
+  "division": "central",
+  "placeId": "nausori",
+  "waterway": "Waisere (river)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-17.94395/178.55503",
+  "x": 12698,
+  "z": -21678,
+  "lat": -17.94395,
+  "lon": 178.55503,
+  "overtureVerified": true,
+  "overtureLengthM": 34.2,
+  "status": "planned"
+});

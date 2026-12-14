@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "nadi-back-road-way-173534765",
+  "bridgeId": "town-nadi-173534765",
+  "name": "Nadi Back Road",
+  "scope": "town",
+  "corridor": "Nadi Back Road",
+  "routeType": "Main road",
+  "division": "western",
+  "placeId": "nadi",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 173534765,
+  "osmUrl": "https://www.openstreetmap.org/way/173534765",
+  "x": -107881,
+  "z": -36837,
+  "lat": -17.80686,
+  "lon": 177.41521,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

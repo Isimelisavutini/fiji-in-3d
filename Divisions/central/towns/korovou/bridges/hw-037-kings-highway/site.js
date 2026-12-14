@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-037-kings-highway",
+  "bridgeId": "hw-037",
+  "name": "King's Highway crossing (river, near Korovou)",
+  "scope": "highway",
+  "corridor": "King's Highway",
+  "routeType": "Trunk highway",
+  "division": "central",
+  "placeId": "korovou",
+  "waterway": "Unnamed waterway (river)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-17.90009/178.56588",
+  "x": 13845,
+  "z": -26528,
+  "lat": -17.90009,
+  "lon": 178.56588,
+  "overtureVerified": true,
+  "overtureLengthM": 41.4,
+  "status": "planned"
+});

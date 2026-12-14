@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-075-queens-road",
+  "bridgeId": "hw-075",
+  "name": "Queens Road crossing (stream, near Suva)",
+  "scope": "highway",
+  "corridor": "Queens Road",
+  "routeType": "Trunk highway",
+  "division": "central",
+  "placeId": "suva",
+  "waterway": "Unnamed waterway (stream)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-18.10449/178.38608",
+  "x": -5175,
+  "z": -3926,
+  "lat": -18.10449,
+  "lon": 178.38608,
+  "overtureVerified": true,
+  "overtureLengthM": 41.9,
+  "status": "planned"
+});
