@@ -14,6 +14,7 @@ export const CARS = [
   { id: 'taxi-sedan', label: 'Sedan', colour: '#f4f6f2', seed: 1, model: 'vehicles/taxi-sedan.js', body: 'M2 26 L14 12 L40 12 L50 20 L62 22 L62 30 L2 30 Z', glass: [16, 22] },
   { id: 'suv-white', label: 'SUV', colour: '#e5e7eb', seed: 1, model: 'vehicles/suv-white.js', body: 'M2 30 L2 10 L44 10 L56 20 L62 22 L62 30 Z', glass: [6, 34] },
   { id: 'double-cab-ute', label: 'Twin-cab ute', colour: '#23395d', seed: 8, model: 'vehicles/double-cab-ute.js', body: 'M2 30 L2 20 L10 10 L36 10 L36 20 L62 20 L62 30 Z', glass: [12, 20] },
+  { id: 'fiji-ridge-001', label: 'Fiji Ridge 001', colour: '#1a5c72', seed: 1, model: 'vehicles/fiji-ridge-001.js', body: 'M2 30 L2 10 L44 10 L56 19 L62 21 L62 30 Z', glass: [6, 34] },
 ];
 export const MODES = ['walk', 'drive'];
 
