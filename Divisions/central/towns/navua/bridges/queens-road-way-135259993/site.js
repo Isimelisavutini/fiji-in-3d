@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "queens-road-way-135259993",
+  "bridgeId": "town-navua-135259993",
+  "name": "Queens Road",
+  "scope": "town",
+  "corridor": "Queens Road",
+  "routeType": "Main road",
+  "division": "central",
+  "placeId": "navua",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 135259993,
+  "osmUrl": "https://www.openstreetmap.org/way/135259993",
+  "x": -26633,
+  "z": 7159,
+  "lat": -18.20474,
+  "lon": 178.18324,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

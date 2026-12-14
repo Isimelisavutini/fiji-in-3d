@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "kings-highway-way-79821560",
+  "bridgeId": "town-ba-79821560",
+  "name": "King's Highway",
+  "scope": "town",
+  "corridor": "King's Highway",
+  "routeType": "Main road",
+  "division": "western",
+  "placeId": "ba",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 79821560,
+  "osmUrl": "https://www.openstreetmap.org/way/79821560",
+  "x": -81105,
+  "z": -69096,
+  "lat": -17.51512,
+  "lon": 177.66832,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

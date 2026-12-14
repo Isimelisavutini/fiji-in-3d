@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-063-queens-road",
+  "bridgeId": "hw-063",
+  "name": "Queens Road crossing (river, near Pacific Harbour)",
+  "scope": "highway",
+  "corridor": "Queens Road",
+  "routeType": "Trunk highway",
+  "division": "central",
+  "placeId": "pacificharbour",
+  "waterway": "Unnamed waterway (river)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-18.24914/177.94216",
+  "x": -52136,
+  "z": 12068,
+  "lat": -18.24914,
+  "lon": 177.94216,
+  "overtureVerified": true,
+  "overtureLengthM": 24.5,
+  "status": "planned"
+});

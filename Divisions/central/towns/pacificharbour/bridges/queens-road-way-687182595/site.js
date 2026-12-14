@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "queens-road-way-687182595",
+  "bridgeId": "town-pacificharbour-687182595",
+  "name": "Queens Road",
+  "scope": "town",
+  "corridor": "Queens Road",
+  "routeType": "Main road",
+  "division": "central",
+  "placeId": "pacificharbour",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 687182595,
+  "osmUrl": "https://www.openstreetmap.org/way/687182595",
+  "x": -39978,
+  "z": 13186,
+  "lat": -18.25925,
+  "lon": 178.05709,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

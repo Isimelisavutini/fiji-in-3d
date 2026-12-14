@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "melrose-bridge-way-135858176",
+  "bridgeId": "town-sigatoka-135858176",
+  "name": "Melrose Bridge",
+  "scope": "town",
+  "corridor": "Melrose Bridge",
+  "routeType": "Main road",
+  "division": "western",
+  "placeId": "sigatoka",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 135858176,
+  "osmUrl": "https://www.openstreetmap.org/way/135858176",
+  "x": -98088,
+  "z": -203,
+  "lat": -18.13816,
+  "lon": 177.50778,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

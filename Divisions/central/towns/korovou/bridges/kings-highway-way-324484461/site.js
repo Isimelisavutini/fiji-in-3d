@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "kings-highway-way-324484461",
+  "bridgeId": "town-korovou-324484461",
+  "name": "King's Highway",
+  "scope": "town",
+  "corridor": "King's Highway",
+  "routeType": "Main road",
+  "division": "central",
+  "placeId": "korovou",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 324484461,
+  "osmUrl": "https://www.openstreetmap.org/way/324484461",
+  "x": 10900,
+  "z": -36857,
+  "lat": -17.80668,
+  "lon": 178.53804,
+  "overtureVerified": true,
+  "overtureLengthM": 35.9,
+  "status": "planned"
+});

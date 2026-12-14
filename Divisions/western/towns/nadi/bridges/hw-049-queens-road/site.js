@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-049-queens-road",
+  "bridgeId": "hw-049",
+  "name": "Queens Road over Sabeto River",
+  "scope": "highway",
+  "corridor": "Queens Road",
+  "routeType": "Trunk highway",
+  "division": "western",
+  "placeId": "nadi",
+  "waterway": "Sabeto River (river)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-17.72024/177.45319",
+  "x": -103863,
+  "z": -46415,
+  "lat": -17.72024,
+  "lon": 177.45319,
+  "overtureVerified": true,
+  "overtureLengthM": 67.2,
+  "status": "planned"
+});

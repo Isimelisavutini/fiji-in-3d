@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-027-kings-highway",
+  "bridgeId": "hw-027",
+  "name": "King's Highway crossing (stream, near Suva)",
+  "scope": "highway",
+  "corridor": "King's Highway",
+  "routeType": "Trunk highway",
+  "division": "central",
+  "placeId": "suva",
+  "waterway": "Unnamed waterway (stream)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-18.11101/178.46526",
+  "x": 3201,
+  "z": -3205,
+  "lat": -18.11101,
+  "lon": 178.46526,
+  "overtureVerified": true,
+  "overtureLengthM": 50.1,
+  "status": "planned"
+});

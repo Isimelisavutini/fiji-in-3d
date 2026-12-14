@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-077-queens-road",
+  "bridgeId": "hw-077",
+  "name": "Queens Road over Tamavua River",
+  "scope": "highway",
+  "corridor": "Queens Road",
+  "routeType": "Trunk highway",
+  "division": "central",
+  "placeId": "suva",
+  "waterway": "Tamavua River (river)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-18.11496/178.43098",
+  "x": -425,
+  "z": -2769,
+  "lat": -18.11496,
+  "lon": 178.43098,
+  "overtureVerified": true,
+  "overtureLengthM": 91.7,
+  "status": "planned"
+});

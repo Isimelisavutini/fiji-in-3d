@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "queens-road-way-319866662",
+  "bridgeId": "town-sigatoka-319866662",
+  "name": "Queens Road",
+  "scope": "town",
+  "corridor": "Queens Road",
+  "routeType": "Main road",
+  "division": "western",
+  "placeId": "sigatoka",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 319866662,
+  "osmUrl": "https://www.openstreetmap.org/way/319866662",
+  "x": -98225,
+  "z": 170,
+  "lat": -18.14154,
+  "lon": 177.50649,
+  "overtureVerified": true,
+  "overtureLengthM": 39.4,
+  "status": "planned"
+});

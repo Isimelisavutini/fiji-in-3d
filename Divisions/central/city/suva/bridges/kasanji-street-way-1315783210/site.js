@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "kasanji-street-way-1315783210",
+  "bridgeId": "town-suva-1315783210",
+  "name": "Kasanji Street",
+  "scope": "town",
+  "corridor": "Kasanji Street",
+  "routeType": "Main road",
+  "division": "central",
+  "placeId": "suva",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 1315783210,
+  "osmUrl": "https://www.openstreetmap.org/way/1315783210",
+  "x": 2015,
+  "z": -1332,
+  "lat": -18.12795,
+  "lon": 178.45405,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});
