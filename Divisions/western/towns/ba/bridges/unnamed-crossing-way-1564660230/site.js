@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "unnamed-crossing-way-1564660230",
+  "bridgeId": "town-ba-1564660230",
+  "name": "Unnamed crossing",
+  "scope": "town",
+  "corridor": "Ba Main Road",
+  "routeType": "Main road",
+  "division": "western",
+  "placeId": "ba",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 1564660230,
+  "osmUrl": "https://www.openstreetmap.org/way/1564660230",
+  "x": -79438,
+  "z": -65713,
+  "lat": -17.54571,
+  "lon": 177.68408,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

@@ -23,7 +23,7 @@ import { buildRoads } from './map/roads.js';
 import { buildStreetNames, pointAt } from './map/street-names.js';
 import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
 import { buildTreesTile, prepareAreas } from './map/planting.js';
-import { buildRadissonBlu, isRadissonFootprint } from '../Divisions/western/towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/site.js';
+import { buildRadissonBlu, isRadissonFootprint, isRadissonPool } from '../Divisions/western/towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/site.js';
 import { TILE, tileOf } from './map/grid.js';
 import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS } from '../Divisions/central/city/suva/index.js';
 import { buildCrossings } from './map/crossings.js';
@@ -90,8 +90,12 @@ async function setupArea(m, { busStand = false } = {}) {
     areas.push(area); return area;
   }
   if (m.id === 'denarau') {
-    m = { ...m, buildings: m.buildings.filter(b => !isRadissonFootprint(b)) };
-    buildRadissonBlu(scene);
+    buildRadissonBlu(scene, m);
+    m = {
+      ...m,
+      buildings: m.buildings.filter(b => !isRadissonFootprint(b)),
+      areas: (m.areas || []).filter(a => !isRadissonPool(a)),
+    };
   }
   const look = lookFor(m.id || 'suva');
   buildGround(scene, m, land3d, look);
@@ -156,16 +160,24 @@ async function setupArea(m, { busStand = false } = {}) {
 /* the other areas load only when the camera comes near them, so the first load stays small */
 const loading = new Map();
 function loadArea(id) {
-  if (!loading.has(id)) loading.set(id, (async () => {
-    const a = MANIFEST.find(x => x.id === id);
-    status('Loading ' + a.name + '…');
-    const m = await loadMap(new URL('./map/data/' + a.file, import.meta.url));
-    const area = await setupArea(m);
-    area.traffic.start(controls.target); if (area.people) area.people.start(controls.target);
-    applyToggles();
-    status('');
-    return area;
-  })());
+  if (!loading.has(id)) {
+    const task = (async () => {
+      const a = MANIFEST.find(x => x.id === id);
+      if (!a) throw new Error('Unknown area: ' + id);
+      status('Loading ' + a.name + '…');
+      const m = await loadMap(new URL('./map/data/' + a.file, import.meta.url));
+      const area = await setupArea(m);
+      area.traffic.start(controls.target); if (area.people) area.people.start(controls.target);
+      applyToggles();
+      status('');
+      return area;
+    })().catch(error => {
+      loading.delete(id);
+      status('');
+      throw error;
+    });
+    loading.set(id, task);
+  }
   return loading.get(id);
 }
 const distToBox = (p, [x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - p.x, 0, p.x - x1), Math.max(z0 - p.z, 0, p.z - z1));
@@ -288,6 +300,21 @@ const bg = document.createElement('optgroup'); bg.label = 'All ' + bizNames.leng
 for (const n of bizNames) { const o = document.createElement('option'); o.textContent = n; o.value = 'biz:' + n; bg.appendChild(o); }
 select.appendChild(bg);
 
+/* every place the trip search can find (trip/search.js entries): the same lists as Go to… */
+const tripPlaces = [];
+{
+  const add = (label, area, kind, p, areaId) => { if (p && Number.isFinite(p.x)) tripPlaces.push({ label, area, kind, x: p.x, z: p.z, areaId }); };
+  for (const [label, street, area] of PLACES) add(label.replace(/^Downtown: /, ''), 'Suva', 'place', findPlace(street, area));
+  for (const a of TOWNS) {
+    const name = a.name;
+    add(a.name + (DIVISION_OF[a.id]?.group === 'City' ? ' city centre' : ' town centre'), name, 'town', a.centre, a.id);
+    for (const [label, x, z] of a.places) add(label.replace(name + ': ', ''), name, 'place', { x, z }, a.id);   // "Nadi: Nadi market" -> "Nadi market" in Nadi
+  }
+  for (const s of streets) add(s, 'Suva', 'street', findPlace(s));
+  for (const s of SCHOOLS) add(s.name, 'Suva', 'school', findPlace(null, s.osm));
+  for (const b of map.businesses || []) add(b.n, 'Suva', 'business', { x: b.x, z: b.z });
+}
+
 function flyTo(p, dist = 160) {
   const y = terrain.ground(p.x, p.z);
   controls.target.set(p.x, y, p.z);
@@ -402,5 +429,5 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
   if (++frames === 30) window.__cityReady = true;      // for tests
 });
-window.__city = { scene, camera, controls, map, roads, buildings, tiles, busStand, areas, loadArea, water, onLand: (x, z) => onLand(map, x, z), ground: (x, z) => terrain.ground(x, z) };
+window.__city = { scene, camera, controls, map, roads, buildings, tiles, busStand, areas, loadArea, water, places: tripPlaces, flyTo, onLand: (x, z) => onLand(map, x, z), ground: (x, z) => terrain.ground(x, z) };
 window.dispatchEvent(new Event('city-ready'));      // account/ puts the player's person or car in once the city is up

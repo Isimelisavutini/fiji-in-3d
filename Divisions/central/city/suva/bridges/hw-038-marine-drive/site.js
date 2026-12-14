@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-038-marine-drive",
+  "bridgeId": "hw-038",
+  "name": "Marine Drive crossing (river, near Suva)",
+  "scope": "highway",
+  "corridor": "Marine Drive",
+  "routeType": "Trunk highway",
+  "division": "central",
+  "placeId": "suva",
+  "waterway": "Unnamed waterway (river)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-18.11421/178.41185",
+  "x": -2449,
+  "z": -2852,
+  "lat": -18.11421,
+  "lon": 178.41185,
+  "overtureVerified": true,
+  "overtureLengthM": 74.2,
+  "status": "planned"
+});

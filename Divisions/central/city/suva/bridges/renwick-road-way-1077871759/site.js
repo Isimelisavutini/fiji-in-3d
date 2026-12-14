@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "renwick-road-way-1077871759",
+  "bridgeId": "town-suva-1077871759",
+  "name": "Renwick Road",
+  "scope": "town",
+  "corridor": "Renwick Road",
+  "routeType": "Main road",
+  "division": "central",
+  "placeId": "suva",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 1077871759,
+  "osmUrl": "https://www.openstreetmap.org/way/1077871759",
+  "x": -1108,
+  "z": -110,
+  "lat": -18.13901,
+  "lon": 178.42453,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

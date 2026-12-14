@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Viti Levu Main-Road Bridges · Virtual City</title>
+  <meta name="description" content="Interactive audit and tracker of every main-road bridge across Viti Levu (Queens Road, King's Highway, Princes Road, and town arterials) for Virtual City Fiji.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../branding/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./bridges.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-block">
+      <a class="back-link" href="../" aria-label="Back to 3D Virtual City">← 3D City</a>
+      <div class="title-group">
+        <h1>Viti Levu Main-Road Bridges</h1>
+        <p class="subtitle">Queens Road, King’s Highway, Princes Road &amp; town main-road arterials</p>
+      </div>
+    </div>
+    <div class="kpi-strip" id="kpi-strip" aria-live="polite">
+      <div class="kpi"><span class="kpi-val" id="kpi-total">—</span><span class="kpi-lbl">Total Main-Road</span></div>
+      <div class="kpi"><span class="kpi-val" id="kpi-town">—</span><span class="kpi-lbl">Town Ways</span></div>
+      <div class="kpi"><span class="kpi-val" id="kpi-highway">—</span><span class="kpi-lbl">Highway Crossings</span></div>
+      <div class="kpi"><span class="kpi-val" id="kpi-planned">—</span><span class="kpi-lbl">Planned Stubs</span></div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="map-stage" aria-label="Viti Levu main-road bridges map">
+      <canvas id="island-map" aria-label="Interactive map of Viti Levu main-road bridges"></canvas>
+
+      <div class="map-controls" role="group" aria-label="Map zoom controls">
+        <button type="button" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+        <button type="button" id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+        <button type="button" id="zoom-reset" title="Reset view" aria-label="Reset map view">Reset</button>
+      </div>
+
+      <div class="map-legend" aria-label="Map legend">
+        <span><i class="dot dot-town"></i>Town Main Road</span>
+        <span><i class="dot dot-queens"></i>Queens Road</span>
+        <span><i class="dot dot-kings"></i>King’s Highway</span>
+        <span><i class="dot dot-other"></i>Princes / Primary</span>
+        <span><i class="dot dot-planned"></i>Planned Stub</span>
+      </div>
+
+      <div id="map-tooltip" class="map-tooltip" hidden></div>
+
+      <article id="detail-drawer" class="detail-drawer" hidden aria-live="polite">
+        <div class="drawer-head">
+          <div>
+            <span id="detail-badge" class="badge"></span>
+            <h2 id="detail-name"></h2>
+          </div>
+          <button type="button" id="detail-close" class="icon-btn" aria-label="Close bridge details">✕</button>
+        </div>
+        <dl class="detail-grid" id="detail-meta"></dl>
+        <div class="drawer-actions">
+          <a id="detail-osm" class="btn-primary" href="#" target="_blank" rel="noopener noreferrer">Open in OpenStreetMap ↗</a>
+          <button type="button" id="detail-copy" class="btn-secondary">Copy Checklist Item</button>
+        </div>
+      </article>
+    </section>
+
+    <aside class="directory" aria-label="Bridge directory and filters">
+      <div class="filters">
+        <label class="search-wrap" for="search-input">
+          <span class="sr-only">Search bridges, roads, rivers, or towns</span>
+          <input id="search-input" type="search" placeholder="Search bridge, road, river, town, or OSM way…" autocomplete="off">
+        </label>
+
+        <div class="filter-row">
+          <label for="filter-corridor">
+            <span>Corridor</span>
+            <select id="filter-corridor">
+              <option value="all">All main roads</option>
+              <option value="town">Town &amp; city main roads</option>
+              <option value="Queens Road">Queens Road (highway)</option>
+              <option value="King's Highway">King’s Highway (highway)</option>
+              <option value="Princes Road">Princes Road</option>
+              <option value="other">Other primary roads</option>
+            </select>
+          </label>
+          <label for="filter-division">
+            <span>Division</span>
+            <select id="filter-division">
+              <option value="all">All divisions</option>
+              <option value="central">Central</option>
+              <option value="western">Western</option>
+            </select>
+          </label>
+          <label for="filter-status">
+            <span>Status</span>
+            <select id="filter-status">
+              <option value="all">All statuses</option>
+              <option value="unmodelled">Unmodelled</option>
+              <option value="planned">Planned stub</option>
+              <option value="modelled">Modelled</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="result-bar">
+          <span id="result-count">Loading inventory…</span>
+          <button type="button" id="clear-filters" class="text-btn" hidden>Clear filters</button>
+        </div>
+      </div>
+
+      <ul id="bridge-list" class="bridge-list" role="listbox" aria-label="Filtered main-road bridges"></ul>
+
+      <footer class="credit">
+        Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors (ODbL).
+        Generated from <code>tools/audit-main-road-bridges.mjs</code>.
+      </footer>
+    </aside>
+  </main>
+
+  <script type="module" src="./bridges.js"></script>
+</body>
+</html>

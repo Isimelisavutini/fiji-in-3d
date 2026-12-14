@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-002-kings-highway",
+  "bridgeId": "hw-002",
+  "name": "King's Highway over Naviyago River",
+  "scope": "highway",
+  "corridor": "King's Highway",
+  "routeType": "Trunk highway",
+  "division": "western",
+  "placeId": "lautoka",
+  "waterway": "Naviyago River (river)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-17.59137/177.50941",
+  "x": -97916,
+  "z": -60664,
+  "lat": -17.59137,
+  "lon": 177.50941,
+  "overtureVerified": true,
+  "overtureLengthM": 52.3,
+  "status": "planned"
+});

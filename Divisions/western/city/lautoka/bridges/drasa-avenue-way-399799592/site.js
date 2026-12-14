@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "drasa-avenue-way-399799592",
+  "bridgeId": "town-lautoka-399799592",
+  "name": "Drasa Avenue",
+  "scope": "town",
+  "corridor": "Drasa Avenue",
+  "routeType": "Main road",
+  "division": "western",
+  "placeId": "lautoka",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 399799592,
+  "osmUrl": "https://www.openstreetmap.org/way/399799592",
+  "x": -104683,
+  "z": -57987,
+  "lat": -17.61558,
+  "lon": 177.44544,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

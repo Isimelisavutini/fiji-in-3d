@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-080-unnamed-highway",
+  "bridgeId": "hw-080",
+  "name": "Unnamed Highway crossing (stream, near Nausori)",
+  "scope": "highway",
+  "corridor": "Unnamed Highway",
+  "routeType": "Primary road",
+  "division": "central",
+  "placeId": "nausori",
+  "waterway": "Unnamed waterway (stream)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-18.06059/178.57343",
+  "x": 14644,
+  "z": -8781,
+  "lat": -18.06059,
+  "lon": 178.57343,
+  "overtureVerified": true,
+  "overtureLengthM": 14.6,
+  "status": "planned"
+});

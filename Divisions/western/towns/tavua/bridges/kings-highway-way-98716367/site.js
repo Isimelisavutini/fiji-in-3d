@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "kings-highway-way-98716367",
+  "bridgeId": "town-tavua-98716367",
+  "name": "King's Highway",
+  "scope": "town",
+  "corridor": "King's Highway",
+  "routeType": "Main road",
+  "division": "western",
+  "placeId": "tavua",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 98716367,
+  "osmUrl": "https://www.openstreetmap.org/way/98716367",
+  "x": -70531,
+  "z": -77476,
+  "lat": -17.43933,
+  "lon": 177.76827,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-041-queens-road",
+  "bridgeId": "hw-041",
+  "name": "Queens Road over Tuva River",
+  "scope": "highway",
+  "corridor": "Queens Road",
+  "routeType": "Trunk highway",
+  "division": "western",
+  "placeId": "sigatoka",
+  "waterway": "Tuva River (river)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-18.08102/177.37667",
+  "x": -111958,
+  "z": -6522,
+  "lat": -18.08102,
+  "lon": 177.37667,
+  "overtureVerified": true,
+  "overtureLengthM": 92,
+  "status": "planned"
+});

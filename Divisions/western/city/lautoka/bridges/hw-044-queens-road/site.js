@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-044-queens-road",
+  "bridgeId": "hw-044",
+  "name": "Queens Road crossing (river, near Lautoka)",
+  "scope": "highway",
+  "corridor": "Queens Road",
+  "routeType": "Trunk highway",
+  "division": "western",
+  "placeId": "lautoka",
+  "waterway": "Unnamed waterway (river)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-17.64234/177.41979",
+  "x": -107396,
+  "z": -55028,
+  "lat": -17.64234,
+  "lon": 177.41979,
+  "overtureVerified": true,
+  "overtureLengthM": 13.9,
+  "status": "planned"
+});

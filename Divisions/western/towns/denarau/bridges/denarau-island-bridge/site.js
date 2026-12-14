@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "denarau-island-bridge",
+  "bridgeId": "town-denarau-1",
+  "name": "Denarau Island Bridge",
+  "scope": "town",
+  "corridor": "Denarau Access Road",
+  "routeType": "Main road",
+  "division": "western",
+  "placeId": "denarau",
+  "waterway": "Main road crossing from Narewa to Denarau Island",
+  "osmWayId": null,
+  "osmUrl": null,
+  "x": -111419,
+  "z": -39860,
+  "lat": -17.77952,
+  "lon": 177.38176,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});
