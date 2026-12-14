@@ -63,7 +63,7 @@ final class DriveTrip {
         if stage != .drive { route = nil }
         let result = await Task.detached(priority: .userInitiated) {
             Result {
-                let router = try cached ?? SuvaRoadRouter()
+                let router = try cached ?? SuvaRoadRouter.bundled()
                 return (router, try router.route(from: point, to: goal))
             }
         }.value

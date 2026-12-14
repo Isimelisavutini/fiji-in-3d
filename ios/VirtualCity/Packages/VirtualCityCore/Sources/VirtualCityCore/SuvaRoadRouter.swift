@@ -1,36 +1,23 @@
-import CoreLocation
 import Foundation
 
-struct CityPoint: Codable, Equatable, Sendable {
-    let x: Double
-    let z: Double
+// Geometry the trip planner needs on top of CityPoint (Projection.swift).
+extension CityPoint {
+    /// Inside the Suva pilot area that the bundled road data covers (same box as Tools/build-suva-roads.py).
+    public var inSuva: Bool { abs(x) <= 2644.7 && abs(z) <= 2211.5 }
 
-    init(x: Double, z: Double) {
-        self.x = x
-        self.z = z
-    }
-
-    init(_ coordinate: CLLocationCoordinate2D) {
-        // Same metre-based projection as the live city's map/projection.js.
-        x = (coordinate.longitude - 178.435) * 111320 * cos(-18.140 * .pi / 180)
-        z = (-18.140 - coordinate.latitude) * 110574
-    }
-
-    var inSuva: Bool { abs(x) <= 2644.7 && abs(z) <= 2211.5 }
-
-    func distance(to other: Self) -> Double { hypot(x - other.x, z - other.z) }
-
-    func between(_ other: Self, fraction: Double) -> Self {
+    public func between(_ other: Self, fraction: Double) -> Self {
         .init(x: x + (other.x - x) * fraction, z: z + (other.z - z) * fraction)
     }
 
-    func projection(from a: Self, to b: Self) -> Double {
+    /// How far along a→b (0…1) the closest point to this one is.
+    public func projection(from a: Self, to b: Self) -> Double {
         let dx = b.x - a.x, dz = b.z - a.z
         let squared = dx * dx + dz * dz
         return squared == 0 ? 0 : min(1, max(0, ((x - a.x) * dx + (z - a.z) * dz) / squared))
     }
 
-    static func turn(from a: Self, through b: Self, to c: Self) -> Double {
+    /// Signed turn in degrees at b; positive is a right turn on the map (x east, z south).
+    public static func turn(from a: Self, through b: Self, to c: Self) -> Double {
         let incoming = atan2(b.z - a.z, b.x - a.x)
         let outgoing = atan2(c.z - b.z, c.x - b.x)
         let delta = outgoing - incoming
@@ -38,29 +25,32 @@ struct CityPoint: Codable, Equatable, Sendable {
     }
 }
 
-struct TripRoute: Sendable {
-    struct Step: Identifiable, Sendable {
-        let at: Double
-        let icon: String
-        let text: String
-        var id: Double { at }
+public struct TripRoute: Sendable {
+    public struct Step: Identifiable, Sendable {
+        public let at: Double
+        public let icon: String
+        public let text: String
+        public var id: Double { at }
     }
-    struct Progress {
-        let travelled: Double
-        let offset: Double
-        let remainingSeconds: Double
+    public struct Progress: Sendable {
+        public let travelled: Double
+        public let offset: Double
+        public let remainingSeconds: Double
     }
 
-    let points: [CityPoint]
-    let distances: [Double]
-    let times: [Double]
-    let steps: [Step]
-    let destinationOffset: Double
+    public let points: [CityPoint]
+    public let distances: [Double]
+    public let times: [Double]
+    public let steps: [Step]
+    /// How far the destination is from the mapped road where the route ends (metres).
+    public let destinationOffset: Double
 
-    var distance: Double { distances.last ?? 0 }
-    var seconds: Double { times.last ?? 0 }
+    public var distance: Double { distances.last ?? 0 }
+    public var seconds: Double { times.last ?? 0 }
 
-    func progress(at point: CityPoint, near travelled: Double) -> Progress? {
+    /// Where `point` is along the route, searching only near `travelled` so a parallel street further on
+    /// can't make the trip jump ahead.
+    public func progress(at point: CityPoint, near travelled: Double) -> Progress? {
         var best: Progress?
         for i in points.indices.dropLast() {
             guard distances[i + 1] >= travelled - 55, distances[i] <= travelled + 220 else { continue }
@@ -76,10 +66,11 @@ struct TripRoute: Sendable {
     }
 }
 
-struct SuvaRoadRouter: Sendable {
-    enum Issue: LocalizedError {
+/// Driving routes on the bundled Suva pilot road network (suva-roads.json, built by Tools/build-suva-roads.py).
+public struct SuvaRoadRouter: Sendable {
+    public enum Issue: LocalizedError, Equatable {
         case missingData, outsideSuva, awayFromRoad, noRoute, samePlace
-        var errorDescription: String? {
+        public var errorDescription: String? {
             switch self {
             case .missingData: "Suva road data couldn’t be loaded."
             case .outsideSuva: "Driving trips are available within Suva for this test."
@@ -126,18 +117,18 @@ struct SuvaRoadRouter: Sendable {
     private let segmentEdges: [Pair: [Int]]
     private let restrictions: [Int: [Restriction]]
 
-    init(dataURL: URL? = Bundle.main.url(forResource: "suva-roads", withExtension: "json")) throws {
-        guard let url = dataURL else {
+    public init(dataURL: URL?) throws {
+        guard let url = dataURL, let raw = try? Data(contentsOf: url),
+              let dataset = try? JSONDecoder().decode(Dataset.self, from: raw) else {
             throw Issue.missingData
         }
-        let dataset = try JSONDecoder().decode(Dataset.self, from: Data(contentsOf: url))
         data = dataset
         outgoing = Dictionary(grouping: dataset.edges.indices, by: { dataset.edges[$0].a })
         segmentEdges = Dictionary(grouping: dataset.edges.indices, by: { Pair(dataset.edges[$0].a, dataset.edges[$0].b) })
         restrictions = Dictionary(grouping: dataset.restrictions, by: \.node)
     }
 
-    func route(from start: CityPoint, to destination: CityPoint) throws -> TripRoute {
+    public func route(from start: CityPoint, to destination: CityPoint) throws -> TripRoute {
         guard start.inSuva, destination.inSuva else { throw Issue.outsideSuva }
         guard let origin = closest(to: start), let goal = closest(to: destination),
               origin.distance <= 85, goal.distance <= 110 else { throw Issue.awayFromRoad }

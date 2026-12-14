@@ -9,3 +9,15 @@ data/processed/
 *.tif
 *.tiff
 data/**/*.zip
+
+# iOS: generated project, local signing and build output stay off GitHub
+ios/VirtualCity/*.xcodeproj/
+ios/VirtualCity/Local.xcconfig
+ios/VirtualCity/build/
+**/xcuserdata/
+**/DerivedData/
+*.ipa
+*.mobileprovision
+*.p12
+ios/VirtualCity/Packages/*/.build/
+ios/VirtualCity/Packages/*/.swiftpm/
