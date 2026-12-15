@@ -70,12 +70,14 @@ for (const grp of [built.group, built.models]) {
 ok('buildGasStations places all 11 3D map pins cleanly with zero dynamic lights and no NaN vertices',
   built.stations.length === 11 && built.group.children.length === 11 && !hasLight && !hasNan);
 
-ok('Station 1 (TotalEnergies Hibiscus) builds bespoke canopy, 4 dispensers, Bonjour shop, and price pylon',
+const s1Shop = built.station1?.getObjectByName('bonjour-shop');
+const s1Bay = built.station1?.getObjectByName('service-bay');
+ok('Station 1 (TotalEnergies Hibiscus) builds canopy, 6 dispensers, Bonjour Shop (left wing), Service Bay (right wing), and price pylon',
   Boolean(
     built.station1 &&
     built.station1.getObjectByName('canopy') &&
-    built.station1.getObjectByName('fuel-dispensers')?.children.length === 4 &&
-    built.station1.getObjectByName('bonjour-shop') &&
+    built.station1.getObjectByName('fuel-dispensers')?.children.length === 6 &&
+    s1Shop && s1Bay && s1Shop.position.x < s1Bay.position.x &&
     built.station1.getObjectByName('price-pylon')
   ));
 

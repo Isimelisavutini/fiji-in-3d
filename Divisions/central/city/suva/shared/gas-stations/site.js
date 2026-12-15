@@ -191,7 +191,14 @@ export function buildGasStations(scene, map) {
     placed.push({ ...s, x: px, z: pz, y: gy, modeled: isModeled, pin, sprite });
   }
 
+  const palmCrowns = station1.userData.palmCrowns || [];
+
   function update(camera, target, t = 0) {
+    // Gentle tropical breeze swaying Station 1 coconut palm crowns
+    for (const p of palmCrowns) {
+      p.mesh.rotation.z = Math.sin(t * p.speed + p.phase) * 0.035;
+      p.mesh.rotation.x = Math.cos(t * p.speed * 0.8 + p.phase) * 0.025;
+    }
     if (!group.visible) {
       labels.visible = false;
       return;
@@ -210,8 +217,8 @@ export function buildGasStations(scene, map) {
     for (const item of placed) {
       if (!item.sprite) continue;
       const d = camera.position.distanceTo(item.sprite.position);
-      // Hide pin head + badge when very close (< 42 m) to bespoke modeled stations so the architecture shines unobstructed
-      const closeModeled = item.modeled && d < 42;
+      // Hide pin head + badge when close (< 65 m) to bespoke modeled stations so the architecture shines unobstructed
+      const closeModeled = item.modeled && d < 65;
       item.pin.visible = !closeModeled;
       item.sprite.visible = d < 4200 && !closeModeled;
       const aspect = item.sprite.material.map ? item.sprite.material.map.image.width / item.sprite.material.map.image.height : 3;
