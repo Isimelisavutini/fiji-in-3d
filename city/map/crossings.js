@@ -15,6 +15,7 @@ import { batch } from '../shared/batch.js';
 import * as trafficLight from '../props/traffic-light.js';
 import { seat } from '../world/terrain/drape.js';
 import * as zebraCrossing from '../props/zebra-crossing.js';
+import { createMarkings, signLines } from './road-markings.js';
 
 const MAIN = new Set(['trunk', 'trunk_link', 'primary', 'primary_link']);
 const key = (x, z) => x.toFixed(1) + ',' + z.toFixed(1);
@@ -24,10 +25,11 @@ function armsAt(roads, k) {
   const out = [];
   for (const { ri, pi } of roads.junctions.get(k) || []) {
     const road = roads.network[ri], p = road.P[pi];
-    for (const q of [road.P[pi - 1], road.P[pi + 1]]) {
+    for (const [q, out_] of [[road.P[pi - 1], false], [road.P[pi + 1], true]]) {
       if (!q) continue;
       const L = Math.hypot(q.x - p.x, q.z - p.z); if (L < 0.5) continue;
-      out.push({ x: p.x, z: p.z, dx: (q.x - p.x) / L, dz: (q.z - p.z) / L, road, len: L });
+      // outbound: a one-way arm whose traffic leaves the junction (it runs in the road's point order)
+      out.push({ x: p.x, z: p.z, dx: (q.x - p.x) / L, dz: (q.z - p.z) / L, road, len: L, outbound: road.oneway && out_ });
     }
   }
   return out;
@@ -47,7 +49,10 @@ function nearestSeg(roads, x, z) {
 }
 
 export function buildCrossings(scene, map, roads, { centre = null, radius = 450 } = {}) {
-  const root = new THREE.Group(); let n = 0, lights = 0, zebras = 0;
+  const root = new THREE.Group(); let n = 0, lights = 0, zebras = 0, stopLines = 0;
+  const marks = createMarkings();
+  // a stop line for traffic at (x, z) heading along (tx, tz)
+  const stopLine = (x, z, tx, tz, road) => { marks.bar(x, z, tx, tz, road.width, { oneway: road.oneway }); stopLines++; };
   const light = (x, z, fx, fz, lit) => { const g = trafficLight.build({ lit }); g.position.set(x, 0, z); g.rotation.y = Math.atan2(fx, fz); seat(g); root.add(g); lights++; };
   const zebra = (x, z, dx, dz, w) => { const g = zebraCrossing.build({ w }); g.position.set(x, 0.02, z); g.rotation.y = Math.atan2(dx, dz); seat(g, { tilt: true }); root.add(g); zebras++; };
 
@@ -62,6 +67,7 @@ export function buildCrossings(scene, map, roads, { centre = null, radius = 450 
       const side = a.road.oneway ? 0 : 1;
       light(a.x + a.dx * (back + 2) + lx * (w / 2 + 1.2) * side - lx * (side ? 0 : w / 2 + 1.2), a.z + a.dz * (back + 2) + lz * (w / 2 + 1.2) * side - lz * (side ? 0 : w / 2 + 1.2), a.dx, a.dz, (MAIN.has(a.road.type) ? i % 2 === 0 : i % 2 === 1) ? 'green' : 'red');
       zebra(a.x + a.dx * back, a.z + a.dz * back, a.dx, a.dz, w);
+      if (!a.outbound) stopLine(a.x + a.dx * (back + 2.5), a.z + a.dz * (back + 2.5), -a.dx, -a.dz, a.road);   // drivers coming in stop behind the zebra
     }
     n++; return true;
   };
@@ -74,6 +80,7 @@ export function buildCrossings(scene, map, roads, { centre = null, radius = 450 
     if (signalJunction(k, i)) return;
     const s = nearestSeg(roads, x, z); if (!s || s.d > 8) return;   // a signal on an approach: one light each way
     const w = s.road.width;
+    for (const d of s.road.oneway ? [1] : [1, -1]) stopLine(s.x, s.z, s.dx * d, s.dz * d, s.road);   // the light's own stop line, each way
     light(s.x - s.dz * (w / 2 + 1.2), s.z + s.dx * (w / 2 + 1.2), -s.dx, -s.dz, i % 2 ? 'green' : 'red');
     if (!s.road.oneway) light(s.x + s.dz * (w / 2 + 1.2), s.z - s.dx * (w / 2 + 1.2), s.dx, s.dz, i % 2 ? 'green' : 'red');
   });
@@ -81,6 +88,7 @@ export function buildCrossings(scene, map, roads, { centre = null, radius = 450 
   for (const c of map.crossings || []) {
     const s = nearestSeg(roads, c.x, c.z); if (!s || s.d > 8 || s.road.type === 'service') continue;
     if (c.m || c.s) zebra(s.x, s.z, s.dx, s.dz, s.road.width);
+    if (c.s) for (const d of s.road.oneway ? [1] : [1, -1]) stopLine(s.x - s.dx * d * 2.5, s.z - s.dz * d * 2.5, s.dx * d, s.dz * d, s.road);
     if (c.s && !done.has(key(c.x, c.z))) for (const side of [1, -1]) light(s.x - s.dz * (s.road.width / 2 + 1.2) * side, s.z + s.dx * (s.road.width / 2 + 1.2) * side, -s.dx * side, -s.dz * side, 'red');
   }
   // inferred, for towns with nothing mapped
@@ -96,7 +104,9 @@ export function buildCrossings(scene, map, roads, { centre = null, radius = 450 
       if (signalJunction(k, i++)) inferred.push({ x, z, roads: [...new Set(arms.map(a => a.road.name || a.road.type))] });
     }
   }
+  const signs = signLines(marks, map, roads);
   const group = batch(root, 'traffic-lights-and-crossings');
+  const lines = marks.mesh(); if (lines) group.add(lines);
   scene.add(group);
-  return { group, junctions: n, lights, zebras, inferred };
+  return { group, junctions: n, lights, zebras, stopLines, stopSigns: signs.stops, giveWaySigns: signs.giveWays, inferred };
 }

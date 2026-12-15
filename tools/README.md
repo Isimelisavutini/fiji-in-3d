@@ -50,3 +50,15 @@ Open http://localhost:8000/city/ and inspect Suva and Denarau with and without
 generated LULC data. Existing OSM town tint layers override LULC where present.
 The Node tests exercise synthetic height grids, not measured Albert Park elevation
 or live AWS tiles.
+
+## Suva road layer refresh (`refresh-suva-roads.py`)
+
+Updates only the roads, traffic signals, crossings and stop / give-way signs in
+`Divisions/central/city/suva/map.json` from current OpenStreetMap tiles (same four tiles as
+`build-suva-map.py`), keeping buildings and businesses as they are. Measured street widths and
+clearway streets that OSM lacks go in `Divisions/central/city/suva/roads/street-overrides.json`
+and are baked in on each run:
+
+```sh
+python3 tools/refresh-suva-roads.py path/to/tiles Divisions/central/city/suva/map.json
+```

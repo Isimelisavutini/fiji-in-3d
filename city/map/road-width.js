@@ -15,3 +15,10 @@ export function roadWidth(r) {
   const lanes=Number(r.l??r.lanes);
   return Number.isFinite(lanes)&&lanes>0?lanes*3.2:(DEFAULT_WIDTH[r.t]??3.5);
 }
+/* where a road's width comes from: 'override' (a measured street width), 'osm' (OpenStreetMap width tag),
+   'lanes' (lane count x 3.2 m) or 'class' (the usual width for its road class): only the first two are measurements */
+export function widthSource(r) {
+  if (parseWidth(r.width) !== null) return r.ws === 'override' ? 'override' : 'osm';
+  const lanes = Number(r.l ?? r.lanes);
+  return Number.isFinite(lanes) && lanes > 0 ? 'lanes' : 'class';
+}

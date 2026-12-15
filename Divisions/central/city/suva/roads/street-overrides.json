@@ -1,1 +1,7 @@
-{}
+{
+  "_about": "Facts about named Suva streets that OpenStreetMap does not hold. width = measured kerb-to-kerb width in metres; clearway = dashed yellow kerbside lines (no stopping at peak hours). tools/refresh-suva-roads.py bakes these into map.json.",
+  "_clearways_source": "LTA/FRA Stage 1 urban clearway, McGregor - Bau - Rewa Street, from 8 July 2019 (fijivillage, 26 June 2019)",
+  "McGregor Road": { "clearway": true },
+  "Bau Street": { "clearway": true },
+  "Rewa Street": { "clearway": true }
+}
