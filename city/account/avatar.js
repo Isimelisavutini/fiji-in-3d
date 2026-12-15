@@ -2,16 +2,20 @@
   The player's own person or car in the 3D city, with a blue ring round it so it's easy to find.
   Live location on: it stands at the player's real spot and moves as they move, and the camera follows.
   Live location off: it stands where the camera is looking, so WASD and dragging carry it round.
+  The Fiji Ridge 001 brings its own buttons (driver view, LEDs, lift, sound) and is fed the speed here.
 */
 import * as THREE from '../shared/three.js';
 import { human } from '../characters/shared/human.js';
 import { findPerson, findCar } from './looks.js';
+import { createDriverView } from '../vehicles/fiji-ridge-001/driver-view.js';
+import { mountPanel } from '../vehicles/fiji-ridge-001/panel.js';
 
 const CAR_BUILDERS = {
   'hatchback': () => import('../vehicles/hatchback.js'),
   'taxi-sedan': () => import('../vehicles/taxi-sedan.js'),
   'suv-white': () => import('../vehicles/suv-white.js'),
   'double-cab-ute': () => import('../vehicles/double-cab-ute.js'),
+  'fiji-ridge-001': () => import('../vehicles/fiji-ridge-001/fiji-ridge-001.js'),
 };
 
 export function createAvatar(city) {
@@ -25,6 +29,7 @@ export function createAvatar(city) {
   const pos = new THREE.Vector3(city.controls.target.x, 0, city.controls.target.z);
   const goal = pos.clone();
   let heading = 0, last = performance.now();
+  let ridge = null;                                          // the Fiji Ridge 001's own extras while it's the car
 
   async function setLook(player) {
     walking = player.mode !== 'drive';
@@ -36,7 +41,12 @@ export function createAvatar(city) {
       next = (await CAR_BUILDERS[car.id]()).build({ seed: car.seed || 1 });
     }
     if (body) root.remove(body);
+    if (ridge) { ridge.panel.dispose(); ridge.view.dispose(); ridge.car.dispose(); ridge = null; }
     body = next; root.add(body);
+    if (!walking && body.userData.ridge) {
+      const car = body.userData.ridge, view = createDriverView(city, car);
+      ridge = { car, view, panel: mountPanel(car, view), smooth: 0 };
+    }
     ring.scale.setScalar(walking ? 0.6 : 1.4);
   }
 
@@ -57,6 +67,15 @@ export function createAvatar(city) {
       const d = new THREE.Vector3(pos.x - before.x, 0, pos.z - before.z);
       city.controls.target.add(d); city.camera.position.add(d);
     }
+    if (ridge) {                                             // speed, steering and slowing from the driving, or from the movement
+      const driven = city.drive && city.drive.active;
+      const speed = driven ? city.drive.speed : step / Math.max(dt, 1e-3);
+      const wheel = driven ? city.drive.car.state.wheel : null;
+      const was = ridge.smooth; ridge.smooth += (Math.abs(speed) - ridge.smooth) * Math.min(1, dt * 6);
+      const slowing = ridge.smooth > 0.3 && (was - ridge.smooth) / Math.max(dt, 1e-3) > 1.5;     // brake lights
+      ridge.car.update({ dt, speed, wheel, slowing });
+      ring.visible = !ridge.view.on;
+    } else ring.visible = true;
     if (walking && body && body.userData.walk) body.userData.walk(t, step / Math.max(dt, 1e-3) > 0.2 ? 1 : 0);
     requestAnimationFrame(frame);
   }
