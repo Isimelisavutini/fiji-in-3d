@@ -25,7 +25,7 @@ import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
 import { buildTreesTile, prepareAreas } from './map/planting.js';
 import { buildRadissonBlu, isRadissonFootprint, isRadissonPool } from '../Divisions/western/towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/site.js';
 import { TILE, tileOf } from './map/grid.js';
-import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS } from '../Divisions/central/city/suva/index.js';
+import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS, buildGasStations, SUVA_GAS_STATIONS } from '../Divisions/central/city/suva/index.js';
 import { buildCrossings } from './map/crossings.js';
 import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
 import { createTraffic } from './life/traffic.js';
@@ -148,9 +148,10 @@ async function setupArea(m, { busStand = false } = {}) {
   const government = m.buildings.some(b => b.v === 'government-buildings') ? buildGovernmentBuildings(scene, m) : null;
   const tappoo = busStand ? tappooSite(buildings.plan) : null;
   const schools = m.areas.some(a => a.k === 'campus' && SCHOOLS.some(s => s.osm === a.n)) ? buildSchools(scene, m, roads) : null;
+  const gasStations = (m.id || 'suva') === 'suva' ? buildGasStations(scene, m) : null;
   let signs = null;
   if (m.businesses) { status('Putting up ' + m.businesses.length + ' business signs…'); await nextFrame(); signs = buildBusinessSigns(scene, m, buildings, roads); }
-  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, schools, tappoo, signs,
+  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, schools, gasStations, tappoo, signs,
     traffic: createTraffic(scene, roads, (m.id || 'suva') === 'suva' ? { chooseTurn: chooseSuvaTurn } : {}), people: createPeople(scene, roads, buildings) };
   areas.push(area);
   applyToggles();
@@ -189,11 +190,12 @@ function loadNearby(target) {
   }
 }
 
-let labelsOn = true, lifeOn = true, detailOn = true;
+let labelsOn = true, lifeOn = true, detailOn = true, gasOn = true;
 function applyToggles() {
   for (const a of areas) {
     a.names.group.visible = labelsOn; if (a.signs) a.signs.labels.visible = labelsOn;
     a.traffic.group.visible = lifeOn; if (a.people) a.people.group.visible = lifeOn;
+    if (a.gasStations) { a.gasStations.group.visible = gasOn; a.gasStations.labels.visible = gasOn; }
   }
 }
 
@@ -292,6 +294,9 @@ const streets = [...new Set(roads.network.filter(n => n.name).map(n => n.name))]
 const og = document.createElement('optgroup'); og.label = 'All ' + streets.length + ' streets';
 for (const s of streets) { const o = document.createElement('option'); o.textContent = s; o.value = 'street:' + s; og.appendChild(o); }
 select.appendChild(og);
+const gg = document.createElement('optgroup'); gg.label = 'Suva gas stations (' + SUVA_GAS_STATIONS.length + ')';
+for (const s of SUVA_GAS_STATIONS) { const o = document.createElement('option'); o.textContent = s.shortName + ' · ' + s.suburb; o.value = 'gas:' + s.id; gg.appendChild(o); }
+select.appendChild(gg);
 const sg = document.createElement('optgroup'); sg.label = 'Suva schools';
 for (const s of SCHOOLS) if (findPlace(null, s.osm)) { const o = document.createElement('option'); o.textContent = s.name; o.value = 'school:' + s.osm; sg.appendChild(o); }
 if (sg.children.length) select.appendChild(sg);
@@ -311,6 +316,7 @@ const tripPlaces = [];
     for (const [label, x, z] of a.places) add(label.replace(name + ': ', ''), name, 'place', { x, z }, a.id);   // "Nadi: Nadi market" -> "Nadi market" in Nadi
   }
   for (const s of streets) add(s, 'Suva', 'street', findPlace(s));
+  for (const s of SUVA_GAS_STATIONS) add(s.name, 'Suva · ' + s.suburb, 'fuel', { x: s.x, z: s.z });
   for (const s of SCHOOLS) add(s.name, 'Suva', 'school', findPlace(null, s.osm));
   for (const b of map.businesses || []) add(b.n, 'Suva', 'business', { x: b.x, z: b.z });
 }
@@ -356,6 +362,15 @@ select.onchange = () => {
   if (v.startsWith('town:')) {
     const [, id, x, z] = v.split(':'); flyTo({ x: +x, z: +z }, 220);
     loadArea(id).then(a => { a.traffic.start(controls.target); a.people.start(controls.target); });
+  } else if (v.startsWith('gas:')) {
+    const st = SUVA_GAS_STATIONS.find(s => s.id === v.slice(4));
+    if (st) {
+      gasOn = true;
+      if ($('gas')) $('gas').checked = true;
+      applyToggles();
+      flyTo(st, 95);
+      for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); }
+    }
   } else if (v.startsWith('biz:')) { p = businessPlace(map, v.slice(4)); if (p) { flyTo(p, 70); p = null; for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); } } }
   else if (v.startsWith('school:')) p = findPlace(null, v.slice(7));
   else if (v.startsWith('street:')) p = findPlace(v.slice(7)); else { const e = PLACES.find(q => q[0] === v); if (e) p = findPlace(e[1], e[2]); }
@@ -365,6 +380,7 @@ select.onchange = () => {
 $('labels').onchange = e => { labelsOn = e.target.checked; applyToggles(); };
 $('life').onchange = e => { lifeOn = e.target.checked; applyToggles(); };
 $('detail').onchange = e => { detailOn = e.target.checked; };
+if ($('gas')) $('gas').onchange = e => { gasOn = e.target.checked; applyToggles(); };
 $('street').onclick = () => {                         // drop to street level, looking along the road
   const t = controls.target; t.y = terrain.ground(t.x, t.z); camera.position.set(t.x + 14, t.y + 3, t.z + 14); controls.update();
 };
@@ -421,6 +437,7 @@ renderer.setAnimationLoop(() => {
   if (frames % 30 === 0) loadNearby(controls.target);
   for (const a of areas) {
     a.names.update(camera, controls.target); if (a.signs) a.signs.update(camera, controls.target);
+    if (a.gasStations) a.gasStations.update(camera, controls.target, t);
     // only the areas near the camera have moving traffic and people
     if (!a.map.bounds || distToBox(controls.target, a.map.bounds) < (a.map.kind === 'highways' ? 3000 : 1500)) {
       a.traffic.update(dt, controls.target); if (a.people) a.people.update(dt, controls.target);
@@ -429,5 +446,5 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
   if (++frames === 30) window.__cityReady = true;      // for tests
 });
-window.__city = { scene, camera, controls, map, roads, buildings, tiles, busStand, areas, loadArea, water, places: tripPlaces, flyTo, onLand: (x, z) => onLand(map, x, z), ground: (x, z) => terrain.ground(x, z) };
+window.__city = { scene, camera, renderer, controls, map, roads, buildings, tiles, busStand, gasStations: suva.gasStations, areas, loadArea, water, places: tripPlaces, flyTo, onLand: (x, z) => onLand(map, x, z), ground: (x, z) => terrain.ground(x, z) };
 window.dispatchEvent(new Event('city-ready'));      // account/ puts the player's person or car in once the city is up

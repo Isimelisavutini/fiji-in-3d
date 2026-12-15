@@ -1,0 +1,194 @@
+/*
+  Points every verified Suva gas station on the 3D Virtual Map with a crisp, colour-coded 3D map pin:
+    - Glowing ground forecourt ring seated on real terrain height
+    - Slender vertical beacon pole rising cleanly above surrounding roofs
+    - Faceted 3D teardrop/diamond marker head (colour-coded by operator)
+    - High-contrast floating fuel badge sprite (pump icon + station name + street/suburb)
+  Uses zero real Three.js lights so rendering stays fast on phones.
+*/
+import * as THREE from '../../../../../../city/shared/three.js';
+import { terrain } from '../../../../../../city/world/terrain/heights.js';
+import { SUVA_GAS_STATIONS, OPERATOR_COLOURS } from './index.js';
+
+function makeBadgeTexture(station, accent) {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  const titleFont = '700 32px system-ui, -apple-system, "Segoe UI", sans-serif';
+  const subFont = '600 20px system-ui, -apple-system, "Segoe UI", sans-serif';
+  const title = station.shortName;
+  const sub = `${station.street} · ${station.suburb}`;
+
+  ctx.font = titleFont;
+  const tw = ctx.measureText(title).width;
+  ctx.font = subFont;
+  const sw = ctx.measureText(sub).width;
+  const w = Math.ceil(Math.max(tw, sw)) + 124;
+  const h = 92;
+  c.width = w;
+  c.height = h;
+
+  // Dark glass pill with coloured border
+  ctx.fillStyle = 'rgba(11, 18, 32, 0.92)';
+  ctx.beginPath();
+  ctx.roundRect(4, 4, w - 8, h - 8, 20);
+  ctx.fill();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 5;
+  ctx.stroke();
+
+  // Left circular fuel badge
+  const cx = 48, cy = h / 2;
+  ctx.fillStyle = accent;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Crisp vector fuel pump glyph (no emoji font inconsistency across OSes)
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(cx - 12, cy - 14, 18, 28, 3);
+  ctx.fill();
+  ctx.fillStyle = accent;
+  ctx.fillRect(cx - 8, cy - 10, 10, 9);
+  ctx.strokeStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(cx + 6, cy - 8);
+  ctx.lineTo(cx + 12, cy - 4);
+  ctx.lineTo(cx + 12, cy + 9);
+  ctx.arc(cx + 9, cy + 9, 3, 0, Math.PI, false);
+  ctx.stroke();
+
+  // Title & subtitle
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = titleFont;
+  ctx.fillText(title, 90, 34);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = subFont;
+  ctx.fillText(sub, 90, 64);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return { tex, aspect: w / h };
+}
+
+export function buildGasStations(scene, map) {
+  const group = new THREE.Group();
+  group.name = 'suva-gas-stations';
+  const labels = new THREE.Group();
+  labels.name = 'suva-gas-station-labels';
+  scene.add(group);
+  scene.add(labels);
+
+  const poleGeo = new THREE.CylinderGeometry(0.18, 0.24, 18, 8);
+  const headGeo = new THREE.OctahedronGeometry(1.85, 0);
+  const ringGeo = new THREE.RingGeometry(2.6, 3.8, 28);
+  ringGeo.rotateX(-Math.PI / 2);
+  const coreGeo = new THREE.CircleGeometry(1.1, 20);
+  coreGeo.rotateX(-Math.PI / 2);
+
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.4, roughness: 0.35 });
+  const headMats = new Map();
+  const ringMats = new Map();
+  for (const [op, hex] of Object.entries(OPERATOR_COLOURS)) {
+    headMats.set(op, new THREE.MeshStandardMaterial({
+      color: hex,
+      emissive: hex,
+      emissiveIntensity: 0.45,
+      roughness: 0.25,
+      metalness: 0.2,
+    }));
+    ringMats.set(op, new THREE.MeshBasicMaterial({
+      color: hex,
+      transparent: true,
+      opacity: 0.82,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }));
+  }
+
+  const placed = [];
+  const animated = [];
+
+  for (let i = 0; i < SUVA_GAS_STATIONS.length; i++) {
+    const s = SUVA_GAS_STATIONS[i];
+    const [bx0, bz0, bx1, bz1] = map.bounds || [-1e9, -1e9, 1e9, 1e9];
+    if (s.x < bx0 || s.x > bx1 || s.z < bz0 || s.z > bz1) continue;
+
+    const accent = OPERATOR_COLOURS[s.operator] || '#f59e0b';
+    const gy = terrain.ground(s.x, s.z);
+    const pin = new THREE.Group();
+    pin.name = s.id;
+    pin.position.set(s.x, gy, s.z);
+    pin.userData.station = s;
+
+    const ring = new THREE.Mesh(ringGeo, ringMats.get(s.operator) || ringMats.get('Mobil'));
+    ring.position.y = 0.16;
+    ring.renderOrder = 3;
+    pin.add(ring);
+
+    const core = new THREE.Mesh(coreGeo, ringMats.get(s.operator) || ringMats.get('Mobil'));
+    core.position.y = 0.17;
+    core.renderOrder = 3;
+    pin.add(core);
+
+    const pole = new THREE.Mesh(poleGeo, poleMat);
+    pole.position.y = 9.0;
+    pin.add(pole);
+
+    const head = new THREE.Mesh(headGeo, headMats.get(s.operator) || headMats.get('Mobil'));
+    head.position.y = 19.8;
+    head.scale.set(1, 1.35, 1);
+    pin.add(head);
+
+    group.add(pin);
+    animated.push({ head, ring, baseY: 19.8, phase: i * 0.65 });
+
+    const badge = makeBadgeTexture(s, accent);
+    let sprite = null;
+    if (badge) {
+      sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: badge.tex, fog: false, depthTest: false }));
+      const hh = 6.2;
+      sprite.scale.set(hh * badge.aspect, hh, 1);
+      sprite.position.set(s.x, gy + 26.5, s.z);
+      sprite.renderOrder = 12;
+      sprite.name = s.name;
+      sprite.userData.station = s;
+      labels.add(sprite);
+    }
+
+    placed.push({ ...s, y: gy, pin, sprite });
+  }
+
+  function update(camera, target, t = 0) {
+    if (!group.visible) {
+      labels.visible = false;
+      return;
+    }
+    labels.visible = true;
+    const camDist = camera.position.distanceTo(target);
+    // Gentle bob + slow spin on 3D fuel pins so every gas station stands out cleanly
+    for (const a of animated) {
+      a.head.position.y = a.baseY + Math.sin(t * 2.2 + a.phase) * 0.55;
+      a.head.rotation.y = t * 0.9 + a.phase;
+      const pulse = 1.0 + Math.sin(t * 2.5 + a.phase) * 0.08;
+      a.ring.scale.set(pulse, 1, pulse);
+    }
+    // Scale floating labels gently with view distance so they stay crisp from aerial & street level
+    const labelScale = Math.max(0.75, Math.min(2.6, camDist / 260));
+    for (const item of placed) {
+      if (!item.sprite) continue;
+      const d = camera.position.distanceTo(item.sprite.position);
+      item.sprite.visible = d < 4200;
+      const aspect = item.sprite.material.map ? item.sprite.material.map.image.width / item.sprite.material.map.image.height : 3;
+      const hh = 5.4 * labelScale;
+      item.sprite.scale.set(hh * aspect, hh, 1);
+    }
+  }
+
+  return { group, labels, stations: placed, update };
+}
