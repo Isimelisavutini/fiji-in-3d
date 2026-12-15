@@ -5,19 +5,20 @@
   "name": "FHL Tower (Fijian Holdings Limited Tower)",
   "address": "Lot 3, Corner of Gordon Street & Thurston Street, Suva CBD, Fiji",
   "coordinates": {
-    "lat": -18.144214,
-    "lng": 178.426757,
+    "lat": -18.144662,
+    "lng": 178.426389,
     "suvaMapOrigin": [-18.14, 178.435],
     "suvaMapIntersection": {
       "label": "Gordon Street & Thurston Street",
       "x": -900.3,
       "z": 482.5
     },
-    "osmBuildingIndex": 382,
+    "osmBuildingIndex": 1208,
+    "siteCenter": { "x": -911.0, "z": 515.5 },
     "osmFootprintMeters": {
-      "width": 32.5,
-      "depth": 42.4,
-      "polygon": [-881.7, 473.9, -872.3, 487.4, -853, 474.6, -860.8, 445, -885.5, 461.8, -878.6, 471.8]
+      "width": 22.0,
+      "depth": 51.4,
+      "polygon": [-913.5, 499.6, -918.8, 505.7, -917.5, 506.8, -928.5, 519.2, -946.3, 539.2, -931.1, 552.5, -897, 514.1, -905.4, 506.7]
     }
   },
   "owner": "Fijian Holdings Limited (FHL Properties)",

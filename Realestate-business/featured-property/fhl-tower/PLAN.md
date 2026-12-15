@@ -42,9 +42,9 @@ To sell **Fiji Virtual City** to commercial landlords, real-estate agencies, and
 ## 3. Exact Spatial Anchor in `Divisions/central/city/suva/map.json`
 
 - **Road Intersection:** Gordon Street & Thurston Street → local `(x: -900.3, z: 482.5)` (exact road node in `map.json`)
-- **OSM Building Footprint:** Building index **`#382`** (`k: "o"` office)
-  - Centroid: **`-18.144214° S, 178.426757° E`** (`cx: -872.0, cz: 469.1`)
-  - Bounding envelope: **`32.5 m × 42.4 m`** (`~1,378 m²` built footprint within the `1,727 m²` Lot 3 parcel)
+- **OSM Building Footprint:** Building index **`#1208`** (Lot 3, south-west side of Gordon Street / McGregor Road & east of Thurston Street, opposite KOICA Fiji Office `#382`)
+  - Site placement center: **`-18.144662° S, 178.426389° E`** (`x: -911.0, z: 515.5`)
+  - Parcel footprint: **`22.0 m × 51.4 m`** extending SW from Gordon St / McGregor Rd toward Gorrie Street
 
 ---
 

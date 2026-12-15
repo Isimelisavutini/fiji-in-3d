@@ -2,10 +2,12 @@
 // Lot 3, Corner of Gordon Street & Thurston Street, Suva CBD, Fiji.
 // Used by both the live 3D Suva city (/city/) and the standalone Featured Property showcase.
 
-export const FHL_TOWER_OSM_INDEX = 382;
+export const FHL_TOWER_OSM_INDEX = 1208;
 export const FHL_TOWER_HEIGHT = 62.04;
 export const FHL_TOWER_STOREYS = 18;
 export const FHL_GORDON_THURSTON_CORNER = { x: -900.3, z: 482.5 };
+export const FHL_TOWER_SITE_CENTER = { x: -911.0, z: 515.5 };
+export const FHL_TOWER_YAW = Math.atan2(-0.749, -0.662);
 
 export function createFhlTowerArchitecture(THREE, anisotropy = 1) {
   const hasCanvas = typeof document !== 'undefined';
@@ -141,37 +143,37 @@ export function createFhlTowerArchitecture(THREE, anisotropy = 1) {
     return tex;
   }
 
-  // Sweeping curved-L plan matching the real FHL Tower (rounded corner prow at -X,+Z)
+  // Sweeping curved-L plan matching the real FHL Tower (rounded corner prow at -X,+Z after rotateX(-PI/2))
   function createTowerFootprintShape(inset = 0) {
     const s = new THREE.Shape();
     const k = inset;
-    s.moveTo(-14.5 + k, -10.5 + k);
-    s.lineTo(15.5 - k, -10.5 + k);
-    s.lineTo(15.5 - k, 4.2 - k);
-    s.lineTo(5.8 - k * 0.5, 4.2 - k);
+    s.moveTo(-14.5 + k, 10.5 - k);
+    s.lineTo(-14.8 + k, -2.5);
     s.bezierCurveTo(
-      3.6 - k * 0.4, 4.2 - k,
-      3.2 - k * 0.5, 11.4 - k,
-      -1.8, 12.6 - k,
+      -14.8 + k, -9.8 + k * 0.7,
+      -8.8 + k * 0.7, -14.2 + k,
+      -1.8, -12.6 + k,
     );
     s.bezierCurveTo(
-      -8.8 + k * 0.7, 14.2 - k,
-      -14.8 + k, 9.8 - k * 0.7,
-      -14.8 + k, 2.5,
+      3.2 - k * 0.5, -11.4 + k,
+      3.6 - k * 0.4, -4.2 + k,
+      5.8 - k * 0.5, -4.2 + k,
     );
-    s.lineTo(-14.5 + k, -10.5 + k);
+    s.lineTo(15.5 - k, -4.2 + k);
+    s.lineTo(15.5 - k, 10.5 - k);
+    s.lineTo(-14.5 + k, 10.5 - k);
     return s;
   }
 
   function createPodiumFootprintShape() {
     const s = new THREE.Shape();
-    s.moveTo(-15.4, -11.4);
-    s.lineTo(22.5, -11.4);
-    s.lineTo(22.5, 5.2);
-    s.lineTo(6.4, 5.2);
-    s.bezierCurveTo(4.0, 5.2, 3.6, 12.2, -1.8, 13.5);
-    s.bezierCurveTo(-9.4, 15.2, -15.6, 10.6, -15.6, 2.8);
-    s.lineTo(-15.4, -11.4);
+    s.moveTo(-15.4, 11.4);
+    s.lineTo(-15.6, -2.8);
+    s.bezierCurveTo(-15.6, -10.6, -9.4, -15.2, -1.8, -13.5);
+    s.bezierCurveTo(3.6, -12.2, 4.0, -5.2, 6.4, -5.2);
+    s.lineTo(22.5, -5.2);
+    s.lineTo(22.5, 11.4);
+    s.lineTo(-15.4, 11.4);
     return s;
   }
 
@@ -381,18 +383,18 @@ export function createFhlTowerArchitecture(THREE, anisotropy = 1) {
   signPlane.rotation.y = -0.35;
   buildingGroup.add(signPlane);
 
-  // Level 5 Landscaped Podium Terrace (east wing overlooking Thurston St)
+  // Level 5 Landscaped Podium Terrace (east wing)
   const matFoliageDark = new THREE.MeshStandardMaterial({ color: 0x225431, roughness: 0.86 });
   const matFoliageMid = new THREE.MeshStandardMaterial({ color: 0x2f703f, roughness: 0.82 });
   const terracePlanter = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.55, 14.6), matFoliageDark);
-  terracePlanter.position.set(18.6, 14.65, 3.0);
+  terracePlanter.position.set(18.6, 14.65, -3.1);
   buildingGroup.add(terracePlanter);
 
   // Sculpted tropical terrace shrubs on Level 5 podium deck
   const bushGeo = new THREE.DodecahedronGeometry(0.95, 1);
   for (let i = 0; i < 12; i++) {
     const bx = 16.0 + (i % 3) * 2.4;
-    const bz = -3.2 + Math.floor(i / 3) * 3.8;
+    const bz = -9.0 + Math.floor(i / 3) * 3.8;
     const bush = new THREE.Mesh(bushGeo, i % 2 === 0 ? matFoliageDark : matFoliageMid);
     bush.position.set(bx, 15.25, bz);
     bush.scale.set(1.25, 0.75, 1.15);
@@ -508,12 +510,12 @@ export function createFhlTowerArchitecture(THREE, anisotropy = 1) {
   // Recessed rooftop mechanical penthouse core with louvered mechanical vents
   const mechCore = new THREE.Mesh(new THREE.BoxGeometry(16.5, 3.8, 8.2), matSilverTrim);
   mechCore.name = 'fhl-mechanical-core';
-  mechCore.position.set(2.0, 63.9, 4.0);
+  mechCore.position.set(2.0, 63.9, -4.0);
   mechCore.castShadow = true;
   buildingGroup.add(mechCore);
 
   const mechVent = new THREE.Mesh(new THREE.BoxGeometry(14.8, 1.6, 8.32), matCharcoal);
-  mechVent.position.set(2.0, 64.1, 4.0);
+  mechVent.position.set(2.0, 64.1, -4.0);
   buildingGroup.add(mechVent);
 
   return {

@@ -271,13 +271,17 @@ ok('TappooCity showcase: the tap box sits on the mall footprint the city builds'
 const { buildFhlTower, FHL_TOWER_OSM_INDEX, FHL_TOWER_HEIGHT, FHL_TOWER_STOREYS } = await imp('../Realestate-business/featured-property/fhl-tower/model.js');
 const { fhlTowerSite } = await imp('../Realestate-business/featured-property/fhl-tower/showcase.js');
 const fhlItem = plan.plan.find(b => b.landmark === 'fhl-tower');
+const koicaItem = plan.plan.find(b => b.i === 382);
 const fhlMesh = fhlItem && buildFhlTower(fhlItem);
 const fhlBox = fhlMesh && new THREE.Box3().setFromObject(fhlMesh);
 const fhlTap = fhlTowerSite(plan.plan);
-ok('FHL Tower: placed on Suva OSM #' + FHL_TOWER_OSM_INDEX + ' at ' + FHL_TOWER_HEIGHT + ' m (' + FHL_TOWER_STOREYS + ' storeys) with showcase tap box',
-  !!fhlItem && fhlItem.i === FHL_TOWER_OSM_INDEX && fhlItem.storeys === FHL_TOWER_STOREYS &&
+// Gordon St SE vector from (-900.3, 482.5) toward (-830.8, 574.7); SW normal is (-0.799, +0.602).
+const fhlSwOfGordon = fhlTap && ((fhlTap.x - (-900.3)) * -0.799 + (fhlTap.z - 482.5) * 0.602);
+ok('FHL Tower: placed on Lot 3 (Suva OSM #' + FHL_TOWER_OSM_INDEX + ', SW of Gordon St & S of Thurston St, not KOICA #382) at ' + FHL_TOWER_HEIGHT + ' m (' + FHL_TOWER_STOREYS + ' storeys)',
+  FHL_TOWER_OSM_INDEX === 1208 && !!fhlItem && fhlItem.i === 1208 && fhlItem.storeys === FHL_TOWER_STOREYS &&
+  !!koicaItem && koicaItem.landmark !== 'fhl-tower' &&
   !!fhlBox && (fhlBox.max.y - fhlBox.min.y) > 55 && (fhlBox.max.y - fhlBox.min.y) < 70 &&
-  !!fhlTap && fhlTap.index === FHL_TOWER_OSM_INDEX &&
+  !!fhlTap && fhlTap.index === 1208 && fhlTap.z > 495 && fhlSwOfGordon > 15 &&
   new THREE.Raycaster(new THREE.Vector3(fhlTap.x, 200, fhlTap.z), new THREE.Vector3(0, -1, 0)).intersectObject(fhlTap.group, true).length > 0);
 
 console.log('\nCity 8. The towns of Viti Levu and the highways');

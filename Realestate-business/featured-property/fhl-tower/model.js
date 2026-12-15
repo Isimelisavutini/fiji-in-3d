@@ -1,33 +1,25 @@
 import * as THREE from '../../../city/shared/three.js';
 import {
   createFhlTowerArchitecture,
-  FHL_GORDON_THURSTON_CORNER,
   FHL_TOWER_HEIGHT,
   FHL_TOWER_OSM_INDEX,
+  FHL_TOWER_SITE_CENTER,
   FHL_TOWER_STOREYS,
+  FHL_TOWER_YAW,
 } from './architecture.js';
 
-export { FHL_TOWER_HEIGHT, FHL_TOWER_OSM_INDEX, FHL_TOWER_STOREYS };
+export { FHL_TOWER_HEIGHT, FHL_TOWER_OSM_INDEX, FHL_TOWER_SITE_CENTER, FHL_TOWER_STOREYS, FHL_TOWER_YAW };
 
 export function buildFhlTower(site) {
   const { buildingGroup } = createFhlTowerArchitecture(THREE);
   buildingGroup.name = 'fhl-tower';
 
-  // Local curved entrance corner sits around (-5.8, +14.3), facing roughly (-0.35, +0.94).
-  // Orient that curved corner prow toward the Gordon St & Thurston St intersection.
-  const toCornerX = FHL_GORDON_THURSTON_CORNER.x - site.x;
-  const toCornerZ = FHL_GORDON_THURSTON_CORNER.z - site.z;
-  const targetYaw = Math.atan2(toCornerX, toCornerZ);
-  const localProwAngle = Math.atan2(-5.8, 14.3);
-  const yaw = targetYaw - localProwAngle;
-
-  // Scale horizontally to fit cleanly inside the cleared OSM parcel while preserving real 62.04 m height.
+  // Fit cleanly inside the Lot 3 corner parcel (#1208, SW of Gordon St / McGregor Rd & E of Thurston St)
+  // while preserving the real 62.04 m architectural height.
   const box = new THREE.Box3().setFromObject(buildingGroup);
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
-  const availW = Math.max(12, Math.min(site.w, site.d) * 0.94);
-  const availL = Math.max(16, Math.max(site.w, site.d) * 0.94);
-  const scaleXZ = Math.min(availL / size.x, availW / size.z, 1);
+  const scaleXZ = 0.88;
 
   const wrapper = new THREE.Group();
   wrapper.name = 'fhl-tower-site';
@@ -49,7 +41,7 @@ export function buildFhlTower(site) {
     wrapper.add(skirt);
   }
 
-  wrapper.rotation.y = yaw;
-  wrapper.position.set(site.x, site.y ?? 0, site.z);
+  wrapper.rotation.y = FHL_TOWER_YAW;
+  wrapper.position.set(FHL_TOWER_SITE_CENTER.x, site.y ?? 0, FHL_TOWER_SITE_CENTER.z);
   return wrapper;
 }

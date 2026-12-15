@@ -3,6 +3,7 @@
   showcase modal when a visitor taps FHL Tower in 3D Suva or picks it in the Go to menu.
 */
 import * as THREE from '../../../city/shared/three.js';
+import { FHL_TOWER_SITE_CENTER, FHL_TOWER_YAW } from './architecture.js';
 
 export const FHL_SHOWCASE_URL = new URL('./showcase.html', import.meta.url);
 const MAX_TAP_DISTANCE = 6;
@@ -11,14 +12,16 @@ const MAX_VIEW_DISTANCE = 450;
 export function fhlTowerSite(plan) {
   const b = plan.find(item => item.landmark === 'fhl-tower');
   if (!b) return null;
-  const box = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), new THREE.MeshBasicMaterial());
-  box.position.set(b.x, (b.y ?? 0) + b.h / 2, b.z);
-  box.rotation.y = b.yaw;
+  const x = FHL_TOWER_SITE_CENTER.x;
+  const z = FHL_TOWER_SITE_CENTER.z;
+  const box = new THREE.Mesh(new THREE.BoxGeometry(34, b.h, 28), new THREE.MeshBasicMaterial());
+  box.position.set(x, (b.y ?? 0) + b.h / 2, z);
+  box.rotation.y = FHL_TOWER_YAW;
   box.updateMatrixWorld(true);
   const group = new THREE.Group();
   group.add(box);
   group.updateMatrixWorld(true);
-  return { group, x: b.x, z: b.z, index: b.i };
+  return { group, x, z, index: b.i };
 }
 
 export function connectFhlTowerTap({ canvas, camera, site, open }) {
