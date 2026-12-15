@@ -15,6 +15,7 @@ import { loadMap } from './map/load.js';
 import { buildGround, onLand } from './world/ground.js';
 import { buildSea } from './world/sea.js';
 import { buildSky } from './world/sky.js';
+import { getTimeOfDay, onTimeOfDayChange } from './world/time-of-day.js';
 import { buildCountryside } from './world/countryside.js';
 import { buildIsland } from './world/island.js';
 import { createTerrain, terrain } from './world/terrain/index.js';
@@ -61,6 +62,8 @@ addEventListener('resize', resize); resize();
 status('Loading the Suva map…');
 const map = await loadMap();
 const sky = buildSky(scene, renderer, lookFor('suva'));
+sky.setTimeOfDay(getTimeOfDay(), true);
+onTimeOfDayChange(minutes => sky.setTimeOfDay(minutes));
 const island = await (await fetch(new URL('./map/data/global/island.json', import.meta.url))).json();
 const sea = buildSea(scene, island);
 buildIsland(scene, island);
@@ -464,7 +467,7 @@ renderer.setAnimationLoop(() => {
   if (land3d && frames % 3 === 0) land3d.update(controls.target);
   if (frames % 3 === 1) water.update(controls.target);
   if (frames % 20 === 0) sky.setLook(lookFor(areaAt(controls.target)));   // each city's own sky and light
-  sky.tick?.(t); sky.follow(controls.target); sea.tick(t); water.tick(t);
+  sky.tick(dt, t); sky.follow(controls.target); sea.tick(t); water.tick(t);
   updateDetail(controls.target);
   if (frames % 30 === 0) loadNearby(controls.target);
   for (const a of areas) {

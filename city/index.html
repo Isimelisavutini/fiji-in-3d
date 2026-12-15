@@ -29,6 +29,21 @@
     <label><input type="checkbox" id="detail" checked> Detailed buildings</label>
     <label><input type="checkbox" id="gas" checked> Gas stations</label>
   </div>
+  <details id="time-control" class="time-control">
+    <summary><span>Time of day</span><output id="time-value" aria-live="polite">Afternoon · 3:00 PM</output></summary>
+    <div class="time-options">
+      <div id="time-presets" class="time-presets" role="group" aria-label="Time of day presets">
+        <button type="button" data-time-preset="morning" aria-pressed="false">Morning</button>
+        <button type="button" data-time-preset="noon" aria-pressed="false">Noon</button>
+        <button type="button" data-time-preset="afternoon" aria-pressed="true">Afternoon</button>
+        <button type="button" data-time-preset="sunset" aria-pressed="false">Sunset</button>
+        <button type="button" data-time-preset="night" aria-pressed="false">Night</button>
+      </div>
+      <label class="time-slider-label" for="time-slider">Adjust time</label>
+      <input id="time-slider" type="range" min="300" max="1260" step="15" value="900" aria-describedby="time-value">
+      <button id="time-reset" class="time-reset" type="button">Reset to afternoon</button>
+    </div>
+  </details>
   <div id="status">Loading…</div>
   <div id="help">Drag to turn · right-drag or WASD to move · scroll to zoom. Traffic drives on the left, as in Fiji.</div>
   <div id="help-touch">Drag to turn · two fingers to move · pinch to zoom. Traffic drives on the left, as in Fiji.</div>

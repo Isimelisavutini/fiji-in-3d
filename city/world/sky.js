@@ -1,12 +1,11 @@
 /*
-  Sky, sun and light: a realistic Fiji atmospheric sky dome with procedural tropical cumulus clouds,
-  solar halo, haze over the distance, sunlight with crisp shadows near the camera, skylight from
-  above, and GPU-generated environment reflections (PMREM) on glass, cars, and Suva Harbour.
-  The colours and strengths come from the look (styles/global.js and each place's style.js under
-  Divisions/); setLook() changes them when the camera moves into a city with a different look.
+  Sky, sun and light: realistic Fiji atmospheric sky, procedural tropical cumulus clouds,
+  solar halo, distance haze, direct sunlight and city-specific reflections. Time controls
+  blend the active area's lighting without rebuilding lights or regenerating reflections.
 */
 import * as THREE from '../shared/three.js';
 import { GLOBAL_LOOK } from '../styles/global.js';
+import { clampTimeMinutes, timeOfDayProfile } from './time-of-day.js';
 
 const DOME_VERT = `
   varying vec3 vDir;
@@ -27,7 +26,6 @@ const DOME_FRAG = `
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
   }
-
   float noise(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
@@ -38,7 +36,6 @@ const DOME_FRAG = `
     float d = hash(i + vec2(1.0, 1.0));
     return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
   }
-
   float fbm(vec2 p) {
     float v = 0.0;
     float a = 0.5;
@@ -49,20 +46,15 @@ const DOME_FRAG = `
     }
     return v;
   }
-
   void main() {
     vec3 d = normalize(vDir);
     float h = clamp(d.y, 0.0, 1.0);
     vec3 mid = mix(bottom, top, 0.52);
     vec3 col = mix(bottom, mid, smoothstep(0.0, 0.22, h));
     col = mix(col, top, smoothstep(0.18, 0.78, h));
-
-    // Luminous tropical sun halo & warm horizon scatter
     float sunDot = max(dot(d, normalize(sunDir)), 0.0);
     col += sunColor * pow(sunDot, 10.0) * 0.22;
     col += sunColor * pow(sunDot, 180.0) * 0.95;
-
-    // Soft drifting Pacific cumulus clouds
     if (d.y > 0.025) {
       vec2 uv = d.xz / (d.y + 0.19) * 1.25 + vec2(uTime * 0.005, uTime * 0.002);
       float c1 = fbm(uv);
@@ -72,7 +64,6 @@ const DOME_FRAG = `
       vec3 cloudCol = mix(vec3(0.92, 0.95, 0.98), vec3(1.0, 0.99, 0.96) + sunColor * 0.12, pow(sunDot, 2.0));
       col = mix(col, cloudCol, cloud * fade * 0.76);
     }
-
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -92,7 +83,7 @@ export function buildSky(scene, renderer, look = GLOBAL_LOOK) {
     vertexShader: DOME_VERT, fragmentShader: DOME_FRAG
   });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(9000, 36, 18), domeMat);
-  dome.name = 'sky'; dome.renderOrder = -2; scene.add(dome);          // drawn before the sea (world/sea.js)
+  dome.name = 'sky'; dome.renderOrder = -2; scene.add(dome);
 
   const hemi = new THREE.HemisphereLight(); scene.add(hemi);
   const sun = new THREE.DirectionalLight();
@@ -102,9 +93,20 @@ export function buildSky(scene, renderer, look = GLOBAL_LOOK) {
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.45;
   scene.add(sun, sun.target);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const offset = new THREE.Vector3();
 
-  // reflections: bake the cloud + sun sky dome into a GPU environment map (zero external downloads)
+  const offset = new THREE.Vector3();
+  const baseSunOffset = new THREE.Vector3();
+  const base = {
+    background: new THREE.Color(), fog: new THREE.Color(), top: new THREE.Color(), bottom: new THREE.Color(),
+    hemiSky: new THREE.Color(), hemiGround: new THREE.Color(), sun: new THREE.Color(), sunAzimuth: 0,
+    hemiIntensity: 1, sunIntensity: 1, exposure: 1
+  };
+  const warmTint = new THREE.Color('#ffb77f');
+  const nightTint = new THREE.Color('#19294a');
+  const scratch = new THREE.Color();
+  let currentLook = null, minutes = 15 * 60, targetMinutes = minutes;
+
+  // Keep one reflection bake per city style; time slider input never rebuilds PMREM.
   let pmrem = null, env = null;
   function makeReflections(L) {
     if (env) { env.dispose(); env = null; }
@@ -124,27 +126,62 @@ export function buildSky(scene, renderer, look = GLOBAL_LOOK) {
     scene.environment = env; scene.environmentIntensity = L.reflections.intensity;
   }
 
-  let current = null;
+  function blend(baseColor, warmAmount, nightAmount, target) {
+    target.copy(baseColor).lerp(warmTint, warmAmount).lerp(nightTint, nightAmount);
+    return target;
+  }
+  function applyTime(value) {
+    const p = timeOfDayProfile(value);
+    scene.background.copy(blend(base.background, p.warmth * 0.72, p.night * 0.92, scratch));
+    scene.fog.color.copy(blend(base.fog, p.warmth * 0.48, p.night * 0.84, scratch));
+    domeMat.uniforms.top.value.copy(blend(base.top, p.warmth * 0.52, p.night * 0.92, scratch));
+    domeMat.uniforms.bottom.value.copy(blend(base.bottom, p.warmth * 0.72, p.night * 0.82, scratch));
+    hemi.color.copy(blend(base.hemiSky, p.warmth * 0.30, p.night * 0.70, scratch));
+    hemi.groundColor.copy(blend(base.hemiGround, p.warmth * 0.12, p.night * 0.76, scratch));
+    sun.color.copy(blend(base.sun, p.warmth * 0.76, p.night * 0.35, scratch));
+    hemi.intensity = base.hemiIntensity * p.hemi;
+    sun.intensity = base.sunIntensity * p.sun;
+    renderer.toneMappingExposure = base.exposure * p.exposure;
+    const length = baseSunOffset.length();
+    const elevation = Math.max(-0.48, Math.min(0.99, p.elevation)) * length;
+    const horizontal = Math.sqrt(Math.max(0, length * length - elevation * elevation));
+    const azimuth = base.sunAzimuth + p.yaw;
+    offset.set(Math.cos(azimuth) * horizontal, elevation, Math.sin(azimuth) * horizontal);
+    domeMat.uniforms.sunDir.value.copy(offset).normalize();
+    domeMat.uniforms.sunColor.value.copy(sun.color);
+  }
   function setLook(L) {
-    if (current === L) return; current = L;
+    if (currentLook === L) return;
+    currentLook = L;
     scene.background.set(L.sky.background);
     scene.fog.color.set(L.sky.fog.color); scene.fog.near = L.sky.fog.near; scene.fog.far = L.sky.fog.far;
     domeMat.uniforms.top.value.set(L.sky.dome.top); domeMat.uniforms.bottom.value.set(L.sky.dome.bottom);
-    domeMat.uniforms.sunColor.value.set(L.sky.sun.color);
     hemi.color.set(L.sky.hemi.sky); hemi.groundColor.set(L.sky.hemi.ground); hemi.intensity = L.sky.hemi.intensity;
-    sun.color.set(L.sky.sun.color); sun.intensity = L.sky.sun.intensity; offset.fromArray(L.sky.sun.offset);
-    domeMat.uniforms.sunDir.value.copy(offset).normalize();
+    sun.color.set(L.sky.sun.color); sun.intensity = L.sky.sun.intensity;
+    base.background.copy(scene.background); base.fog.copy(scene.fog.color);
+    base.top.copy(domeMat.uniforms.top.value); base.bottom.copy(domeMat.uniforms.bottom.value);
+    base.hemiSky.copy(hemi.color); base.hemiGround.copy(hemi.groundColor); base.sun.copy(sun.color);
+    baseSunOffset.fromArray(L.sky.sun.offset); base.sunAzimuth = Math.atan2(baseSunOffset.z, baseSunOffset.x);
+    base.hemiIntensity = L.sky.hemi.intensity; base.sunIntensity = L.sky.sun.intensity; base.exposure = L.exposure;
     renderer.toneMappingExposure = L.exposure;
+    applyTime(minutes);
     try { makeReflections(L); } catch (e) { scene.environment = null; console.warn('no sky reflections', e); }
   }
-  setLook(look);
+  function setTimeOfDay(value, immediate = false) {
+    targetMinutes = clampTimeMinutes(value);
+    if (immediate) { minutes = targetMinutes; applyTime(minutes); }
+  }
+  function tick(dt, elapsed = 0) {
+    domeMat.uniforms.uTime.value = elapsed;
+    if (Math.abs(targetMinutes - minutes) < 0.25) return;
+    minutes += (targetMinutes - minutes) * (1 - Math.exp(-Math.max(0, dt) * 5));
+    if (Math.abs(targetMinutes - minutes) < 0.25) minutes = targetMinutes;
+    applyTime(minutes);
+  }
 
+  setLook(look);
   return {
-    dome, sun, setLook,
-    tick(t) { domeMat.uniforms.uTime.value = t; },
-    follow(target) {                                   // keep the shadowed area and the sky around the camera
-      sun.position.copy(target).add(offset); sun.target.position.copy(target);
-      dome.position.set(target.x, 0, target.z);
-    }
+    dome, sun, setLook, setTimeOfDay, tick,
+    follow(target) { sun.position.copy(target).add(offset); sun.target.position.copy(target); dome.position.set(target.x, 0, target.z); }
   };
 }

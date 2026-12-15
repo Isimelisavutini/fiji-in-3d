@@ -1,3 +1,4 @@
+import { DEFAULT_TIME_MINUTES, TIME_PRESETS, formatTime, getTimeOfDay, onTimeOfDayChange, presetForTime, setTimeOfDay } from './world/time-of-day.js';
 /*
   The top-left panel and the credit line (styles in styles/global.css).
   The panel folds down to its title bar on any screen (remembered on this device); on a phone it also
@@ -20,6 +21,31 @@ export function setFolded(folded) {
 
 setFolded(read() === '1');
 toggle.addEventListener('click', () => { const f = !hud.classList.contains('folded'); setFolded(f); save(f); });
+
+const timeValue = document.getElementById('time-value');
+const timeSlider = document.getElementById('time-slider');
+const timeReset = document.getElementById('time-reset');
+const timeButtons = [...document.querySelectorAll('[data-time-preset]')];
+function renderTime(minutes) {
+  const preset = presetForTime(minutes);
+  timeValue.value = preset ? `${preset.label} · ${formatTime(minutes)}` : `Custom · ${formatTime(minutes)}`;
+  timeValue.textContent = timeValue.value;
+  timeSlider.value = String(minutes);
+  for (const button of timeButtons) {
+    const active = preset?.id === button.dataset.timePreset;
+    button.setAttribute('aria-pressed', String(!!active));
+  }
+}
+renderTime(getTimeOfDay());
+onTimeOfDayChange(renderTime);
+timeSlider.addEventListener('input', () => setTimeOfDay(timeSlider.value));
+for (const button of timeButtons) {
+  button.addEventListener('click', () => {
+    const preset = TIME_PRESETS.find(item => item.id === button.dataset.timePreset);
+    if (preset) setTimeOfDay(preset.minutes);
+  });
+}
+timeReset.addEventListener('click', () => setTimeOfDay(DEFAULT_TIME_MINUTES));
 
 // Picking a place on a phone folds the panel so the view opens up.
 document.getElementById('goto').addEventListener('change', e => { if (NARROW.matches && e.target.value) setFolded(true); });

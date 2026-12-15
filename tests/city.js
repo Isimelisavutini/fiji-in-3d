@@ -395,5 +395,15 @@ for (let f = 0; f < 300; f++) {
 ok('vehicles keep left (' + left + ' on the left, ' + right + ' on the right)', left > 20 && right / (left + right) < 0.05);
 
 
+console.log('\nCity 10. Time-of-day control');
+const { DEFAULT_TIME_MINUTES, MIN_TIME_MINUTES, MAX_TIME_MINUTES, TIME_PRESETS, clampTimeMinutes, formatTime, presetForTime, timeOfDayProfile } = await imp('world/time-of-day.js');
+ok('five labeled presets are available', TIME_PRESETS.map(p => p.label).join(', ') === 'Morning, Noon, Afternoon, Sunset, Night');
+ok('time clamps and snaps to 15-minute increments', clampTimeMinutes(299) === MIN_TIME_MINUTES && clampTimeMinutes(1280) === MAX_TIME_MINUTES && clampTimeMinutes(607) === 600);
+ok('afternoon is the reset default and formats clearly', presetForTime(DEFAULT_TIME_MINUTES)?.id === 'afternoon' && formatTime(900) === '3:00 PM');
+const noonProfile = timeOfDayProfile(720), nightProfile = timeOfDayProfile(1200), inBetween = timeOfDayProfile(600);
+ok('noon has stronger daylight than night', noonProfile.sun > nightProfile.sun && noonProfile.hemi > nightProfile.hemi);
+ok('night preset darkens the sky and puts the sun below the horizon', nightProfile.night > 0.8 && nightProfile.elevation < 0);
+ok('intermediate times produce finite interpolated values', Object.values(inBetween).every(Number.isFinite));
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exitCode = failed ? 1 : 0;
