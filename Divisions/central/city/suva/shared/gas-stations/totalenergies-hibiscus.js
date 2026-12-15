@@ -1,31 +1,38 @@
 /*
   Station 1: TotalEnergies Hibiscus (Hibiscus Autoport)
-  Corner of Victoria Parade (West, -x) & Loftus Street (South, +z), Suva CBD (-18.14308, 178.42356).
+  Full corner block bounded by Victoria Parade (West, -x), Loftus Street (South, +z),
+  Carnavon Street (East, +x), and Traps Bar / northern CBD buildings (North, -z),
+  Suva CBD (-18.14308, 178.42356).
 
-  Exact 3D architectural model with:
-    - Concrete forecourt slab (29 m x 29 m) with expansion joints, rounded corner sidewalk curb,
-      sloped Victoria Parade & Loftus Street driveway cuts, storm drain grate, directional lane arrows,
-      yellow parking bays, and Service Bay concrete apron
-    - Main fuel canopy (14.6 m x 11.4 m) with 15 standing-seam roof ribs, parapet lip, crimson
-      TotalEnergies fascia, glowing soffit LEDs (emissive only, zero dynamic lights), 6 structural
-      columns with numbered 1/2/3 Service Lane signs, 3 concrete islands, 6 multi-grade dispensers
-      with looping hoses, yellow safety bollards, and forecourt bins
-    - Swapped rear building: TotalEnergies Bonjour Shop on Left Wing (orange awning, glass storefront,
-      interior shelving, outdoor ice chest/coolers, rooftop HVAC) and Service Bay on Right Wing
-      (SERVICE BAY sign, partially raised ribbed shutter, interior red two-post hydraulic car lift,
-      utility bins)
-    - Tall TotalEnergies multi-color emblem & FJD/L LED fuel-price totem pylon on Victoria Parade
-      plus secondary Loftus Street directional sign
-    - Three silver/white sedans, L-shaped corner planters with blooming Fijian hibiscus bushes,
-      curved tapered coconut palms (breeze-animated), leafy shade tree, perimeter walls/grille fence,
-      and 3 gooseneck streetlamps (emissive only)
+  Parcel dimensions (55.6 m x 41.4 m) aligned flush to the real Suva road footpaths:
+    - West edge:  x = -1232.4 (Victoria Parade footpath)
+    - East edge:  x = -1176.8 (Carnavon Street footpath)
+    - North edge: z =   324.8 (0.3 m clear of Traps Bar #1139 & northern buildings)
+    - South edge: z =   366.2 (Loftus Street footpath)
+    - Center:    (-1204.6, 345.5)
+
+  Features:
+    - Full-parcel concrete forecourt with retaining plinth skirt, rounded SW & SE corner sidewalks,
+      sloped driveway cuts aligned to Victoria Parade & Loftus Street OSM accesses, expansion joints,
+      storm drain grate, directional lane arrows, and customer parking stalls
+    - 18.0 m x 12.6 m standing-seam ribbed canopy with crimson TotalEnergies fascia, emissive soffit
+      LEDs (zero dynamic lights), 3 concrete fuel islands, 6 structural columns with 1/2/3 Service
+      Lane signs, 6 multi-grade dispensers with looping hoses, yellow bollards & forecourt bins
+    - Swapped rear building: TotalEnergies Bonjour Shop (Left Wing) + dual-bay Service Bay with
+      visible red two-post hydraulic car lifts & partially raised slatted shutters (Right Wing)
+    - Eastern/southern customer parking plaza, Air/Water tyre service island, steel tubular pedestrian
+      guardrail along Loftus St & Carnavon St, SE corner GIVE WAY sign, tall TotalEnergies emblem &
+      FJD/L price totem on Victoria Parade, hibiscus corner planters, breeze-animated coconut palms,
+      sedans/SUVs, and 5 gooseneck streetlamps (emissive only)
 */
 import * as THREE from '../../../../../../city/shared/three.js';
 
 export const STATION_1_SITE = {
   id: 'totalenergies-hibiscus',
-  x: -1211.5,
-  z: 344.5,
+  x: -1204.6,
+  z: 345.5,
+  halfW: 27.8,
+  halfD: 20.7,
   replacedFootprints: [644, 1140],
 };
 
@@ -228,7 +235,7 @@ function createServiceBaySignTexture() {
   ctx.font = '800 62px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('SERVICE BAY', 384, 98);
+  ctx.fillText('TOTAL SERVICE BAY', 384, 98);
 
   return toTexture(canvas);
 }
@@ -252,6 +259,54 @@ function createColumnSignTexture(numStr) {
   ctx.font = '700 28px system-ui, -apple-system, sans-serif';
   ctx.fillText('Service Lane', 128, 195);
 
+  return toTexture(canvas);
+}
+
+function createEntryArrowSignTexture() {
+  const c = makeCanvas(256, 256);
+  if (!c) return null;
+  const { canvas, ctx } = c;
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(10, 10, 236, 236);
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.moveTo(46, 106);
+  ctx.lineTo(148, 106);
+  ctx.lineTo(148, 66);
+  ctx.lineTo(214, 128);
+  ctx.lineTo(148, 190);
+  ctx.lineTo(148, 150);
+  ctx.lineTo(46, 150);
+  ctx.closePath();
+  ctx.fill();
+  return toTexture(canvas);
+}
+
+function createGiveWayTexture() {
+  const c = makeCanvas(256, 256);
+  if (!c) return null;
+  const { canvas, ctx } = c;
+  ctx.clearRect(0, 0, 256, 256);
+  ctx.beginPath();
+  ctx.moveTo(16, 20);
+  ctx.lineTo(240, 20);
+  ctx.lineTo(128, 236);
+  ctx.closePath();
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.lineWidth = 22;
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  ctx.fillStyle = '#111827';
+  ctx.font = '800 38px system-ui, -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('GIVE', 128, 92);
+  ctx.fillText('WAY', 128, 134);
   return toTexture(canvas);
 }
 
@@ -310,7 +365,7 @@ function createBoxWithEdges(w, h, d, material, edgeOpacity = 0.22) {
   return mesh;
 }
 
-function createSedanMesh(bodyColorHex = 0xe5e7eb) {
+function createVehicleMesh(bodyColorHex = 0xe5e7eb, isSuv = false) {
   const car = new THREE.Group();
 
   const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColorHex, roughness: 0.28, metalness: 0.45 });
@@ -320,43 +375,50 @@ function createSedanMesh(bodyColorHex = 0xe5e7eb) {
   const headlightMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfef9c3, emissiveIntensity: 0.25 });
   const taillightMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0xef4444, emissiveIntensity: 0.35 });
 
-  const chassis = createBoxWithEdges(1.78, 0.56, 4.15, bodyMat, 0.18);
-  chassis.position.y = 0.48;
+  const bodyH = isSuv ? 0.68 : 0.56;
+  const bodyL = isSuv ? 4.45 : 4.15;
+  const cabinL = isSuv ? 2.65 : 2.15;
+  const cabinH = isSuv ? 0.62 : 0.52;
+
+  const chassis = createBoxWithEdges(1.82, bodyH, bodyL, bodyMat, 0.18);
+  chassis.position.y = 0.22 + bodyH / 2;
   car.add(chassis);
 
-  const cabin = createBoxWithEdges(1.48, 0.52, 2.15, cabinGlassMat, 0.18);
-  cabin.position.set(0, 0.96, -0.15);
+  const cabin = createBoxWithEdges(1.54, cabinH, cabinL, cabinGlassMat, 0.18);
+  cabin.position.set(0, 0.22 + bodyH + cabinH / 2 - 0.04, isSuv ? -0.25 : -0.15);
   car.add(cabin);
 
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.08, 1.55), bodyMat);
-  roof.position.set(0, 1.22, -0.18);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.08, cabinL - 0.45), bodyMat);
+  roof.position.set(0, 0.22 + bodyH + cabinH - 0.02, isSuv ? -0.25 : -0.18);
   car.add(roof);
 
-  const fBumper = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.24, 0.22), bodyMat);
-  fBumper.position.set(0, 0.36, 2.08);
+  const fBumper = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.24, 0.22), bodyMat);
+  fBumper.position.set(0, 0.36, bodyL / 2 + 0.01);
   car.add(fBumper);
 
-  const rBumper = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.24, 0.22), bodyMat);
-  rBumper.position.set(0, 0.36, -2.08);
+  const rBumper = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.24, 0.22), bodyMat);
+  rBumper.position.set(0, 0.36, -bodyL / 2 - 0.01);
   car.add(rBumper);
 
   [-0.62, 0.62].forEach((lx) => {
     const hl = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.06), headlightMat);
-    hl.position.set(lx, 0.58, 2.08);
+    hl.position.set(lx, 0.58, bodyL / 2 + 0.01);
     car.add(hl);
 
     const tl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.06), taillightMat);
-    tl.position.set(lx, 0.62, -2.08);
+    tl.position.set(lx, 0.62, -bodyL / 2 - 0.01);
     car.add(tl);
   });
 
-  const tireGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.24, 16);
-  const rimGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.25, 12);
+  const wheelR = isSuv ? 0.38 : 0.34;
+  const tireGeo = new THREE.CylinderGeometry(wheelR, wheelR, 0.24, 16);
+  const rimGeo = new THREE.CylinderGeometry(wheelR * 0.58, wheelR * 0.58, 0.25, 12);
+  const wzOff = bodyL * 0.31;
   [
-    [-0.86, 0.34, 1.28],
-    [0.86, 0.34, 1.28],
-    [-0.86, 0.34, -1.28],
-    [0.86, 0.34, -1.28],
+    [-0.88, wheelR, wzOff],
+    [0.88, wheelR, wzOff],
+    [-0.88, wheelR, -wzOff],
+    [0.88, wheelR, -wzOff],
   ].forEach(([wx, wy, wz]) => {
     const tire = new THREE.Mesh(tireGeo, wheelMat);
     tire.rotation.z = Math.PI / 2;
@@ -526,38 +588,78 @@ function createStreetLamp() {
   return lamp;
 }
 
+function addGuardrailRun(parent, x0, z0, x1, z1, yBase = 0.24) {
+  const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.75 });
+  const len = Math.hypot(x1 - x0, z1 - z0);
+  if (len < 0.5) return;
+  const mx = (x0 + x1) / 2;
+  const mz = (z0 + z1) / 2;
+  const angle = Math.atan2(z1 - z0, x1 - x0);
+
+  const railGroup = new THREE.Group();
+  railGroup.position.set(mx, yBase, mz);
+  railGroup.rotation.y = -angle;
+
+  const topBar = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, len, 8), railMat);
+  topBar.rotation.z = Math.PI / 2;
+  topBar.position.y = 0.92;
+  railGroup.add(topBar);
+
+  const midBar = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, len, 8), railMat);
+  midBar.rotation.z = Math.PI / 2;
+  midBar.position.y = 0.50;
+  railGroup.add(midBar);
+
+  const posts = Math.max(2, Math.round(len / 2.6) + 1);
+  const postGeo = new THREE.CylinderGeometry(0.036, 0.036, 0.96, 8);
+  for (let i = 0; i < posts; i++) {
+    const px = -len / 2 + (i * len) / (posts - 1);
+    const post = new THREE.Mesh(postGeo, railMat);
+    post.position.set(px, 0.48, 0);
+    post.castShadow = true;
+    railGroup.add(post);
+  }
+  parent.add(railGroup);
+}
+
 export function buildTotalEnergiesHibiscus() {
   const root = new THREE.Group();
   root.name = 'station-1-totalenergies-hibiscus';
   const palmCrowns = [];
   root.userData.palmCrowns = palmCrowns;
 
+  const HW = STATION_1_SITE.halfW; // 27.8 m (total 55.6 m: Victoria Parade to Carnavon St)
+  const HD = STATION_1_SITE.halfD; // 20.7 m (total 41.4 m: Traps Bar to Loftus St)
+
   // =========================================================================
-  // 1. FORECOURT SLAB, ROUNDED CORNER SIDEWALK, DRIVEWAYS & MARKINGS
+  // 1. FULL-PARCEL FORECOURT SLAB, ROUNDED CORNER SIDEWALKS, DRIVEWAYS & MARKINGS
   // =========================================================================
   const siteGroup = new THREE.Group();
   siteGroup.name = 'forecourt-site';
 
   const forecourtMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.82 });
   const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.8 });
+  const plinthMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.9 });
 
-  // Main Concrete Forecourt Slab (29 m x 29 m)
-  const forecourt = createBoxWithEdges(29, 0.24, 29, forecourtMat, 0.22);
-  forecourt.position.set(0, 0.08, 0);
-  siteGroup.add(forecourt);
+  // Solid concrete retaining skirt underneath the full parcel so edges never float on slopes
+  const skirt = new THREE.Mesh(new THREE.BoxGeometry(HW * 2 - 0.3, 1.4, HD * 2 - 0.3), plinthMat);
+  skirt.position.set(0, -0.62, 0);
+  skirt.receiveShadow = true;
+  siteGroup.add(skirt);
 
-  // Raised Sidewalk with Rounded Corner Curb at (-15.4, +15.4)
+  // Raised perimeter sidewalk with rounded SW (Victoria Parade & Loftus St) and SE (Loftus & Carnavon) corners
   const swShape = new THREE.Shape();
-  const xMin = -15.4, xMax = 14.5, zMin = -14.5, zMax = 15.4, r = 2.8;
-  swShape.moveTo(xMin, zMin);
-  swShape.lineTo(xMax, zMin);
-  swShape.lineTo(xMax, zMax);
-  swShape.lineTo(xMin + r, zMax);
-  swShape.absarc(xMin + r, zMax - r, r, Math.PI * 0.5, Math.PI, false);
-  swShape.lineTo(xMin, zMin);
+  const r = 3.0;
+  swShape.moveTo(-HW, -HD);
+  swShape.lineTo(HW, -HD);
+  swShape.lineTo(HW, HD - r);
+  swShape.absarc(HW - r, HD - r, r, 0, Math.PI * 0.5, false);
+  swShape.lineTo(-HW + r, HD);
+  swShape.absarc(-HW + r, HD - r, r, Math.PI * 0.5, Math.PI, false);
+  swShape.lineTo(-HW, -HD);
 
   const swGeo = new THREE.ExtrudeGeometry(swShape, {
-    depth: 0.22,
+    depth: 0.24,
     bevelEnabled: true,
     bevelThickness: 0.03,
     bevelSize: 0.03,
@@ -565,111 +667,139 @@ export function buildTotalEnergiesHibiscus() {
   });
   swGeo.rotateX(Math.PI / 2);
   const sidewalkBase = new THREE.Mesh(swGeo, sidewalkMat);
-  sidewalkBase.position.y = 0.21;
+  sidewalkBase.position.y = 0.22;
   sidewalkBase.receiveShadow = true;
-  addArchitecturalEdges(sidewalkBase, 30, 0.22);
+  addArchitecturalEdges(sidewalkBase, 30, 0.2);
   siteGroup.add(sidewalkBase);
 
-  // Smooth concrete apron flush inside the sidewalk perimeter
-  const apron = new THREE.Mesh(new THREE.BoxGeometry(27.2, 0.24, 27.2), forecourtMat);
-  apron.position.set(0.3, 0.11, -0.3);
+  // Main smooth concrete forecourt apron filling the interior of the parcel (53.4 m x 39.2 m)
+  const apronW = HW * 2 - 2.2;
+  const apronD = HD * 2 - 2.2;
+  const apron = new THREE.Mesh(new THREE.BoxGeometry(apronW, 0.24, apronD), forecourtMat);
+  apron.position.set(0, 0.12, 0);
   apron.receiveShadow = true;
   siteGroup.add(apron);
 
-  // Concrete expansion joint lines across the forecourt
+  // Concrete expansion joint grid lines across the entire forecourt
   const jointMat = new THREE.MeshBasicMaterial({ color: 0xa8a29e, depthWrite: false });
-  for (let x = -10; x <= 10; x += 5) {
-    const jLine = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 27.0), jointMat);
+  for (let x = -25; x <= 25; x += 5) {
+    const jLine = new THREE.Mesh(new THREE.PlaneGeometry(0.05, apronD - 0.4), jointMat);
     jLine.rotation.x = -Math.PI / 2;
-    jLine.position.set(x, 0.234, -0.3);
+    jLine.position.set(x, 0.244, 0);
     siteGroup.add(jLine);
   }
-  for (let z = -10; z <= 10; z += 5) {
-    const jLine = new THREE.Mesh(new THREE.PlaneGeometry(27.0, 0.05), jointMat);
+  for (let z = -15; z <= 15; z += 5) {
+    const jLine = new THREE.Mesh(new THREE.PlaneGeometry(apronW - 0.4, 0.05), jointMat);
     jLine.rotation.x = -Math.PI / 2;
-    jLine.position.set(0.3, 0.234, z);
+    jLine.position.set(0, 0.244, z);
     siteGroup.add(jLine);
   }
 
-  // Driveway curb cuts (sloped aprons)
-  const vicDrive = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.16, 6.2), forecourtMat);
-  vicDrive.position.set(-14.8, 0.10, -7.2);
-  vicDrive.rotation.z = -0.08;
-  siteGroup.add(vicDrive);
+  // Sloped driveway curb cuts aligned directly to Suva's real OSM driveways (#287, #283, #286)
+  // 1. Victoria Parade North Entry beside Traps Bar (world z ≈ 330.3 -> local z = -15.2)
+  const vicNorthDrive = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.18, 5.8), forecourtMat);
+  vicNorthDrive.position.set(-HW + 0.6, 0.13, -15.2);
+  vicNorthDrive.rotation.z = -0.06;
+  siteGroup.add(vicNorthDrive);
 
-  const loftusDrive = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.16, 1.8), forecourtMat);
-  loftusDrive.position.set(3.2, 0.10, 14.8);
-  loftusDrive.rotation.x = 0.08;
+  // 2. Victoria Parade Main Entry/Exit (world z ≈ 350.5 -> local z = +5.0)
+  const vicMainDrive = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.18, 7.4), forecourtMat);
+  vicMainDrive.position.set(-HW + 0.6, 0.13, 5.0);
+  vicMainDrive.rotation.z = -0.06;
+  siteGroup.add(vicMainDrive);
+
+  // 3. Loftus Street Main Exit/Entry (world x ≈ -1196.0 -> local x = +8.6)
+  const loftusDrive = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.18, 2.2), forecourtMat);
+  loftusDrive.position.set(8.6, 0.13, HD - 0.6);
+  loftusDrive.rotation.x = 0.06;
   siteGroup.add(loftusDrive);
 
-  // Storm Drain Grate on Victoria Parade near the corner curb
+  // Storm Drain Grate on Victoria Parade near SW corner curb
   const grateGroup = new THREE.Group();
   const grateFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(0.95, 0.06, 1.35),
+    new THREE.BoxGeometry(0.95, 0.06, 1.45),
     new THREE.MeshStandardMaterial({ color: 0x374151, metalness: 0.6, roughness: 0.4 })
   );
   grateGroup.add(grateFrame);
   const slotMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
-  for (let i = -0.45; i <= 0.45; i += 0.18) {
+  for (let i = -0.5; i <= 0.5; i += 0.2) {
     const slot = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.07, 0.07), slotMat);
     slot.position.z = i;
     grateGroup.add(slot);
   }
-  grateGroup.position.set(-16.05, 0.05, 10.4);
+  grateGroup.position.set(-HW - 0.15, 0.10, 10.6);
   siteGroup.add(grateGroup);
 
-  // Forecourt Directional Arrows
+  // Forecourt Directional Arrows guiding flow from Victoria Parade -> Canopy -> Loftus St Exit
   const straightArrowTex = createArrowTexture('straight');
   const curveArrowTex = createArrowTexture('curve');
-  if (curveArrowTex) {
-    const arrow1 = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.1, 2.1),
-      new THREE.MeshBasicMaterial({ map: curveArrowTex, transparent: true, depthWrite: false })
-    );
-    arrow1.rotation.x = -Math.PI / 2;
-    arrow1.rotation.z = Math.PI;
-    arrow1.position.set(4.6, 0.242, 9.2);
-    siteGroup.add(arrow1);
-  }
   if (straightArrowTex) {
-    const arrow2 = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.9, 1.9),
+    const aVicIn = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.2, 2.2),
       new THREE.MeshBasicMaterial({ map: straightArrowTex, transparent: true, depthWrite: false })
     );
-    arrow2.rotation.x = -Math.PI / 2;
-    arrow2.rotation.z = Math.PI;
-    arrow2.position.set(1.2, 0.242, 9.5);
-    siteGroup.add(arrow2);
+    aVicIn.rotation.x = -Math.PI / 2;
+    aVicIn.rotation.z = -Math.PI / 2;
+    aVicIn.position.set(-22.5, 0.252, 5.0);
+    siteGroup.add(aVicIn);
+
+    const aLoftusOut = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.2, 2.2),
+      new THREE.MeshBasicMaterial({ map: straightArrowTex, transparent: true, depthWrite: false })
+    );
+    aLoftusOut.rotation.x = -Math.PI / 2;
+    aLoftusOut.rotation.z = Math.PI;
+    aLoftusOut.position.set(7.2, 0.252, 15.2);
+    siteGroup.add(aLoftusOut);
+  }
+  if (curveArrowTex) {
+    const aTurn = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.3, 2.3),
+      new THREE.MeshBasicMaterial({ map: curveArrowTex, transparent: true, depthWrite: false })
+    );
+    aTurn.rotation.x = -Math.PI / 2;
+    aTurn.rotation.z = Math.PI;
+    aTurn.position.set(10.5, 0.252, 12.2);
+    siteGroup.add(aTurn);
   }
 
-  // Painted Yellow Parking Bay Lines (Left rear 3 stalls & Right approach 2 stalls)
+  // Painted Yellow Customer Parking Stalls (matching real-world forecourt layout)
   const bayMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.6 });
-  for (let i = 0; i < 4; i++) {
-    const line = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 3.2), bayMat);
+  // 1. Rear-left stalls beside Traps Bar (4 stalls)
+  for (let i = 0; i < 5; i++) {
+    const line = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 4.4), bayMat);
     line.rotation.x = -Math.PI / 2;
-    line.position.set(-11.2 + i * 2.1, 0.242, -11.8);
+    line.position.set(-23.2 + i * 2.4, 0.252, -16.8);
     siteGroup.add(line);
   }
-  for (let i = 0; i < 3; i++) {
-    const line = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.14), bayMat);
+  // 2. Eastern Carnavon Street customer parking row (6 stalls)
+  for (let i = 0; i < 7; i++) {
+    const line = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 0.14), bayMat);
     line.rotation.x = -Math.PI / 2;
-    line.position.set(11.4, 0.242, 2.2 + i * 2.3);
+    line.position.set(22.6, 0.252, -14.2 + i * 2.6);
+    siteGroup.add(line);
+  }
+  // 3. South-East Loftus Street customer parking row (5 stalls)
+  for (let i = 0; i < 6; i++) {
+    const line = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 4.6), bayMat);
+    line.rotation.x = -Math.PI / 2;
+    line.position.set(13.8 + i * 2.5, 0.252, 14.8);
     siteGroup.add(line);
   }
 
   // Service Bay concrete driveway approach & yellow safety guide lines
   const serviceApron = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.8, 5.2),
+    new THREE.PlaneGeometry(10.0, 6.2),
     new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.85 })
   );
   serviceApron.rotation.x = -Math.PI / 2;
-  serviceApron.position.set(10.7, 0.236, -3.5);
+  serviceApron.position.set(7.6, 0.246, -8.5);
   siteGroup.add(serviceApron);
 
-  [-1.85, 1.85].forEach((offset) => {
-    const guideLine = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 5.2), bayMat);
+  [-4.9, 0, 4.9].forEach((offset) => {
+    const guideLine = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 6.2), bayMat);
     guideLine.rotation.x = -Math.PI / 2;
-    guideLine.position.set(10.7 + offset, 0.244, -3.5);
+    guideLine.position.set(7.6 + offset, 0.254, -8.5);
     siteGroup.add(guideLine);
   });
 
@@ -680,12 +810,12 @@ export function buildTotalEnergiesHibiscus() {
   // =========================================================================
   const canopyGroup = new THREE.Group();
   canopyGroup.name = 'canopy';
-  canopyGroup.position.set(-2.2, 0.23, 0.6);
+  canopyGroup.position.set(-9.5, 0.24, 1.5);
 
-  const canopyW = 14.6;
-  const canopyD = 11.4;
-  const canopyH = 1.05;
-  const clearanceY = 4.65;
+  const canopyW = 18.0;
+  const canopyD = 12.6;
+  const canopyH = 1.08;
+  const clearanceY = 4.75;
 
   const whiteMetalMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f4, roughness: 0.35, metalness: 0.15 });
   const roofDeckMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.6 });
@@ -695,8 +825,8 @@ export function buildTotalEnergiesHibiscus() {
   mainDeck.position.set(0, clearanceY + canopyH / 2, 0);
   canopyGroup.add(mainDeck);
 
-  // 15 standing-seam roof ribs
-  const ribCount = 15;
+  // 17 standing-seam roof ribs
+  const ribCount = 17;
   for (let i = 0; i < ribCount; i++) {
     const rx = -canopyW / 2 + 0.5 + (i * (canopyW - 1.0)) / (ribCount - 1);
     const rib = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, canopyD - 0.5), greyTrimMat);
@@ -739,20 +869,20 @@ export function buildTotalEnergiesHibiscus() {
     emissiveIntensity: 0.22,
   });
 
-  const frontFascia = new THREE.Mesh(new THREE.BoxGeometry(canopyW + 0.24, 0.56, 0.14), brandedFasciaMat);
-  frontFascia.position.set(0, clearanceY + 0.48, canopyD / 2 + 0.05);
+  const frontFascia = new THREE.Mesh(new THREE.BoxGeometry(canopyW + 0.24, 0.58, 0.14), brandedFasciaMat);
+  frontFascia.position.set(0, clearanceY + 0.50, canopyD / 2 + 0.05);
   canopyGroup.add(frontFascia);
 
-  const leftFascia = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.56, canopyD + 0.24), brandedFasciaMat);
-  leftFascia.position.set(-canopyW / 2 - 0.05, clearanceY + 0.48, 0);
+  const leftFascia = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.58, canopyD + 0.24), brandedFasciaMat);
+  leftFascia.position.set(-canopyW / 2 - 0.05, clearanceY + 0.50, 0);
   canopyGroup.add(leftFascia);
 
-  const rightFascia = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.56, canopyD + 0.24), plainFasciaMat);
-  rightFascia.position.set(canopyW / 2 + 0.05, clearanceY + 0.48, 0);
+  const rightFascia = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.58, canopyD + 0.24), brandedFasciaMat);
+  rightFascia.position.set(canopyW / 2 + 0.05, clearanceY + 0.50, 0);
   canopyGroup.add(rightFascia);
 
-  const backFascia = new THREE.Mesh(new THREE.BoxGeometry(canopyW + 0.24, 0.56, 0.14), plainFasciaMat);
-  backFascia.position.set(0, clearanceY + 0.48, -canopyD / 2 - 0.05);
+  const backFascia = new THREE.Mesh(new THREE.BoxGeometry(canopyW + 0.24, 0.58, 0.14), plainFasciaMat);
+  backFascia.position.set(0, clearanceY + 0.50, -canopyD / 2 - 0.05);
   canopyGroup.add(backFascia);
 
   // Soffit glowing LED light panels (emissive only, zero real PointLights)
@@ -762,12 +892,12 @@ export function buildTotalEnergiesHibiscus() {
     emissiveIntensity: 0.9,
   });
 
-  const islandXPositions = [-4.4, 0, 4.4];
-  const colZPositions = [-2.5, 2.5];
+  const islandXPositions = [-5.5, 0, 5.5];
+  const colZPositions = [-2.9, 2.9];
 
   islandXPositions.forEach((ix) => {
     colZPositions.forEach((cz) => {
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 1.1), soffitLightMat);
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.05, 1.2), soffitLightMat);
       panel.position.set(ix, clearanceY - 0.02, cz);
       canopyGroup.add(panel);
     });
@@ -791,16 +921,16 @@ export function buildTotalEnergiesHibiscus() {
   canopyGroup.add(dispensersGroup);
 
   islandXPositions.forEach((ix, islandIdx) => {
-    const islandMesh = createBoxWithEdges(1.35, 0.22, 8.2, islandConcreteMat, 0.24);
+    const islandMesh = createBoxWithEdges(1.42, 0.22, 9.2, islandConcreteMat, 0.24);
     islandMesh.position.set(ix, 0.11, 0);
     canopyGroup.add(islandMesh);
 
     colZPositions.forEach((cz, colIdx) => {
-      const colMesh = createBoxWithEdges(0.56, clearanceY, 0.56, colMat, 0.22);
+      const colMesh = createBoxWithEdges(0.6, clearanceY, 0.6, colMat, 0.22);
       colMesh.position.set(ix, clearanceY / 2, cz);
       canopyGroup.add(colMesh);
 
-      const collar = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.45, 0.64), colBaseMat);
+      const collar = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.68), colBaseMat);
       collar.position.set(ix, 0.32, cz);
       canopyGroup.add(collar);
 
@@ -811,15 +941,15 @@ export function buildTotalEnergiesHibiscus() {
           map: signTex,
           roughness: 0.4,
         });
-        const signBox = createBoxWithEdges(0.68, 0.58, 0.12, signMat, 0.18);
-        signBox.position.set(ix, 2.75, cz + 0.34);
+        const signBox = createBoxWithEdges(0.72, 0.62, 0.12, signMat, 0.18);
+        signBox.position.set(ix, 2.85, cz + 0.36);
         canopyGroup.add(signBox);
       }
     });
 
     // Yellow Steel Bollards at both ends of each island
-    [-3.75, 3.75].forEach((bz) => {
-      [-0.42, 0.42].forEach((bx) => {
+    [-4.2, 4.2].forEach((bz) => {
+      [-0.45, 0.45].forEach((bx) => {
         const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.95, 10), bollardYellowMat);
         bollard.position.set(ix + bx, 0.62, bz);
         bollard.castShadow = true;
@@ -832,41 +962,41 @@ export function buildTotalEnergiesHibiscus() {
     });
 
     // 2 Multi-Grade Fuel Dispensers per island (6 total)
-    [-1.25, 1.25].forEach((pz) => {
+    [-1.4, 1.4].forEach((pz) => {
       const pumpGroup = new THREE.Group();
       pumpGroup.position.set(ix, 0.22, pz);
 
-      const base = createBoxWithEdges(0.68, 0.85, 0.92, pumpBodyMat, 0.22);
+      const base = createBoxWithEdges(0.7, 0.85, 0.96, pumpBodyMat, 0.22);
       base.position.y = 0.425;
       pumpGroup.add(base);
 
-      const sideL = createBoxWithEdges(0.72, 1.85, 0.14, pumpRedMat, 0.18);
-      sideL.position.set(0, 0.925, -0.42);
+      const sideL = createBoxWithEdges(0.74, 1.88, 0.14, pumpRedMat, 0.18);
+      sideL.position.set(0, 0.94, -0.44);
       pumpGroup.add(sideL);
 
-      const sideR = createBoxWithEdges(0.72, 1.85, 0.14, pumpRedMat, 0.18);
-      sideR.position.set(0, 0.925, 0.42);
+      const sideR = createBoxWithEdges(0.74, 1.88, 0.14, pumpRedMat, 0.18);
+      sideR.position.set(0, 0.94, 0.44);
       pumpGroup.add(sideR);
 
-      const head = createBoxWithEdges(0.66, 0.62, 0.76, pumpDarkMat, 0.18);
-      head.position.y = 1.48;
+      const head = createBoxWithEdges(0.68, 0.64, 0.78, pumpDarkMat, 0.18);
+      head.position.y = 1.5;
       pumpGroup.add(head);
 
-      const screen1 = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.42), screenMat);
+      const screen1 = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.44), screenMat);
       screen1.rotation.y = Math.PI / 2;
-      screen1.position.set(0.335, 1.48, 0);
+      screen1.position.set(0.345, 1.5, 0);
       pumpGroup.add(screen1);
 
-      const screen2 = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.42), screenMat);
+      const screen2 = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.44), screenMat);
       screen2.rotation.y = -Math.PI / 2;
-      screen2.position.set(-0.335, 1.48, 0);
+      screen2.position.set(-0.345, 1.5, 0);
       pumpGroup.add(screen2);
 
-      const topCap = createBoxWithEdges(0.76, 0.22, 1.02, pumpRedMat, 0.2);
-      topCap.position.y = 1.94;
+      const topCap = createBoxWithEdges(0.78, 0.22, 1.06, pumpRedMat, 0.2);
+      topCap.position.y = 1.97;
       pumpGroup.add(topCap);
 
-      [-0.36, 0.36].forEach((hx) => {
+      [-0.37, 0.37].forEach((hx) => {
         const curve = new THREE.CatmullRomCurve3([
           new THREE.Vector3(hx, 1.15, 0.28),
           new THREE.Vector3(hx * 1.25, 0.62, 0.32),
@@ -880,7 +1010,7 @@ export function buildTotalEnergiesHibiscus() {
     });
 
     // Forecourt trash bin in center of island
-    const bin = createBoxWithEdges(0.52, 0.88, 0.52, binMat, 0.22);
+    const bin = createBoxWithEdges(0.54, 0.88, 0.54, binMat, 0.22);
     bin.position.set(ix, 0.66, 0);
     canopyGroup.add(bin);
   });
@@ -888,11 +1018,11 @@ export function buildTotalEnergiesHibiscus() {
   root.add(canopyGroup);
 
   // =========================================================================
-  // 3. BONJOUR SHOP (LEFT WING) & SERVICE BAY (RIGHT WING)
+  // 3. BONJOUR SHOP (LEFT WING) & DUAL SERVICE BAY (RIGHT WING)
   // =========================================================================
   const buildingGroup = new THREE.Group();
   buildingGroup.name = 'rear-building';
-  buildingGroup.position.set(7.4, 0.23, -8.8);
+  buildingGroup.position.set(2.0, 0.24, -14.8);
 
   const wallMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f4, roughness: 0.75 });
   const trimDarkMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.6 });
@@ -908,30 +1038,28 @@ export function buildTotalEnergiesHibiscus() {
     emissiveIntensity: 0.2,
   });
 
-  // LEFT WING: TotalEnergies Bonjour Shop (local X = -3.8 -> world X = 3.6)
+  // LEFT WING: TotalEnergies Bonjour Shop (local X = -6.2 -> station X = -4.2)
   const shopGroup = new THREE.Group();
   shopGroup.name = 'bonjour-shop';
-  shopGroup.position.set(-3.8, 0, 0);
+  shopGroup.position.set(-6.2, 0, 0);
 
-  const shopW = 9.0, shopH = 4.1, shopD = 5.4;
+  const shopW = 13.0, shopH = 4.3, shopD = 6.4;
   const shopBody = createBoxWithEdges(shopW, shopH, shopD, wallMat, 0.24);
   shopBody.position.set(0, shopH / 2, 0);
   shopGroup.add(shopBody);
 
-  const roofCoping = createBoxWithEdges(shopW + 0.24, 0.24, shopD + 0.24, trimDarkMat, 0.22);
-  roofCoping.position.set(0, shopH + 0.12, 0);
+  const roofCoping = createBoxWithEdges(shopW + 0.26, 0.26, shopD + 0.26, trimDarkMat, 0.22);
+  roofCoping.position.set(0, shopH + 0.13, 0);
   shopGroup.add(roofCoping);
 
-  // Rooftop HVAC units
   const hvacMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.6 });
-  const hvac1 = createBoxWithEdges(1.4, 0.75, 1.2, hvacMat, 0.22);
-  hvac1.position.set(1.4, shopH + 0.55, -0.8);
+  const hvac1 = createBoxWithEdges(1.6, 0.78, 1.3, hvacMat, 0.22);
+  hvac1.position.set(2.2, shopH + 0.58, -1.0);
   shopGroup.add(hvac1);
-  const hvac2 = createBoxWithEdges(1.1, 0.65, 1.0, hvacMat, 0.22);
-  hvac2.position.set(-1.6, shopH + 0.5, -1.0);
+  const hvac2 = createBoxWithEdges(1.3, 0.68, 1.1, hvacMat, 0.22);
+  hvac2.position.set(-2.4, shopH + 0.53, -1.1);
   shopGroup.add(hvac2);
 
-  // "TotalEnergies Bonjour Shop" fascia signboard
   const bonjourTex = createBonjourSignTexture();
   const bonjourSignMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
@@ -940,72 +1068,68 @@ export function buildTotalEnergiesHibiscus() {
     emissive: 0xffffff,
     emissiveIntensity: 0.12,
   });
-  const bonjourSign = createBoxWithEdges(7.2, 1.15, 0.18, bonjourSignMat, 0.18);
-  bonjourSign.position.set(0, 3.25, shopD / 2 + 0.08);
+  const bonjourSign = createBoxWithEdges(9.4, 1.2, 0.18, bonjourSignMat, 0.18);
+  bonjourSign.position.set(0, 3.45, shopD / 2 + 0.08);
   shopGroup.add(bonjourSign);
 
-  // Cantilevered orange sunshade awning
-  const awning = createBoxWithEdges(8.5, 0.16, 1.15, orangeAwningMat, 0.22);
-  awning.position.set(0, 2.58, shopD / 2 + 0.52);
+  const awning = createBoxWithEdges(12.2, 0.16, 1.3, orangeAwningMat, 0.22);
+  awning.position.set(0, 2.72, shopD / 2 + 0.60);
   shopGroup.add(awning);
 
-  // Storefront sidewalk apron & yellow bollards
-  const shopWalk = createBoxWithEdges(9.1, 0.14, 1.55, sidewalkMat, 0.2);
-  shopWalk.position.set(0, 0.07, shopD / 2 + 0.75);
+  const shopWalk = createBoxWithEdges(13.1, 0.14, 1.75, sidewalkMat, 0.2);
+  shopWalk.position.set(0, 0.07, shopD / 2 + 0.85);
   shopGroup.add(shopWalk);
 
-  [-3.8, -1.3, 1.3, 3.8].forEach((bx) => {
+  [-5.6, -2.8, 0, 2.8, 5.6].forEach((bx) => {
     const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.88, 10), bollardYellowMat);
-    bollard.position.set(bx, 0.44, shopD / 2 + 1.38);
+    bollard.position.set(bx, 0.44, shopD / 2 + 1.56);
     bollard.castShadow = true;
     shopGroup.add(bollard);
   });
 
-  // Glass storefront windows, mullions & visible interior shelving
-  const glassPane = new THREE.Mesh(new THREE.BoxGeometry(8.0, 2.25, 0.1), glassMat);
-  glassPane.position.set(0, 1.22, shopD / 2 + 0.02);
+  const glassPane = new THREE.Mesh(new THREE.BoxGeometry(11.4, 2.38, 0.1), glassMat);
+  glassPane.position.set(0, 1.28, shopD / 2 + 0.02);
   shopGroup.add(glassPane);
 
-  for (let mx = -3.9; mx <= 3.9; mx += 1.3) {
-    const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.35, 0.16), frameMat);
-    mullion.position.set(mx, 1.22, shopD / 2 + 0.03);
+  for (let mx = -5.6; mx <= 5.6; mx += 1.4) {
+    const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.48, 0.16), frameMat);
+    mullion.position.set(mx, 1.28, shopD / 2 + 0.03);
     shopGroup.add(mullion);
   }
 
   const shelfMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.7 });
-  for (let sx = -2.6; sx <= 2.6; sx += 1.75) {
-    const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.65, 0.5), shelfMat);
-    shelf.position.set(sx, 0.9, shopD / 2 - 1.1);
+  for (let sx = -4.2; sx <= 4.2; sx += 2.1) {
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.72, 0.52), shelfMat);
+    shelf.position.set(sx, 0.94, shopD / 2 - 1.2);
     shopGroup.add(shelf);
   }
 
-  // Outdoor ice chest, display rack & beverage cooler
-  const cooler1 = createBoxWithEdges(1.15, 0.92, 0.65, wallMat, 0.22);
-  cooler1.position.set(-2.9, 0.58, shopD / 2 + 0.55);
+  const cooler1 = createBoxWithEdges(1.3, 0.96, 0.68, wallMat, 0.22);
+  cooler1.position.set(-4.5, 0.60, shopD / 2 + 0.60);
   shopGroup.add(cooler1);
 
-  const rack = createBoxWithEdges(0.95, 1.35, 0.52, orangeAwningMat, 0.22);
-  rack.position.set(1.8, 0.78, shopD / 2 + 0.52);
+  const rack = createBoxWithEdges(1.1, 1.38, 0.56, orangeAwningMat, 0.22);
+  rack.position.set(3.2, 0.80, shopD / 2 + 0.58);
   shopGroup.add(rack);
 
-  const cooler2 = createBoxWithEdges(1.05, 1.45, 0.62, pumpRedMat, 0.22);
-  cooler2.position.set(3.0, 0.84, shopD / 2 + 0.55);
+  const cooler2 = createBoxWithEdges(1.15, 1.48, 0.66, pumpRedMat, 0.22);
+  cooler2.position.set(4.7, 0.86, shopD / 2 + 0.60);
   shopGroup.add(cooler2);
 
   buildingGroup.add(shopGroup);
 
-  // RIGHT WING: Service / Garage Bay (local X = +2.85 -> world X = 10.25)
+  // RIGHT WING: Dual Service / Garage Bay (local X = +5.6 -> station X = +7.6)
   const bayGroup = new THREE.Group();
   bayGroup.name = 'service-bay';
-  bayGroup.position.set(2.85, 0, -0.1);
+  bayGroup.position.set(5.6, 0, -0.15);
 
-  const bayW = 4.2, bayH = 3.95, bayD = 5.2;
+  const bayW = 10.4, bayH = 4.15, bayD = 6.0;
   const bayBody = createBoxWithEdges(bayW, bayH, bayD, wallMat, 0.24);
   bayBody.position.set(0, bayH / 2, 0);
   bayGroup.add(bayBody);
 
-  const bayCoping = createBoxWithEdges(bayW + 0.22, 0.22, bayD + 0.22, trimDarkMat, 0.22);
-  bayCoping.position.set(0, bayH + 0.11, 0);
+  const bayCoping = createBoxWithEdges(bayW + 0.24, 0.24, bayD + 0.24, trimDarkMat, 0.22);
+  bayCoping.position.set(0, bayH + 0.12, 0);
   bayGroup.add(bayCoping);
 
   const serviceSignTex = createServiceBaySignTexture();
@@ -1016,55 +1140,55 @@ export function buildTotalEnergiesHibiscus() {
     emissive: 0xffffff,
     emissiveIntensity: 0.1,
   });
-  const serviceSign = createBoxWithEdges(3.3, 0.62, 0.16, serviceSignMat, 0.18);
-  serviceSign.position.set(0, 3.38, bayD / 2 + 0.08);
+  const serviceSign = createBoxWithEdges(7.6, 0.72, 0.16, serviceSignMat, 0.18);
+  serviceSign.position.set(0, 3.55, bayD / 2 + 0.08);
   bayGroup.add(serviceSign);
 
-  // Garage door frame, dark interior recess & red two-post hydraulic car lift
-  const garageFrame = createBoxWithEdges(2.95, 2.88, 0.18, frameMat, 0.22);
-  garageFrame.position.set(0, 1.44, bayD / 2 + 0.06);
-  bayGroup.add(garageFrame);
-
-  const interiorRecess = new THREE.Mesh(
-    new THREE.BoxGeometry(2.72, 2.74, 0.1),
-    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 })
-  );
-  interiorRecess.position.set(0, 1.38, bayD / 2 + 0.04);
-  bayGroup.add(interiorRecess);
-
+  // Two wide garage service bays with visible red two-post hydraulic car lifts
+  const recessMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 });
   const liftMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
-  [-0.82, 0.82].forEach((lx) => {
-    const liftPost = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.25, 0.06), liftMat);
-    liftPost.position.set(lx, 1.13, bayD / 2 + 0.10);
-    bayGroup.add(liftPost);
+  const doorMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.5, metalness: 0.2 });
 
-    const liftArm = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.1, 0.06), liftMat);
-    liftArm.position.set(lx * 0.72, 0.55, bayD / 2 + 0.10);
-    bayGroup.add(liftArm);
+  [-2.35, 2.35].forEach((bx) => {
+    const garageFrame = createBoxWithEdges(3.55, 2.95, 0.18, frameMat, 0.22);
+    garageFrame.position.set(bx, 1.48, bayD / 2 + 0.06);
+    bayGroup.add(garageFrame);
+
+    const interiorRecess = new THREE.Mesh(new THREE.BoxGeometry(3.32, 2.82, 0.1), recessMat);
+    interiorRecess.position.set(bx, 1.42, bayD / 2 + 0.04);
+    bayGroup.add(interiorRecess);
+
+    [-0.95, 0.95].forEach((lx) => {
+      const liftPost = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.28, 0.06), liftMat);
+      liftPost.position.set(bx + lx, 1.14, bayD / 2 + 0.10);
+      bayGroup.add(liftPost);
+
+      const liftArm = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.1, 0.06), liftMat);
+      liftArm.position.set(bx + lx * 0.72, 0.56, bayD / 2 + 0.10);
+      bayGroup.add(liftArm);
+    });
+
+    const garageDoor = new THREE.Mesh(new THREE.BoxGeometry(3.34, 0.96, 0.10), doorMat);
+    garageDoor.position.set(bx, 2.36, bayD / 2 + 0.14);
+    bayGroup.add(garageDoor);
+
+    for (let sy = 1.96; sy <= 2.78; sy += 0.18) {
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.03, 0.13), trimDarkMat);
+      slat.position.set(bx, sy, bayD / 2 + 0.15);
+      bayGroup.add(slat);
+    }
   });
 
-  // Partially open ribbed roll-up shutter curtain at top of bay
-  const doorMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.5, metalness: 0.2 });
-  const garageDoor = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.95, 0.10), doorMat);
-  garageDoor.position.set(0, 2.32, bayD / 2 + 0.14);
-  bayGroup.add(garageDoor);
-
-  for (let sy = 1.92; sy <= 2.74; sy += 0.18) {
-    const slat = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.03, 0.13), trimDarkMat);
-    slat.position.set(0, sy, bayD / 2 + 0.15);
-    bayGroup.add(slat);
-  }
-
-  // Utility & recycling bins beside the Service Bay
+  // Utility & recycling bins beside the east end of the Service Bay
   [0x57534e, 0x16a34a, 0x2563eb].forEach((col, idx) => {
     const uBin = createBoxWithEdges(
-      0.62,
-      0.88,
-      0.62,
+      0.66,
+      0.92,
+      0.66,
       new THREE.MeshStandardMaterial({ color: col, roughness: 0.6 }),
       0.22
     );
-    uBin.position.set(2.6, 0.44, -1.5 + idx * 0.85);
+    uBin.position.set(bayW / 2 + 0.65, 0.46, -1.6 + idx * 0.92);
     bayGroup.add(uBin);
   });
 
@@ -1072,11 +1196,40 @@ export function buildTotalEnergiesHibiscus() {
   root.add(buildingGroup);
 
   // =========================================================================
-  // 4. TALL TOTEM PRICE SIGN (VICTORIA PARADE) & SMALL LOFTUS SIGN
+  // 4. AIR / WATER & TYRE SERVICE ISLAND (EASTERN FORECOURT)
+  // =========================================================================
+  const airIsland = new THREE.Group();
+  airIsland.name = 'air-water-island';
+  airIsland.position.set(16.2, 0.24, -0.5);
+
+  const airCurb = createBoxWithEdges(2.2, 0.22, 4.6, islandConcreteMat, 0.22);
+  airCurb.position.y = 0.11;
+  airIsland.add(airCurb);
+
+  const airMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 });
+  const airTower = createBoxWithEdges(0.62, 1.55, 0.42, airMat, 0.2);
+  airTower.position.set(0, 0.98, 0);
+  airIsland.add(airTower);
+  const airFace = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.45), whiteMetalMat);
+  airFace.position.set(0, 1.38, 0);
+  airIsland.add(airFace);
+
+  [-1.8, 1.8].forEach((bz) => {
+    [-0.65, 0.65].forEach((bx) => {
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.88, 10), bollardYellowMat);
+      b.position.set(bx, 0.60, bz);
+      b.castShadow = true;
+      airIsland.add(b);
+    });
+  });
+  root.add(airIsland);
+
+  // =========================================================================
+  // 5. TALL TOTEM PRICE SIGN (VICTORIA PARADE), ENTRANCE ARROW & GIVE WAY SIGN
   // =========================================================================
   const totemGroup = new THREE.Group();
   totemGroup.name = 'price-pylon';
-  totemGroup.position.set(-13.3, 0.23, 2.4);
+  totemGroup.position.set(-25.8, 0.24, -3.6);
 
   const pylonGreyMat = new THREE.MeshStandardMaterial({ color: 0x6b665f, roughness: 0.55 });
   const logoTex = createTotemLogoTexture();
@@ -1097,171 +1250,212 @@ export function buildTotalEnergiesHibiscus() {
     emissiveIntensity: 0.22,
   });
 
-  const plinth = createBoxWithEdges(1.15, 0.45, 1.45, new THREE.MeshStandardMaterial({ color: 0xa8a29e }), 0.22);
-  plinth.position.y = 0.225;
+  const plinth = createBoxWithEdges(1.25, 0.48, 1.55, new THREE.MeshStandardMaterial({ color: 0xa8a29e }), 0.22);
+  plinth.position.y = 0.24;
   totemGroup.add(plinth);
 
-  const spine = createBoxWithEdges(0.62, 7.6, 0.78, pylonGreyMat, 0.24);
-  spine.position.set(0, 3.8, -0.55);
+  const spine = createBoxWithEdges(0.66, 8.2, 0.82, pylonGreyMat, 0.24);
+  spine.position.set(0, 4.1, -0.58);
   totemGroup.add(spine);
 
   const logoCabinet = new THREE.Mesh(
-    new THREE.BoxGeometry(0.46, 2.25, 2.25),
+    new THREE.BoxGeometry(0.48, 2.4, 2.4),
     [logoMat, logoMat, pylonGreyMat, pylonGreyMat, pylonGreyMat, pylonGreyMat]
   );
-  logoCabinet.position.set(0, 6.45, 0.35);
+  logoCabinet.position.set(0, 6.95, 0.36);
   logoCabinet.castShadow = true;
   addArchitecturalEdges(logoCabinet, 25, 0.24);
   totemGroup.add(logoCabinet);
 
   const priceCabinet = new THREE.Mesh(
-    new THREE.BoxGeometry(0.42, 2.85, 1.85),
+    new THREE.BoxGeometry(0.44, 3.0, 1.96),
     [priceMat, priceMat, pylonGreyMat, pylonGreyMat, pylonGreyMat, pylonGreyMat]
   );
-  priceCabinet.position.set(0, 3.75, 0.25);
+  priceCabinet.position.set(0, 4.05, 0.26);
   priceCabinet.castShadow = true;
   addArchitecturalEdges(priceCabinet, 25, 0.24);
   totemGroup.add(priceCabinet);
 
   root.add(totemGroup);
 
-  // Secondary small directional sign near Loftus Street driveway
+  // Victoria Parade North Entry red-arrow sign beside Traps Bar (seen in Street View)
+  const entryArrowTex = createEntryArrowSignTexture();
+  const entrySign = new THREE.Group();
+  entrySign.position.set(-25.4, 0.24, -18.8);
+  const ePost = createBoxWithEdges(0.32, 1.35, 0.92, pylonGreyMat, 0.2);
+  ePost.position.y = 0.68;
+  entrySign.add(ePost);
+  if (entryArrowTex) {
+    const eMat = new THREE.MeshStandardMaterial({ map: entryArrowTex, roughness: 0.35 });
+    const eFace = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.84), eMat);
+    eFace.rotation.y = -Math.PI / 2;
+    eFace.position.set(-0.17, 0.92, 0);
+    entrySign.add(eFace);
+  }
+  root.add(entrySign);
+
+  // Secondary directional TotalEnergies sign near Loftus Street exit
   const smallSign = new THREE.Group();
-  smallSign.position.set(9.2, 0.23, 12.6);
-  const sPost = createBoxWithEdges(0.95, 1.85, 0.24, pylonGreyMat, 0.22);
-  sPost.position.y = 0.925;
+  smallSign.position.set(13.8, 0.24, 18.6);
+  const sPost = createBoxWithEdges(1.05, 1.95, 0.26, pylonGreyMat, 0.22);
+  sPost.position.y = 0.98;
   smallSign.add(sPost);
-  const sHeader = createBoxWithEdges(0.98, 0.48, 0.26, logoMat, 0.18);
-  sHeader.position.y = 1.62;
+  const sHeader = createBoxWithEdges(1.08, 0.54, 0.28, logoMat, 0.18);
+  sHeader.position.y = 1.72;
   smallSign.add(sHeader);
   root.add(smallSign);
 
-  // =========================================================================
-  // 5. THREE SILVER/WHITE SEDANS (REFUELING & PARKED)
-  // =========================================================================
-  const car1 = createSedanMesh(0xd1d5db);
-  car1.position.set(-0.35, 0.23, 2.35);
-  car1.rotation.y = Math.PI / 2;
-  root.add(car1);
+  // Iconic SE Corner GIVE WAY sign at Loftus Street & Carnavon Street (seen in Street View)
+  const gwGroup = new THREE.Group();
+  gwGroup.position.set(HW - 1.2, 0.24, HD - 1.2);
+  gwGroup.rotation.y = Math.PI * 0.25;
+  const gwPole = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.04, 0.04, 2.7, 8),
+    new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.4 })
+  );
+  gwPole.position.y = 1.35;
+  gwGroup.add(gwPole);
+  const gwTex = createGiveWayTexture();
+  const gwBoard = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.95, 0.95),
+    new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: gwTex,
+      transparent: true,
+      alphaTest: 0.2,
+      side: THREE.DoubleSide,
+      roughness: 0.35,
+    })
+  );
+  gwBoard.position.set(0, 2.45, 0.05);
+  gwGroup.add(gwBoard);
+  root.add(gwGroup);
 
-  const car2 = createSedanMesh(0xcbd5e1);
-  car2.position.set(-10.1, 0.23, -11.4);
-  car2.rotation.y = 0.04;
-  root.add(car2);
-
-  const car3 = createSedanMesh(0xf1f5f9);
-  car3.position.set(11.3, 0.23, -1.8);
-  car3.rotation.y = -Math.PI / 2 + 0.08;
-  root.add(car3);
+  // =========================================================================
+  // 6. REFUELING & PARKED SUVA VEHICLES (MATCHING BUSY REAL-WORLD FORECOURT)
+  // =========================================================================
+  [
+    { x: -6.8, z: 3.4, ry: Math.PI / 2, color: 0xd1d5db, suv: false },     // Silver sedan refueling
+    { x: -12.4, z: 1.6, ry: Math.PI / 2, color: 0x1d4ed8, suv: true },     // Blue pickup/SUV refueling (image 4)
+    { x: -20.8, z: -16.6, ry: 0.04, color: 0xcbd5e1, suv: false },         // Parked beside Traps Bar
+    { x: 10.2, z: -8.2, ry: 0.12, color: 0xf1f5f9, suv: true },            // Parked outside Service Bay
+    { x: 16.4, z: 14.8, ry: Math.PI, color: 0xdc2626, suv: true },         // Red SUV in SE Loftus St bay (image 5)
+    { x: 21.4, z: 14.8, ry: Math.PI, color: 0x334155, suv: false },        // Dark sedan in SE Loftus St bay
+    { x: 22.6, z: -6.4, ry: -Math.PI / 2, color: 0xe2e8f0, suv: false },   // White sedan along Carnavon St
+    { x: 22.6, z: -11.6, ry: -Math.PI / 2, color: 0x475569, suv: true },   // Charcoal SUV along Carnavon St
+  ].forEach((v) => {
+    const mesh = createVehicleMesh(v.color, v.suv);
+    mesh.position.set(v.x, 0.24, v.z);
+    mesh.rotation.y = v.ry;
+    root.add(mesh);
+  });
 
   // =========================================================================
-  // 6. TROPICAL LANDSCAPING, HIBISCUS BUSHES, PALMS, WALLS & STREETLAMPS
+  // 7. PLANTERS, GUARDRAIL, HIBISCUS BUSHES, PALMS, WALLS & STREETLAMPS
   // =========================================================================
   const curbMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.75 });
+  const stoneWallMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.88 });
   const soilMat = new THREE.MeshStandardMaterial({ color: 0x57483b, roughness: 0.95 });
   const boundaryWallMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.8 });
 
-  function addPlanter(x, z, w, d) {
+  function addPlanter(x, z, w, d, stone = false) {
     const g = new THREE.Group();
-    g.position.set(x, 0.22, z);
-    const curb = createBoxWithEdges(w, 0.26, d, curbMat, 0.22);
-    curb.position.y = 0.13;
+    g.position.set(x, 0.23, z);
+    const curb = createBoxWithEdges(w, 0.30, d, stone ? stoneWallMat : curbMat, 0.22);
+    curb.position.y = 0.15;
     g.add(curb);
-    const soil = new THREE.Mesh(new THREE.BoxGeometry(w - 0.24, 0.24, d - 0.24), soilMat);
-    soil.position.y = 0.15;
+    const soil = new THREE.Mesh(new THREE.BoxGeometry(w - 0.26, 0.26, d - 0.26), soilMat);
+    soil.position.y = 0.18;
     g.add(soil);
     root.add(g);
   }
 
-  // Front corner L-shaped planter bed
-  addPlanter(-13.3, 4.8, 2.0, 17.5);
-  addPlanter(-7.8, 13.0, 11.2, 2.0);
+  // Low stone planter along Victoria Parade between the two driveways (matches image 4!)
+  addPlanter(-25.8, -5.0, 2.0, 12.2, true);
+  // SW Corner L-shaped planter bed (Victoria Parade & Loftus Street)
+  addPlanter(-25.8, 14.0, 2.0, 10.6, true);
+  addPlanter(-11.4, 18.8, 28.8, 2.0, false);
+  // SE Loftus St & East Carnavon St perimeter planter strips
+  addPlanter(20.6, 18.8, 11.8, 1.8, false);
+  addPlanter(26.1, -1.5, 1.8, 36.2, false);
 
+  // Steel Tubular Pedestrian Guardrail along Loftus Street SE & Carnavon Street (images 4, 5, 6!)
+  addGuardrailRun(root, 13.6, HD - 0.55, HW - 3.2, HD - 0.55, 0.24);
+  addGuardrailRun(root, HW - 0.55, HD - 3.2, HW - 0.55, -18.5, 0.24);
+
+  // Blooming Red Fijian Hibiscus bushes along Victoria Parade & Loftus Street
   [
-    [-13.3, -1.8],
-    [-13.3, 0.4],
-    [-13.3, 5.4],
-    [-13.3, 8.2],
-    [-13.3, 11.2],
-    [-11.2, 13.0],
-    [-8.4, 13.0],
-    [-5.2, 13.0],
+    [-25.8, -9.6], [-25.8, -7.2], [-25.8, -0.4],
+    [-25.8, 10.4], [-25.8, 13.4], [-25.8, 16.6],
+    [-23.2, 18.8], [-19.4, 18.8], [-15.2, 18.8], [-11.0, 18.8], [-6.8, 18.8], [-2.2, 18.8], [1.6, 18.8],
   ].forEach(([hx, hz], idx) => {
-    const bush = createHibiscusBush(0.95 + (idx % 2) * 0.15, true);
-    bush.position.set(hx, 0.44, hz);
+    const bush = createHibiscusBush(0.95 + (idx % 2) * 0.14, true);
+    bush.position.set(hx, 0.48, hz);
     root.add(bush);
   });
 
-  const cornerPalm = createCoconutPalm(palmCrowns, 2.8, 0.2, 0.2, 1);
-  cornerPalm.position.set(-4.2, 0.44, 12.9);
+  // Tropical foliage shrubs along SE Loftus St & East Carnavon St planters
+  [16.2, 19.6, 23.0].forEach((px, i) => {
+    const shrub = createHibiscusBush(0.85, i === 1);
+    shrub.position.set(px, 0.48, 18.8);
+    root.add(shrub);
+  });
+  [-16.5, -12.0, -7.5, -3.0, 1.5, 6.0, 10.5, 14.5].forEach((pz, i) => {
+    const shrub = createHibiscusBush(0.82, i % 3 === 0);
+    shrub.position.set(26.1, 0.48, pz);
+    root.add(shrub);
+  });
+
+  // Small ornamental corner palm on Loftus St planter
+  const cornerPalm = createCoconutPalm(palmCrowns, 3.0, 0.2, 0.2, 1);
+  cornerPalm.position.set(-14.2, 0.48, 18.7);
   root.add(cornerPalm);
 
-  // Right planter bed along Loftus Street
-  addPlanter(10.8, 12.2, 6.8, 2.0);
-  addPlanter(13.5, 4.5, 1.8, 15.5);
-
-  [8.4, 10.6, 12.6].forEach((px, i) => {
-    const shrub = createHibiscusBush(0.85, i === 1);
-    shrub.position.set(px, 0.44, 12.2);
-    root.add(shrub);
-  });
-  [1.2, 4.2, 7.2, 9.8].forEach((pz) => {
-    const shrub = createHibiscusBush(0.85, false);
-    shrub.position.set(13.5, 0.44, pz);
-    root.add(shrub);
-  });
-
-  // Rear-left planter bed & leafy tree
-  addPlanter(-13.3, -12.4, 2.0, 3.8);
-  const rearLeftTree = createLeafyTree(4.8);
-  rearLeftTree.position.set(-13.2, 0.44, -12.4);
+  // Rear-left shade tree beside Traps Bar
+  const rearLeftTree = createLeafyTree(5.0);
+  rearLeftTree.position.set(-25.5, 0.48, -19.2);
   root.add(rearLeftTree);
 
-  // 5 Tall Coconut Palm Trees
+  // Tall Coconut Palm Trees framing the full block perimeter
   [
-    { x: -13.2, z: -13.8, h: 8.6, lx: -0.4, lz: 0.3 },
-    { x: -10.5, z: -14.1, h: 6.4, lx: 0.3, lz: 0.2 },
-    { x: 13.6, z: -2.2, h: 8.2, lx: 0.45, lz: 0.35 },
-    { x: 13.2, z: -9.5, h: 6.2, lx: 0.3, lz: -0.2 },
-    { x: -3.5, z: -14.2, h: 7.4, lx: -0.2, lz: -0.3 },
+    { x: -24.0, z: -19.6, h: 8.6, lx: -0.4, lz: 0.3 },
+    { x: -15.5, z: -19.6, h: 6.8, lx: 0.3, lz: 0.2 },
+    { x: -1.5, z: -19.6, h: 7.8, lx: -0.2, lz: -0.3 },
+    { x: 15.2, z: -19.4, h: 8.4, lx: 0.35, lz: 0.25 },
+    { x: 25.8, z: -18.5, h: 8.2, lx: 0.4, lz: 0.3 },
+    { x: 26.0, z: 3.5, h: 7.4, lx: 0.35, lz: 0.2 },
   ].forEach((p, idx) => {
     const palm = createCoconutPalm(palmCrowns, p.h, p.lx, p.lz, idx + 2);
-    palm.position.set(p.x, 0.23, p.z);
+    palm.position.set(p.x, 0.24, p.z);
     root.add(palm);
   });
 
-  // Perimeter Boundary Walls & Rear-Left Steel Fence Grille
-  const backWall = createBoxWithEdges(28.5, 1.65, 0.25, boundaryWallMat, 0.22);
-  backWall.position.set(0, 1.05, -14.3);
+  // Full-length Northern Boundary Wall & NW Steel Grille Fence (along Traps Bar / rear neighbors)
+  const backWall = createBoxWithEdges(HW * 2 - 0.8, 1.7, 0.26, boundaryWallMat, 0.22);
+  backWall.position.set(0, 1.09, -HD + 0.35);
   root.add(backWall);
 
-  const rightWall = createBoxWithEdges(0.25, 1.65, 18.5, boundaryWallMat, 0.22);
-  rightWall.position.set(14.3, 1.05, -5.0);
-  root.add(rightWall);
-
   const fenceBarMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.4 });
-  const barGeo = new THREE.CylinderGeometry(0.025, 0.025, 1.85, 6);
-  for (let fx = -12.2; fx <= -7.2; fx += 0.35) {
+  const barGeo = new THREE.CylinderGeometry(0.025, 0.025, 1.9, 6);
+  for (let fx = -24.5; fx <= -13.0; fx += 0.4) {
     const bar = new THREE.Mesh(barGeo, fenceBarMat);
-    bar.position.set(fx, 1.15, -14.1);
+    bar.position.set(fx, 1.19, -HD + 0.55);
     root.add(bar);
   }
 
-  // 3 Modern Curved Streetlamps along Victoria Parade & Loftus Street
-  const lamp1 = createStreetLamp();
-  lamp1.position.set(-14.7, 0.22, 10.6);
-  lamp1.rotation.y = Math.PI;
-  root.add(lamp1);
-
-  const lamp2 = createStreetLamp();
-  lamp2.position.set(-14.7, 0.22, -11.2);
-  lamp2.rotation.y = Math.PI;
-  root.add(lamp2);
-
-  const lamp3 = createStreetLamp();
-  lamp3.position.set(8.2, 0.22, 14.7);
-  lamp3.rotation.y = -Math.PI / 2;
-  root.add(lamp3);
+  // 5 Modern Curved Gooseneck Streetlamps around Victoria Parade, Loftus Street & Carnavon Street
+  [
+    { x: -HW + 0.7, z: 13.5, ry: Math.PI },
+    { x: -HW + 0.7, z: -10.5, ry: Math.PI },
+    { x: -6.5, z: HD - 0.7, ry: -Math.PI / 2 },
+    { x: 16.5, z: HD - 0.7, ry: -Math.PI / 2 },
+    { x: HW - 0.7, z: -5.5, ry: 0 },
+  ].forEach((l) => {
+    const lamp = createStreetLamp();
+    lamp.position.set(l.x, 0.24, l.z);
+    lamp.rotation.y = l.ry;
+    root.add(lamp);
+  });
 
   return root;
 }

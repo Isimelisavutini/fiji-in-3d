@@ -90,7 +90,27 @@ export function buildGasStations(scene, map) {
 
   // Place bespoke 3D architectural models for Station 1 & Station 2 on Victoria Parade
   const station1 = buildTotalEnergiesHibiscus();
-  station1.position.set(STATION_1_SITE.x, terrain.ground(STATION_1_SITE.x, STATION_1_SITE.z), STATION_1_SITE.z);
+  const s1x = STATION_1_SITE.x, s1z = STATION_1_SITE.z;
+  const s1hw = STATION_1_SITE.halfW || 15, s1hd = STATION_1_SITE.halfD || 15;
+  const hNW = terrain.ground(s1x - s1hw, s1z - s1hd);
+  const hNE = terrain.ground(s1x + s1hw, s1z - s1hd);
+  const hSW = terrain.ground(s1x - s1hw, s1z + s1hd);
+  const hSE = terrain.ground(s1x + s1hw, s1z + s1hd);
+  const hC = terrain.ground(s1x, s1z);
+  const rz = Math.atan2(((hNE + hSE) - (hNW + hSW)) * 0.5, s1hw * 2);
+  const rx = Math.atan2(((hNW + hNE) - (hSW + hSE)) * 0.5, s1hd * 2);
+  const planeAvg = (hNW + hNE + hSW + hSE) * 0.25;
+  // Lift minimally so neither the center nor any corner dips below terrain
+  const maxResidual = Math.max(
+    hC - planeAvg,
+    hNW - (planeAvg - s1hw * Math.sin(rz) + s1hd * Math.sin(rx)),
+    hNE - (planeAvg + s1hw * Math.sin(rz) + s1hd * Math.sin(rx)),
+    hSW - (planeAvg - s1hw * Math.sin(rz) - s1hd * Math.sin(rx)),
+    hSE - (planeAvg + s1hw * Math.sin(rz) - s1hd * Math.sin(rx)),
+    0,
+  );
+  station1.position.set(s1x, planeAvg + maxResidual + 0.04, s1z);
+  station1.rotation.set(rx, 0, rz);
   models.add(station1);
 
   const station2 = buildMobilVictoriaParade();
@@ -217,8 +237,8 @@ export function buildGasStations(scene, map) {
     for (const item of placed) {
       if (!item.sprite) continue;
       const d = camera.position.distanceTo(item.sprite.position);
-      // Hide pin head + badge when close (< 65 m) to bespoke modeled stations so the architecture shines unobstructed
-      const closeModeled = item.modeled && d < 65;
+      // Hide pin head + badge when close (< 82 m) to bespoke modeled stations so the architecture shines unobstructed
+      const closeModeled = item.modeled && d < 82;
       item.pin.visible = !closeModeled;
       item.sprite.visible = d < 4200 && !closeModeled;
       const aspect = item.sprite.material.map ? item.sprite.material.map.image.width / item.sprite.material.map.image.height : 3;

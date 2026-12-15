@@ -394,8 +394,9 @@ select.onchange = () => {
       applyToggles();
       if (st.modeled) {
         const y = terrain.ground(st.x, st.z);
+        const wide = st.id === 'totalenergies-hibiscus';
         controls.target.set(st.x, y + 2.5, st.z);
-        camera.position.set(st.x - 32, y + 22, st.z + 30);
+        camera.position.set(st.x - (wide ? 42 : 32), y + (wide ? 30 : 22), st.z + (wide ? 40 : 30));
         controls.update();
       } else {
         flyTo(st, 95);
