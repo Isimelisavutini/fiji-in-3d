@@ -26,7 +26,7 @@ import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
 import { buildTreesTile, prepareAreas } from './map/planting.js';
 import { buildRadissonBlu, isRadissonFootprint, isRadissonPool } from '../Divisions/western/towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/site.js';
 import { TILE, tileOf } from './map/grid.js';
-import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS, buildGasStations, SUVA_GAS_STATIONS, REPLACED_GAS_FOOTPRINTS } from '../Divisions/central/city/suva/index.js';
+import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS, buildGasStations, SUVA_GAS_STATIONS, REPLACED_GAS_FOOTPRINTS, buildSuvaCentralSdaChurch, SDA_CHURCH_OSM_INDICES } from '../Divisions/central/city/suva/index.js';
 import { buildCrossings } from './map/crossings.js';
 import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
 import { createTraffic } from './life/traffic.js';
@@ -130,8 +130,9 @@ async function setupArea(m, { busStand = false } = {}) {
     const fhl = cellItems.find(item => item.landmark === 'fhl-tower');
     if (fhl) scene.add(buildFhlTower(fhl));
     const isReplacedGas = item => m === map && REPLACED_GAS_FOOTPRINTS.has(item.i);
-    const items = mall || mallFootprint || fhl || cellItems.some(isReplacedGas)
-      ? cellItems.filter(item => item !== mall && item !== mallFootprint && item !== fhl && !isReplacedGas(item))
+    const isReplacedSda = item => m === map && SDA_CHURCH_OSM_INDICES.has(item.i);
+    const items = mall || mallFootprint || fhl || cellItems.some(isReplacedGas) || cellItems.some(isReplacedSda)
+      ? cellItems.filter(item => item !== mall && item !== mallFootprint && item !== fhl && !isReplacedGas(item) && !isReplacedSda(item))
       : cellItems;
     const [tx, tz] = key.split(',').map(Number);
     const far = buildFarTile(items); scene.add(far);
@@ -156,11 +157,12 @@ async function setupArea(m, { busStand = false } = {}) {
   const government = m.buildings.some(b => b.v === 'government-buildings') ? buildGovernmentBuildings(scene, m) : null;
   const tappoo = busStand ? tappooSite(buildings.plan) : null;
   const fhlTower = busStand ? fhlTowerSite(buildings.plan) : null;
+  const sdaChurch = (m.id || 'suva') === 'suva' ? buildSuvaCentralSdaChurch(scene) : null;
   const schools = m.areas.some(a => a.k === 'campus' && SCHOOLS.some(s => s.osm === a.n)) ? buildSchools(scene, m, roads) : null;
   const gasStations = (m.id || 'suva') === 'suva' ? buildGasStations(scene, m) : null;
   let signs = null;
   if (m.businesses) { status('Putting up ' + m.businesses.length + ' business signs…'); await nextFrame(); signs = buildBusinessSigns(scene, m, buildings, roads); }
-  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, schools, gasStations, tappoo, fhlTower, signs,
+  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, schools, gasStations, tappoo, fhlTower, sdaChurch, signs,
     traffic: createTraffic(scene, roads, (m.id || 'suva') === 'suva' ? { chooseTurn: chooseSuvaTurn } : {}), people: createPeople(scene, roads, buildings) };
   areas.push(area);
   applyToggles();

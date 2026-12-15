@@ -26,3 +26,4 @@ export { buildSchools } from './shared/schools/site.js';
 export { SCHOOLS } from './shared/schools/index.js';
 export { buildGasStations, REPLACED_GAS_FOOTPRINTS } from './shared/gas-stations/site.js';
 export { SUVA_GAS_STATIONS } from './shared/gas-stations/index.js';
+export { buildSuvaCentralSdaChurch, SDA_CHURCH_OSM_INDICES } from './wards/suva-cbd/buildings/churches/suva-central-sda-church/site.js';

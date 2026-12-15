@@ -14,29 +14,24 @@ export function buildFhlTower(site) {
   const { buildingGroup } = createFhlTowerArchitecture(THREE);
   buildingGroup.name = 'fhl-tower';
 
-  // Fit cleanly inside the Lot 3 corner parcel (#1208, SW of Gordon St / McGregor Rd & E of Thurston St)
-  // while preserving the real 62.04 m architectural height.
+  // architecture.js is authored in exact 1:1 world metres anchored at FHL_TOWER_SITE_CENTER
+  // spanning from the Gordon St / Thurston St corner all the way back to Gorrie Street.
   const box = new THREE.Box3().setFromObject(buildingGroup);
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
-  const scaleXZ = 0.88;
 
   const wrapper = new THREE.Group();
   wrapper.name = 'fhl-tower-site';
-
-  // Center the architecture horizontally on its parcel origin before scaling & rotating.
-  buildingGroup.position.set(-center.x * scaleXZ, 0, -center.z * scaleXZ);
-  buildingGroup.scale.set(scaleXZ, 1, scaleXZ);
   wrapper.add(buildingGroup);
 
   // Concrete plinth skirt so the tower never floats on sloped Suva DEM terrain.
   const baseDrop = (site.y ?? 0) - (site.y0 ?? (site.y ?? 0));
   if (baseDrop > 0.05) {
     const skirt = new THREE.Mesh(
-      new THREE.BoxGeometry(size.x * scaleXZ * 0.92, baseDrop + 0.4, size.z * scaleXZ * 0.92),
+      new THREE.BoxGeometry(size.x * 0.9, baseDrop + 0.4, size.z * 0.65),
       new THREE.MeshStandardMaterial({ color: 0x3b4248, roughness: 0.92 }),
     );
-    skirt.position.set(0, -(baseDrop + 0.4) / 2 + 0.05, 0);
+    skirt.position.set(center.x, -(baseDrop + 0.4) / 2 + 0.05, -4.0);
     skirt.receiveShadow = true;
     wrapper.add(skirt);
   }

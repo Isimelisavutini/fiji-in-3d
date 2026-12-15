@@ -277,12 +277,21 @@ const fhlBox = fhlMesh && new THREE.Box3().setFromObject(fhlMesh);
 const fhlTap = fhlTowerSite(plan.plan);
 // Gordon St SE vector from (-900.3, 482.5) toward (-830.8, 574.7); SW normal is (-0.799, +0.602).
 const fhlSwOfGordon = fhlTap && ((fhlTap.x - (-900.3)) * -0.799 + (fhlTap.z - 482.5) * 0.602);
-ok('FHL Tower: placed on Lot 3 (Suva OSM #' + FHL_TOWER_OSM_INDEX + ', SW of Gordon St & S of Thurston St, not KOICA #382) at ' + FHL_TOWER_HEIGHT + ' m (' + FHL_TOWER_STOREYS + ' storeys)',
+ok('FHL Tower: fills full Lot 3 (Suva OSM #' + FHL_TOWER_OSM_INDEX + ', SW of Gordon St to Gorrie St, not KOICA #382) with sign, canopy & carpark ramp at ' + FHL_TOWER_HEIGHT + ' m (' + FHL_TOWER_STOREYS + ' storeys)',
   FHL_TOWER_OSM_INDEX === 1208 && !!fhlItem && fhlItem.i === 1208 && fhlItem.storeys === FHL_TOWER_STOREYS &&
   !!koicaItem && koicaItem.landmark !== 'fhl-tower' &&
   !!fhlBox && (fhlBox.max.y - fhlBox.min.y) > 55 && (fhlBox.max.y - fhlBox.min.y) < 70 &&
+  !!fhlMesh.getObjectByName('FHL TOWER signage') && !!fhlMesh.getObjectByName('fhl-entrance-canopy') && !!fhlMesh.getObjectByName('fhl-carpark-ramp') &&
   !!fhlTap && fhlTap.index === 1208 && fhlTap.z > 495 && fhlSwOfGordon > 15 &&
   new THREE.Raycaster(new THREE.Vector3(fhlTap.x, 200, fhlTap.z), new THREE.Vector3(0, -1, 0)).intersectObject(fhlTap.group, true).length > 0);
+
+const { buildSuvaCentralSdaChurch, SDA_CHURCH_OSM_INDICES } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/churches/suva-central-sda-church/site.js');
+const sda = buildSuvaCentralSdaChurch(new THREE.Scene());
+ok('Suva Central SDA Church & Hall compound beside FHL Tower builds lawn, parish hall (#384) and sanctuary (#385)',
+  SDA_CHURCH_OSM_INDICES.has(384) && SDA_CHURCH_OSM_INDICES.has(385) &&
+  !!sda.group.getObjectByName('sda-church-lawn') &&
+  !!sda.group.getObjectByName('sda-parish-hall') &&
+  !!sda.group.getObjectByName('sda-main-sanctuary'));
 
 console.log('\nCity 8. The towns of Viti Levu and the highways');
 const manifest = JSON.parse(readFileSync(join(CITY, 'map/data/areas.json'), 'utf8'));

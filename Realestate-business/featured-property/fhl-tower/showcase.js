@@ -14,7 +14,7 @@ export function fhlTowerSite(plan) {
   if (!b) return null;
   const x = FHL_TOWER_SITE_CENTER.x;
   const z = FHL_TOWER_SITE_CENTER.z;
-  const box = new THREE.Mesh(new THREE.BoxGeometry(34, b.h, 28), new THREE.MeshBasicMaterial());
+  const box = new THREE.Mesh(new THREE.BoxGeometry(62, b.h, 28), new THREE.MeshBasicMaterial());
   box.position.set(x, (b.y ?? 0) + b.h / 2, z);
   box.rotation.y = FHL_TOWER_YAW;
   box.updateMatrixWorld(true);
