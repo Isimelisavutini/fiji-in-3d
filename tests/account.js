@@ -25,8 +25,9 @@ ok('a broken address is ignored', returnState('not a url') === null);
 ok('cleanUrl drops the sign-in bits and keeps the rest', cleanUrl(BASE + '?place=suva&code=abc&state=x#frag') === '/city/?place=suva', cleanUrl(BASE + '?place=suva&code=abc&state=x#frag'));
 
 console.log('\nAccounts: picking a person or a car');
-ok('4 people and 4 cars to pick from', PEOPLE.length === 4 && CARS.length === 4);
+ok('4 people and 5 cars to pick from', PEOPLE.length === 4 && CARS.length === 5);
 ok('every car is one of the game\'s own models', CARS.every(c => existsSync(new URL('../city/' + c.model, import.meta.url))), CARS.map(c => c.model).join(', '));
+ok('Fiji Ridge 001 is selectable for signed-in players', checkPlayer({ player_name: 'Mere', mode: 'drive', person: 'sulu-blue', car: 'fiji-ridge-001' }) === null);
 const good = { player_name: 'Mere', mode: 'drive', person: 'sulu-blue', car: 'suv-white' };
 ok('a good player passes', checkPlayer(good) === null);
 ok('an empty name is stopped', checkPlayer({ ...good, player_name: '  ' }) !== null);
