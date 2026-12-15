@@ -7,6 +7,8 @@
   quarter turn here. Like the other vehicles it sits on y = 0. It is the player's own car only (not in
   the traffic mix: one is plenty, and it is far more detailed than the traffic cars).
 
+  Fiji is right-hand drive, so the page's left-hand-drive cabin is mirrored to put the wheel on the right.
+
   userData.ridge (ridge.js) runs what the page's buttons did, fed by the game's driving: lights,
   air-suspension lift, wheels and steering wheel, the live cluster and windscreen HUD, motor sound.
 */
@@ -63,6 +65,12 @@ export function build() {
 
   Object.assign(k, { vehicleRoot, chassisGroup, contactShadow });
   for (const add of PARTS) Object.assign(k, add(k));
+
+  // Fiji is right-hand drive: the page's cabin had the wheel on the left, so the whole interior is
+  // mirrored to put the wheel, pedals, cluster and HUD on the right. The screens are flipped back so
+  // their writing still reads the right way round.
+  k.interiorGroup.scale.z = -1;
+  for (const t of [screens.clusterTex, screens.hudTex, k.infoTex]) { t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; }
 
   const car = new THREE.Group();
   car.name = 'Fiji Ridge 001';
