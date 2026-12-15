@@ -25,7 +25,7 @@ import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
 import { buildTreesTile, prepareAreas } from './map/planting.js';
 import { buildRadissonBlu, isRadissonFootprint, isRadissonPool } from '../Divisions/western/towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/site.js';
 import { TILE, tileOf } from './map/grid.js';
-import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS, buildGasStations, SUVA_GAS_STATIONS } from '../Divisions/central/city/suva/index.js';
+import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS, buildGasStations, SUVA_GAS_STATIONS, REPLACED_GAS_FOOTPRINTS } from '../Divisions/central/city/suva/index.js';
 import { buildCrossings } from './map/crossings.js';
 import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
 import { createTraffic } from './life/traffic.js';
@@ -122,8 +122,9 @@ async function setupArea(m, { busStand = false } = {}) {
     }
     const mallFootprint = mhcc && cellItems.find(item => item.i === mhcc.b);
     if (mallFootprint) scene.add(buildMHCC(m.buildings[mhcc.b].p, mallFootprint.y));   // on its OSM outline
-    const items = mall || mallFootprint
-      ? cellItems.filter(item => item !== mall && item !== mallFootprint)
+    const isReplacedGas = item => m === map && REPLACED_GAS_FOOTPRINTS.has(item.i);
+    const items = mall || mallFootprint || cellItems.some(isReplacedGas)
+      ? cellItems.filter(item => item !== mall && item !== mallFootprint && !isReplacedGas(item))
       : cellItems;
     const [tx, tz] = key.split(',').map(Number);
     const far = buildFarTile(items); scene.add(far);
@@ -363,12 +364,19 @@ select.onchange = () => {
     const [, id, x, z] = v.split(':'); flyTo({ x: +x, z: +z }, 220);
     loadArea(id).then(a => { a.traffic.start(controls.target); a.people.start(controls.target); });
   } else if (v.startsWith('gas:')) {
-    const st = SUVA_GAS_STATIONS.find(s => s.id === v.slice(4));
+    const st = (suva.gasStations && suva.gasStations.stations.find(s => s.id === v.slice(4))) || SUVA_GAS_STATIONS.find(s => s.id === v.slice(4));
     if (st) {
       gasOn = true;
       if ($('gas')) $('gas').checked = true;
       applyToggles();
-      flyTo(st, 95);
+      if (st.modeled) {
+        const y = terrain.ground(st.x, st.z);
+        controls.target.set(st.x, y + 2.5, st.z);
+        camera.position.set(st.x - 32, y + 22, st.z + 30);
+        controls.update();
+      } else {
+        flyTo(st, 95);
+      }
       for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); }
     }
   } else if (v.startsWith('biz:')) { p = businessPlace(map, v.slice(4)); if (p) { flyTo(p, 70); p = null; for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); } } }

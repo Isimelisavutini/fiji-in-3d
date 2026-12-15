@@ -61,12 +61,32 @@ ok('findGasStation looks up stations cleanly by ID',
 const scene = new THREE.Scene();
 const built = buildGasStations(scene, map);
 let hasLight = false, hasNan = false;
-built.group.traverse(o => {
-  if (o.isLight) hasLight = true;
-  if (o.isMesh && [...o.geometry.attributes.position.array].some(v => !Number.isFinite(v))) hasNan = true;
-});
+for (const grp of [built.group, built.models]) {
+  grp.traverse(o => {
+    if (o.isLight) hasLight = true;
+    if (o.isMesh && [...o.geometry.attributes.position.array].some(v => !Number.isFinite(v))) hasNan = true;
+  });
+}
 ok('buildGasStations places all 11 3D map pins cleanly with zero dynamic lights and no NaN vertices',
   built.stations.length === 11 && built.group.children.length === 11 && !hasLight && !hasNan);
+
+ok('Station 1 (TotalEnergies Hibiscus) builds bespoke canopy, 4 dispensers, Bonjour shop, and price pylon',
+  Boolean(
+    built.station1 &&
+    built.station1.getObjectByName('canopy') &&
+    built.station1.getObjectByName('fuel-dispensers')?.children.length === 4 &&
+    built.station1.getObjectByName('bonjour-shop') &&
+    built.station1.getObjectByName('price-pylon')
+  ));
+
+ok('Station 2 (Mobil Victoria Parade) builds bespoke T-canopy, 6 dispensers, Mobil Mart, and price pylon',
+  Boolean(
+    built.station2 &&
+    built.station2.getObjectByName('t-canopy') &&
+    built.station2.getObjectByName('fuel-dispensers')?.children.length === 6 &&
+    built.station2.getObjectByName('mobil-mart') &&
+    built.station2.getObjectByName('price-pylon')
+  ));
 
 const html = readFileSync(join(ROOT, 'city/index.html'), 'utf8');
 ok('city/index.html includes the Gas stations HUD toggle (#gas)', html.includes('id="gas"'));

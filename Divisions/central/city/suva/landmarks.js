@@ -24,5 +24,5 @@ export { buildDamodar } from './wards/muanikau/buildings/shopping/damodar-city/s
 export { buildBusStand } from './wards/suva-cbd/buildings/transport/suva-bus-station/site.js';
 export { buildSchools } from './shared/schools/site.js';
 export { SCHOOLS } from './shared/schools/index.js';
-export { buildGasStations } from './shared/gas-stations/site.js';
+export { buildGasStations, REPLACED_GAS_FOOTPRINTS } from './shared/gas-stations/site.js';
 export { SUVA_GAS_STATIONS } from './shared/gas-stations/index.js';
