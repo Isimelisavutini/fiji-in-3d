@@ -14,26 +14,26 @@
 import { SUVA } from '../../Divisions/central/city/suva/style.js';
 
 export const GLOBAL_LOOK = {
-  exposure: 0.95,
+  exposure: 1.02,
   sky: {
-    background: '#9fd3ee',
-    fog: { color: '#bfe0ef', near: 1100, far: 6500 },
-    dome: { top: '#3f8fd2', bottom: '#d6eef7' },
-    hemi: { sky: '#cfe8ff', ground: '#6d7f4a', intensity: 1.1 },
-    sun: { color: '#fff1d6', intensity: 2.4, offset: [-420, 620, 260] }   // afternoon sun in the north-west
+    background: '#a6d5ee',
+    fog: { color: '#c8dfec', near: 1100, far: 6500 },
+    dome: { top: '#246fb9', bottom: '#dcebf3' },
+    hemi: { sky: '#d4ecff', ground: '#64764c', intensity: 1.02 },
+    sun: { color: '#fff1d6', intensity: 2.55, offset: [-420, 620, 260] }   // afternoon sun in the north-west
   },
-  reflections: { on: false, intensity: 0 },
+  reflections: { on: true, intensity: 0.65 },
   ground: {
-    city: '#c3c9a0', town: '#8fab62',
+    city: '#b9c099', town: '#829e59',
     cover: {
-      residential: '#c9cfa9', commercial: '#cfc7b8', industrial: '#c2bdb2', campus: '#cfd3a4',
-      park: '#6e9b4c', grass: '#86ad5a', pitch: '#5f9e46', wood: '#3f6f37', wetland: '#6f8f6a',
-      parking: '#9b9b97', busyard: '#5a5e63', market: '#b8aa92', water: '#2a86ad', pool: '#3fb6d6', reef: '#4fb8b8'
+      residential: '#c1c8a1', commercial: '#c9c1b2', industrial: '#b8b4aa', campus: '#c7cca0',
+      park: '#5d8b41', grass: '#749c4f', pitch: '#508e3d', wood: '#356130', wetland: '#638260',
+      parking: '#8d8f90', busyard: '#52565b', market: '#b4a68e', water: '#247da0', pool: '#38b0d0', reef: '#44b2b4'
     }
   },
   roads: {
-    asphalt: '#3d4146', service: '#6a6d70', footpath: '#cbc6bb', kerb: '#dcd8ce', path: '#d8cfb6', lines: '#f1efe6',
-    textures: false
+    asphalt: '#3d4247', service: '#66696d', footpath: '#cbc6bb', kerb: '#dcd8ce', path: '#d8cfb6', lines: '#f2f0e8',
+    textures: true
   }
 };
 

@@ -1,0 +1,106 @@
+{
+  "id": "fhl-tower",
+  "category": "realestate-business",
+  "tier": "featured-property",
+  "name": "FHL Tower (Fijian Holdings Limited Tower)",
+  "address": "Lot 3, Corner of Gordon Street & Thurston Street, Suva CBD, Fiji",
+  "coordinates": {
+    "lat": -18.144214,
+    "lng": 178.426757,
+    "suvaMapOrigin": [-18.14, 178.435],
+    "suvaMapIntersection": {
+      "label": "Gordon Street & Thurston Street",
+      "x": -900.3,
+      "z": 482.5
+    },
+    "osmBuildingIndex": 382,
+    "osmFootprintMeters": {
+      "width": 32.5,
+      "depth": 42.4,
+      "polygon": [-881.7, 473.9, -872.3, 487.4, -853, 474.6, -860.8, 445, -885.5, 461.8, -878.6, 471.8]
+    }
+  },
+  "owner": "Fijian Holdings Limited (FHL Properties)",
+  "architect": "Sharma Design Group (SDG)",
+  "facadeEngineer": "Facade Industries Pty Ltd",
+  "contractor": "China Railway First Group (Fiji) / CREC First Engineering Bureau",
+  "openedDate": "2025-10-31",
+  "occupancyStatus": "100% tenanted (announced Dec 2026)",
+  "dimensions": {
+    "levels": 18,
+    "architecturalHeightMeters": 62.04,
+    "siteAreaSqm": 1727,
+    "grossFloorAreaSqm": 18100,
+    "structuralSystem": "Composite steel frame + reinforced concrete central core tube",
+    "facadeSystem": "Unitized cyclone-rated blue-grey reflective glass curtain wall + dark charcoal vertical aluminum louver podium"
+  },
+  "greenCertification": {
+    "milestone": "Fiji's first green-certified commercial high-rise",
+    "featureCount": 11,
+    "highlights": [
+      "Integrated energy management system",
+      "Rainwater harvesting",
+      "Smart Building Management System (BMS)",
+      "High-performance solar-control double glazing",
+      "Naturally ventilated vertical-louvered podium car park"
+    ]
+  },
+  "structuralZones": [
+    {
+      "id": "ground-lobby",
+      "levels": "Ground Floor (Level 1)",
+      "label": "Retail & Corporate Arrival Plaza",
+      "heightMeters": 4.8,
+      "highlights": [
+        "Cantilevered glass-and-steel spider-fin canopy at Gordon & Thurston corner",
+        "Merchant Finance Suva Branch & FHL Properties reception",
+        "Covered pedestrian arcade with landscaped perimeter"
+      ]
+    },
+    {
+      "id": "louvered-podium",
+      "levels": "Levels 2–4",
+      "label": "Vertical-Louvered Podium & Car Park",
+      "heightMeters": 9.6,
+      "highlights": [
+        "Dense dark charcoal vertical aluminum battens wrapping the curved corner and east extension",
+        "Illuminated gold 'FHL TOWER' corner landmark signage",
+        "Natural cross-ventilation screening podium parking decks & landscaped Level 5 podium terrace"
+      ]
+    },
+    {
+      "id": "office-tower",
+      "levels": "Levels 5–17",
+      "label": "Grade-A Commercial & Diplomatic Office Tower",
+      "heightMeters": 42.9,
+      "highlights": [
+        "Sweeping curved corner prow flowing into recessed straight east wing",
+        "Unitized blue-teal reflective curtain wall with crisp dark mullions and spandrels",
+        "Home to World Bank, ADB, IMF, BRED Bank, Merchant Finance (Level 7), FHL Head Office (Level 17), and UK, Canada, South Korea & Israel embassies"
+      ]
+    },
+    {
+      "id": "sky-crown",
+      "levels": "Level 18 & Roof",
+      "label": "Executive Meeting Floor & Mechanical Core",
+      "heightMeters": 4.74,
+      "highlights": [
+        "Newly redesigned Level 18 executive meeting & conference facilities overlooking Suva Harbour",
+        "Perimeter glass wind-screen terrace and slim silver cornice cap",
+        "Recessed rooftop mechanical penthouse core"
+      ]
+    }
+  ],
+  "verifiedTenants": [
+    { "name": "Fijian Holdings Limited (Head Office)", "location": "Level 17" },
+    { "name": "Merchant Finance Limited", "location": "Ground Floor & Level 7" },
+    { "name": "World Bank", "location": "Office Tower" },
+    { "name": "Asian Development Bank (ADB)", "location": "Office Tower" },
+    { "name": "International Monetary Fund (IMF)", "location": "Office Tower" },
+    { "name": "BRED Bank", "location": "Office Tower" },
+    { "name": "British High Commission / UK Diplomatic Mission", "location": "Office Tower" },
+    { "name": "Embassy of Canada", "location": "Office Tower" },
+    { "name": "Embassy of the Republic of Korea", "location": "Office Tower" },
+    { "name": "Embassy of Israel", "location": "Office Tower" }
+  ]
+}

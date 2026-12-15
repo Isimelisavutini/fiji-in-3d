@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FHL Tower Suva — Featured Real-Estate 3D Showcase | Fiji Virtual City</title>
+  <meta
+    name="description"
+    content="Interactive 3D architectural showcase of FHL Tower (Fijian Holdings Limited Tower) at Gordon Street & Thurston Street, Suva CBD — Featured Property example under Realestate-business."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23071e24'/%3E%3Cpath d='M6 25h20M8 25V12l8-5 8 5v13M13 25v-6h6v6' fill='none' stroke='%23b9f3d9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --ink-deep: #071e24;
+      --ink-panel: rgba(7, 30, 36, 0.8);
+      --ink-border: rgba(244, 247, 245, 0.16);
+      --mint: #b9f3d9;
+      --mint-hover: #d2fae8;
+      --terracotta: #d97a54;
+      --text-main: #f4f7f5;
+      --text-muted: #b6ccca;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--ink-deep);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    .panel {
+      background: var(--ink-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--ink-border);
+      box-shadow: 0 14px 36px rgba(2, 12, 16, 0.42);
+    }
+
+    .btn-chip {
+      border: 1px solid rgba(244, 247, 245, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-chip:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(244, 247, 245, 0.34);
+    }
+
+    .btn-chip.active {
+      background: var(--mint);
+      color: var(--ink-deep);
+      border-color: var(--mint);
+    }
+
+    .btn-cta {
+      background: var(--mint);
+      color: var(--ink-deep);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .btn-cta:hover {
+      background: var(--mint-hover);
+      color: var(--ink-deep);
+    }
+
+    /* Top Header Bar */
+    .top-bar {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .brand-card {
+      pointer-events: auto;
+      border-radius: 14px;
+      padding: 13px 16px;
+      max-width: 430px;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--mint);
+      margin: 0 0 4px;
+    }
+
+    .brand-card h1 {
+      margin: 0 0 3px;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 20px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .brand-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Real-Estate Specs Drawer */
+    .dossier-card {
+      position: fixed;
+      top: 98px;
+      left: 16px;
+      z-index: 18;
+      width: min(330px, calc(100vw - 32px));
+      max-height: calc(100vh - 230px);
+      overflow-y: auto;
+      border-radius: 14px;
+      padding: 16px;
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+
+    .dossier-card.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 0 0 14px;
+    }
+
+    .stat-box {
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(244, 247, 245, 0.1);
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 14px;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .dossier-section-title {
+      margin: 12px 0 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--mint);
+    }
+
+    .dossier-text {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #dcebe8;
+    }
+
+    .tenant-list {
+      margin: 6px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tenant-list li {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #e6f2ef;
+    }
+
+    /* Hotspot Markers & Info Card */
+    #hotspots-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .hotspot-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px 6px 8px;
+      border-radius: 999px;
+      background: rgba(7, 30, 36, 0.84);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(185, 243, 217, 0.48);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+      transition: transform 180ms ease, background-color 180ms ease;
+    }
+
+    .hotspot-pin:hover {
+      background: var(--mint);
+      color: var(--ink-deep);
+      transform: translate(-50%, -50%) scale(1.05);
+    }
+
+    .hotspot-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--mint);
+      flex-shrink: 0;
+    }
+
+    .hotspot-pin:hover .hotspot-dot {
+      background: var(--ink-deep);
+    }
+
+    .hotspot-card {
+      position: fixed;
+      top: 98px;
+      right: 16px;
+      z-index: 22;
+      width: min(330px, calc(100vw - 32px));
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .hotspot-card.hidden {
+      display: none;
+    }
+
+    .hotspot-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .hotspot-card h2 {
+      margin: 3px 0 0;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 18px;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    .hotspot-card p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #dcebe8;
+    }
+
+    .icon-close {
+      border: 0;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* Bottom Control Dock */
+    .control-dock {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      width: min(920px, calc(100vw - 24px));
+      border-radius: 14px;
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+
+    .dock-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dock-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .time-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(244, 247, 245, 0.12);
+    }
+
+    .time-readout {
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 48px;
+      color: var(--mint);
+    }
+
+    input[type='range'].time-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10253a 0%, #e08d42 22%, #6ab7df 52%, #d97a54 78%, #102038 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type='range'].time-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--ink-deep);
+      cursor: pointer;
+    }
+
+    .dock-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Loading Overlay */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at 50% 42%, #103640 0%, #071e24 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: opacity 480ms ease, visibility 480ms ease;
+    }
+
+    #loading-screen.loaded {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid rgba(185, 243, 217, 0.2);
+      border-top-color: var(--mint);
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 820px) {
+      .dossier-card {
+        display: none;
+      }
+      .dock-hint {
+        display: none;
+      }
+      .brand-card h1 {
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="loading-screen">
+    <div class="loader-ring"></div>
+    <strong style="font-family: var(--font-display); font-size: 20px; font-weight: 500;">FHL Tower · Suva CBD</strong>
+    <span style="font-size: 12px; color: var(--text-muted);">Loading Featured Real-Estate 3D Showcase…</span>
+  </div>
+
+  <div id="canvas-container"></div>
+  <div id="hotspots-layer"></div>
+
+  <header class="top-bar">
+    <div class="panel brand-card">
+      <p class="eyebrow">Realestate-Business · Featured Property Example</p>
+      <h1>FHL Tower (Fijian Holdings Limited)</h1>
+      <p>Lot 3, Corner of Gordon St &amp; Thurston St · Suva CBD, Fiji</p>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-dossier" type="button" class="btn-chip active">Property Facts</button>
+      <button id="btn-hotspots" type="button" class="btn-chip active">Zones</button>
+      <button id="btn-orbit" type="button" class="btn-chip active">Auto-Orbit</button>
+      <a class="btn-chip" href="/play/">Back to Landing</a>
+      <a class="btn-chip btn-cta" href="/play/#get-featured">Feature Your Property ↗</a>
+    </div>
+  </header>
+
+  <aside id="dossier-card" class="panel dossier-card" aria-label="FHL Tower commercial real-estate overview">
+    <p class="eyebrow" style="margin-bottom: 10px;">Verified Asset Profile</p>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <strong>18 Storeys</strong>
+        <span>62.04 m architectural height</span>
+      </div>
+      <div class="stat-box">
+        <strong>18,100 m²</strong>
+        <span>Gross floor area · 1,727 m² site</span>
+      </div>
+      <div class="stat-box">
+        <strong>100% Leased</strong>
+        <span>Grade-A occupancy (Dec 2026)</span>
+      </div>
+      <div class="stat-box">
+        <strong>11 Green Systems</strong>
+        <span>Fiji's first green-certified tower</span>
+      </div>
+    </div>
+
+    <p class="dossier-section-title">Architectural Team</p>
+    <p class="dossier-text">
+      Owner: Fijian Holdings Limited (FHL Properties). Architect: Sharma Design Group. Façade Engineering: Facade Industries. Opened 31 Oct 2025.
+    </p>
+
+    <p class="dossier-section-title">Verified Anchor Tenants</p>
+    <ul class="tenant-list">
+      <li>FHL Head Office (L17)</li>
+      <li>Merchant Finance (G &amp; L7)</li>
+      <li>World Bank</li>
+      <li>Asian Development Bank</li>
+      <li>IMF</li>
+      <li>BRED Bank</li>
+      <li>UK, Canada, Korea &amp; Israel Missions</li>
+    </ul>
+
+    <p class="dossier-section-title">Commercial Pitch</p>
+    <p class="dossier-text">
+      This interactive showcase illustrates how real-estate owners, developers, and brokers present flagship commercial towers inside Fiji Virtual City.
+    </p>
+  </aside>
+
+  <aside id="hotspot-card" class="panel hotspot-card hidden" aria-live="polite">
+    <div class="hotspot-card-head">
+      <div>
+        <p id="hc-tag" class="eyebrow">Structural Zone</p>
+        <h2 id="hc-title">Zone Title</h2>
+      </div>
+      <button id="hc-close" type="button" class="icon-close" aria-label="Close details">×</button>
+    </div>
+    <p id="hc-desc"></p>
+  </aside>
+
+  <footer class="panel control-dock">
+    <div class="dock-row">
+      <div class="dock-group">
+        <span class="dock-label">Camera</span>
+        <button data-cam="cornerHero" class="cam-btn btn-chip active" type="button">Corner Hero</button>
+        <button data-cam="podiumEntrance" class="cam-btn btn-chip" type="button">Podium &amp; Lobby</button>
+        <button data-cam="skyCrown" class="cam-btn btn-chip" type="button">Level 18 Crown</button>
+        <button data-cam="aerial" class="cam-btn btn-chip" type="button">Aerial Site</button>
+      </div>
+
+      <div class="dock-group">
+        <span class="dock-label">Lighting</span>
+        <button data-light="day" class="light-btn btn-chip active" type="button">Tropical Day</button>
+        <button data-light="golden" class="light-btn btn-chip" type="button">Golden Hour</button>
+        <button data-light="twilight" class="light-btn btn-chip" type="button">Twilight</button>
+        <button data-light="night" class="light-btn btn-chip" type="button">Night</button>
+      </div>
+    </div>
+
+    <div class="time-row">
+      <span id="time-readout" class="time-readout">14:00</span>
+      <input id="time-slider" class="time-slider" type="range" min="6" max="22.5" step="0.05" value="14" aria-label="Time of day" />
+      <span class="dock-hint">Drag to orbit · Scroll to zoom · Click zones to inspect</span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    import { createFhlTowerArchitecture } from './architecture.js';
+
+    const container = document.getElementById('canvas-container');
+    const hotspotsLayer = document.getElementById('hotspots-layer');
+    const loadingScreen = document.getElementById('loading-screen');
+
+    const STATE = {
+      timeOfDay: 14.5,
+      autoOrbit: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+      showHotspots: true,
+      camTransition: null,
+      lastPmremUpdate: -1,
+    };
+
+    const CAMERA_PRESETS = {
+      cornerHero: {
+        pos: new THREE.Vector3(-48, 28, 56),
+        target: new THREE.Vector3(2, 27, -2),
+      },
+      podiumEntrance: {
+        pos: new THREE.Vector3(-25, 10, 31),
+        target: new THREE.Vector3(-4, 9.2, 6),
+      },
+      skyCrown: {
+        pos: new THREE.Vector3(-34, 62, 34),
+        target: new THREE.Vector3(2, 54, -2),
+      },
+      aerial: {
+        pos: new THREE.Vector3(-58, 78, 64),
+        target: new THREE.Vector3(4, 18, -2),
+      },
+    };
+
+    const HOTSPOTS = [
+      {
+        id: 'lobby',
+        label: 'Ground Lobby & Canopy',
+        tag: 'Level 1 · Retail & Corporate Arrival',
+        pos: new THREE.Vector3(-7.5, 4.2, 13.8),
+        camPos: new THREE.Vector3(-24, 9.5, 30),
+        camTarget: new THREE.Vector3(-5, 7.5, 8),
+        desc: 'Recessed full-height glazing over warm timber reception walls beneath dark granite colonnade pillars and a cantilevered glass-and-steel canopy at the Gordon & Thurston corner. Houses Merchant Finance Suva Branch and FHL Properties.',
+      },
+      {
+        id: 'podium',
+        label: 'Louvered Podium & Signage',
+        tag: 'Levels 2–4 · Naturally Ventilated Car Park',
+        pos: new THREE.Vector3(-3.0, 10.6, 13.6),
+        camPos: new THREE.Vector3(-26, 14, 34),
+        camTarget: new THREE.Vector3(0, 10.5, 6),
+        desc: 'Three podium levels wrapped in dense dark-charcoal vertical aluminum louvers for cyclone resilience, solar shading, and passive ventilation, crowned with brushed-gold FHL TOWER signage and a landscaped Level 5 garden terrace.',
+      },
+      {
+        id: 'tower',
+        label: 'Curved Glass Office Tower',
+        tag: 'Levels 5–17 · 18,100 m² Grade-A GFA',
+        pos: new THREE.Vector3(-9.5, 37.0, 8.5),
+        camPos: new THREE.Vector3(-46, 36, 46),
+        camTarget: new THREE.Vector3(0, 34, 0),
+        desc: 'Sweeping rounded corner prow transitioning into a recessed east wing. Composite steel frame and reinforced concrete core clad in solar-control clearcoat glazing housing World Bank, ADB, IMF, BRED Bank, FHL Head Office (Level 17), and four diplomatic missions.',
+      },
+      {
+        id: 'crown',
+        label: 'Level 18 Executive Sky Suite',
+        tag: 'Level 18 · 62.04 m Crown & Views',
+        pos: new THREE.Vector3(2.0, 61.5, 4.0),
+        camPos: new THREE.Vector3(-34, 62, 34),
+        camTarget: new THREE.Vector3(2, 56, -2),
+        desc: 'Newly redesigned Level 18 executive meeting facilities with perimeter greenery overlooking Suva Harbour, framed by a beveled silver roof cornice and recessed mechanical core.',
+      },
+    ];
+
+    // Renderer, Scene & Post-Processing
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0xc4dceb, 0.0016);
+
+    const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.5, 900);
+    camera.position.copy(CAMERA_PRESETS.cornerHero.pos);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.24, // subtle architectural specular & twilight glow
+      0.45,
+      0.86,
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(CAMERA_PRESETS.cornerHero.target);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 18;
+    controls.maxDistance = 155;
+    controls.maxPolarAngle = Math.PI * 0.485;
+    controls.autoRotate = STATE.autoOrbit;
+    controls.autoRotateSpeed = 0.45;
+    controls.update();
+
+    controls.addEventListener('start', () => {
+      STATE.camTransition = null;
+    });
+
+    // =========================================================================
+    // PROCEDURAL TROPICAL SKY DOME WITH CLOUDS + LIVE PMREM HDRI REFLECTIONS
+    // =========================================================================
+    const skyUniforms = {
+      uTopColor: { value: new THREE.Color('#2168b5') },
+      uMidColor: { value: new THREE.Color('#78b4de') },
+      uHorizonColor: { value: new THREE.Color('#dfeaf2') },
+      uSunDir: { value: new THREE.Vector3(-0.4, 0.72, 0.55).normalize() },
+      uSunColor: { value: new THREE.Color('#fff4d8') },
+      uCloudTint: { value: new THREE.Color('#ffffff') },
+      uCloudOpacity: { value: 0.75 },
+      uTime: { value: 0 },
+    };
+
+    const skyVert = `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+
+    const skyFrag = `
+      uniform vec3 uTopColor;
+      uniform vec3 uMidColor;
+      uniform vec3 uHorizonColor;
+      uniform vec3 uSunDir;
+      uniform vec3 uSunColor;
+      uniform vec3 uCloudTint;
+      uniform float uCloudOpacity;
+      uniform float uTime;
+      varying vec3 vDir;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float a = hash(i);
+        float b = hash(i + vec2(1.0, 0.0));
+        float c = hash(i + vec2(0.0, 1.0));
+        float d = hash(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
+
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        for (int i = 0; i < 4; i++) {
+          v += a * noise(p);
+          p *= 2.04;
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      void main() {
+        vec3 d = normalize(vDir);
+        float h = clamp(d.y, 0.0, 1.0);
+        vec3 col = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.24, h));
+        col = mix(col, uTopColor, smoothstep(0.2, 0.85, h));
+
+        // Soft solar glow and crisp sun disc
+        float sunDot = max(dot(d, normalize(uSunDir)), 0.0);
+        col += uSunColor * pow(sunDot, 12.0) * 0.22;
+        col += uSunColor * pow(sunDot, 220.0) * 1.15;
+
+        // Tropical cumulus cloud layer
+        if (d.y > 0.02) {
+          vec2 uv = d.xz / (d.y + 0.18) * 1.35 + vec2(uTime * 0.008, uTime * 0.003);
+          float c1 = fbm(uv);
+          float c2 = fbm(uv * 2.1 + vec2(3.4, -1.8));
+          float cloud = smoothstep(0.47, 0.78, c1 * 0.72 + c2 * 0.28);
+          float horizonFade = smoothstep(0.02, 0.16, d.y) * (1.0 - smoothstep(0.68, 0.96, d.y) * 0.45);
+          vec3 litCloud = mix(uCloudTint * 0.82, uCloudTint + uSunColor * 0.18, pow(sunDot, 2.0));
+          col = mix(col, litCloud, cloud * horizonFade * uCloudOpacity);
+        }
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    const skyMat = new THREE.ShaderMaterial({
+      uniforms: skyUniforms,
+      vertexShader: skyVert,
+      fragmentShader: skyFrag,
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+    });
+    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(520, 48, 24), skyMat);
+    scene.add(skyDome);
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    pmremGenerator.compileEquirectangularShader();
+    const envScene = new THREE.Scene();
+    const envDome = new THREE.Mesh(new THREE.SphereGeometry(80, 32, 16), skyMat);
+    const envSeaBounce = new THREE.Mesh(
+      new THREE.CircleGeometry(80, 32).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0x2a566b }),
+    );
+    envSeaBounce.position.y = -8;
+    envScene.add(envDome, envSeaBounce);
+    let currentEnvRT = null;
+
+    function rebuildEnvironmentMap() {
+      if (currentEnvRT) currentEnvRT.dispose();
+      currentEnvRT = pmremGenerator.fromScene(envScene, 0.015);
+      scene.environment = currentEnvRT.texture;
+    }
+
+    // Shared photorealistic 18-storey FHL Tower 3D model
+    const { buildingGroup, matCurtainWall, matLobbyGlass, matSign, matCeilingGlow, matWarmTimber } =
+      createFhlTowerArchitecture(THREE, renderer.capabilities.getMaxAnisotropy());
+    scene.add(buildingGroup);
+
+    // =========================================================================
+    // PHOTOREALISTIC GORDON ST & THURSTON ST CORNER STREETSCAPE
+    // =========================================================================
+    function createAsphaltTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#383d43';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 18000; i++) {
+        const v = 42 + Math.floor(Math.random() * 34);
+        ctx.fillStyle = `rgb(${v},${v + 2},${v + 4})`;
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+      }
+      // Subtle lane marking dashed centre line
+      ctx.fillStyle = 'rgba(242, 240, 232, 0.78)';
+      for (let y = 12; y < 512; y += 64) {
+        ctx.fillRect(253, y, 6, 34);
+      }
+      ctx.fillStyle = 'rgba(242, 240, 232, 0.45)';
+      ctx.fillRect(22, 0, 5, 512);
+      ctx.fillRect(485, 0, 5, 512);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 18);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function createPlazaTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#cec9be';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 8000; i++) {
+        const v = 186 + Math.floor(Math.random() * 28);
+        ctx.fillStyle = `rgb(${v},${v - 2},${v - 7})`;
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+      }
+      ctx.strokeStyle = 'rgba(110, 108, 100, 0.35)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i <= 512; i += 64) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(8, 6);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createContextFacadeTexture(baseHex, tintHex) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 256, 256);
+      for (let r = 0; r < 4; r++) {
+        const y = r * 64 + 14;
+        for (let col = 0; col < 4; col++) {
+          ctx.fillStyle = tintHex;
+          ctx.fillRect(col * 64 + 10, y, 44, 34);
+          ctx.fillStyle = 'rgba(255,255,255,0.14)';
+          ctx.fillRect(col * 64 + 10, y, 44, 8);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 2);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const envGroup = new THREE.Group();
+    scene.add(envGroup);
+
+    const groundBase = new THREE.Mesh(
+      new THREE.BoxGeometry(620, 1, 620),
+      new THREE.MeshStandardMaterial({ color: 0x5c6e58, roughness: 0.94 }),
+    );
+    groundBase.position.set(0, -0.5, 0);
+    groundBase.receiveShadow = true;
+    envGroup.add(groundBase);
+
+    // Granite-paved Lot 3 arrival plaza & steps
+    const plazaTex = createPlazaTexture();
+    const matPlaza = new THREE.MeshStandardMaterial({ map: plazaTex, roughness: 0.78, metalness: 0.05 });
+    const lotPlaza = new THREE.Mesh(new THREE.BoxGeometry(49, 0.22, 38), matPlaza);
+    lotPlaza.position.set(3, 0.11, 1);
+    lotPlaza.receiveShadow = true;
+    envGroup.add(lotPlaza);
+
+    // Corner stepped entrance apron facing Gordon & Thurston intersection
+    const apronStep = new THREE.Mesh(new THREE.BoxGeometry(16, 0.16, 8), matPlaza);
+    apronStep.position.set(-7.5, 0.24, 15.5);
+    apronStep.rotation.y = -0.35;
+    apronStep.receiveShadow = true;
+    envGroup.add(apronStep);
+
+    // Gordon Street & Thurston Street Textured Asphalt Roads
+    const asphaltTex = createAsphaltTexture();
+    const matRoad = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.86, metalness: 0.04 });
+    const gordonRoad = new THREE.Mesh(new THREE.PlaneGeometry(14.5, 380), matRoad);
+    gordonRoad.rotation.x = -Math.PI / 2;
+    gordonRoad.position.set(-28.5, 0.05, 0);
+    gordonRoad.receiveShadow = true;
+    envGroup.add(gordonRoad);
+
+    const thurstonRoad = new THREE.Mesh(new THREE.PlaneGeometry(380, 14.5), matRoad);
+    thurstonRoad.rotation.x = -Math.PI / 2;
+    thurstonRoad.position.set(0, 0.06, 26.5);
+    thurstonRoad.receiveShadow = true;
+    envGroup.add(thurstonRoad);
+
+    // Crisp White Zebra Crosswalks at Gordon St & Thurston St Intersection
+    const matStripe = new THREE.MeshStandardMaterial({ color: 0xf4f2ea, roughness: 0.75 });
+    for (let i = -5; i <= 5; i++) {
+      const s1 = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 3.4), matStripe);
+      s1.rotation.x = -Math.PI / 2;
+      s1.position.set(-28.5 + i * 1.15, 0.08, 17.6);
+      envGroup.add(s1);
+
+      const s2 = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.65), matStripe);
+      s2.rotation.x = -Math.PI / 2;
+      s2.position.set(-19.5, 0.08, 26.5 + i * 1.15);
+      envGroup.add(s2);
+    }
+
+    // Reflective Suva Harbour Water with Animated Ripple Normals
+    const uWaterTime = { value: 0 };
+    const matHarbour = new THREE.MeshPhysicalMaterial({
+      color: 0x1a6885,
+      roughness: 0.14,
+      metalness: 0.18,
+      reflectivity: 0.95,
+      clearcoat: 0.85,
+      envMapIntensity: 1.5,
+    });
+    matHarbour.onBeforeCompile = shader => {
+      shader.uniforms.uWaterTime = uWaterTime;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
+        .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uWaterTime;\nvarying vec3 vWPos;')
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          {
+            vec2 p = vWPos.xz;
+            float nx = cos(p.x * 0.28 + uWaterTime * 1.1) * 0.045 + sin((p.x + p.y) * 0.62 + uWaterTime * 1.8) * 0.025;
+            float nz = sin(p.y * 0.36 - uWaterTime * 0.9) * 0.04 + cos((p.x - p.y) * 0.52 + uWaterTime * 1.5) * 0.025;
+            normal = normalize(normal + (viewMatrix * vec4(nx, 0.0, nz, 0.0)).xyz);
+          }`);
+    };
+    const harbour = new THREE.Mesh(new THREE.PlaneGeometry(660, 260), matHarbour);
+    harbour.rotation.x = -Math.PI / 2;
+    harbour.position.set(-120, -0.02, 210);
+    envGroup.add(harbour);
+
+    // Distant lush green Viti Levu coastal hills across Suva Harbour
+    const matHills = new THREE.MeshStandardMaterial({ color: 0x355c3e, roughness: 0.96 });
+    const hillSpecs = [
+      [-180, 28, -220, 120, 42, 70],
+      [-40, 34, -240, 150, 56, 85],
+      [130, 24, -210, 130, 38, 75],
+      [250, 26, 120, 120, 44, 140],
+    ];
+    for (const [hx, hy, hz, rx, ry, rz] of hillSpecs) {
+      const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), matHills);
+      hill.position.set(hx, -4, hz);
+      hill.scale.set(rx, ry, rz);
+      envGroup.add(hill);
+    }
+
+    // Neighbouring Suva CBD Buildings with Realistic Facade Textures
+    const facadeLight = new THREE.MeshStandardMaterial({ map: createContextFacadeTexture('#d7d4cb', '#455a66'), roughness: 0.8 });
+    const facadeWarm = new THREE.MeshStandardMaterial({ map: createContextFacadeTexture('#c8bfb0', '#384c57'), roughness: 0.82 });
+    const facadeRoof = new THREE.MeshStandardMaterial({ color: 0x768087, roughness: 0.88 });
+    const contextBuildings = [
+      [-56, 14, -24, 24, 14, 30, facadeLight],
+      [-58, 17, 56, 26, 17, 24, facadeWarm],
+      [54, 11, -18, 28, 11, 26, facadeWarm],
+      [56, 14, 58, 30, 14, 22, facadeLight],
+      [-14, 12, -52, 36, 12, 20, facadeLight],
+      [34, 21, -56, 26, 21, 24, facadeWarm],
+    ];
+    for (const [x, , z, w, height, d, mat] of contextBuildings) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, height, d), [mat, mat, facadeRoof, facadeRoof, mat, mat]);
+      b.position.set(x, height / 2, z);
+      b.castShadow = true;
+      b.receiveShadow = true;
+      envGroup.add(b);
+    }
+
+    // Realistic Curved Multi-Segment Tropical Coconut Palms
+    const palmCrowns = [];
+    const matTrunk = new THREE.MeshStandardMaterial({ color: 0x6c5a48, roughness: 0.92 });
+    const matFrond = new THREE.MeshStandardMaterial({ color: 0x2c6e3d, roughness: 0.68, side: THREE.DoubleSide });
+    function addRealisticPalm(x, z, height = 10.5, leanX = 0.7, leanZ = 0.5) {
+      const tree = new THREE.Group();
+      tree.position.set(x, 0.15, z);
+      const segs = 8;
+      let cx = 0, cz = 0;
+      for (let i = 0; i < segs; i++) {
+        const t = i / segs;
+        const nt = (i + 1) / segs;
+        const segH = height / segs;
+        const seg = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.28 * (1 - nt * 0.48), 0.28 * (1 - t * 0.48), segH + 0.08, 7),
+          matTrunk,
+        );
+        cx = leanX * t * t;
+        cz = leanZ * t * t;
+        seg.position.set(cx, t * height + segH * 0.5, cz);
+        seg.rotation.z = -leanX * t * 0.14;
+        seg.rotation.x = leanZ * t * 0.14;
+        seg.castShadow = true;
+        tree.add(seg);
+      }
+      const crown = new THREE.Group();
+      crown.position.set(cx, height, cz);
+      const fronds = 12;
+      for (let f = 0; f < fronds; f++) {
+        const fg = new THREE.Group();
+        fg.rotation.y = (f / fronds) * Math.PI * 2;
+        for (let k = 0; k < 3; k++) {
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.42 - k * 0.1, 0.035, 1.4), matFrond);
+          blade.position.set(0, 0.35 - k * 0.32, 0.72 + k * 1.25);
+          blade.rotation.x = 0.2 + k * 0.36;
+          blade.castShadow = true;
+          fg.add(blade);
+        }
+        crown.add(fg);
+      }
+      tree.add(crown);
+      palmCrowns.push({ crown, phase: Math.random() * Math.PI * 2 });
+      envGroup.add(tree);
+    }
+
+    addRealisticPalm(-19.5, 15.8, 10.6, -0.9, 0.7);
+    addRealisticPalm(-19.5, 2.5, 11.2, -0.7, -0.3);
+    addRealisticPalm(-19.5, -10.5, 10.2, -0.6, -0.6);
+    addRealisticPalm(7.5, 17.0, 9.8, 0.5, 0.8);
+    addRealisticPalm(19.5, 17.0, 10.4, 0.8, 0.6);
+    addRealisticPalm(-39.5, 17.5, 11.4, 0.7, -0.6);
+
+    // Streetlamps & Stylized Vehicles
+    const lampLights = [];
+    const matLampPole = new THREE.MeshStandardMaterial({ color: 0x2b333a, metalness: 0.7, roughness: 0.35 });
+    const matLampBulb = new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: new THREE.Color(0xffcf82), emissiveIntensity: 0.2 });
+    for (const [lx, lz, rot] of [[-20.5, 10, 0], [-20.5, -6, 0], [-10, 18.2, Math.PI / 2], [12, 18.2, Math.PI / 2]]) {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 6.8, 8), matLampPole);
+      pole.position.set(lx, 3.4, lz);
+      pole.castShadow = true;
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 0.12), matLampPole);
+      arm.position.set(lx - Math.cos(rot) * 0.75, 6.75, lz + Math.sin(rot) * 0.75);
+      arm.rotation.y = rot;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 0.24), matLampBulb);
+      head.position.set(lx - Math.cos(rot) * 1.45, 6.7, lz + Math.sin(rot) * 1.45);
+      head.rotation.y = rot;
+      envGroup.add(pole, arm, head);
+    }
+
+    // Stylized modern vehicles cruising Gordon & Thurston Streets
+    function addCar(x, z, rotY, colorHex) {
+      const car = new THREE.Group();
+      car.position.set(x, 0.1, z);
+      car.rotation.y = rotY;
+      const bodyMat = new THREE.MeshPhysicalMaterial({ color: colorHex, roughness: 0.22, metalness: 0.55, clearcoat: 0.9 });
+      const cabinMat = new THREE.MeshPhysicalMaterial({ color: 0x16242d, roughness: 0.1, metalness: 0.2, clearcoat: 1.0 });
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.85 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.72, 4.3), bodyMat);
+      body.position.y = 0.58;
+      body.castShadow = true;
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.58, 2.2), cabinMat);
+      cabin.position.set(0, 1.15, -0.2);
+      cabin.castShadow = true;
+      car.add(body, cabin);
+      for (const [wx, wz] of [[-0.9, 1.35], [0.9, 1.35], [-0.9, -1.35], [0.9, -1.35]]) {
+        const w = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 12), wheelMat);
+        w.rotation.z = Math.PI / 2;
+        w.position.set(wx, 0.34, wz);
+        car.add(w);
+      }
+      envGroup.add(car);
+    }
+    addCar(-25.2, 8.0, 0, 0x26323d);
+    addCar(-31.8, -14.0, Math.PI, 0xd9dee3);
+    addCar(12.0, 23.4, -Math.PI / 2, 0x5c6770);
+    addCar(-6.0, 29.6, Math.PI / 2, 0xb8c0c8);
+
+    // Lighting Rig
+    const hemiLight = new THREE.HemisphereLight(0xd6ecff, 0x596654, 0.92);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff4df, 2.45);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 280;
+    const sc = 92;
+    sunLight.shadow.camera.left = -sc;
+    sunLight.shadow.camera.right = sc;
+    sunLight.shadow.camera.top = sc;
+    sunLight.shadow.camera.bottom = -sc;
+    sunLight.shadow.bias = -0.0004;
+    sunLight.shadow.normalBias = 0.25;
+    scene.add(sunLight);
+
+    const lobbyFill = new THREE.PointLight(0xffcf82, 3.0, 38);
+    lobbyFill.position.set(-7, 4.2, 16);
+    scene.add(lobbyFill);
+
+    function applyTimeOfDay(hour) {
+      STATE.timeOfDay = hour;
+      const hrs = Math.floor(hour);
+      const mins = Math.round((hour - hrs) * 60);
+      document.getElementById('time-readout').textContent =
+        `${String(hrs).padStart(2, '0')}:${String(mins === 60 ? 0 : mins).padStart(2, '0')}`;
+
+      const t = (hour - 6) / 12;
+      const elev = Math.sin(Math.max(0, Math.min(1, t)) * Math.PI);
+      const az = (t - 0.5) * Math.PI * 1.15;
+      const sx = Math.sin(az) * 120;
+      const sy = Math.max(10, elev * 120);
+      const sz = Math.cos(az) * 105;
+      sunLight.position.set(sx, sy, sz);
+      skyUniforms.uSunDir.value.set(sx, sy, sz).normalize();
+
+      const isNight = hour >= 19.2 || hour <= 6.2;
+      const isTwilight = (hour > 17.4 && hour < 19.2) || (hour > 6.2 && hour < 7.2);
+      const isGolden = hour >= 16.0 && hour <= 17.4;
+
+      if (isNight) {
+        skyUniforms.uTopColor.value.set('#050e1c');
+        skyUniforms.uMidColor.value.set('#0c1d34');
+        skyUniforms.uHorizonColor.value.set('#182a42');
+        skyUniforms.uSunColor.value.set('#7aa0cf');
+        skyUniforms.uCloudTint.value.set('#22354f');
+        skyUniforms.uCloudOpacity.value = 0.35;
+        scene.fog.color.set('#0f1d2e');
+        sunLight.intensity = 0.3;
+        sunLight.color.set('#7fa6d4');
+        hemiLight.intensity = 0.35;
+        matCeilingGlow.emissiveIntensity = 1.45;
+        matWarmTimber.emissiveIntensity = 0.95;
+        matLobbyGlass.emissiveIntensity = 0.85;
+        matSign.emissiveIntensity = 1.85;
+        matLampBulb.emissiveIntensity = 2.6;
+        lobbyFill.intensity = 10.5;
+        bloomPass.strength = 0.42;
+      } else if (isTwilight) {
+        skyUniforms.uTopColor.value.set('#14254c');
+        skyUniforms.uMidColor.value.set('#444c7a');
+        skyUniforms.uHorizonColor.value.set('#d88765');
+        skyUniforms.uSunColor.value.set('#ff9e62');
+        skyUniforms.uCloudTint.value.set('#e5a992');
+        skyUniforms.uCloudOpacity.value = 0.65;
+        scene.fog.color.set('#4c506b');
+        sunLight.intensity = 1.05;
+        sunLight.color.set('#ff9e62');
+        hemiLight.intensity = 0.56;
+        matCeilingGlow.emissiveIntensity = 1.05;
+        matWarmTimber.emissiveIntensity = 0.72;
+        matLobbyGlass.emissiveIntensity = 0.62;
+        matSign.emissiveIntensity = 1.45;
+        matLampBulb.emissiveIntensity = 1.8;
+        lobbyFill.intensity = 7.5;
+        bloomPass.strength = 0.34;
+      } else if (isGolden) {
+        skyUniforms.uTopColor.value.set('#2a68ad');
+        skyUniforms.uMidColor.value.set('#7ba9cf');
+        skyUniforms.uHorizonColor.value.set('#f2c89c');
+        skyUniforms.uSunColor.value.set('#ffd294');
+        skyUniforms.uCloudTint.value.set('#ffe9cf');
+        skyUniforms.uCloudOpacity.value = 0.72;
+        scene.fog.color.set('#d8c7b8');
+        sunLight.intensity = 2.0;
+        sunLight.color.set('#ffcb8b');
+        hemiLight.intensity = 0.78;
+        matCeilingGlow.emissiveIntensity = 0.55;
+        matWarmTimber.emissiveIntensity = 0.42;
+        matLobbyGlass.emissiveIntensity = 0.35;
+        matSign.emissiveIntensity = 1.0;
+        matLampBulb.emissiveIntensity = 0.6;
+        lobbyFill.intensity = 4.2;
+        bloomPass.strength = 0.28;
+      } else {
+        skyUniforms.uTopColor.value.set('#1f66b5');
+        skyUniforms.uMidColor.value.set('#75b2dc');
+        skyUniforms.uHorizonColor.value.set('#dfebf2');
+        skyUniforms.uSunColor.value.set('#fff5de');
+        skyUniforms.uCloudTint.value.set('#ffffff');
+        skyUniforms.uCloudOpacity.value = 0.78;
+        scene.fog.color.set('#c4dceb');
+        sunLight.intensity = 2.55;
+        sunLight.color.set('#fff4df');
+        hemiLight.intensity = 0.94;
+        matCeilingGlow.emissiveIntensity = 0.32;
+        matWarmTimber.emissiveIntensity = 0.28;
+        matLobbyGlass.emissiveIntensity = 0.22;
+        matSign.emissiveIntensity = 0.72;
+        matLampBulb.emissiveIntensity = 0.1;
+        lobbyFill.intensity = 2.4;
+        bloomPass.strength = 0.22;
+      }
+
+      if (Math.abs(hour - STATE.lastPmremUpdate) > 0.15) {
+        STATE.lastPmremUpdate = hour;
+        rebuildEnvironmentMap();
+      }
+    }
+
+    function flyTo(pos, target) {
+      STATE.camTransition = {
+        startPos: camera.position.clone(),
+        startTarget: controls.target.clone(),
+        endPos: pos.clone(),
+        endTarget: target.clone(),
+        progress: 0,
+      };
+    }
+
+    // Build Hotspot DOM Markers
+    const hotspotEls = HOTSPOTS.map(h => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hotspot-pin';
+      btn.innerHTML = `<span class="hotspot-dot"></span><span>${h.label}</span>`;
+      btn.addEventListener('click', () => {
+        document.getElementById('hc-tag').textContent = h.tag;
+        document.getElementById('hc-title').textContent = h.label;
+        document.getElementById('hc-desc').textContent = h.desc;
+        document.getElementById('hotspot-card').classList.remove('hidden');
+        flyTo(h.camPos, h.camTarget);
+      });
+      hotspotsLayer.appendChild(btn);
+      return { data: h, el: btn };
+    });
+
+    // UI Controls Wiring
+    document.getElementById('hc-close').addEventListener('click', () => {
+      document.getElementById('hotspot-card').classList.add('hidden');
+    });
+
+    document.getElementById('btn-dossier').addEventListener('click', event => {
+      const card = document.getElementById('dossier-card');
+      const hidden = card.classList.toggle('hidden');
+      event.currentTarget.classList.toggle('active', !hidden);
+    });
+
+    document.getElementById('btn-hotspots').addEventListener('click', event => {
+      STATE.showHotspots = !STATE.showHotspots;
+      hotspotsLayer.style.display = STATE.showHotspots ? '' : 'none';
+      event.currentTarget.classList.toggle('active', STATE.showHotspots);
+    });
+
+    const orbitBtn = document.getElementById('btn-orbit');
+    orbitBtn.classList.toggle('active', STATE.autoOrbit);
+    orbitBtn.addEventListener('click', () => {
+      STATE.autoOrbit = !STATE.autoOrbit;
+      controls.autoRotate = STATE.autoOrbit;
+      orbitBtn.classList.toggle('active', STATE.autoOrbit);
+    });
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const preset = CAMERA_PRESETS[btn.dataset.cam];
+        if (preset) flyTo(preset.pos, preset.target);
+      });
+    });
+
+    const lightPresetHours = { day: 14.5, golden: 16.8, twilight: 18.2, night: 20.6 };
+    const timeSlider = document.getElementById('time-slider');
+    timeSlider.value = '14.5';
+    document.querySelectorAll('.light-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.light-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const h = lightPresetHours[btn.dataset.light];
+        if (typeof h === 'number') {
+          timeSlider.value = String(h);
+          applyTimeOfDay(h);
+        }
+      });
+    });
+
+    timeSlider.addEventListener('input', () => {
+      document.querySelectorAll('.light-btn').forEach(b => b.classList.remove('active'));
+      applyTimeOfDay(parseFloat(timeSlider.value));
+    });
+
+    applyTimeOfDay(STATE.timeOfDay);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const projVec = new THREE.Vector3();
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+      skyUniforms.uTime.value = elapsed;
+      uWaterTime.value = elapsed;
+
+      // Gentle tropical trade-wind palm sway
+      for (const p of palmCrowns) {
+        p.crown.rotation.z = Math.sin(elapsed * 1.15 + p.phase) * 0.045;
+        p.crown.rotation.x = Math.cos(elapsed * 0.85 + p.phase) * 0.03;
+      }
+
+      if (STATE.camTransition) {
+        const tr = STATE.camTransition;
+        tr.progress = Math.min(1, tr.progress + 0.035);
+        const ease = 1 - Math.pow(1 - tr.progress, 3);
+        camera.position.lerpVectors(tr.startPos, tr.endPos, ease);
+        controls.target.lerpVectors(tr.startTarget, tr.endTarget, ease);
+        if (tr.progress >= 1) STATE.camTransition = null;
+      }
+
+      controls.update();
+      composer.render();
+
+      if (STATE.showHotspots) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        for (const item of hotspotEls) {
+          projVec.copy(item.data.pos).project(camera);
+          const visible = projVec.z < 1 && projVec.x > -1.05 && projVec.x < 1.05 && projVec.y > -1.05 && projVec.y < 1.05;
+          item.el.style.display = visible ? 'inline-flex' : 'none';
+          if (visible) {
+            item.el.style.left = `${(projVec.x * 0.5 + 0.5) * w}px`;
+            item.el.style.top = `${(-projVec.y * 0.5 + 0.5) * h}px`;
+          }
+        }
+      }
+    }
+
+    animate();
+    requestAnimationFrame(() => loadingScreen.classList.add('loaded'));
+  </script>
+</body>
+</html>

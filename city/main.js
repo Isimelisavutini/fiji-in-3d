@@ -36,6 +36,8 @@ import { buildMHCC } from '../Divisions/central/city/suva/wards/suva-cbd/buildin
 import { createMarketArchitecture } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/architecture.js';
 import { addTappooFrontage } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/site.js';
 import { buildTappooCity } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/model.js';
+import { buildFhlTower } from '../Realestate-business/featured-property/fhl-tower/model.js';
+import { fhlTowerSite, connectFhlTowerTap, FHL_SHOWCASE_URL } from '../Realestate-business/featured-property/fhl-tower/showcase.js';
 import { tappooSite, connectTappooShowcase } from '../Divisions/central/city/suva/index.js';
 import { PLACES as DIVISION_OF, DIVISIONS, placeLabel } from '../Divisions/index.js';
 
@@ -122,9 +124,11 @@ async function setupArea(m, { busStand = false } = {}) {
     }
     const mallFootprint = mhcc && cellItems.find(item => item.i === mhcc.b);
     if (mallFootprint) scene.add(buildMHCC(m.buildings[mhcc.b].p, mallFootprint.y));   // on its OSM outline
+    const fhl = cellItems.find(item => item.landmark === 'fhl-tower');
+    if (fhl) scene.add(buildFhlTower(fhl));
     const isReplacedGas = item => m === map && REPLACED_GAS_FOOTPRINTS.has(item.i);
-    const items = mall || mallFootprint || cellItems.some(isReplacedGas)
-      ? cellItems.filter(item => item !== mall && item !== mallFootprint && !isReplacedGas(item))
+    const items = mall || mallFootprint || fhl || cellItems.some(isReplacedGas)
+      ? cellItems.filter(item => item !== mall && item !== mallFootprint && item !== fhl && !isReplacedGas(item))
       : cellItems;
     const [tx, tz] = key.split(',').map(Number);
     const far = buildFarTile(items); scene.add(far);
@@ -148,11 +152,12 @@ async function setupArea(m, { busStand = false } = {}) {
   const gph = m.buildings.some(b => b.v === 'gph') ? buildGPH(scene, m) : null;
   const government = m.buildings.some(b => b.v === 'government-buildings') ? buildGovernmentBuildings(scene, m) : null;
   const tappoo = busStand ? tappooSite(buildings.plan) : null;
+  const fhlTower = busStand ? fhlTowerSite(buildings.plan) : null;
   const schools = m.areas.some(a => a.k === 'campus' && SCHOOLS.some(s => s.osm === a.n)) ? buildSchools(scene, m, roads) : null;
   const gasStations = (m.id || 'suva') === 'suva' ? buildGasStations(scene, m) : null;
   let signs = null;
   if (m.businesses) { status('Putting up ' + m.businesses.length + ' business signs…'); await nextFrame(); signs = buildBusinessSigns(scene, m, buildings, roads); }
-  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, schools, gasStations, tappoo, signs,
+  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, schools, gasStations, tappoo, fhlTower, signs,
     traffic: createTraffic(scene, roads, (m.id || 'suva') === 'suva' ? { chooseTurn: chooseSuvaTurn } : {}), people: createPeople(scene, roads, buildings) };
   areas.push(area);
   applyToggles();
@@ -274,10 +279,15 @@ function findPlace(street, area) {
 }
 const select = $('goto');
 const tappooDialog = $('tappoo-showcase');
-const openTappoo = suva.tappoo && connectTappooShowcase({
+const openTappoo = connectTappooShowcase({
   dialog: tappooDialog, canvas: renderer.domElement, camera, site: suva.tappoo,
 });
-if (openTappoo) select.add(new Option('TappooCity · 3D showcase', 'showcase:tappoocity'));
+if (suva.fhlTower) {
+  connectFhlTowerTap({ canvas: renderer.domElement, camera, site: suva.fhlTower, open: openTappoo });
+  select.add(new Option('FHL Tower · Featured Property (3D showcase)', 'showcase:fhl-tower'));
+  select.add(new Option('FHL Tower (Gordon & Thurston St)', 'place:fhl-tower'));
+}
+if (suva.tappoo && openTappoo) select.add(new Option('TappooCity · 3D showcase', 'showcase:tappoocity'));
 const mhccSite = businessPlace(map, 'MHCC Mall');
 if (mhccSite && openTappoo) select.add(new Option('MHCC Mall · 3D showcase', 'showcase:mhcc'));
 if (marketSite && openTappoo) select.add(new Option('Suva Municipal Market · 360° showcase', 'showcase:suva-market'));
@@ -310,6 +320,7 @@ select.appendChild(bg);
 const tripPlaces = [];
 {
   const add = (label, area, kind, p, areaId) => { if (p && Number.isFinite(p.x)) tripPlaces.push({ label, area, kind, x: p.x, z: p.z, areaId }); };
+  if (suva.fhlTower) add('FHL Tower', 'Suva', 'place', suva.fhlTower);
   for (const [label, street, area] of PLACES) add(label.replace(/^Downtown: /, ''), 'Suva', 'place', findPlace(street, area));
   for (const a of TOWNS) {
     const name = a.name;
@@ -330,6 +341,18 @@ function flyTo(p, dist = 160) {
 }
 select.onchange = () => {
   const v = select.value; let p = null;
+  if (v === 'showcase:fhl-tower' && suva.fhlTower && openTappoo) {
+    flyTo(suva.fhlTower, 115);
+    select.value = '';
+    openTappoo(select, FHL_SHOWCASE_URL, 'FHL Tower Suva — Featured Real-Estate 3D Showcase');
+    return;
+  }
+  if (v === 'place:fhl-tower' && suva.fhlTower) {
+    flyTo(suva.fhlTower, 115);
+    for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); }
+    select.blur();
+    return;
+  }
   if (v === 'biz:MHCC Mall' && mhccSite) {
     const ground = terrain.ground(-994, -186);
     controls.target.set(-994, ground + 26, -186);
@@ -440,7 +463,7 @@ renderer.setAnimationLoop(() => {
   if (land3d && frames % 3 === 0) land3d.update(controls.target);
   if (frames % 3 === 1) water.update(controls.target);
   if (frames % 20 === 0) sky.setLook(lookFor(areaAt(controls.target)));   // each city's own sky and light
-  sky.follow(controls.target); sea.tick(t); water.tick(t);
+  sky.tick?.(t); sky.follow(controls.target); sea.tick(t); water.tick(t);
   updateDetail(controls.target);
   if (frames % 30 === 0) loadNearby(controls.target);
   for (const a of areas) {

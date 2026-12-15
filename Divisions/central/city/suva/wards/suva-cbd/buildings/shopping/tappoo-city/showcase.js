@@ -51,6 +51,7 @@ export function connectTappooShowcase({ dialog, canvas, camera, site }) {
     trigger = null;
   });
 
+  if (!site) return open;
   const ray = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   canvas.addEventListener('pointerdown', event => {

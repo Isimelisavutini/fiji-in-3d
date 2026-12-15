@@ -22,6 +22,7 @@ import { drape, seat, seatAll, groundRange } from '../world/terrain/drape.js';
 import { createRoadClearance, isProcedural } from './road-building-clearance.js';
 
 import { buildTappooCity, ROOF_HEIGHT } from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/model.js';
+import { buildFhlTower, FHL_TOWER_HEIGHT, FHL_TOWER_OSM_INDEX, FHL_TOWER_STOREYS } from '../../Realestate-business/featured-property/fhl-tower/model.js';
 
 const MODELS = Object.fromEntries(Object.values(BUILDINGS).flat().map(m => [m.meta.id, m]));
 
@@ -99,6 +100,7 @@ export function planBuildings(map, roads) {
   const plan = [], grid = new Grid(), clearance = createRoadClearance(map.roads), stats = { clipped: 0, skipped: 0, unchanged: 0 };
   // The mall name is stored in the business layer, not on its OSM footprint.
   const tappoo = (map.businesses || []).find(b => b.n === 'Tappoo City Mall' && b.b >= 0);
+  const isSuvaMap = !map.id || map.id === 'suva';
   map.buildings.forEach((b, i) => {
     if (b.v) return;                                    // venues (stadium, Damodar City) are built by their own layer
     const original = points(b.p);
@@ -122,9 +124,12 @@ export function planBuildings(map, roads) {
     const mappedHeight = mappedBuildingHeight(b, map.id);
     const corners = [-1,1].flatMap(a=>[-1,1].map(c=>({x:rect.x+a*rect.ux*rect.w/2-c*rect.uz*rect.d/2,z:rect.z+a*rect.uz*rect.w/2+c*rect.ux*rect.d/2})));
     [corners[2],corners[3]]=[corners[3],corners[2]];
-    const landmark = i === tappoo?.b ? 'tappoo-city' : null;
+    const landmark = i === tappoo?.b ? 'tappoo-city' : (isSuvaMap && i === FHL_TOWER_OSM_INDEX ? 'fhl-tower' : null);
     const outlineOnly = !!landmark || result.status === 'clipped' || clearance.intersects(corners);
-    const item = { i, P, parts, outlineOnly, landmark, mappedHeight, name: landmark ? tappoo.n : b.n, x: rect.x, z: rect.z, w: face.w, d: face.d, yaw: Math.atan2(face.fx, face.fz), area, ...choice, h: landmark ? ROOF_HEIGHT : mappedHeight ?? heightOf(choice.id, choice.storeys) };
+    const name = landmark === 'tappoo-city' ? tappoo.n : landmark === 'fhl-tower' ? 'FHL Tower' : b.n;
+    const h = landmark === 'tappoo-city' ? ROOF_HEIGHT : landmark === 'fhl-tower' ? FHL_TOWER_HEIGHT : mappedHeight ?? heightOf(choice.id, choice.storeys);
+    const storeys = landmark === 'fhl-tower' ? FHL_TOWER_STOREYS : choice.storeys;
+    const item = { i, P, parts, outlineOnly, landmark, mappedHeight, name, x: rect.x, z: rect.z, w: face.w, d: face.d, yaw: Math.atan2(face.fx, face.fz), area, ...choice, storeys, h };
     // on a slope: stand a little above the lowest corner, on a concrete base (y0) down to the ground
     const [lo, hi] = groundRange(parts.flat()); item.y = lo + Math.min(1.5, (hi - lo) * 0.5); item.y0 = lo - 0.3;
     plan.push(item); grid.add(item.x, item.z, item);
@@ -137,7 +142,7 @@ const farMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0
 export function buildFarTile(items) {
   const pos = [], col = [], cw = new THREE.Color(), cr = new THREE.Color();
   for (const b of items) {
-    const [wall, roof] = b.landmark === 'tappoo-city' ? ['#d9dce0', '#a7adb5'] : FAR[b.id] || FAR.shed; cw.set(wall); cr.set(roof);
+    const [wall, roof] = b.landmark === 'tappoo-city' ? ['#d9dce0', '#a7adb5'] : b.landmark === 'fhl-tower' ? ['#234457', '#d6dde3'] : FAR[b.id] || FAR.shed; cw.set(wall); cr.set(roof);
     for (const P of b.parts || [b.P]) {
     const y0 = b.y0 || 0, h = (b.y || 0) + b.h;
     for (let i = 0; i < P.length; i++) {
@@ -155,6 +160,17 @@ export function buildFarTile(items) {
           face(low, low + (high-low)*0.22, cw);
           face(low + (high-low)*0.22, low + (high-low)*0.78, glass);
           face(low + (high-low)*0.78, high, cw);
+        }
+      } else if (b.landmark === 'fhl-tower') {
+        const podium = new THREE.Color('#191e23'), spandrel = new THREE.Color('#0f1d26'), base = b.y || 0;
+        if (base > y0) face(y0, base, podium);
+        const podiumTop = base + Math.min(14.4, (h - base) * 0.23);
+        face(base, podiumTop, podium);
+        for (let level = 0; level < 14; level++) {
+          const low = podiumTop + (h - podiumTop) * level / 14;
+          const high = podiumTop + (h - podiumTop) * (level + 1) / 14;
+          face(low, low + (high - low) * 0.24, spandrel);
+          face(low + (high - low) * 0.24, high, cw);
         }
       } else face(y0, h, cw);
     }
@@ -196,8 +212,11 @@ export function buildNearTile(items) {
     }
   }
   const merged = batch(root, 'near-buildings');
-  for (const b of items) if (b.landmark === 'tappoo-city') merged.add(buildTappooCity(b));
-  const sheds = items.filter(b => b.landmark !== 'tappoo-city' && (!MODELS[b.id] || b.outlineOnly));
+  for (const b of items) {
+    if (b.landmark === 'tappoo-city') merged.add(buildTappooCity(b));
+    if (b.landmark === 'fhl-tower') merged.add(buildFhlTower(b));
+  }
+  const sheds = items.filter(b => b.landmark !== 'tappoo-city' && b.landmark !== 'fhl-tower' && (!MODELS[b.id] || b.outlineOnly));
   if (sheds.length) merged.add(buildFarTile(sheds));
   return merged;
 }

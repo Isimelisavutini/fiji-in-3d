@@ -268,6 +268,18 @@ const tappooTap = tappooSite(plan.plan);
 ok('TappooCity showcase: the tap box sits on the mall footprint the city builds',
   !!tappooTap && tappooTap.index === tappooBiz.b && new THREE.Raycaster(new THREE.Vector3(tappooTap.x, 200, tappooTap.z), new THREE.Vector3(0, -1, 0)).intersectObject(tappooTap.group, true).length > 0);
 
+const { buildFhlTower, FHL_TOWER_OSM_INDEX, FHL_TOWER_HEIGHT, FHL_TOWER_STOREYS } = await imp('../Realestate-business/featured-property/fhl-tower/model.js');
+const { fhlTowerSite } = await imp('../Realestate-business/featured-property/fhl-tower/showcase.js');
+const fhlItem = plan.plan.find(b => b.landmark === 'fhl-tower');
+const fhlMesh = fhlItem && buildFhlTower(fhlItem);
+const fhlBox = fhlMesh && new THREE.Box3().setFromObject(fhlMesh);
+const fhlTap = fhlTowerSite(plan.plan);
+ok('FHL Tower: placed on Suva OSM #' + FHL_TOWER_OSM_INDEX + ' at ' + FHL_TOWER_HEIGHT + ' m (' + FHL_TOWER_STOREYS + ' storeys) with showcase tap box',
+  !!fhlItem && fhlItem.i === FHL_TOWER_OSM_INDEX && fhlItem.storeys === FHL_TOWER_STOREYS &&
+  !!fhlBox && (fhlBox.max.y - fhlBox.min.y) > 55 && (fhlBox.max.y - fhlBox.min.y) < 70 &&
+  !!fhlTap && fhlTap.index === FHL_TOWER_OSM_INDEX &&
+  new THREE.Raycaster(new THREE.Vector3(fhlTap.x, 200, fhlTap.z), new THREE.Vector3(0, -1, 0)).intersectObject(fhlTap.group, true).length > 0);
+
 console.log('\nCity 8. The towns of Viti Levu and the highways');
 const manifest = JSON.parse(readFileSync(join(CITY, 'map/data/areas.json'), 'utf8'));
 // each town has its own branch (town/<id>); main has them all, so check whichever towns this branch lists

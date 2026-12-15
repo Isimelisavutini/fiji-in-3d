@@ -1,29 +1,28 @@
 /*
   Suva's look: only what differs from the global look (../../../../styles/global.js).
-  Aim: a real tropical harbour city in the morning, not a bright toy town:
-    - a little more exposure, a deeper blue sky fading to a warm, humid haze over the hills
-    - warmer, stronger sun; sky light from above and a dull olive bounce from the ground
-    - sky reflections on office glass, car paint and the harbour
-    - weathered grey asphalt with grain and patches, concrete footpath slabs with joints
-    - deeper tropical greens for parks and pitches, darker car parks
+  Aim: crisp architectural daylight over a real tropical harbour city:
+    - deep Pacific cobalt zenith fading to a luminous sunlit coastal horizon
+    - strong warm sun casting clean shadows; rich GPU cloud-sky reflections on glass, cars & harbour
+    - weathered grained asphalt and concrete footpath slabs with joints
+    - lush natural tropical foliage greens and realistic Suva CBD paving tones
 */
 export const SUVA = {
-  exposure: 1.05,
+  exposure: 1.08,
   sky: {
-    background: '#a9d4ec',
-    fog: { color: '#cfdfe4', near: 800, far: 5200 },
-    dome: { top: '#2f7cc4', bottom: '#e3eef0' },
-    hemi: { sky: '#d6ecff', ground: '#77704f', intensity: 0.85 },
-    // Morning light reaches the east-facing Victoria Parade frontage.
-    sun: { color: '#ffe8c4', intensity: 2.65, offset: [430, 520, 270] }
+    background: '#b4d8ee',
+    fog: { color: '#cde0ea', near: 900, far: 5800 },
+    dome: { top: '#1f66b5', bottom: '#dfebf2' },
+    hemi: { sky: '#d8edff', ground: '#5e6b4f', intensity: 0.94 },
+    // Crisp afternoon-morning tropical sun sculpting FHL Tower, TappooCity & Victoria Parade.
+    sun: { color: '#fff1d6', intensity: 2.75, offset: [430, 540, 270] }
   },
-  reflections: { on: true, intensity: 0.55 },
+  reflections: { on: true, intensity: 0.95 },
   ground: {
-    city: '#bcc29a',
-    cover: { park: '#5f8f3f', grass: '#77a24c', pitch: '#4f8f3a', wood: '#355f2e', parking: '#86868a', commercial: '#c8c0b1' }
+    city: '#aeb892',
+    cover: { park: '#4f8239', grass: '#639143', pitch: '#448436', wood: '#2d572a', parking: '#7a7d82', commercial: '#c5beb0' }
   },
   roads: {
-    asphalt: '#4b4f53', service: '#6d7074', footpath: '#d0cbbf', kerb: '#d9d5cb', lines: '#f4f2ea',
+    asphalt: '#42474c', service: '#666a6f', footpath: '#cdc8bc', kerb: '#dad6cc', lines: '#f4f2ea',
     textures: true
   }
 };
