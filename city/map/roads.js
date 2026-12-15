@@ -3,6 +3,8 @@
   sharp bends rounded and each junction filled. Roads with more lanes on the map are widened to fit.
   Markings: white edge lines on main roads, a dashed centre line (a double line on four-lane roads),
   lane lines from the map's lane counts and arrows on one-way streets, all stopping at junctions.
+  Roads the map marks as unpainted (lane_markings=no) get no lines; clearway streets get dashed yellow
+  lines along both kerbs. Stop and give-way lines are in road-markings.js.
   Town streets get raised footpaths with kerbs; small closed rings are roundabouts with a grass island
   (roundabouts.js). Service lanes are a lighter grey. The shapes are in road-geometry.js.
   Also builds the road network that the traffic and people use (traffic in Fiji keeps to the LEFT).
@@ -17,7 +19,7 @@ import { drape, seat, seatAll } from '../world/terrain/drape.js';
 import { GLOBAL_LOOK } from '../styles/global.js';
 import { asphaltTexture, pavingTexture, worldUV } from '../styles/textures.js';
 
-import { DRIVE, PATHS, roadWidth } from './road-width.js';
+import { DRIVE, PATHS, roadWidth, widthSource } from './road-width.js';
 const MAIN = new Set(['trunk', 'primary', 'secondary', 'tertiary']);
 const SIDEWALK = new Set(['residential', 'unclassified', 'living_street']);
 const KERB_H = 0.14;                       // footpaths stand a kerb's height above the road
@@ -30,7 +32,7 @@ const flatMat = (color, order) => new THREE.MeshStandardMaterial({ color, roughn
 export function buildRoads(scene, map, look = GLOBAL_LOOK) {
   const R = look.roads;
   const town = map.kind !== 'highways';
-  const asphalt = [], service = [], footpaths = [], kerbs = [], paths = [], lines = [];
+  const asphalt = [], service = [], footpaths = [], kerbs = [], paths = [], lines = [], yellow = [];
   const network = [];                       // drivable roads with their points, for traffic
   const walks = [];                         // walkable lines, for people
   const roundabouts = findRoundabouts(map, points, DRIVE), loops = new Set(roundabouts.map(r => r.road));
@@ -68,7 +70,7 @@ export function buildRoads(scene, map, look = GLOBAL_LOOK) {
   for (const d of drive) {
     const { r, P, w } = d, hw = w / 2, main = MAIN.has(r.t) || r.t.endsWith('_link'), loop = loops.has(r);
     (r.t === 'service' ? service : asphalt).push(ribbon(roundCorners(P, hw + 2), hw, 0.06));
-    network.push({ name: r.n || '', type: r.t, width: w, oneway: !!r.o || loop, P, len: length(P) });
+    network.push({ name: r.n || '', type: r.t, width: w, widthSource: widthSource(r), oneway: !!r.o || loop, P, len: length(P) });
     if (r.t !== 'service' && r.t !== 'trunk' && r.t !== 'trunk_link') walks.push({ P, side: hw + 1.2, name: r.n || '' });
     // markings and footpaths stop short of each junction on this road
     const cut = extra => P.map((p, i) => { const j = meet.get(key(p)); return j && isJunction(j) ? { i, r: j.hw + extra } : null; }).filter(Boolean);
@@ -79,7 +81,8 @@ export function buildRoads(scene, map, look = GLOBAL_LOOK) {
       for (const q of densify(roundCorners(Q0, hw + 2), 3)) { if (onOtherRoad(q, d, -0.5)) { if (run.length > 1) clear.push(run); run = []; } else run.push(q); }
       if (run.length > 1) clear.push(run);
     }
-    if (r.t !== 'service' && !loop) {
+    if (r.cw && !loop) for (const Q of clear) for (const s of [1, -1]) yellow.push(...dashes(Q, 1.5, 1.5, 0.07, 0.11, s * (hw - 0.2)));   // clearway: dashed yellow at each kerb
+    if (r.t !== 'service' && !loop && !r.um) {
       const lanes = r.l || (w >= 9 ? 2 : w >= 6.5 ? 2 : 1), lw = w / lanes;
       for (const Q of clear) {
         if (main) for (const s of [1, -1]) {                                                           // edge lines, kept off other roads
@@ -142,6 +145,7 @@ export function buildRoads(scene, map, look = GLOBAL_LOOK) {
   add(service, textured(flatMat(R.service, 1), asphaltTexture(), 8), 'service-roads');
   add(asphalt, textured(flatMat(R.asphalt, 2), asphaltTexture(), 8), 'roads');
   add(lines, flatMat(R.lines, 3), 'centre-lines');
+  add(yellow, flatMat(R.yellowLines || '#e3b512', 3), 'clearway-lines');
   group.add(seatAll(buildRoundaboutIslands(roundabouts)));
   scene.add(group);
 
