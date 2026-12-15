@@ -33,7 +33,8 @@ export function createRidge(k, screens) {
 
   // where the driver's eyes are (the page's "Driver POV" camera, riding with the body)
   const eye = new THREE.Object3D(), look = new THREE.Object3D();
-  eye.position.set(0.18, 1.76 - 0.14, 0.42); look.position.set(-0.62, 1.54 - 0.14, 0.25);
+  // (on the right: the cabin is mirrored for right-hand drive, so the page's +z seat is now at -z)
+  eye.position.set(0.18, 1.76 - 0.14, -0.42); look.position.set(-0.62, 1.54 - 0.14, -0.25);
   chassisGroup.add(eye, look);
 
   const sound = createMotorSound();
@@ -95,7 +96,7 @@ export function createRidge(k, screens) {
       wp.wheel.rotation.z += wp.isLeft ? spin : -spin;
       if (wp.isFront) wp.pivot.rotation.y = wheelAngle;
     });
-    steeringGroup.rotation.z = wheelAngle * (0.22 / 0.06);   // the page turned it 0.22 for 0.06 at the wheels
+    steeringGroup.rotation.z = -wheelAngle * (0.22 / 0.06);  // the page turned it 0.22 for 0.06 at the wheels (minus: mirrored cabin)
 
     const speedFactor = Math.min(1.5, kmh / 54);
     if (driving) {
