@@ -59,7 +59,10 @@ city/
     civilians/children/          boy, girl
     shared/human.js              the body every character uses (clothes and colours are chosen per file)
   vehicles/               taxi-sedan, hatchback, minivan, open-sided-bus, single-cab-ute, double-cab-ute,
-                          suv-4x4, carrier-truck, small-truck (generic, no brands); shared/wheel.js
+                          suv-4x4, suv-white, carrier-truck, small-truck (generic, no brands); shared/wheel.js
+                          fiji-ridge-001/  the player's electric expedition SUV: one file per part (body, cabin,
+                          interior/, front, rear, arches, wheels, snorkel, roof-rack), plus ridge.js (lights,
+                          lift, motion), driver-view.js, panel.js (V L H M keys) and sound.js
   trees/                  one folder per variety: coconut-palm, mango, breadfruit, rain-tree, banyan,
                           frangipani, flame-tree, african-tulip; shared/canopy.js
   props/                  bus-stop-sign, bean-cart, speed-hump, traffic-light, zebra-crossing

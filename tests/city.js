@@ -44,8 +44,9 @@ const { VEHICLES } = await imp('vehicles/index.js');
 const { TREES } = await imp('trees/index.js');
 const { PROPS } = await imp('props/index.js');
 const listed = (dir, mods) => {
-  const files = walk(join(CITY, dir)).filter(f => f.endsWith('.js') && !f.includes('/shared/') && basename(f) !== 'index.js');
   const ids = new Set(mods.map(m => m.meta.id));
+  const ownPart = f => [...ids].some(id => f.includes('/' + id + '/') && basename(f, '.js') !== id);   // a big model may keep its parts in its own folder
+  const files = walk(join(CITY, dir)).filter(f => f.endsWith('.js') && !f.includes('/shared/') && basename(f) !== 'index.js' && !ownPart(f));
   const unlisted = files.filter(f => !ids.has(basename(f, '.js')));
   const dup = mods.length !== ids.size;
   ok(dir + ': ' + files.length + ' model files, each one model, all listed', !unlisted.length && !dup && files.length === mods.length, unlisted.map(f => relative(CITY, f)).join(', '));
