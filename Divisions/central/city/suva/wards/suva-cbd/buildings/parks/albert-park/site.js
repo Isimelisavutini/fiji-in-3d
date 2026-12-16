@@ -15,6 +15,7 @@ import { buildPalms } from './grounds/palms.js';
 import { buildTennis } from './grounds/tennis.js';
 import { buildNightLight } from './grounds/night.js';
 import { buildRearGarden } from './grounds/rear-garden.js';
+import { buildShadeTrees } from './grounds/shade-trees.js';
 
 export function markAlbertPark(map) {
   const i = pavilionIndex(map);
@@ -34,9 +35,10 @@ export function buildAlbertPark(scene, map) {
   const palms = buildPalms(root, map);
   const courts = buildTennis(root, lay);
   const rearPalms = buildRearGarden(root, map, lay);
+  const shadeTrees = buildShadeTrees(root, map, lay);
   seatAll(root);
   const out = batch(root, 'albert-park');
   scene.add(out);
   const light = new THREE.Group(); buildNightLight(light, lay); seatAll(light); scene.add(light);
-  return { group: out, light, palms, rearPalms, courts, pavilion: { x: pv.origin.x, z: pv.origin.z, yaw: pv.yaw, L: pv.L, D: pv.D } };
+  return { group: out, light, palms, rearPalms, shadeTrees, courts, pavilion: { x: pv.origin.x, z: pv.origin.z, yaw: pv.yaw, L: pv.L, D: pv.D } };
 }
