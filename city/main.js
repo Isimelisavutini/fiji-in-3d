@@ -43,6 +43,7 @@ import { buildFhlTower } from '../Realestate-business/featured-property/fhl-towe
 import { fhlTowerSite, connectFhlTowerTap, FHL_SHOWCASE_URL } from '../Realestate-business/featured-property/fhl-tower/showcase.js';
 import { tappooSite, connectTappooShowcase } from '../Divisions/central/city/suva/index.js';
 import { PLACES as DIVISION_OF, DIVISIONS, placeLabel } from '../Divisions/index.js';
+import { createFijiMap } from './fiji-map/index.js';
 
 const $ = id => document.getElementById(id);
 const status = t => { $('status').textContent = t; };
@@ -493,5 +494,21 @@ renderer.setAnimationLoop(() => {
   if (++frames === 30) window.__cityReady = true;      // for tests
 });
 bindFloodPanel(flood, { flyTo, loadArea, camera, canvas: renderer.domElement });
-window.__city = { flood, scene, camera, renderer, controls, map, roads, buildings, tiles, busStand, gasStations: suva.gasStations, areas, loadArea, water, places: tripPlaces, flyTo, onLand: (x, z) => onLand(map, x, z), ground: (x, z) => terrain.ground(x, z) };
+// the 2D Fiji map and corner minimap (fiji-map/): a tap in a built town flies there
+const fijiMap = createFijiMap({
+  manifest: MANIFEST, suvaBounds: map.bounds, getPosition: () => controls.target,
+  goTo: (p, dist) => {
+    flyTo(p, dist);
+    const start = a => { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); };
+    if (p.area) loadArea(p.area).then(start).catch(e => console.warn(e));
+    for (const a of areas) start(a);
+  },
+  featured: [
+    suva.fhlTower && { name: 'FHL Tower · Featured Property', x: suva.fhlTower.x, z: suva.fhlTower.z, dist: 115 },
+    suva.tappoo && { name: 'TappooCity', x: suva.tappoo.x, z: suva.tappoo.z, dist: 92 },
+    mhccSite && { name: 'MHCC Mall', x: mhccSite.x, z: mhccSite.z },
+    marketSite && { name: 'Suva Municipal Market', x: marketSite.x, z: marketSite.z },
+  ].filter(Boolean),
+});
+window.__city = { fijiMap, flood, scene, camera, renderer, controls, map, roads, buildings, tiles, busStand, gasStations: suva.gasStations, areas, loadArea, water, places: tripPlaces, flyTo, onLand: (x, z) => onLand(map, x, z), ground: (x, z) => terrain.ground(x, z) };
 window.dispatchEvent(new Event('city-ready'));      // account/ puts the player's person or car in once the city is up
