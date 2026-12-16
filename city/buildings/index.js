@@ -18,6 +18,7 @@ import * as smallOffice from './double-storey/small-office/model.js';
 import * as resortHotel from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/holiday-inn-suva/model.js';
 import * as heritageHotel from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/model.js';
 import * as civicStoneBlock from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/government/government-buildings/model.js';
+import * as albertParkPavilion from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/parks/albert-park/model.js';
 import * as officeTower from './multi-storey/office-tower/model.js';
 import * as governmentBlock from './multi-storey/government-block/model.js';
 import * as harbourHotel from './multi-storey/harbour-hotel/model.js';
@@ -27,7 +28,7 @@ import * as hospitalBlock from '../../Divisions/central/city/suva/wards/tamavua/
 
 export const BUILDINGS = {
   'single-storey': [raisedTimberHouse, concreteBlockHouse, cornerShop, bure, warehouse, marketShed, busTerminalShelter],
-  'double-storey': [verandahShophouse, colonialVilla, walkUpFlats, smallOffice, damodarCity, resortHotel, heritageHotel, civicStoneBlock],
+  'double-storey': [verandahShophouse, colonialVilla, walkUpFlats, smallOffice, damodarCity, resortHotel, heritageHotel, civicStoneBlock, albertParkPavilion],
   'multi-storey': [officeTower, governmentBlock, harbourHotel, apartmentTower, stadiumGrandstand, hospitalBlock]
 };
 export const ALL_BUILDINGS = Object.values(BUILDINGS).flat();
