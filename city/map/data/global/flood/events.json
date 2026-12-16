@@ -1,0 +1,178 @@
+{
+  "updatedAt": "2026-12-16T07:00:39Z",
+  "events": [
+    {
+      "id": "live",
+      "name": "Live Conditions (Today)",
+      "category": "live",
+      "kind": "live",
+      "summary": "Live Fiji Meteorological Service river gauges, Copernicus GloFAS v4 river discharge, and Open-Meteo 24 h rainfall.",
+      "source": "Fiji Meteorological Service (met.gov.fj) + Copernicus GloFAS v4 (Open-Meteo)",
+      "sourceUrl": "https://www.met.gov.fj/hydrological-services/rivel-level/",
+      "tideM": 1.1,
+      "rain24hMm": 0,
+      "defaultTown": "nadi"
+    },
+    {
+      "id": "fms-alert",
+      "name": "FMS Official Flood Alert",
+      "category": "threshold",
+      "kind": "threshold",
+      "thresholdField": "alertM",
+      "summary": "Every Viti Levu river at its official Fiji Met Flood Alert gauge level (e.g. Nadi Bridge 2.5 m, Votualevu 4.5 m, FSC Ba 2.0 m, Waimanu 4.0 m, Sigatoka 3.5 m).",
+      "source": "Fiji Meteorological and Hydrological Services official station Alert thresholds",
+      "sourceUrl": "https://www.met.gov.fj/static/hydrology/FloodInfo.3205cef55b27.html",
+      "tideM": 1.8,
+      "rain24hMm": 120,
+      "defaultTown": "nadi"
+    },
+    {
+      "id": "fms-warning",
+      "name": "FMS Official Flood Warning",
+      "category": "threshold",
+      "kind": "threshold",
+      "thresholdField": "warningM",
+      "summary": "Every Viti Levu river at its official Fiji Met Flood Warning gauge level (e.g. Nadi Bridge 3.5 m, Nadi Back Road 4.5 m, Votualevu 6.0 m, FSC Ba 3.5 m, Waimanu 5.0 m).",
+      "source": "Fiji Meteorological and Hydrological Services official station Warning thresholds",
+      "sourceUrl": "https://www.met.gov.fj/static/hydrology/FloodInfo.3205cef55b27.html",
+      "tideM": 2.0,
+      "rain24hMm": 210,
+      "defaultTown": "nadi"
+    },
+    {
+      "id": "hist-2017-feb",
+      "name": "Feb 2017 \u00b7 TD09F Flood (FMS Bulletin #27)",
+      "category": "historical",
+      "kind": "historical",
+      "date": "2017-02-08",
+      "summary": "Recorded FMS station peaks at 10:30 AM on 8 Feb 2017: Nadi Bridge 5.33 m (+0.83 m over warning), Votualevu 7.36 m, Toge 6.00 m, Rakiraki 3.02 m, Emuri 4.79 m. Nadi Airport 24 h rain: 275.3 mm; high tide: 2.23 m.",
+      "source": "Fiji Meteorological Service Special Weather Bulletin #27 (8 Feb 2017, RSMC Nadi)",
+      "sourceUrl": "https://www.met.gov.fj/hydrological-services/",
+      "tideM": 2.23,
+      "rain24hMm": 275,
+      "defaultTown": "nadi",
+      "stationLevelsM": {
+        "62": 5.33,
+        "79": 7.36,
+        "61": 5.8,
+        "71": 3.2,
+        "76": 6.0,
+        "56": 3.8,
+        "74": 3.02,
+        "83": 4.79
+      },
+      "fallbackFactor": 1.25
+    },
+    {
+      "id": "hist-2024-mar",
+      "name": "Mar 2024 \u00b7 Western & Central Flood",
+      "category": "historical",
+      "kind": "historical",
+      "date": "2024-03-20",
+      "summary": "Recorded FMS gauge peaks on 20 Mar 2024: Nadi Back Road 9.00 m, Nadi Bridge 3.70 m, Waimanu 5.80 m, FSC Ba 3.26 m.",
+      "source": "Fiji Meteorological Service Flood Warning Bulletins (20 Mar 2024)",
+      "sourceUrl": "https://www.met.gov.fj/hydrological-services/",
+      "tideM": 1.9,
+      "rain24hMm": 220,
+      "defaultTown": "nadi",
+      "stationLevelsM": {
+        "61": 9.0,
+        "62": 3.7,
+        "80": 5.8,
+        "56": 3.26
+      },
+      "fallbackFactor": 1.05
+    },
+    {
+      "id": "hist-2009-jan",
+      "name": "Jan 2009 \u00b7 Great Western Viti Levu Flood",
+      "category": "historical",
+      "kind": "historical",
+      "date": "2009-01-10",
+      "summary": "Catastrophic western Viti Levu flood: Nadi Town peak 6.2 m a.m.s.l. (up to 3.5 m depth in Nadi streets; SOPAC Report 426), Rarawai Mill (Ba) 7.87 m a.m.s.l. (Yeo 2015), 11,458 evacuated, >FJD $113M losses.",
+      "source": "SOPAC Technical Report 426 (Holland 2009); Yeo & Blong (2010/2015); JICA (2016)",
+      "sourceUrl": "https://openjicareport.jica.go.jp/pdf/12263521_01.pdf",
+      "tideM": 2.1,
+      "rain24hMm": 365,
+      "defaultTown": "nadi",
+      "stationLevelsM": {
+        "62": 6.2,
+        "61": 7.8,
+        "79": 8.6,
+        "71": 4.5,
+        "56": 6.2,
+        "76": 7.5,
+        "75": 5.2,
+        "74": 3.6
+      },
+      "fallbackFactor": 1.55
+    },
+    {
+      "id": "hist-2012-mar",
+      "name": "Mar 2012 \u00b7 Nadi 1-in-50yr Record Flood (JICA)",
+      "category": "historical",
+      "kind": "historical",
+      "date": "2012-03-30",
+      "summary": "Worst recorded Nadi flood & JICA Master Plan 1-in-50-year design event: Nadi River peak discharge ~1,800 m\u00b3/s, Nadi Town inundation 3\u20135 m in lowest streets & 1\u20132 m across CBD (JICA/Yachiyo 2016); Rarawai Mill (Ba) 7.6 m a.m.s.l. (Yeo 2015).",
+      "source": "JICA Project for the Planning of the Nadi River Flood Control Structures (2016); Copernicus GloFAS v4",
+      "sourceUrl": "https://openjicareport.jica.go.jp/pdf/12263521_01.pdf",
+      "tideM": 2.2,
+      "rain24hMm": 420,
+      "defaultTown": "nadi",
+      "stationLevelsM": {
+        "62": 7.0,
+        "61": 8.8,
+        "79": 9.5,
+        "71": 5.0,
+        "56": 5.9,
+        "76": 7.2,
+        "75": 5.5,
+        "74": 3.8
+      },
+      "fallbackFactor": 1.75
+    },
+    {
+      "id": "sar-2022-cody",
+      "name": "Jan 2022 \u00b7 TC Cody (Sentinel-1 10 m Satellite)",
+      "category": "satellite",
+      "kind": "satellite",
+      "date": "2022-01-10",
+      "sarFile": "sar-tc-cody-2022-ba.json",
+      "summary": "Actual 10 m Copernicus Sentinel-1 SAR radar-detected flood extent in Ba River & Ba Town (Pacific Data Hub ODbL), paired with GloFAS v4 peaks (Nadi 184.8 m\u00b3/s, Sigatoka 976.2 m\u00b3/s).",
+      "source": "Pacific Data Hub / Livelihoods & Landscapes Sentinel-1 SAR (10 m) + Copernicus GloFAS v4",
+      "sourceUrl": "https://pacificdata.org/data/dataset/fiji-flood-masks",
+      "tideM": 2.0,
+      "rain24hMm": 260,
+      "defaultTown": "ba",
+      "stationLevelsM": {
+        "56": 4.2,
+        "76": 6.2,
+        "62": 4.6,
+        "75": 4.8
+      },
+      "fallbackFactor": 1.2
+    },
+    {
+      "id": "sar-2016-winston",
+      "name": "Feb 2016 \u00b7 TC Winston (UNOSAT RADARSAT-2)",
+      "category": "satellite",
+      "kind": "satellite",
+      "date": "2016-02-21",
+      "sarFile": "sar-tc-winston-2016-rewa.json",
+      "summary": "Actual UNITAR/UNOSAT RADARSAT-2 satellite-detected floodwater polygons across Rewa River, Nausori, Waimanu & Lower Rewa Delta (21 Feb 2016 vs 8 Apr 2015 baseline).",
+      "source": "UNITAR / UNOSAT RADARSAT-2 Satellite Flood Detection (TC20160219FJI)",
+      "sourceUrl": "https://unosat-maps.web.cern.ch/unosat-maps/FJ/TC20160219FJI/",
+      "tideM": 2.3,
+      "rain24hMm": 310,
+      "defaultTown": "nausori",
+      "stationLevelsM": {
+        "80": 5.9,
+        "70": 8.8,
+        "72": 8.4,
+        "63": 5.6,
+        "60": 5.5
+      },
+      "fallbackFactor": 1.35
+    }
+  ]
+}

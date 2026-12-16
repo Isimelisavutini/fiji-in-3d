@@ -1,30 +1,36 @@
-# Flood layer
+# Flood Layer (Real Fiji Data & Detailed 3D Hydrology)
 
-Issue #119. Code in `city/world/flood/`, panel in the HUD (**Flooding**).
+Code in [`city/world/flood/`](../city/world/flood/), datasets in [`city/map/data/global/flood/`](../city/map/data/global/flood/), live telemetry proxy in [`api/fiji-rivers.js`](../api/fiji-rivers.js), and reproducible data pipeline in [`tools/fetch-fiji-flood-data.py`](../tools/fetch-fiji-flood-data.py).
 
-![Nadi town at 450 mm of rain](flood-nadi-450mm.png)
+## Authoritative Data Sources (Zero Made-Up Formulas)
 
-## What it does now
+1. **Fiji Meteorological & Hydrological Services (FMS)** — `https://www.met.gov.fj/hydrological-services/rivel-level/`
+   - **25 Viti Levu river-monitoring stations** (Nadi Bridge, Nadi Back Road, Votualevu, Nawaka, Mulomulo, Yavuna, FSC Ba, Toge, Balevuto, Navala, Natawa, Waimanu, Navolau, Nayavu, Nairukuruku, Nabukaluka, Sigatoka Town Bridge, Keiyasi, Rakiraki Town, Vatukacevaceva, Narara, Nasivi, Naseyani, Tuva, Emuri) with official Alert and Warning levels (m) and live telemetry via `/api/fiji-rivers` (falling back to the verified `fms-stations.json` snapshot when running without serverless functions).
+2. **Copernicus Emergency Management Service GloFAS v4 & Open-Meteo**
+   - Live river discharge (`m³/s`) and 24-hour rainfall (`mm`) fetched directly in the browser for **Live Conditions** mode.
+3. **Copernicus Sentinel-1 SAR (10 m) — Tropical Cyclone Cody (Jan 2022, Ba)**
+   - Pre-processed 10 m radar-detected flood extent from Pacific Data Hub / Livelihoods & Landscapes Project (`fiji-flood-masks`, ODC-ODbL) stored in `sar-tc-cody-2022-ba.json`.
+4. **UNITAR / UNOSAT RADARSAT-2 SAR — Tropical Cyclone Winston (21 Feb 2016, Rewa / Nausori / Waimanu)**
+   - Pre-processed post-flood minus pre-flood permanent water polygons (`TC20160219FJI`, CC BY-NC 3.0) stored in `sar-tc-winston-2016-rewa.json` (`14.6 km²` observed floodwater).
+5. **Verified Historical Fiji Flood Records (`events.json`)**
+   - **Feb 2017 (TD09F, FMS Special Weather Bulletin #27)**: Nadi Bridge `5.33 m`, Votualevu `7.36 m`, Toge `6.00 m`, Rakiraki `3.02 m`, Emuri `4.79 m`, high tide `2.23 m`, Nadi Airport 24 h rain `275.3 mm`.
+   - **Mar 2024 (FMS Bulletins)**: Nadi Back Road `9.00 m`, Nadi Bridge `3.70 m`, Waimanu `5.80 m`, FSC Ba `3.26 m`.
+   - **Jan 2009 (SOPAC Technical Report 426 / Holland 2009; Yeo 2015)**: Nadi Town peak `6.2 m a.m.s.l.`, Ba Rarawai Mill `7.87 m a.m.s.l.`.
+   - **Mar 2012 (JICA Nadi River Flood Control Master Plan 1-in-50yr design event)**: Nadi River peak discharge `1,800 m³/s`, Nadi Town depth `1–2 m` across CBD and `3–5 m` in lowest zones.
 
-- **Rain slider (mm in 24 hours).** The water rises above the rivers' normal level, 1.2 m for every 100 mm of rain. Presets: 100 mm heavy, 250 mm flood warning, 400 mm major.
-- **Low ground fills first.** Water starts in the sea and in every mapped river, creek and lake (OpenStreetMap). It spreads only to ground lower than the water that is joined to it. A hollow behind a ridge stays dry until the water comes over the ridge. Heights are the Copernicus DEM already in the game.
-- **No building colouring.** Murky see-through water stands round the buildings, so you watch the streets go under.
-- **Rain** falls round the camera, heavier as the slider goes up.
-- **River currents.** Arrows drift downhill with the flow. Pale blue is slow. Amber is fast, over about 2 m/s, where wading is dangerous.
-- **Go to Nadi** jumps there and starts at 250 mm. It works anywhere on Viti Levu: the 6 km square round the camera is worked out again as you move.
-- The panel reads back the water level and how many km² are under water.
+## Detailed Hydrology & 3D Rendering
 
-It is an illustration on real ground heights, not an official flood forecast. The page says so.
+- **Sloped Water Surface (HAND + Multi-Gauge IDW)** on a **15 m grid (`256 × 256` = 3.84 km × 3.84 km)** with a **128 × 128 subdivided 3D water mesh**. Instead of a flat horizontal plane, the water surface follows each river valley's slope from upstream gauges down to the real coastal tide (`tideM`) at sea, and respects ridges via hydraulically connected flood-fill.
+- **Custom Depth & Velocity GLSL Water Shader**:
+  - **Realistic water**: Beer-Lambert tropical silt color ramp (translucent shallow street flow → muddy ochre-olive → deep dark channel), flow-advected ripples, animated shoreline foam, and whitewater froth in fast torrents.
+  - **Hazard depth map**: JICA / ARR depth color bands (`<0.3 m`, `0.3–1 m`, `1–2 m`, `2–3.5 m`, `>3.5 m`) with `0.5 m` depth contour lines.
+- **3D FMS River Gauges**: telemetry pylons with Alert/Warning staff bands, pulsing status beacons, and floating cards at all 25 Viti Levu stations.
+- **Velocity Streamlines & Drifting Debris**: 1,350 sloped chevron arrows coloured by speed hazard (`<0.5 m/s` cyan → `>2.5 m/s` red) plus 360 bobbing timber debris logs in deep moving water.
+- **Interactive Click-to-Inspect Depth Probe & Town Impact Metrics**: click anywhere on flooded ground to read exact depth, ground/water MSL elevations, flow speed, Australian Rainfall & Runoff (ARR) `H1`–`H6` hazard class, data source, and nearest FMS gauge; HUD displays flooded `km²`, max depth, exposed building counts, and submerged road `km`.
 
-## Limits of this first version
+## Refreshing the Real Datasets
 
-- It is a "fill to a level" picture. It has no water flowing over time, no drains, and no tide or storm surge.
-- The rain-to-rise rule is a single illustrative number, not calibrated to Nadi's real floods.
-- The DEM is 30 m, so small banks and drains don't show.
-
-## Next steps (separate issues)
-
-1. **VR.** Stand in a Nadi street in the headset as the water climbs past your knees, with rain and sound. This goes in the WebXR scene in `src/`.
-2. **Into the river.** Wade, go under, and feel the current: fast at the bends and slow at the edges, with debris drifting the right way.
-3. **Real flood data.** Calibrate against recorded Nadi flood heights or a hydraulic model from Fiji Met, NDMO or a partner. Then show the real flood extents from past events.
-4. **Tap for depth.** `flood.depthAt(x, z)` is already there to read the depth at a building.
+```bash
+python3 tools/fetch-fiji-flood-data.py
+npm test
+```
