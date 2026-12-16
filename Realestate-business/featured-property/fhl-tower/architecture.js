@@ -686,5 +686,9 @@ export function createFhlTowerArchitecture(THREE, anisotropy = 1) {
     matSign,
     matCeilingGlow,
     matWarmTimber,
+    // Used by the suite tour (tour.js) to fit interiors inside the curved-L floor plate.
+    createTowerFootprintShape,
+    officeStartY,
+    floorStep,
   };
 }

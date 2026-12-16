@@ -7,18 +7,41 @@
   "coordinates": {
     "lat": -18.144662,
     "lng": 178.426389,
-    "suvaMapOrigin": [-18.14, 178.435],
+    "suvaMapOrigin": [
+      -18.14,
+      178.435
+    ],
     "suvaMapIntersection": {
       "label": "Gordon Street & Thurston Street",
       "x": -900.3,
       "z": 482.5
     },
     "osmBuildingIndex": 1208,
-    "siteCenter": { "x": -920.5, "z": 517.5 },
+    "siteCenter": {
+      "x": -920.5,
+      "z": 517.5
+    },
     "osmFootprintMeters": {
       "width": 22.0,
       "depth": 51.4,
-      "polygon": [-913.5, 499.6, -918.8, 505.7, -917.5, 506.8, -928.5, 519.2, -946.3, 539.2, -931.1, 552.5, -897, 514.1, -905.4, 506.7]
+      "polygon": [
+        -913.5,
+        499.6,
+        -918.8,
+        505.7,
+        -917.5,
+        506.8,
+        -928.5,
+        519.2,
+        -946.3,
+        539.2,
+        -931.1,
+        552.5,
+        -897,
+        514.1,
+        -905.4,
+        506.7
+      ]
     }
   },
   "owner": "Fijian Holdings Limited (FHL Properties)",
@@ -93,15 +116,74 @@
     }
   ],
   "verifiedTenants": [
-    { "name": "Fijian Holdings Limited (Head Office)", "location": "Level 17" },
-    { "name": "Merchant Finance Limited", "location": "Ground Floor & Level 7" },
-    { "name": "World Bank", "location": "Office Tower" },
-    { "name": "Asian Development Bank (ADB)", "location": "Office Tower" },
-    { "name": "International Monetary Fund (IMF)", "location": "Office Tower" },
-    { "name": "BRED Bank", "location": "Office Tower" },
-    { "name": "British High Commission / UK Diplomatic Mission", "location": "Office Tower" },
-    { "name": "Embassy of Canada", "location": "Office Tower" },
-    { "name": "Embassy of the Republic of Korea", "location": "Office Tower" },
-    { "name": "Embassy of Israel", "location": "Office Tower" }
-  ]
+    {
+      "name": "Fijian Holdings Limited (Head Office)",
+      "location": "Level 17"
+    },
+    {
+      "name": "Merchant Finance Limited",
+      "location": "Ground Floor & Level 7"
+    },
+    {
+      "name": "World Bank",
+      "location": "Office Tower"
+    },
+    {
+      "name": "Asian Development Bank (ADB)",
+      "location": "Office Tower"
+    },
+    {
+      "name": "International Monetary Fund (IMF)",
+      "location": "Office Tower"
+    },
+    {
+      "name": "BRED Bank",
+      "location": "Office Tower"
+    },
+    {
+      "name": "British High Commission / UK Diplomatic Mission",
+      "location": "Office Tower"
+    },
+    {
+      "name": "Embassy of Canada",
+      "location": "Office Tower"
+    },
+    {
+      "name": "Embassy of the Republic of Korea",
+      "location": "Office Tower"
+    },
+    {
+      "name": "Embassy of Israel",
+      "location": "Office Tower"
+    }
+  ],
+  "suiteTour": {
+    "status": "illustrative sample",
+    "note": "Suite 7B is an illustrative fit-out, not the real tenancy. Replace with FHL Properties floor plans/photos when supplied.",
+    "units": [
+      {
+        "id": "7B",
+        "level": 7,
+        "name": "Suite 7B",
+        "interior": "interiors/suite-7b.js",
+        "deepLink": "showcase.html#tour=7B",
+        "tour": true
+      }
+    ],
+    "floorsWithoutPlans": [
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ]
+  }
 }

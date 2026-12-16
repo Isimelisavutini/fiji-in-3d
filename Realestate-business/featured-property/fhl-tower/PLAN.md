@@ -105,3 +105,13 @@ We built the current illustrations and 3D model from verified public articles, f
 - [`illustrations/fhl-tower-daylight.jpg`](./illustrations/fhl-tower-daylight.jpg) — Daylight architectural hero illustration
 - [`illustrations/fhl-tower-twilight.jpg`](./illustrations/fhl-tower-twilight.jpg) — Twilight / evening architectural showcase illustration
 - [`showcase.html`](./showcase.html) — Live interactive 3D Featured Property showcase (Three.js, hotspots, lighting scrubber, commercial real-estate drawer)
+
+---
+
+## 8. Floors & Suites + Suite 7B 3D Tour (issue #117)
+
+- **Floors & Suites** button in `showcase.html` opens a level picker (Levels 5–18). Picking a level highlights that floor in gold on the tower and lists its suites.
+- **Suite 7B (Level 7)** is the one **illustrative** sample: a furnished office in the curved Gordon/Thurston prow (reception, 8-desk open plan, glass meeting room, kitchenette, lounge). Built in `interiors/suite-7b.js`, fitted to the real floor plate.
+- **Take the 3D tour** flies the camera through the Level 7 glass into the suite. Drag to look around; room buttons move between spots; **Exit tour** flies back out.
+- Deep links: `showcase.html#tour=7B` opens straight into the tour, `#floors` opens the picker.
+- The tour is labelled *Illustrative layout · not the actual fit-out* until FHL Properties supplies real floor plans and photos. Only the showcase has the tour; the building in the city map is unchanged.

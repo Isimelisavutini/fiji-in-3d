@@ -472,7 +472,212 @@
       to { transform: rotate(360deg); }
     }
 
+    /* Floors & Suites picker */
+    .floors-card {
+      position: fixed;
+      top: 98px;
+      right: 16px;
+      z-index: 23;
+      width: min(340px, calc(100vw - 32px));
+      max-height: calc(100vh - 290px);
+      overflow-y: auto;
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .floors-card.hidden,
+    .tour-hud.hidden {
+      display: none;
+    }
+
+    .floors-card h2 {
+      margin: 3px 0 10px;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 18px;
+      color: #ffffff;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .level-btn {
+      border: 1px solid rgba(244, 247, 245, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font: 700 12px var(--font-sans);
+      min-height: 36px;
+      border-radius: 7px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .level-btn.has-tour::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #d9b46a;
+    }
+
+    .level-btn.active {
+      background: var(--mint);
+      color: var(--ink-deep);
+      border-color: var(--mint);
+    }
+
+    .level-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 2px;
+    }
+
+    .level-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+    }
+
+    .unit-card {
+      border: 1px solid rgba(244, 247, 245, 0.16);
+      border-radius: 10px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      margin-bottom: 8px;
+    }
+
+    .unit-card strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .unit-card p {
+      margin: 0 0 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #dcebe8;
+    }
+
+    .unit-card.muted p {
+      margin: 0;
+      color: var(--text-muted);
+    }
+
+    .tag-illustrative {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #1d1606;
+      background: #d9b46a;
+      border-radius: 5px;
+      padding: 2px 6px;
+      margin-bottom: 6px;
+    }
+
+    /* Suite tour HUD */
+    .tour-hud {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 24;
+      width: min(920px, calc(100vw - 24px));
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tour-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tour-head strong {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 17px;
+    }
+
+    .tour-head span.tour-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .tour-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .room-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .room-row .btn-chip {
+      min-height: 36px;
+    }
+
+    .tour-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    body.touring .top-actions,
+    body.touring #dossier-card,
+    body.touring #hotspot-card,
+    body.touring #floors-card,
+    body.touring #hotspots-layer,
+    body.touring .control-dock {
+      display: none !important;
+    }
+
+    #fade {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: #071e24;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 260ms ease;
+    }
+
+    #fade.on {
+      opacity: 0.85;
+    }
+
     @media (max-width: 820px) {
+      .floors-card {
+        top: auto;
+        bottom: 16px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-height: 58vh;
+      }
+      body.floors-open .control-dock {
+        display: none;
+      }
+      .tour-head span.tour-sub {
+        display: none;
+      }
       .dossier-card {
         display: none;
       }
@@ -504,6 +709,7 @@
 
     <div class="top-actions">
       <button id="btn-dossier" type="button" class="btn-chip active">Property Facts</button>
+      <button id="btn-floors" type="button" class="btn-chip">Floors &amp; Suites</button>
       <button id="btn-hotspots" type="button" class="btn-chip active">Zones</button>
       <button id="btn-orbit" type="button" class="btn-chip active">Auto-Orbit</button>
       <a class="btn-chip" href="/play/">Back to Landing</a>
@@ -565,6 +771,36 @@
     <p id="hc-desc"></p>
   </aside>
 
+  <aside id="floors-card" class="panel floors-card hidden" aria-label="Floors and suites">
+    <div class="hotspot-card-head">
+      <div>
+        <p class="eyebrow">Floors &amp; Suites</p>
+        <h2>Pick a level</h2>
+      </div>
+      <button id="floors-close" type="button" class="icon-close" aria-label="Close floors">×</button>
+    </div>
+    <div id="level-grid" class="level-grid"></div>
+    <div id="level-detail"></div>
+  </aside>
+
+  <section id="tour-hud" class="panel tour-hud hidden" aria-label="Suite tour">
+    <div class="tour-head">
+      <div>
+        <span class="tag-illustrative">Illustrative layout · not the actual fit-out</span><br />
+        <strong id="tour-title">Suite 7B · Level 7</strong>
+        <span class="tour-sub" id="tour-sub"></span>
+      </div>
+      <div class="tour-actions">
+        <a class="btn-chip btn-cta" href="/play/#get-featured">Book a viewing</a>
+        <button id="tour-exit" type="button" class="btn-chip">Exit tour</button>
+      </div>
+    </div>
+    <div id="room-row" class="room-row"></div>
+    <span class="tour-hint">Drag to look around · tap a room to move</span>
+  </section>
+
+  <div id="fade"></div>
+
   <footer class="panel control-dock">
     <div class="dock-row">
       <div class="dock-group">
@@ -599,6 +835,8 @@
     import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
     import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
     import { createFhlTowerArchitecture } from './architecture.js';
+    import { createSuite7B, SUITE_7B } from './interiors/suite-7b.js';
+    import { FHL_FLOORS, levelBaseY } from './floors.js';
 
     const container = document.getElementById('canvas-container');
     const hotspotsLayer = document.getElementById('hotspots-layer');
@@ -609,6 +847,8 @@
       autoOrbit: !matchMedia('(prefers-reduced-motion: reduce)').matches,
       showHotspots: true,
       camTransition: null,
+      camQueue: [],
+      touring: false,
       lastPmremUpdate: -1,
     };
 
@@ -710,7 +950,10 @@
     controls.update();
 
     controls.addEventListener('start', () => {
+      const wasMoving = STATE.camTransition || (STATE.camQueue && STATE.camQueue.length);
       STATE.camTransition = null;
+      STATE.camQueue = [];
+      if (STATE.touring && wasMoving) settleLook();
     });
 
     // =========================================================================
@@ -828,9 +1071,30 @@
     }
 
     // Shared photorealistic 18-storey FHL Tower 3D model
-    const { buildingGroup, matCurtainWall, matLobbyGlass, matSign, matCeilingGlow, matWarmTimber } =
-      createFhlTowerArchitecture(THREE, renderer.capabilities.getMaxAnisotropy());
+    const {
+      buildingGroup, matCurtainWall, matLobbyGlass, matSign, matCeilingGlow, matWarmTimber,
+      createTowerFootprintShape, officeStartY, floorStep,
+    } = createFhlTowerArchitecture(THREE, renderer.capabilities.getMaxAnisotropy());
     scene.add(buildingGroup);
+
+    // Illustrative furnished Suite 7B inside the Level 7 prow (seen through the glass, toured from the Floors panel)
+    const suiteFloorY = levelBaseY(SUITE_7B.level, officeStartY, floorStep) + 0.34;
+    const suiteCeilingY = levelBaseY(SUITE_7B.level, officeStartY, floorStep) + floorStep - 0.42;
+    const suite7B = createSuite7B(THREE, { createTowerFootprintShape, floorY: suiteFloorY, ceilingY: suiteCeilingY });
+    scene.add(suite7B.group);
+
+    // Gold band that highlights the selected level on the tower
+    const levelBand = (() => {
+      const geo = new THREE.ExtrudeGeometry(createTowerFootprintShape(-0.45), { depth: 1, bevelEnabled: false, curveSegments: 40 });
+      geo.rotateX(-Math.PI / 2);
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+        color: 0xd9b46a, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide,
+      }));
+      m.visible = false;
+      m.renderOrder = 5;
+      scene.add(m);
+      return m;
+    })();
 
     // =========================================================================
     // PHOTOREALISTIC GORDON ST & THURSTON ST CORNER STREETSCAPE
@@ -1250,15 +1514,214 @@
       }
     }
 
-    function flyTo(pos, target) {
+    // Camera moves. `steps` run one after another; each { pos, target, speed?, done? }.
+    function flyPath(steps) {
+      STATE.camQueue = steps.slice(1);
+      startStep(steps[0]);
+    }
+
+    function startStep(step) {
       STATE.camTransition = {
         startPos: camera.position.clone(),
         startTarget: controls.target.clone(),
-        endPos: pos.clone(),
-        endTarget: target.clone(),
+        endPos: step.pos.clone(),
+        endTarget: step.target.clone(),
+        speed: step.speed ?? 0.035,
+        done: step.done,
         progress: 0,
       };
     }
+
+    function flyTo(pos, target) {
+      flyPath([{ pos, target }]);
+    }
+
+    // =========================================================================
+    // FLOORS & SUITES PICKER + SUITE 7B TOUR
+    // =========================================================================
+    const floorsCard = document.getElementById('floors-card');
+    const levelGrid = document.getElementById('level-grid');
+    const levelDetail = document.getElementById('level-detail');
+    const tourHud = document.getElementById('tour-hud');
+    const fadeEl = document.getElementById('fade');
+    const floorsBtn = document.getElementById('btn-floors');
+    const suiteArea = Math.round(suite7B.areaSqm / 10) * 10;
+    const EYE = suiteFloorY;
+    const v3 = a => new THREE.Vector3(a[0], a[1] + EYE, a[2]);
+
+    function showFloors(open) {
+      floorsCard.classList.toggle('hidden', !open);
+      floorsBtn.classList.toggle('active', open);
+      document.body.classList.toggle('floors-open', open);
+      if (open) {
+        document.getElementById('hotspot-card').classList.add('hidden');
+      } else {
+        levelBand.visible = false;
+        levelGrid.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+        levelDetail.innerHTML = '';
+      }
+    }
+
+    function selectLevel(floor) {
+      levelGrid.querySelectorAll('.level-btn').forEach(b => b.classList.toggle('active', +b.dataset.level === floor.level));
+      const base = levelBaseY(floor.level, officeStartY, floorStep);
+      levelBand.position.y = base;
+      levelBand.scale.y = floor.level === 18 ? 4.6 : floorStep;
+      levelBand.visible = true;
+      STATE.autoOrbit = false;
+      controls.autoRotate = false;
+      orbitBtn.classList.remove('active');
+      flyTo(new THREE.Vector3(-58, base + 8, 50), new THREE.Vector3(-6, base + 1.6, 2));
+
+      levelDetail.innerHTML = '';
+      const title = document.createElement('p');
+      title.className = 'level-title';
+      title.textContent = floor.label;
+      const sub = document.createElement('p');
+      sub.className = 'level-sub';
+      sub.textContent = floor.use;
+      levelDetail.append(title, sub);
+
+      for (const unit of floor.units) {
+        const card = document.createElement('div');
+        card.className = 'unit-card';
+        card.innerHTML = `
+          <span class="tag-illustrative">Illustrative sample</span>
+          <strong>${unit.name}</strong>
+          <p>Curved harbour-facing corner suite, about ${suiteArea} m² as modelled. Reception, 8-desk open plan, glass meeting room, kitchenette and lounge.</p>`;
+        const go = document.createElement('button');
+        go.type = 'button';
+        go.className = 'btn-chip btn-cta';
+        go.textContent = 'Take the 3D tour ▸';
+        go.addEventListener('click', () => startTour());
+        card.appendChild(go);
+        levelDetail.appendChild(card);
+      }
+      const more = document.createElement('div');
+      more.className = 'unit-card muted';
+      more.innerHTML = floor.units.length
+        ? `<strong>Other suites on ${floor.label}</strong><p>Tour coming soon.</p>`
+        : `<strong>Tour coming soon</strong><p>Suite tours for this level open once FHL Properties floor plans are added.</p>`;
+      levelDetail.appendChild(more);
+    }
+
+    for (const floor of [...FHL_FLOORS].reverse()) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'level-btn' + (floor.units.some(u => u.tour) ? ' has-tour' : '');
+      b.dataset.level = String(floor.level);
+      b.textContent = String(floor.level);
+      b.setAttribute('aria-label', floor.units.some(u => u.tour) ? `${floor.label}, 3D tour available` : floor.label);
+      b.addEventListener('click', () => selectLevel(floor));
+      levelGrid.appendChild(b);
+    }
+
+    floorsBtn.addEventListener('click', () => showFloors(floorsCard.classList.contains('hidden')));
+    document.getElementById('floors-close').addEventListener('click', () => showFloors(false));
+
+    // Room buttons
+    const roomRow = document.getElementById('room-row');
+    const roomBtns = suite7B.views.map(view => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn-chip';
+      b.textContent = view.label;
+      b.addEventListener('click', () => goToRoom(view));
+      roomRow.appendChild(b);
+      return { view, el: b };
+    });
+    document.getElementById('tour-sub').textContent = ` · about ${suiteArea} m² as modelled`;
+
+    const savedControls = {};
+    function setLookAround(on) {
+      if (on) {
+        Object.assign(savedControls, {
+          minDistance: controls.minDistance, maxDistance: controls.maxDistance,
+          maxPolarAngle: controls.maxPolarAngle, rotateSpeed: controls.rotateSpeed,
+          enableZoom: controls.enableZoom, enablePan: controls.enablePan,
+        });
+        controls.minDistance = 0.01;
+        controls.maxDistance = 0.2;
+        controls.maxPolarAngle = Math.PI * 0.9;
+        controls.minPolarAngle = Math.PI * 0.1;
+        controls.rotateSpeed = -0.4;
+        controls.enableZoom = false;
+        controls.enablePan = false;
+      } else {
+        Object.assign(controls, savedControls);
+        controls.minPolarAngle = 0;
+      }
+    }
+
+    // Swap the far look-at target for a point just ahead of the eye, so dragging turns the head in place.
+    function settleLook() {
+      const dir = controls.target.clone().sub(camera.position).normalize();
+      controls.target.copy(camera.position).addScaledVector(dir, 0.08);
+      controls.update();
+    }
+
+    function markRoom(id) {
+      roomBtns.forEach(r => r.el.classList.toggle('active', r.view.id === id));
+    }
+
+    function goToRoom(view) {
+      markRoom(view.id);
+      flyPath([{ pos: v3(view.pos), target: v3(view.look), speed: 0.03, done: settleLook }]);
+    }
+
+    function startTour() {
+      if (STATE.touring) return;
+      STATE.touring = true;
+      document.body.classList.add('touring');
+      tourHud.classList.remove('hidden');
+      levelBand.visible = false;
+      STATE.autoOrbit = false;
+      controls.autoRotate = false;
+      orbitBtn.classList.remove('active');
+      suite7B.lights.forEach(l => { l.visible = true; });
+      camera.near = 0.1;
+      camera.updateProjectionMatrix();
+      setLookAround(true);
+
+      // Line up outside the curved Level 7 glass, then glide straight through it into the suite.
+      const arrive = suite7B.views[0];
+      const inside = v3(arrive.pos);
+      const look = v3(arrive.look);
+      const outside = inside.clone().addScaledVector(inside.clone().sub(look).normalize(), 16);
+      markRoom(arrive.id);
+      flyPath([
+        { pos: outside, target: look, speed: 0.022 },
+        { pos: inside, target: look, speed: 0.016, done: settleLook },
+      ]);
+      try { history.replaceState(null, '', '#tour=7B'); } catch {}
+    }
+
+    function exitTour() {
+      if (!STATE.touring) return;
+      STATE.touring = false;
+      fadeEl.classList.add('on');
+      setTimeout(() => {
+        document.body.classList.remove('touring');
+        tourHud.classList.add('hidden');
+        suite7B.lights.forEach(l => { l.visible = false; });
+        setLookAround(false);
+        camera.near = 0.5;
+        camera.updateProjectionMatrix();
+        STATE.camTransition = null;
+        STATE.camQueue = [];
+        const base = levelBaseY(SUITE_7B.level, officeStartY, floorStep);
+        camera.position.set(-40, base + 4, 38);
+        controls.target.set(-14, base + 1.6, 6);
+        controls.update();
+        fadeEl.classList.remove('on');
+        flyTo(new THREE.Vector3(-58, base + 8, 50), new THREE.Vector3(-6, base + 1.6, 2));
+        if (!floorsCard.classList.contains('hidden')) levelBand.visible = true;
+        try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+      }, 280);
+    }
+
+    document.getElementById('tour-exit').addEventListener('click', exitTour);
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') exitTour(); });
 
     // Build Hotspot DOM Markers
     const hotspotEls = HOTSPOTS.map(h => {
@@ -1345,6 +1808,8 @@
     function animate() {
       requestAnimationFrame(animate);
       const elapsed = clock.getElapsedTime();
+      const dt = elapsed - (STATE.lastFrame ?? elapsed);
+      STATE.lastFrame = elapsed;
       skyUniforms.uTime.value = elapsed;
       uWaterTime.value = elapsed;
 
@@ -1356,17 +1821,24 @@
 
       if (STATE.camTransition) {
         const tr = STATE.camTransition;
-        tr.progress = Math.min(1, tr.progress + 0.035);
-        const ease = 1 - Math.pow(1 - tr.progress, 3);
+        tr.progress = Math.min(1, tr.progress + tr.speed * Math.min(dt, 0.1) * 60);
+        const ease = tr.speed < 0.03
+          ? (tr.progress < 0.5 ? 4 * tr.progress ** 3 : 1 - Math.pow(-2 * tr.progress + 2, 3) / 2)
+          : 1 - Math.pow(1 - tr.progress, 3);
         camera.position.lerpVectors(tr.startPos, tr.endPos, ease);
         controls.target.lerpVectors(tr.startTarget, tr.endTarget, ease);
-        if (tr.progress >= 1) STATE.camTransition = null;
+        if (tr.progress >= 1) {
+          STATE.camTransition = null;
+          if (tr.done) tr.done();
+          const next = STATE.camQueue && STATE.camQueue.shift();
+          if (next) startStep(next);
+        }
       }
 
       controls.update();
       composer.render();
 
-      if (STATE.showHotspots) {
+      if (STATE.showHotspots && !STATE.touring) {
         const w = window.innerWidth;
         const h = window.innerHeight;
         for (const item of hotspotEls) {
@@ -1383,6 +1855,15 @@
 
     animate();
     requestAnimationFrame(() => loadingScreen.classList.add('loaded'));
+
+    // Deep links: #tour=7B opens straight into the suite tour, #floors opens the floor picker.
+    if (/tour=7b/i.test(location.hash)) {
+      showFloors(true);
+      selectLevel(FHL_FLOORS.find(f => f.level === SUITE_7B.level));
+      setTimeout(startTour, 900);
+    } else if (/floors/i.test(location.hash)) {
+      showFloors(true);
+    }
   </script>
 </body>
 </html>
