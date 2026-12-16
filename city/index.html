@@ -44,6 +44,62 @@
       <button id="time-reset" class="time-reset" type="button">Reset to afternoon</button>
     </div>
   </details>
+  <details id="flood-control" class="time-control">
+    <summary><span>Flooding (Real Data)</span><output id="flood-value" aria-live="polite">Off</output></summary>
+    <div class="time-options">
+      <label><input type="checkbox" id="flood-on"> Show flood layer</label>
+
+      <label class="time-slider-label" for="flood-event">Authoritative Data / Event</label>
+      <select id="flood-event" class="flood-select" aria-label="Choose Fiji flood dataset or historical event">
+        <option value="hist-2017-feb">Loading Fiji flood data…</option>
+      </select>
+
+      <div class="flood-towns" role="group" aria-label="Jump to flood-prone Viti Levu basins">
+        <button type="button" data-flood-town="nadi">Nadi</button>
+        <button type="button" data-flood-town="ba">Ba</button>
+        <button type="button" data-flood-town="nausori">Nausori</button>
+        <button type="button" data-flood-town="sigatoka">Sigatoka</button>
+        <button type="button" data-flood-town="rakiraki">Rakiraki</button>
+      </div>
+
+      <div class="time-presets" role="group" aria-label="Flood water visual style">
+        <button type="button" data-flood-style="realistic" aria-pressed="true">Realistic water</button>
+        <button type="button" data-flood-style="hazard" aria-pressed="false">Hazard depth map</button>
+      </div>
+
+      <div id="flood-legend" class="flood-legend" hidden>
+        <span style="--c:#38bdf8">&lt;0.3m</span>
+        <span style="--c:#2563eb">0.3–1m</span>
+        <span style="--c:#f59e0b">1–2m</span>
+        <span style="--c:#ef4444">2–3.5m</span>
+        <span style="--c:#9333ea">&gt;3.5m</span>
+      </div>
+
+      <div class="flood-slider-row">
+        <label class="time-slider-label" for="flood-tide">Coastal tide / surge</label>
+        <output id="flood-tide-val" class="flood-slider-val">2.23 m MSL</output>
+      </div>
+      <input id="flood-tide" class="flood-range" type="range" min="0.4" max="2.6" step="0.05" value="2.23">
+
+      <div class="flood-slider-row">
+        <label class="time-slider-label" for="flood-offset">Gauge stage offset (sensitivity)</label>
+        <output id="flood-offset-val" class="flood-slider-val">0.0 m</output>
+      </div>
+      <input id="flood-offset" class="flood-range" type="range" min="-1.0" max="2.0" step="0.1" value="0">
+
+      <div class="flood-toggles">
+        <label><input type="checkbox" id="flood-currents" checked> Currents &amp; debris</label>
+        <label><input type="checkbox" id="flood-gauges" checked> FMS 3D gauges</label>
+        <label><input type="checkbox" id="flood-rain-on" checked> Rain</label>
+      </div>
+
+      <p id="flood-summary" class="flood-info" aria-live="polite"></p>
+      <div id="flood-stats" class="flood-stats"></div>
+      <div id="flood-probe" class="flood-probe"></div>
+      <div id="flood-gauge-list" class="flood-gauge-list"></div>
+      <p id="flood-source" class="flood-note"></p>
+    </div>
+  </details>
   <div id="status">Loading…</div>
   <div id="help">Drag to turn · right-drag or WASD to move · scroll to zoom. Traffic drives on the left, as in Fiji.</div>
   <div id="help-touch">Drag to turn · two fingers to move · pinch to zoom. Traffic drives on the left, as in Fiji.</div>
