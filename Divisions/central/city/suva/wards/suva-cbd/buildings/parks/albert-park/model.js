@@ -8,6 +8,8 @@
     stairs.js        outside stairs with steel rails at both ends
     sign.js          west end block with the "ALBERT PARK PAVILION" lettering and SUVA CITY badge
     floodlights.js   lamps along the roof edge, lit at night
+    rear.js          road side: windows, the grand stair under a pointed canopy, the walk-through
+    roof-lettering.js  "ALBERT PARK" painted on the roof (seen from above)
   The parts are in pavilion/. Own frame: x along the front (+x west), front faces +z, back of the stand at z = -D.
 */
 import { group } from '../../../../../../../../../city/shared/parts.js';
@@ -18,6 +20,8 @@ import { buildRoof } from './pavilion/roof.js';
 import { buildStairs } from './pavilion/stairs.js';
 import { buildSignBlock } from './pavilion/sign.js';
 import { buildFloodlights } from './pavilion/floodlights.js';
+import { buildRear } from './pavilion/rear.js';
+import { buildRoofLettering } from './pavilion/roof-lettering.js';
 
 export const meta = { id: 'albert-park-pavilion', name: 'Albert Park Pavilion', storeys: 2, size: [77, 15] };
 
@@ -30,5 +34,7 @@ export function build({ w, d, L = w || 77, D = d || 14.5, outline } = {}) {
   buildStairs(g, dims);
   buildSignBlock(g, dims);
   buildFloodlights(g, dims, roof);
+  buildRear(g, dims);
+  buildRoofLettering(g, dims, roof);
   return g;
 }

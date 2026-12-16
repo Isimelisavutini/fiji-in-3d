@@ -10,7 +10,7 @@ export const P = {
   band: mat('#cfc4a6'),            // deck edge and fascia bands
   concrete: mat('#d6d2c8'),        // stairs and deck
   column: mat('#3c4146', 'satin'), // dark steel columns
-  roofTop: mat('#3a3f45', 'metal'),
+  roofTop: mat('#8f9397', 'metal'),   // silver-grey from above (satellite view); dark edges
   roofEdge: mat('#2e3236', 'satin'),
   soffit: mat('#b88a5a'),          // timber-lined underside of the roof
   batten: mat('#8c6440'),

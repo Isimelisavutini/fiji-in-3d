@@ -10,9 +10,11 @@ import { trunk, clump } from '../shared/canopy.js';
 
 export const meta = { id: 'coconut-palm', name: 'Coconut palm', height: 12 };
 
-export function build({ seed = 1, scale = 1 } = {}) {
+export function build({ seed = 1, scale = 1, upright = false } = {}) {
   const r = rng(seed), g = group(meta.name);
-  const h = (9 + r() * 6) * scale, a = r() * Math.PI * 2, lean = (1 + r() * 2.5) * scale;
+  // upright: avenue palms planted in a row, all of a height with only a slight lean
+  const rh = r(), a = r() * Math.PI * 2, rl = r();
+  const h = (upright ? 12.5 : 9 + rh * 6) * scale, lean = (upright ? 0.25 : 1 + rl * 2.5) * scale;
   const top = trunk(g, h, 0.22 * scale, 0.15 * scale, '#8b8378', Math.cos(a) * lean, Math.sin(a) * lean);
   const n = 12;
   for (let i = 0; i < n; i++) {
