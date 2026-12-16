@@ -7,6 +7,10 @@ import * as THREE from '../../../../../../../../../../city/shared/three.js';
 import { box } from '../../../../../../../../../../city/shared/parts.js';
 import { P } from './palette.js';
 import { DIMS } from './dims.js';
+import { clip } from '../grounds/shapes.js';
+
+/* the rooms stop this far back; behind it (the centre wing on the map) is the open rear entrance */
+export const REAR_LIMIT = 24.5;
 
 /* raise a local outline [{x, z}] into a solid block from y0 to y1 */
 export function prism(g, outline, y0, y1, material) {
@@ -28,7 +32,11 @@ export function louvred(g, w, h, x, y, z, slats = 8) {
 export function buildGroundFloor(g, { L, D, outline }) {
   const y = DIMS.deckY;
   // the rooms: the whole mapped outline, to deck height (the rear wings stay single storey)
-  prism(g, outline, 0, y - 0.35, P.creamShade);
+  const rooms = clip(outline, [{ x: -1e3, z: -REAR_LIMIT }, { x: 1e3, z: -REAR_LIMIT }, { x: 1e3, z: 5 }, { x: -1e3, z: 5 }]);
+  prism(g, rooms.length >= 3 ? rooms : outline, 0, y - 0.35, P.creamShade);
+  // the rear wings behind the stand have their own low grey roof with a dark edge
+  const wings = clip(rooms.length >= 3 ? rooms : outline, [{ x: -1e3, z: -1e3 }, { x: 1e3, z: -1e3 }, { x: 1e3, z: -D + 0.2 }, { x: -1e3, z: -D + 0.2 }]);
+  if (wings.length >= 3) { prism(g, wings, y - 0.35, y - 0.05, P.roofTop); prism(g, wings, y - 0.6, y - 0.35, P.roofEdge); }
   // the deck slab and its edge band, over the front of the rooms
   box(g, L, 0.4, D + 0.6, P.band, 0, y - 0.4, -D / 2 + 0.3);
   // the field-side wall, bay by bay

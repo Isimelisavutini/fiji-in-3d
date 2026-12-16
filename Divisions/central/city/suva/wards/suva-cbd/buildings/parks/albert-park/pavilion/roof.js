@@ -33,5 +33,5 @@ export function buildRoof(g, { L, D }) {
   }
   // a low parapet band along the back
   box(g, W, 0.9, 0.4, P.roofEdge, 0, y0 + 0.1, z0 + 0.2);
-  return { y1, z1, W };
+  return { y0, y1, z0, z1, W, tilt, cy, cz, depth };
 }

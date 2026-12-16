@@ -16,6 +16,7 @@ import { terrain } from '../world/terrain/heights.js';
 
 import { hotelLayout } from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/layout.js';
 import { hotelPlanting } from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/planting.js';
+import { avenueEdges } from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/parks/albert-park/grounds/edges.js';
 import { hotelGrounds } from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/grounds.js';
 
 const BY_ID = Object.fromEntries(TREES.map(t => [t.meta.id, t]));
@@ -54,7 +55,8 @@ export function buildTreesTile(tx, tz, ctx) {
     if (harbour) grounds.push(...[harbour.lawn, harbour.pool].filter(Boolean));
     ctx.keepOut = {
       hotel: hotelPlanting(hotel),
-      all: shapes.map(P => ({ P, box: box(P) })),
+      // and the Albert Park avenue verges, where only the laid-out palm rows stand
+      all: shapes.concat(avenueEdges(map).bands).map(P => ({ P, box: box(P) })),
       laid: grounds.map(P => ({ P, box: box(P) })),
     };
   }

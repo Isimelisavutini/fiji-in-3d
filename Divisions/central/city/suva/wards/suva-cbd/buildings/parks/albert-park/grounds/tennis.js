@@ -1,7 +1,8 @@
 /*
-  Albert Park Tennis Courts: hard courts laid out on the mapped court area, square to the clubhouse,
-  as many as fit (each court 23.77 x 10.97 m inside a 34 x 17 m run-off), with white lines, nets on
-  posts, and a 3 m dark green wire fence round each group. Court count and layout are a best guess.
+  Albert Park Tennis Courts (Suva Lawn Tennis Club): two green courts side by side on a red-brown
+  surround, just north of the clubhouse and square to it, as the user's satellite view shows (each
+  court 23.77 x 10.97 m inside a 34 x 17 m run-off), with white lines, nets on posts and a 3 m dark
+  green wire fence round each.
 */
 import * as THREE from '../../../../../../../../../../city/shared/three.js';
 import { box, cyl } from '../../../../../../../../../../city/shared/parts.js';
@@ -9,7 +10,7 @@ import { mat } from '../../../../../../../../../../city/shared/materials.js';
 import { inside } from '../../../../../../../../../../city/shared/outline.js';
 import { flat, rect } from './shapes.js';
 
-const SURROUND = mat('#3b6e57'), COURT = mat('#2f7a5f'), LINE = mat('#f4f2ec'), POST = mat('#25412f', 'satin');
+const SURROUND = mat('#9a4c3c'), COURT = mat('#4f8c5c'), LINE = mat('#f4f2ec'), POST = mat('#25412f', 'satin');
 const NET = new THREE.MeshStandardMaterial({ color: '#1d2326', transparent: true, opacity: 0.75, roughness: 0.9 });
 const WIRE = new THREE.MeshStandardMaterial({ color: '#2d4a37', transparent: true, opacity: 0.35, roughness: 0.9, side: THREE.DoubleSide, depthWrite: false });
 const CW = 34, CD = 17;
@@ -30,9 +31,23 @@ export function buildTennis(root, lay) {
   for (const p of T) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
   const taken = lay.club ? [lay.club] : [];
   const clear = R => R.every(p => inside(T, p.x, p.z)) && !taken.some(Q => R.some(p => inside(Q, p.x, p.z)) || Q.some(p => inside(R, p.x, p.z)));
-  const courts = [];
+  // aim for the ground just north of the clubhouse (the side facing the field), and take the two
+  // closest spots that fit
+  let target = { x: (x0 + x1) / 2, z: (z0 + z1) / 2 };
+  if (lay.club) {
+    let cx = 0, cz = 0; for (const p of lay.club) { cx += p.x; cz += p.z; } cx /= lay.club.length; cz /= lay.club.length;
+    const north = u.z < 0 ? u : { x: -u.x, z: -u.z };
+    target = { x: cx + north.x * 30, z: cz + north.z * 30 };
+  }
+  const cands = [];
   for (let s = -60; s <= 60; s += 1) for (let t = -60; t <= 60; t += 1) {
     const c = { x: (x0 + x1) / 2 + u.x * s + v.x * t, z: (z0 + z1) / 2 + u.z * s + v.z * t };
+    cands.push({ c, d: Math.hypot(c.x - target.x, c.z - target.z) });
+  }
+  cands.sort((a, b) => a.d - b.d);
+  const courts = [];
+  for (const { c } of cands) {
+    if (courts.length === 2) break;
     const Rl = rect(c, v, CD, CW);                       // width CD along v, length CW along u
     if (!clear(Rl)) continue;
     taken.push(Rl); courts.push(c);
