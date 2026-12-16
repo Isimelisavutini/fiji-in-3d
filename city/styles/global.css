@@ -88,7 +88,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd3ee; fon
 
 
 /* Compact, expandable time-of-day control. The 3D canvas keeps the full viewport. */
-#time-control { margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.14); }
+#time-control, #flood-control { margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.14); }
 #time-control summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; cursor: pointer; list-style: none; font-size: 12px; font-weight: 700; color: #f8fafc; }
 #time-control summary::-webkit-details-marker { display: none; }
 #time-control summary::after { content: ""; width: 7px; height: 7px; flex: none; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .15s ease; }
@@ -108,3 +108,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd3ee; fon
   #hud .time-presets button { min-height: 40px; }
   #hud .time-reset { min-height: 40px; }
 }
+
+/* the Flooding panel (world/flood/ui.js) reuses the time-of-day panel's look */
+#flood-control summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; cursor: pointer; list-style: none; font-size: 12px; font-weight: 700; color: #f8fafc; }
+#flood-control summary::-webkit-details-marker { display: none; }
+#flood-control summary::after { content: ""; width: 7px; height: 7px; flex: none; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .15s ease; }
+#flood-control[open] summary::after { transform: rotate(225deg) translate(-1px, -1px); }
+#flood-value { color: #bae6fd; font-weight: 600; text-align: right; }
+#flood-control .time-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 6px 0; }
+#flood-rain { display: block; width: 100%; min-height: 28px; margin: 0 0 4px; accent-color: #38bdf8; cursor: pointer; }
+.flood-info { margin: 6px 0 0; font-size: 11px; line-height: 1.4; color: #e2e8f0; }
+.flood-note { margin: 4px 0 0; font-size: 10px; color: #94a3b8; }

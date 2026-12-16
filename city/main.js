@@ -20,6 +20,8 @@ import { buildCountryside } from './world/countryside.js';
 import { buildIsland } from './world/island.js';
 import { createTerrain, terrain } from './world/terrain/index.js';
 import { createWater } from './world/water/index.js';
+import { createFlood } from './world/flood/index.js';
+import { bindFloodPanel } from './world/flood/ui.js';
 import { buildRoads } from './map/roads.js';
 import { buildStreetNames, pointAt } from './map/street-names.js';
 import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
@@ -72,6 +74,7 @@ let land3d = null;                       // the island's real ground heights; th
 try { land3d = await createTerrain(scene, new URL('./map/data/global/terrain/', import.meta.url)); }
 catch (e) { console.warn('terrain not loaded, the ground stays flat', e); }
 const water = createWater(scene, new URL('./map/data/global/water/', import.meta.url));   // rivers, creeks, lakes and the coastline (loads in the background)
+const flood = createFlood(scene, new URL('./map/data/global/water/', import.meta.url));   // rain filling the low ground (off until switched on)
 const tiles = new Map();                 // every 200 m tile of every loaded area (keys are world tiles)
 const areas = [];                        // loaded areas: Suva first, then the towns and highway squares near the camera
 
@@ -470,6 +473,7 @@ renderer.setAnimationLoop(() => {
   if (frames % 3 === 1) water.update(controls.target);
   if (frames % 20 === 0) sky.setLook(lookFor(areaAt(controls.target)));   // each city's own sky and light
   sky.tick(dt, t); sky.follow(controls.target); sea.tick(t); water.tick(t);
+  flood.update(dt, t, camera, controls.target);
   updateDetail(controls.target);
   if (frames % 30 === 0) loadNearby(controls.target);
   for (const a of areas) {
@@ -483,5 +487,6 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
   if (++frames === 30) window.__cityReady = true;      // for tests
 });
-window.__city = { scene, camera, renderer, controls, map, roads, buildings, tiles, busStand, gasStations: suva.gasStations, areas, loadArea, water, places: tripPlaces, flyTo, onLand: (x, z) => onLand(map, x, z), ground: (x, z) => terrain.ground(x, z) };
+bindFloodPanel(flood, { flyTo, loadArea });
+window.__city = { flood, scene, camera, renderer, controls, map, roads, buildings, tiles, busStand, gasStations: suva.gasStations, areas, loadArea, water, places: tripPlaces, flyTo, onLand: (x, z) => onLand(map, x, z), ground: (x, z) => terrain.ground(x, z) };
 window.dispatchEvent(new Event('city-ready'));      // account/ puts the player's person or car in once the city is up

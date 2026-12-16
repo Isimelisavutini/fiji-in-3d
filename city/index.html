@@ -44,6 +44,24 @@
       <button id="time-reset" class="time-reset" type="button">Reset to afternoon</button>
     </div>
   </details>
+  <details id="flood-control" class="time-control">
+    <summary><span>Flooding</span><output id="flood-value" aria-live="polite">Off</output></summary>
+    <div class="time-options">
+      <label><input type="checkbox" id="flood-on"> Show flooding</label>
+      <div class="time-presets" role="group" aria-label="Rain presets">
+        <button type="button" data-flood-preset="light" aria-pressed="true">No rain</button>
+        <button type="button" data-flood-preset="heavy" aria-pressed="false">Heavy · 100 mm</button>
+        <button type="button" data-flood-preset="warning" aria-pressed="false">Flood warning · 250 mm</button>
+        <button type="button" data-flood-preset="major" aria-pressed="false">Major · 400 mm</button>
+      </div>
+      <label class="time-slider-label" for="flood-rain">Rain in 24 hours (mm)</label>
+      <input id="flood-rain" type="range" min="0" max="600" step="10" value="0" aria-describedby="flood-value">
+      <label><input type="checkbox" id="flood-currents" checked> River currents (amber = fast)</label>
+      <button id="flood-nadi" class="time-reset" type="button">Go to Nadi</button>
+      <p id="flood-info" class="flood-info" aria-live="polite"></p>
+      <p class="flood-note">An illustration on real ground heights, not an official flood forecast.</p>
+    </div>
+  </details>
   <div id="status">Loading…</div>
   <div id="help">Drag to turn · right-drag or WASD to move · scroll to zoom. Traffic drives on the left, as in Fiji.</div>
   <div id="help-touch">Drag to turn · two fingers to move · pinch to zoom. Traffic drives on the left, as in Fiji.</div>
