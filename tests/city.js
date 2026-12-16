@@ -293,6 +293,23 @@ ok('Suva Central SDA Church & Hall compound beside FHL Tower builds lawn, parish
   !!sda.group.getObjectByName('sda-parish-hall') &&
   !!sda.group.getObjectByName('sda-main-sanctuary'));
 
+const { FHL_FLOORS, levelBaseY } = await imp('../Realestate-business/featured-property/fhl-tower/floors.js');
+const { createFhlTowerArchitecture } = await imp('../Realestate-business/featured-property/fhl-tower/architecture.js');
+const { createSuite7B, SUITE_7B } = await imp('../Realestate-business/featured-property/fhl-tower/interiors/suite-7b.js');
+const fhlArch = createFhlTowerArchitecture(THREE);
+const s7FloorY = levelBaseY(SUITE_7B.level, fhlArch.officeStartY, fhlArch.floorStep) + 0.34;
+const s7CeilY = levelBaseY(SUITE_7B.level, fhlArch.officeStartY, fhlArch.floorStep) + fhlArch.floorStep - 0.42;
+const suite7B = createSuite7B(THREE, { createTowerFootprintShape: fhlArch.createTowerFootprintShape, floorY: s7FloorY, ceilingY: s7CeilY });
+let suiteNan = false;
+suite7B.group.traverse(o => { if (o.isMesh && o.geometry?.attributes?.position && [...o.geometry.attributes.position.array].some(v => !Number.isFinite(v))) suiteNan = true; });
+ok('FHL Tower Suite 7B: 14 floor-picker levels (L5–L18), realistic interior (~' + Math.round(suite7B.areaSqm) + ' m², ' + suite7B.views.length + ' tour stops, ' + suite7B.lights.length + ' tour lights, no NaN)',
+  FHL_FLOORS.length === 14 && FHL_FLOORS[0].level === 5 && FHL_FLOORS.at(-1).level === 18 &&
+  suite7B.areaSqm > 350 && suite7B.views.length === 7 && suite7B.lights.length >= 5 && !suiteNan &&
+  !!suite7B.group.getObjectByName('suite-carpet') &&
+  !!suite7B.group.getObjectByName('suite-ceiling-grid') &&
+  !!suite7B.group.getObjectByName('suite-7b-sign') &&
+  !!suite7B.group.getObjectByName('boardroom-tv'));
+
 console.log('\nCity 8. The towns of Viti Levu and the highways');
 const manifest = JSON.parse(readFileSync(join(CITY, 'map/data/areas.json'), 'utf8'));
 // each town has its own branch (town/<id>); main has them all, so check whichever towns this branch lists

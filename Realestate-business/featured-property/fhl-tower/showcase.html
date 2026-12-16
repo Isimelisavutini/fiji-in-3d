@@ -791,12 +791,14 @@
         <span class="tour-sub" id="tour-sub"></span>
       </div>
       <div class="tour-actions">
+        <button id="tour-prev" type="button" class="btn-chip" aria-label="Previous stop">◂ Prev</button>
+        <button id="tour-next" type="button" class="btn-chip" aria-label="Next stop">Next ▸</button>
         <a class="btn-chip btn-cta" href="/play/#get-featured">Book a viewing</a>
         <button id="tour-exit" type="button" class="btn-chip">Exit tour</button>
       </div>
     </div>
     <div id="room-row" class="room-row"></div>
-    <span class="tour-hint">Drag to look around · tap a room to move</span>
+    <span class="tour-hint">Drag to look around · WASD / arrows to walk · tap a room or Prev/Next to jump</span>
   </section>
 
   <div id="fade"></div>
@@ -1080,7 +1082,12 @@
     // Illustrative furnished Suite 7B inside the Level 7 prow (seen through the glass, toured from the Floors panel)
     const suiteFloorY = levelBaseY(SUITE_7B.level, officeStartY, floorStep) + 0.34;
     const suiteCeilingY = levelBaseY(SUITE_7B.level, officeStartY, floorStep) + floorStep - 0.42;
-    const suite7B = createSuite7B(THREE, { createTowerFootprintShape, floorY: suiteFloorY, ceilingY: suiteCeilingY });
+    const suite7B = createSuite7B(THREE, {
+      createTowerFootprintShape,
+      floorY: suiteFloorY,
+      ceilingY: suiteCeilingY,
+      anisotropy: renderer.capabilities.getMaxAnisotropy(),
+    });
     scene.add(suite7B.group);
 
     // Gold band that highlights the selected level on the tower
@@ -1147,7 +1154,7 @@
       }
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(8, 6);
+      tex.repeat.set(10, 7);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
@@ -1186,33 +1193,33 @@
     groundBase.receiveShadow = true;
     envGroup.add(groundBase);
 
-    // Granite-paved Lot 3 arrival plaza & steps
+    // Granite-paved Lot 3 arrival plaza & steps spanning full 61.5 m footprint cleanly
     const plazaTex = createPlazaTexture();
     const matPlaza = new THREE.MeshStandardMaterial({ map: plazaTex, roughness: 0.78, metalness: 0.05 });
-    const lotPlaza = new THREE.Mesh(new THREE.BoxGeometry(49, 0.22, 38), matPlaza);
-    lotPlaza.position.set(3, 0.11, 1);
+    const lotPlaza = new THREE.Mesh(new THREE.BoxGeometry(72, 0.20, 42), matPlaza);
+    lotPlaza.position.set(2, 0.10, 1);
     lotPlaza.receiveShadow = true;
     envGroup.add(lotPlaza);
 
     // Corner stepped entrance apron facing Gordon & Thurston intersection
-    const apronStep = new THREE.Mesh(new THREE.BoxGeometry(16, 0.16, 8), matPlaza);
-    apronStep.position.set(-7.5, 0.24, 15.5);
+    const apronStep = new THREE.Mesh(new THREE.BoxGeometry(16, 0.14, 7), matPlaza);
+    apronStep.position.set(-22.5, 0.18, 17.8);
     apronStep.rotation.y = -0.35;
     apronStep.receiveShadow = true;
     envGroup.add(apronStep);
 
-    // Gordon Street & Thurston Street Textured Asphalt Roads
+    // Gordon Street & Thurston Street Textured Asphalt Roads (clear of the 61.5 m curved prow)
     const asphaltTex = createAsphaltTexture();
     const matRoad = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.86, metalness: 0.04 });
     const gordonRoad = new THREE.Mesh(new THREE.PlaneGeometry(14.5, 380), matRoad);
     gordonRoad.rotation.x = -Math.PI / 2;
-    gordonRoad.position.set(-28.5, 0.05, 0);
+    gordonRoad.position.set(-41.5, 0.05, 0);
     gordonRoad.receiveShadow = true;
     envGroup.add(gordonRoad);
 
     const thurstonRoad = new THREE.Mesh(new THREE.PlaneGeometry(380, 14.5), matRoad);
     thurstonRoad.rotation.x = -Math.PI / 2;
-    thurstonRoad.position.set(0, 0.06, 26.5);
+    thurstonRoad.position.set(0, 0.06, 28.5);
     thurstonRoad.receiveShadow = true;
     envGroup.add(thurstonRoad);
 
@@ -1221,12 +1228,12 @@
     for (let i = -5; i <= 5; i++) {
       const s1 = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 3.4), matStripe);
       s1.rotation.x = -Math.PI / 2;
-      s1.position.set(-28.5 + i * 1.15, 0.08, 17.6);
+      s1.position.set(-41.5 + i * 1.15, 0.08, 19.6);
       envGroup.add(s1);
 
       const s2 = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.65), matStripe);
       s2.rotation.x = -Math.PI / 2;
-      s2.position.set(-19.5, 0.08, 26.5 + i * 1.15);
+      s2.position.set(-32.5, 0.08, 28.5 + i * 1.15);
       envGroup.add(s2);
     }
 
@@ -1280,10 +1287,10 @@
     const facadeWarm = new THREE.MeshStandardMaterial({ map: createContextFacadeTexture('#c8bfb0', '#384c57'), roughness: 0.82 });
     const facadeRoof = new THREE.MeshStandardMaterial({ color: 0x768087, roughness: 0.88 });
     const contextBuildings = [
-      [-56, 14, -24, 24, 14, 30, facadeLight],
-      [-58, 17, 56, 26, 17, 24, facadeWarm],
-      [54, 11, -18, 28, 11, 26, facadeWarm],
-      [56, 14, 58, 30, 14, 22, facadeLight],
+      [-68, 14, -22, 24, 14, 30, facadeLight],
+      [-68, 17, 58, 26, 17, 24, facadeWarm],
+      [62, 11, -16, 28, 11, 26, facadeWarm],
+      [60, 14, 58, 30, 14, 22, facadeLight],
       [-14, 12, -52, 36, 12, 20, facadeLight],
       [34, 21, -56, 26, 21, 24, facadeWarm],
     ];
@@ -1295,7 +1302,7 @@
       envGroup.add(b);
     }
 
-    // Realistic Curved Multi-Segment Tropical Coconut Palms
+    // Realistic Curved Multi-Segment Tropical Coconut Palms (all cleanly outside the 61.5 m footprint)
     const palmCrowns = [];
     const matTrunk = new THREE.MeshStandardMaterial({ color: 0x6c5a48, roughness: 0.92 });
     const matFrond = new THREE.MeshStandardMaterial({ color: 0x2c6e3d, roughness: 0.68, side: THREE.DoubleSide });
@@ -1340,18 +1347,19 @@
       envGroup.add(tree);
     }
 
-    addRealisticPalm(-19.5, 15.8, 10.6, -0.9, 0.7);
-    addRealisticPalm(-19.5, 2.5, 11.2, -0.7, -0.3);
-    addRealisticPalm(-19.5, -10.5, 10.2, -0.6, -0.6);
-    addRealisticPalm(7.5, 17.0, 9.8, 0.5, 0.8);
-    addRealisticPalm(19.5, 17.0, 10.4, 0.8, 0.6);
-    addRealisticPalm(-39.5, 17.5, 11.4, 0.7, -0.6);
+    addRealisticPalm(-32.5, 17.5, 10.6, -0.9, 0.7);
+    addRealisticPalm(-32.5, 2.0, 11.2, -0.7, -0.3);
+    addRealisticPalm(-32.5, -13.5, 10.2, -0.6, -0.6);
+    addRealisticPalm(-6.0, 19.6, 9.8, 0.5, 0.8);
+    addRealisticPalm(14.0, 19.6, 10.4, 0.8, 0.6);
+    addRealisticPalm(33.0, 19.6, 10.0, 0.6, 0.7);
+    addRealisticPalm(-51.5, 18.5, 11.4, 0.7, -0.6);
 
-    // Streetlamps & Stylized Vehicles
+    // Streetlamps & Stylized Vehicles along Gordon & Thurston Streets
     const lampLights = [];
     const matLampPole = new THREE.MeshStandardMaterial({ color: 0x2b333a, metalness: 0.7, roughness: 0.35 });
     const matLampBulb = new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: new THREE.Color(0xffcf82), emissiveIntensity: 0.2 });
-    for (const [lx, lz, rot] of [[-20.5, 10, 0], [-20.5, -6, 0], [-10, 18.2, Math.PI / 2], [12, 18.2, Math.PI / 2]]) {
+    for (const [lx, lz, rot] of [[-33.2, 10, 0], [-33.2, -8, 0], [-14, 20.2, Math.PI / 2], [18, 20.2, Math.PI / 2]]) {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 6.8, 8), matLampPole);
       pole.position.set(lx, 3.4, lz);
       pole.castShadow = true;
@@ -1387,10 +1395,10 @@
       }
       envGroup.add(car);
     }
-    addCar(-25.2, 8.0, 0, 0x26323d);
-    addCar(-31.8, -14.0, Math.PI, 0xd9dee3);
-    addCar(12.0, 23.4, -Math.PI / 2, 0x5c6770);
-    addCar(-6.0, 29.6, Math.PI / 2, 0xb8c0c8);
+    addCar(-38.2, 8.0, 0, 0x26323d);
+    addCar(-44.8, -14.0, Math.PI, 0xd9dee3);
+    addCar(12.0, 25.4, -Math.PI / 2, 0x5c6770);
+    addCar(-6.0, 31.6, Math.PI / 2, 0xb8c0c8);
 
     // Lighting Rig
     const hemiLight = new THREE.HemisphereLight(0xd6ecff, 0x596654, 0.92);
@@ -1411,7 +1419,7 @@
     scene.add(sunLight);
 
     const lobbyFill = new THREE.PointLight(0xffcf82, 3.0, 38);
-    lobbyFill.position.set(-7, 4.2, 16);
+    lobbyFill.position.set(-22, 4.2, 18);
     scene.add(lobbyFill);
 
     function applyTimeOfDay(hour) {
@@ -1660,7 +1668,10 @@
       controls.update();
     }
 
+    let currentRoomIdx = 0;
     function markRoom(id) {
+      const idx = suite7B.views.findIndex(v => v.id === id);
+      if (idx >= 0) currentRoomIdx = idx;
       roomBtns.forEach(r => r.el.classList.toggle('active', r.view.id === id));
     }
 
@@ -1668,6 +1679,50 @@
       markRoom(view.id);
       flyPath([{ pos: v3(view.pos), target: v3(view.look), speed: 0.03, done: settleLook }]);
     }
+
+    function stepRoom(delta) {
+      if (!STATE.touring) return;
+      const nextIdx = (currentRoomIdx + delta + suite7B.views.length) % suite7B.views.length;
+      goToRoom(suite7B.views[nextIdx]);
+    }
+
+    document.getElementById('tour-prev').addEventListener('click', () => stepRoom(-1));
+    document.getElementById('tour-next').addEventListener('click', () => stepRoom(1));
+
+    // Point-in-polygon check (world XZ) to keep free-walk smoothly inside Suite 7B's walls & curved glass
+    const suiteXZ = suite7B.outline.map(p => [p.x, -p.y]);
+    function insideSuite(x, z, margin = 0.55) {
+      if (x > SUITE_7B.partitionX - margin) return false;
+      let inside = false;
+      for (let i = 0, j = suiteXZ.length - 1; i < suiteXZ.length; j = i++) {
+        const [xi, zi] = suiteXZ[i];
+        const [xj, zj] = suiteXZ[j];
+        if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+      }
+      if (!inside) return false;
+      // Keep a comfortable clearance from the perimeter glass
+      for (let i = 0; i < suiteXZ.length; i += 3) {
+        if (Math.hypot(x - suiteXZ[i][0], z - suiteXZ[i][1]) < margin) return false;
+      }
+      return true;
+    }
+
+    const walkKeys = new Set();
+    const walkFwd = new THREE.Vector3();
+    const walkRight = new THREE.Vector3();
+    const walkDelta = new THREE.Vector3();
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { exitTour(); return; }
+      if (!STATE.touring) return;
+      const k = e.key.toLowerCase();
+      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+        walkKeys.add(k);
+        STATE.camTransition = null;
+        STATE.camQueue = [];
+      }
+    });
+    window.addEventListener('keyup', e => walkKeys.delete(e.key.toLowerCase()));
+    window.addEventListener('blur', () => walkKeys.clear());
 
     function startTour() {
       if (STATE.touring) return;
@@ -1699,6 +1754,7 @@
     function exitTour() {
       if (!STATE.touring) return;
       STATE.touring = false;
+      walkKeys.clear();
       fadeEl.classList.add('on');
       setTimeout(() => {
         document.body.classList.remove('touring');
@@ -1721,7 +1777,6 @@
     }
 
     document.getElementById('tour-exit').addEventListener('click', exitTour);
-    window.addEventListener('keydown', e => { if (e.key === 'Escape') exitTour(); });
 
     // Build Hotspot DOM Markers
     const hotspotEls = HOTSPOTS.map(h => {
@@ -1832,6 +1887,35 @@
           if (tr.done) tr.done();
           const next = STATE.camQueue && STATE.camQueue.shift();
           if (next) startStep(next);
+        }
+      }
+
+      if (STATE.touring && walkKeys.size && !STATE.camTransition) {
+        camera.getWorldDirection(walkFwd);
+        walkFwd.y = 0;
+        if (walkFwd.lengthSq() > 1e-6) walkFwd.normalize();
+        walkRight.set(-walkFwd.z, 0, walkFwd.x);
+        walkDelta.set(0, 0, 0);
+        if (walkKeys.has('w') || walkKeys.has('arrowup')) walkDelta.add(walkFwd);
+        if (walkKeys.has('s') || walkKeys.has('arrowdown')) walkDelta.sub(walkFwd);
+        if (walkKeys.has('d') || walkKeys.has('arrowright')) walkDelta.add(walkRight);
+        if (walkKeys.has('a') || walkKeys.has('arrowleft')) walkDelta.sub(walkRight);
+        if (walkDelta.lengthSq() > 0) {
+          walkDelta.normalize().multiplyScalar(3.4 * Math.min(dt, 0.1));
+          const nx = camera.position.x + walkDelta.x;
+          const nz = camera.position.z + walkDelta.z;
+          if (insideSuite(nx, nz)) {
+            camera.position.x = nx;
+            camera.position.z = nz;
+            controls.target.x += walkDelta.x;
+            controls.target.z += walkDelta.z;
+          } else if (insideSuite(nx, camera.position.z)) {
+            camera.position.x = nx;
+            controls.target.x += walkDelta.x;
+          } else if (insideSuite(camera.position.x, nz)) {
+            camera.position.z = nz;
+            controls.target.z += walkDelta.z;
+          }
         }
       }
 
