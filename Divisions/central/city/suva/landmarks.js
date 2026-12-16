@@ -18,6 +18,7 @@
 export { buildHolidayInn } from './wards/suva-cbd/buildings/hotels/holiday-inn-suva/site.js';
 export { buildGPH } from './wards/suva-cbd/buildings/hotels/grand-pacific-hotel/site.js';
 export { buildGovernmentBuildings } from './wards/suva-cbd/buildings/government/government-buildings/site.js';
+export { buildAlbertPark, markAlbertPark } from './wards/suva-cbd/buildings/parks/albert-park/site.js';
 export { buildCWM } from './wards/tamavua/buildings/hospitals/cwm-hospital/site.js';
 export { buildStadium } from './wards/muanikau/buildings/sport/hfc-bank-stadium/site.js';
 export { buildDamodar } from './wards/muanikau/buildings/shopping/damodar-city/site.js';
