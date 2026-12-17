@@ -54,8 +54,23 @@ export function createAvatar(city) {
   function moveTo(x, z) { goal.set(x, 0, z); }
   function jumpTo(x, z) { goal.set(x, 0, z); pos.copy(goal); }
 
+  // racing (race/): the physics car sets where the car is and how it sits, right after each physics step
+  const upright = new THREE.Quaternion();
+  if (city.drive) city.drive.follow(p => {
+    if (live || walking || !body) return;
+    pos.set(p.x, 0, p.z); goal.copy(pos); heading = p.heading;
+    root.position.set(p.x, p.y, p.z);
+    body.quaternion.fromArray(p.quaternion);
+  });
+
   function frame() {
     const now = performance.now(), dt = Math.min((now - last) / 1000, 0.1); last = now; t += dt;
+    const racing = city.drive && city.drive.active && !live && !walking;
+    if (racing) {
+      if (ridge) { ridge.car.update({ dt, speed: city.drive.speed, wheel: city.drive.car.state.wheel, slowing: false }); ring.visible = !ridge.view.on; }
+      requestAnimationFrame(frame); return;
+    }
+    if (body) body.quaternion.copy(upright);
     if (!live) goal.set(city.controls.target.x, 0, city.controls.target.z);
     const before = pos.clone();
     pos.lerp(goal, live ? Math.min(1, dt * 1.5) : 1);       // GPS fixes come every second or so: glide between them

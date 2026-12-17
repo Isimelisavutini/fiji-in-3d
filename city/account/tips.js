@@ -8,7 +8,7 @@ export function tipsFor(live) {
   return [
     live ? ['The blue ring is you', 'Your person or car sits on your real spot and follows you as you move.']
          : ['The blue ring is you', 'Your person or car stands where you are looking. Drag to turn and use WASD or right-drag to move.'],
-    ['Walk or drive', 'Switch between your person and your car from your name at the top right. Traffic keeps left, like on Fiji’s roads.'],
+    ['Walk or drive', 'Switch between your person and your car from your name at the top right. Driving: W to go, A and D to steer, Space to drift, Shift to boost, C for the camera. Other players’ cars show with their names.'],
     ['Go anywhere on Viti Levu', 'Pick a town, street or business from Go to… and the city flies you there.'],
   ];
 }

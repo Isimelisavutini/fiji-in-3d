@@ -473,9 +473,9 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   if (tappooDialog.open) { keys.clear(); return; }
   t += dt;
-  keyMove(dt);
-  followGround(dt);
-  controls.update();
+  const drive = window.__city && window.__city.drive;      // race/: the player's car drives itself and the camera
+  if (drive && drive.active) drive.tick(dt);
+  else { keyMove(dt); followGround(dt); controls.update(); }
   if (land3d && frames % 3 === 0) land3d.update(controls.target);
   if (frames % 3 === 1) water.update(controls.target);
   if (frames % 20 === 0) sky.setLook(lookFor(areaAt(controls.target)));   // each city's own sky and light
