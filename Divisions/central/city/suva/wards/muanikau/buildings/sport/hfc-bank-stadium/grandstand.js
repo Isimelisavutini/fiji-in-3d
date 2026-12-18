@@ -8,7 +8,7 @@
   Guessed: the number of seat rows, the seat colours, the roof shape and the column spacing.
 */
 import { box, cyl, group } from '../../../../../../../../../city/shared/parts.js';
-import { C, mat } from '../../../../../../../../../city/shared/materials.js';
+import { C, mat } from '../../../../../../../../../city/graphics/materials.js';
 import { signBoard } from '../../../../../../../../../city/shared/sign.js';
 
 export const meta = { id: 'stadium-grandstand', name: 'Stadium grandstand', storeys: 3, size: [100, 20] };

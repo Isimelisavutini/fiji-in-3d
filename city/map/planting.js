@@ -6,7 +6,7 @@
 */
 import * as THREE from '../shared/three.js';
 import { TREES, PLANTING } from '../trees/index.js';
-import { batch } from '../shared/batch.js';
+import { batch } from '../graphics/batch.js';
 import { rng } from '../shared/rng.js';
 import { TILE } from './grid.js';
 import { nearestRoad } from './roads.js';

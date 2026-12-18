@@ -3,7 +3,7 @@
   falls on the field in front of the stand. Follows the game's time-of-day setting.
 */
 import * as THREE from '../../../../../../../../../../city/shared/three.js';
-import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../../../city/world/time-of-day.js';
+import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../../../city/graphics/time-of-day.js';
 import { LAMP } from '../pavilion/floodlights.js';
 import { flat, rect } from './shapes.js';
 

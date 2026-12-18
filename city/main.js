@@ -5,7 +5,7 @@
     world/      land and sea, sky and sun; terrain/ the real ground heights (Copernicus DEM); water/ rivers, creeks, lakes, coastline
     buildings/  characters/  vehicles/  trees/   the models, one file each; divisions/central/city/suva/buildings/ Suva's named places
     life/       traffic (keeping left) and people on the footpaths
-    styles/     the look: global.js for every city, divisions/<division>/<group>/<id>/style.js for one place's own (Suva), global.css for the page
+    graphics/   how everything is drawn: quality and renderers, the look (look.js; a place's own style.js), sky, light, textures, materials
   Detail follows the camera: the whole city shows as simple blocks, and the 200 m tiles near the
   camera are rebuilt with the real models and trees, a few tiles per frame.
 */
@@ -14,8 +14,8 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 import { loadMap } from './map/load.js';
 import { buildGround, onLand } from './world/ground.js';
 import { buildSea } from './world/sea.js';
-import { buildSky } from './world/sky.js';
-import { getTimeOfDay, onTimeOfDayChange } from './world/time-of-day.js';
+import { buildSky } from './graphics/sky.js';
+import { getTimeOfDay, onTimeOfDayChange } from './graphics/time-of-day.js';
 import { buildCountryside } from './world/countryside.js';
 import { buildIsland } from './world/island.js';
 import { createTerrain, terrain } from './world/terrain/index.js';
@@ -34,7 +34,7 @@ import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
 import { createTraffic } from './life/traffic.js';
 import { chooseSuvaTurn } from './life/suva-routing.js';
 import { createPeople } from './life/people.js';
-import { lookFor } from './styles/global.js';
+import { lookFor, createRenderer } from './graphics/index.js';
 import { buildMHCC } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/mhcc/model.js';
 import { createMarketArchitecture } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/architecture.js';
 import { addTappooFrontage } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/site.js';
@@ -48,10 +48,7 @@ const $ = id => document.getElementById(id);
 const status = t => { $('status').textContent = t; };
 const nextFrame = () => new Promise(res => requestAnimationFrame(res));
 
-const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, logarithmicDepthBuffer: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;     // exposure comes from the look (styles/)
+const renderer = createRenderer($('view'), { logarithmicDepthBuffer: true });   // graphics/: quality and the shared settings; exposure comes from the look
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 12000);
 const controls = new OrbitControls(camera, renderer.domElement);

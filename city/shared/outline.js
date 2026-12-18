@@ -3,7 +3,7 @@
   a flat slab in the outline's shape, an outline grown or shrunk by a distance, and inside tests.
 */
 import * as THREE from './three.js';
-import { mat } from './materials.js';
+import { mat } from '../graphics/materials.js';
 
 export const rectOutline = (w, d) => [{ x: -w / 2, z: -d / 2 }, { x: w / 2, z: -d / 2 }, { x: w / 2, z: d / 2 }, { x: -w / 2, z: d / 2 }];
 

@@ -2,7 +2,7 @@
   Merge many still models into a few big meshes, one per material, so thousands of buildings and trees
   draw in a few dozen calls. Moving things (people, vehicles) are left out and stay separate.
 */
-import * as THREE from './three.js';
+import * as THREE from '../shared/three.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 
 export function batch(root, name = 'batched') {

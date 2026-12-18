@@ -6,7 +6,7 @@
   Guessed: where the gate is along that edge, and the colours (primary blue, secondary maroon).
 */
 import * as THREE from '../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../city/graphics/batch.js';
 import { points } from '../../../../../../city/map/projection.js';
 import { nearestRoad } from '../../../../../../city/map/roads.js';
 import { seatAll } from '../../../../../../city/world/terrain/drape.js';

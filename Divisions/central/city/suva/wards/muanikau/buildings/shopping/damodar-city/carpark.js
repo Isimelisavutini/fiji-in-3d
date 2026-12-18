@@ -8,7 +8,7 @@
 import * as THREE from '../../../../../../../../../city/shared/three.js';
 import { box, cyl, ball } from '../../../../../../../../../city/shared/parts.js';
 import { inside, offsetOutline } from '../../../../../../../../../city/shared/outline.js';
-import { mat } from '../../../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../../../city/graphics/materials.js';
 import { TREES } from '../../../../../../../../../city/trees/index.js';
 import { tube } from './edges.js';
 

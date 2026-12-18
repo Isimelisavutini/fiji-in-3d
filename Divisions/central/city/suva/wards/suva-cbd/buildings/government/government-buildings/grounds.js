@@ -7,7 +7,7 @@
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
 import { box, cyl } from '../../../../../../../../../city/shared/parts.js';
-import { mat } from '../../../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../../../city/graphics/materials.js';
 
 const LAWN = mat('#5b8f3f'), PATH = mat('#cfc8b8'), STONE = mat('#b9b2a3');
 

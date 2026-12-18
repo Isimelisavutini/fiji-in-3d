@@ -5,7 +5,7 @@
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
 import { box } from '../../../../../../../../../city/shared/parts.js';
-import { mat } from '../../../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../../../city/graphics/materials.js';
 import { offsetOutline } from '../../../../../../../../../city/shared/outline.js';
 
 export const area = P => { let s = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) s += P[j].x * P[i].z - P[i].x * P[j].z; return s / 2; };

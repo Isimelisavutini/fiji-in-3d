@@ -3,7 +3,7 @@
   the pavilion and the tennis courts meet the path.
 */
 import { box } from '../../../../../../../../../../city/shared/parts.js';
-import { mat } from '../../../../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../../../../city/graphics/materials.js';
 import { inside } from '../../../../../../../../../../city/shared/outline.js';
 import { shrink } from './shapes.js';
 

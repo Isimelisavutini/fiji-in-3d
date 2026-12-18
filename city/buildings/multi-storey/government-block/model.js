@@ -3,7 +3,7 @@
   vertical sun fins, horizontal sun hoods on every floor and a heavy roof edge.
 */
 import { box, group } from '../../../shared/parts.js';
-import { C } from '../../../shared/materials.js';
+import { C } from '../../../graphics/materials.js';
 import { rng } from '../../../shared/rng.js';
 
 export const meta = { id: 'government-block', name: 'Government block', storeys: 8, size: [40, 16] };

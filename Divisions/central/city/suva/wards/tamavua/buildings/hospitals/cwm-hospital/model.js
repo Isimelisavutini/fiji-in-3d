@@ -8,7 +8,7 @@
   flat roofs with plant rooms, and the red cross on the longest wall.
 */
 import { box, group } from '../../../../../../../../../city/shared/parts.js';
-import { C, mat } from '../../../../../../../../../city/shared/materials.js';
+import { C, mat } from '../../../../../../../../../city/graphics/materials.js';
 import { signBoard } from '../../../../../../../../../city/shared/sign.js';
 import { rectOutline, offsetOutline, slab } from '../../../../../../../../../city/shared/outline.js';
 

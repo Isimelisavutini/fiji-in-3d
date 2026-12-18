@@ -4,7 +4,7 @@
   and white H posts on each try line. Pitch size is the World Rugby standard (guess for Albert Park).
 */
 import { box, cyl } from '../../../../../../../../../../city/shared/parts.js';
-import { mat, C } from '../../../../../../../../../../city/shared/materials.js';
+import { mat, C } from '../../../../../../../../../../city/graphics/materials.js';
 import { flat, rect, clip, shrink } from './shapes.js';
 
 const STRIPE = mat('#509140'), LINE = mat('#f4f2ec'), PAD = mat('#2f5f9e');

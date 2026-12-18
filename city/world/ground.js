@@ -9,7 +9,7 @@ import * as THREE from '../shared/three.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 import { points } from '../map/projection.js';
 import { drape } from './terrain/drape.js';
-import { GLOBAL_LOOK } from '../styles/global.js';
+import { GLOBAL_LOOK } from '../graphics/index.js';
 
 const COVER = {
   beach: ['#d8c39a', 0.025],

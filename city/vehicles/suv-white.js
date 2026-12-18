@@ -12,7 +12,7 @@
 import * as THREE from '../shared/three.js';
 import { mergeGeometries, toCreasedNormals } from '../vendor/BufferGeometryUtils.js';
 import { group } from '../shared/parts.js';
-import { mat, C } from '../shared/materials.js';
+import { mat, C } from '../graphics/materials.js';
 
 export const meta = { id: 'suv-white', name: 'White SUV', length: 4.69 };
 

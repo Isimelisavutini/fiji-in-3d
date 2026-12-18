@@ -5,7 +5,7 @@
   hospital grounds are ordinary footprints and are built with the rest of the city.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../../../city/graphics/batch.js';
 import { points } from '../../../../../../../../../city/map/projection.js';
 import { seatAll } from '../../../../../../../../../city/world/terrain/drape.js';
 import { BUILDINGS } from '../../../../../../../../../city/buildings/index.js';

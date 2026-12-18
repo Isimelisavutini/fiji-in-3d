@@ -67,11 +67,13 @@ city/
                           frangipani, flame-tree, african-tulip; shared/canopy.js
   props/                  bus-stop-sign, bean-cart, speed-hump, traffic-light, zebra-crossing
   map/                    the maps: data/places/<id>/map.json, data/global/highways/ and data/areas.json, roads, street names, building placement, planting
-  world/                  ground, sea, sky and sun, countryside (the land along the highways)
+  graphics/               everything about how the game is drawn: quality levels and every renderer, the look
+                          (look.js), sky and sun, time of day, textures, materials, batching. See graphics/README.md
+  world/                  ground, sea, countryside (the land along the highways)
     terrain/              the island's real ground heights (heights, mesh, tint, drape), see below
     water/                rivers, creeks, canals, drains, lakes and the coastline's surf, see below
   life/                   traffic (keeps LEFT, as in Fiji) and people on the footpaths
-  shared/                 three.js loader, materials, shape helpers, seeded random numbers, merging
+  shared/                 three.js loader, shape helpers, signboards, seeded random numbers
   vendor/                 three.js add-ons (orbit controls, geometry merging)
 ```
 Every model file exports `meta` and `build(options)`, which returns a three.js group (front facing +z, standing on y = 0).

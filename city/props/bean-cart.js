@@ -3,7 +3,7 @@
   Suva bus stand and market ("Suva Bus Stand Bean Carts" on the map).
 */
 import { box, cyl, group } from '../shared/parts.js';
-import { mat, C } from '../shared/materials.js';
+import { mat, C } from '../graphics/materials.js';
 
 export const meta = { id: 'bean-cart', name: 'Bean cart' };
 

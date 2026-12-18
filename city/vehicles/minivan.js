@@ -3,7 +3,7 @@
   crews, white with a sliding side door. Generic, not a particular make.
 */
 import { box, group } from '../shared/parts.js';
-import { mat, C } from '../shared/materials.js';
+import { mat, C } from '../graphics/materials.js';
 import { rng, pick } from '../shared/rng.js';
 import { wheels, lights, plates } from './shared/wheel.js';
 

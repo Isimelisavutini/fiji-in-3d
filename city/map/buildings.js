@@ -11,7 +11,7 @@
 */
 import * as THREE from '../shared/three.js';
 import { BUILDINGS } from '../buildings/index.js';
-import { batch } from '../shared/batch.js';
+import { batch } from '../graphics/batch.js';
 import { rng } from '../shared/rng.js';
 import { mappedBuildingHeight } from './mapped-building-heights.js';
 import { points } from './projection.js';

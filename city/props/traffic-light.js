@@ -4,7 +4,7 @@
   controls. `lit` picks which lamp is on.
 */
 import { box, cyl, ball, group } from '../shared/parts.js';
-import { mat } from '../shared/materials.js';
+import { mat } from '../graphics/materials.js';
 
 export const meta = { id: 'traffic-light', name: 'Traffic light' };
 

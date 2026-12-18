@@ -3,7 +3,7 @@
   Each tree variety in its own folder chooses the shapes and colours.
 */
 import * as THREE from '../../shared/three.js';
-import { mat } from '../../shared/materials.js';
+import { mat } from '../../graphics/materials.js';
 
 /* a tapering trunk from (0, 0, 0) up h metres, leaning lx, lz metres at the top; returns the top point */
 export function trunk(g, h, r0, r1, colour, lx = 0, lz = 0, seg = 8) {

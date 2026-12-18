@@ -3,7 +3,7 @@
   w is the road's width (across, local x); the crossing is 3 m deep (along the road, local z).
 */
 import { box, group } from '../shared/parts.js';
-import { mat } from '../shared/materials.js';
+import { mat } from '../graphics/materials.js';
 
 export const meta = { id: 'zebra-crossing', name: 'Zebra crossing' };
 

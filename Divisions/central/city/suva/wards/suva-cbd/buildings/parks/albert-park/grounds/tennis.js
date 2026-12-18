@@ -6,7 +6,7 @@
 */
 import * as THREE from '../../../../../../../../../../city/shared/three.js';
 import { box, cyl } from '../../../../../../../../../../city/shared/parts.js';
-import { mat } from '../../../../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../../../../city/graphics/materials.js';
 import { inside } from '../../../../../../../../../../city/shared/outline.js';
 import { flat, rect } from './shapes.js';
 

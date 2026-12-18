@@ -1,7 +1,7 @@
 import * as THREE from '../../../../../../../../../city/shared/three.js';
 import { ball, box } from '../../../../../../../../../city/shared/parts.js';
 import { inside, offsetOutline } from '../../../../../../../../../city/shared/outline.js';
-import { mat } from '../../../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../../../city/graphics/materials.js';
 import { points } from '../../../../../../../../../city/map/projection.js';
 import { frontCoordinates, frontPoint } from './layout.js';
 

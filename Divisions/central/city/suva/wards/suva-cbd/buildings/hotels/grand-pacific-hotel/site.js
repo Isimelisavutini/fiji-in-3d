@@ -3,7 +3,7 @@
   mapped hotel footprint. The mapped pool and grass anchor the grounds on the harbour side.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../../../city/graphics/batch.js';
 import { seatAll } from '../../../../../../../../../city/world/terrain/drape.js';
 import { slab } from '../../../../../../../../../city/shared/outline.js';
 import { terrain } from '../../../../../../../../../city/world/terrain/heights.js';

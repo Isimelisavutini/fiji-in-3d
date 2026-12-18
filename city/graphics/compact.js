@@ -3,7 +3,7 @@
   from moving: inside each group, the meshes that sit directly in it are merged by material, while
   child groups (arms, legs) and meshes marked userData.keep (spinning wheels) are left alone.
 */
-import * as THREE from './three.js';
+import * as THREE from '../shared/three.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 
 export function compact(root) {

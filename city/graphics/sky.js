@@ -4,7 +4,7 @@
   blend the active area's lighting without rebuilding lights or regenerating reflections.
 */
 import * as THREE from '../shared/three.js';
-import { GLOBAL_LOOK } from '../styles/global.js';
+import { GLOBAL_LOOK, quality, shadowLight, fogDistance, onGraphicsChange } from './index.js';
 import { clampTimeMinutes, timeOfDayProfile } from './time-of-day.js';
 
 const DOME_VERT = `
@@ -88,11 +88,10 @@ export function buildSky(scene, renderer, look = GLOBAL_LOOK) {
   const hemi = new THREE.HemisphereLight(); scene.add(hemi);
   const sun = new THREE.DirectionalLight();
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  shadowLight(sun);                                      // shadow detail follows the graphics quality (graphics/)
   const s = sun.shadow.camera; s.left = s.bottom = -220; s.right = s.top = 220; s.near = 10; s.far = 1400;
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.45;
   scene.add(sun, sun.target);
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const offset = new THREE.Vector3();
   const baseSunOffset = new THREE.Vector3();
@@ -110,7 +109,7 @@ export function buildSky(scene, renderer, look = GLOBAL_LOOK) {
   let pmrem = null, env = null;
   function makeReflections(L) {
     if (env) { env.dispose(); env = null; }
-    if (!L.reflections.on || !renderer.capabilities) { scene.environment = null; return; }
+    if (!L.reflections.on || !quality().reflections || !renderer.capabilities) { scene.environment = null; return; }
     pmrem ||= new THREE.PMREMGenerator(renderer);
     const envScene = new THREE.Scene();
     const m = domeMat.clone();
@@ -154,7 +153,8 @@ export function buildSky(scene, renderer, look = GLOBAL_LOOK) {
     if (currentLook === L) return;
     currentLook = L;
     scene.background.set(L.sky.background);
-    scene.fog.color.set(L.sky.fog.color); scene.fog.near = L.sky.fog.near; scene.fog.far = L.sky.fog.far;
+    scene.fog.color.set(L.sky.fog.color);
+    { const f = fogDistance(L.sky.fog.near, L.sky.fog.far); scene.fog.near = f.near; scene.fog.far = f.far; }   // further on higher quality
     domeMat.uniforms.top.value.set(L.sky.dome.top); domeMat.uniforms.bottom.value.set(L.sky.dome.bottom);
     hemi.color.set(L.sky.hemi.sky); hemi.groundColor.set(L.sky.hemi.ground); hemi.intensity = L.sky.hemi.intensity;
     sun.color.set(L.sky.sun.color); sun.intensity = L.sky.sun.intensity;
@@ -167,6 +167,8 @@ export function buildSky(scene, renderer, look = GLOBAL_LOOK) {
     applyTime(minutes);
     try { makeReflections(L); } catch (e) { scene.environment = null; console.warn('no sky reflections', e); }
   }
+  // graphics quality changed: redo haze distance and reflections for the same look
+  onGraphicsChange(() => { const L = currentLook; if (L) { currentLook = null; setLook(L); } });
   function setTimeOfDay(value, immediate = false) {
     targetMinutes = clampTimeMinutes(value);
     if (immediate) { minutes = targetMinutes; applyTime(minutes); }

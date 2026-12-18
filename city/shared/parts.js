@@ -4,7 +4,7 @@
   Units are metres; y is up; a model's own front faces +z.
 */
 import * as THREE from './three.js';
-import { mat } from './materials.js';
+import { mat } from '../graphics/materials.js';
 
 const m = c => (typeof c === 'string' ? mat(c) : c);
 

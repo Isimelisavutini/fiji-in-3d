@@ -5,7 +5,7 @@
   Boards are marked userData.sign so batch.js keeps their texture coordinates.
 */
 import * as THREE from './three.js';
-import { mat } from './materials.js';
+import { mat } from '../graphics/materials.js';
 
 const cache = new Map();
 function textMaterial(text, bg, fg, aspect) {

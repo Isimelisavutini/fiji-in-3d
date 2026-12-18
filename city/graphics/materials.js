@@ -3,7 +3,7 @@
   models shares a few dozen materials (cheap to draw, and batch.js can merge by material).
     finish: 'matte' (default), 'satin', 'gloss', 'metal', 'glass', 'emissive'
 */
-import * as THREE from './three.js';
+import * as THREE from '../shared/three.js';
 
 const cache = new Map();
 const FINISH = {

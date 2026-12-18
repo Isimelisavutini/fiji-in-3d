@@ -12,7 +12,7 @@
 import * as THREE from '../shared/three.js';
 import { mergeGeometries, toCreasedNormals } from '../vendor/BufferGeometryUtils.js';
 import { group } from '../shared/parts.js';
-import { mat, C } from '../shared/materials.js';
+import { mat, C } from '../graphics/materials.js';
 import { rng, pick } from '../shared/rng.js';
 
 export const meta = { id: 'open-sided-bus', name: 'Open-sided bus', length: 10.5 };

@@ -4,7 +4,7 @@
   OpenStreetMap has it as an unnamed government building; tools/build-suva-map.py marks it v: 'government-buildings'.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../../../city/graphics/batch.js';
 import { inside } from '../../../../../../../../../city/shared/outline.js';
 import { points } from '../../../../../../../../../city/map/projection.js';
 import { seatAll } from '../../../../../../../../../city/world/terrain/drape.js';

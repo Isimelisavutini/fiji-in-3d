@@ -11,7 +11,7 @@
   in `inferred` so it can be checked against the real town.
 */
 import * as THREE from '../shared/three.js';
-import { batch } from '../shared/batch.js';
+import { batch } from '../graphics/batch.js';
 import * as trafficLight from '../props/traffic-light.js';
 import { seat } from '../world/terrain/drape.js';
 import * as zebraCrossing from '../props/zebra-crossing.js';

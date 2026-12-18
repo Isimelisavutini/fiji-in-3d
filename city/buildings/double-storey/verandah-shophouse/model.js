@@ -4,7 +4,7 @@
   timber balustrade, tall windows and a parapet with a painted name panel.
 */
 import { box, cyl, windows, group } from '../../../shared/parts.js';
-import { C } from '../../../shared/materials.js';
+import { C } from '../../../graphics/materials.js';
 import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'verandah-shophouse', name: 'Verandah shophouse', storeys: 2, size: [14, 14] };

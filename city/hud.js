@@ -1,4 +1,4 @@
-import { DEFAULT_TIME_MINUTES, TIME_PRESETS, formatTime, getTimeOfDay, onTimeOfDayChange, presetForTime, setTimeOfDay } from './world/time-of-day.js';
+import { DEFAULT_TIME_MINUTES, TIME_PRESETS, formatTime, getTimeOfDay, onTimeOfDayChange, presetForTime, setTimeOfDay } from './graphics/time-of-day.js';
 /*
   The top-left panel and the credit line (styles in styles/global.css).
   The panel folds down to its title bar on any screen (remembered on this device); on a phone it also

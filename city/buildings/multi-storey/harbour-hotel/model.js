@@ -3,7 +3,7 @@
   a white frame, a pool deck on the podium roof and a porte-cochere at the entrance.
 */
 import { box, group } from '../../../shared/parts.js';
-import { C, mat } from '../../../shared/materials.js';
+import { C, mat } from '../../../graphics/materials.js';
 import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'harbour-hotel', name: 'Harbour hotel', storeys: 7, size: [36, 20] };

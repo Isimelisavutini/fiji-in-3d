@@ -3,7 +3,7 @@
   from Japan. Generic, not a particular make.
 */
 import { box, group } from '../shared/parts.js';
-import { mat } from '../shared/materials.js';
+import { mat } from '../graphics/materials.js';
 import { rng, pick } from '../shared/rng.js';
 import { wheels, lights, glassCabin, plates } from './shared/wheel.js';
 

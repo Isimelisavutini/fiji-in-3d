@@ -21,7 +21,7 @@
 */
 import * as THREE from '../../shared/three.js';
 import { box, ball, cyl, group } from '../../shared/parts.js';
-import { mat } from '../../shared/materials.js';
+import { mat } from '../../graphics/materials.js';
 
 export function human(name, o = {}) {
   const H = o.height || 1.72, B = o.build || 1, k = H / 1.72;

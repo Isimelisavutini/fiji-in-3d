@@ -3,7 +3,7 @@
   a carport on one side and a low hip roof in corrugated iron.
 */
 import { box, cyl, hip, windows, group } from '../../../shared/parts.js';
-import { C } from '../../../shared/materials.js';
+import { C } from '../../../graphics/materials.js';
 import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'concrete-block-house', name: 'Concrete-block house', storeys: 1, size: [12, 9] };
