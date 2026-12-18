@@ -2,7 +2,7 @@
 import * as THREE from '../shared/three.js';
 import { points } from './projection.js';
 import { offsetLine, roundCorners } from './road-geometry.js';
-import { DRIVE, PATHS, roadWidth } from './road-width.js';
+import { DRIVE, PATHS, roadWidth, drawnWidth } from './road-width.js';
 
 const EPS=1e-7, CELL=40;
 const cross=(a,b,p)=>(b.x-a.x)*(p.z-a.z)-(b.z-a.z)*(p.x-a.x);
@@ -51,7 +51,7 @@ export function createRoadClearance(roads,setback=0.5){
  // cover original straight centerlines and junction discs conservatively.
  for(const r of roads){
   if(!DRIVE.has(r.t)&&!PATHS.has(r.t))continue;
-  const P=points(r.p),hw=roadWidth(r)/2, pad=hw+setback+0.02;
+  const P=points(r.p),hw=drawnWidth(r)/2, pad=hw+setback+0.02;
   if(P.length<2)continue;
   const Q=roundCorners(P,DRIVE.has(r.t)?hw+2:2),L=offsetLine(Q,pad),R=offsetLine(Q,-pad);
   for(let i=1;i<Q.length;i++)insert(hull([L[i-1],L[i],R[i],R[i-1]]));

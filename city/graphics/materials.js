@@ -21,11 +21,14 @@ export function mat(color, finish = 'matte') {
   if (!m) {
     m = new THREE.MeshStandardMaterial({ color, ...FINISH[finish] });
     if (finish === 'emissive') { m.emissive = new THREE.Color(color); m.emissiveIntensity = 0.6; }
-    m.name = key;
+    m.name = key; m.userData.finish = finish;   // graphics/atmosphere.js: glass glows and emissive gets brighter at night
     cache.set(key, m);
   }
   return m;
 }
+
+/* every shared material made so far (graphics/atmosphere.js changes glass and emissive ones at night) */
+export const allMaterials = () => cache.values();
 
 /* common colours, so models agree with each other */
 export const C = {

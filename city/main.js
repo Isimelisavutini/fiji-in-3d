@@ -35,6 +35,8 @@ import { createTraffic } from './life/traffic.js';
 import { chooseSuvaTurn } from './life/suva-routing.js';
 import { createPeople } from './life/people.js';
 import { lookFor, createRenderer } from './graphics/index.js';
+import { createPost } from './graphics/post.js';
+import { createAtmosphere } from './graphics/atmosphere.js';
 import { buildMHCC } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/mhcc/model.js';
 import { createMarketArchitecture } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/architecture.js';
 import { addTappooFrontage } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/site.js';
@@ -62,6 +64,8 @@ status('Loading the Suva map…');
 const map = await loadMap();
 const sky = buildSky(scene, renderer, lookFor('suva'));
 sky.setTimeOfDay(getTimeOfDay(), true);
+const post = createPost(renderer, scene, camera);                       // glow on lights (High, Ultra)
+const atmosphere = createAtmosphere({ scene, camera, sky, post });      // night lights, street lights, wet roads, rain
 onTimeOfDayChange(minutes => sky.setTimeOfDay(minutes));
 const island = await (await fetch(new URL('./map/data/global/island.json', import.meta.url))).json();
 const sea = buildSea(scene, island);
@@ -96,6 +100,7 @@ async function setupArea(m, { busStand = false } = {}) {
   if (m.kind === 'highways') {
     const roads = buildRoads(scene, m, lookFor(m.id));
     buildCrossings(scene, m, roads);
+    atmosphere.streetLights(roads.network, (x, z) => terrain.ground(x, z));
     const area = { id: m.id, map: m, roads, names: buildStreetNames(scene, roads), countryside: buildCountryside(scene, roads), traffic: createTraffic(scene, roads, { count: 30, radius: 900, seed: 21 }) };
     areas.push(area); return area;
   }
@@ -111,6 +116,7 @@ async function setupArea(m, { busStand = false } = {}) {
   buildGround(scene, m, land3d, look);
   status('Laying the roads…'); await nextFrame();
   const roads = buildRoads(scene, m, look);
+  atmosphere.streetLights(roads.network, (x, z) => terrain.ground(x, z));
   const names = buildStreetNames(scene, roads);
   status('Placing ' + m.buildings.length.toLocaleString() + ' buildings…'); await nextFrame();
   if ((m.id || 'suva') === 'suva') markAlbertPark(m);   // the pavilion is built by its own layer
@@ -477,6 +483,7 @@ renderer.setAnimationLoop(() => {
   if (frames % 3 === 1) water.update(controls.target);
   if (frames % 20 === 0) sky.setLook(lookFor(areaAt(controls.target)));   // each city's own sky and light
   sky.tick(dt, t); sky.follow(controls.target); sea.tick(t); water.tick(t);
+  atmosphere.tick(dt);
   flood.update(dt, t, camera, controls.target);
   updateDetail(controls.target);
   if (frames % 30 === 0) loadNearby(controls.target);
@@ -488,9 +495,9 @@ renderer.setAnimationLoop(() => {
       a.traffic.update(dt, controls.target); if (a.people) a.people.update(dt, controls.target);
     }
   }
-  renderer.render(scene, camera);
+  post.render();
   if (++frames === 30) window.__cityReady = true;      // for tests
 });
 bindFloodPanel(flood, { flyTo, loadArea, camera, canvas: renderer.domElement });
-window.__city = { flood, scene, camera, renderer, controls, map, roads, buildings, tiles, busStand, gasStations: suva.gasStations, areas, loadArea, water, places: tripPlaces, flyTo, onLand: (x, z) => onLand(map, x, z), ground: (x, z) => terrain.ground(x, z) };
+window.__city = { flood, scene, camera, renderer, atmosphere, post, sky, controls, map, roads, buildings, tiles, busStand, gasStations: suva.gasStations, areas, loadArea, water, places: tripPlaces, flyTo, onLand: (x, z) => onLand(map, x, z), ground: (x, z) => terrain.ground(x, z) };
 window.dispatchEvent(new Event('city-ready'));      // account/ puts the player's person or car in once the city is up

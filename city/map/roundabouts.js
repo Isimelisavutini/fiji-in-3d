@@ -4,7 +4,7 @@
   clockwise (keeping left).
 */
 import * as THREE from '../shared/three.js';
-import { roadWidth } from './road-width.js';
+import { roadWidth, drawnWidth } from './road-width.js';
 
 export function findRoundabouts(map, points, drive) {
   const out = [];
@@ -17,7 +17,7 @@ export function findRoundabouts(map, points, drive) {
     if (span > 90 || span < 8) continue;
     const c = { x: xs.reduce((a, b) => a + b, 0) / P.length, z: zs.reduce((a, b) => a + b, 0) / P.length };
     const R = P.reduce((s, p) => s + Math.hypot(p.x - c.x, p.z - c.z), 0) / P.length;
-    out.push({ road: r, x: c.x, z: c.z, R, island: R - roadWidth(r) / 2 - 0.4 });
+    out.push({ road: r, x: c.x, z: c.z, R, island: R - drawnWidth(r) / 2 - 0.4 });
   }
   return out;
 }

@@ -18,8 +18,9 @@ import { findRoundabouts, buildRoundaboutIslands } from './roundabouts.js';
 import { drape, seat, seatAll } from '../world/terrain/drape.js';
 import { GLOBAL_LOOK } from '../graphics/index.js';
 import { asphaltTexture, pavingTexture, worldUV } from '../graphics/textures.js';
+import { wetSurface } from '../graphics/atmosphere.js';
 
-import { DRIVE, PATHS, roadWidth, widthSource } from './road-width.js';
+import { DRIVE, PATHS, roadWidth, widthSource, drawnWidth } from './road-width.js';
 const MAIN = new Set(['trunk', 'primary', 'secondary', 'tertiary']);
 const SIDEWALK = new Set(['residential', 'unclassified', 'living_street']);
 const KERB_H = 0.14;                       // footpaths stand a kerb's height above the road
@@ -40,7 +41,7 @@ export function buildRoads(scene, map, look = GLOBAL_LOOK) {
   const drive = [];
   for (const r of map.roads) {
     const P = points(r.p); if (P.length < 2) continue;
-    if (DRIVE.has(r.t)) drive.push({ r, P, w: roadWidth(r) });
+    if (DRIVE.has(r.t)) drive.push({ r, P, w: drawnWidth(r) });
     else if (PATHS.has(r.t)) { paths.push(ribbon(roundCorners(P, 2), roadWidth(r) / 2, 0.05)); walks.push({ P, side: 0, name: r.n || '' }); }
   }
   // junctions: points where roads meet (OSM roads share their junction nodes), sized by the widest road there
@@ -142,8 +143,8 @@ export function buildRoads(scene, map, look = GLOBAL_LOOK) {
   add(footpaths, textured(flatMat(R.footpath, 4), pavingTexture(), 6), 'footpaths');
   add(kerbs, new THREE.MeshStandardMaterial({ color: R.kerb, roughness: 0.9, side: THREE.DoubleSide }), 'kerbs');
   add(paths, flatMat(R.path, 0), 'paths');
-  add(service, textured(flatMat(R.service, 1), asphaltTexture(), 8), 'service-roads');
-  add(asphalt, textured(flatMat(R.asphalt, 2), asphaltTexture(), 8), 'roads');
+  add(service, wetSurface(textured(flatMat(R.service, 1), asphaltTexture(), 8)), 'service-roads');
+  add(asphalt, wetSurface(textured(flatMat(R.asphalt, 2), asphaltTexture(), 8)), 'roads');
   add(lines, flatMat(R.lines, 3), 'centre-lines');
   add(yellow, flatMat(R.yellowLines || '#e3b512', 3), 'clearway-lines');
   group.add(seatAll(buildRoundaboutIslands(roundabouts)));

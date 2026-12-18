@@ -37,6 +37,14 @@ export const GLOBAL_LOOK = {
   }
 };
 
+/*
+  How wide roads are drawn, for every city. The map keeps each road's real width (measured, OSM, lanes x 3.2 m
+  or its class's usual width); drivable roads are drawn this much wider so racing at speed with the chase
+  camera has room (real lanes are about 3.2 m; at 1.35 they are about 4.3 m). Service lanes and footpaths keep
+  their real width. Buildings and footpaths step back to match (map/road-building-clearance.js).
+*/
+export const ROAD_WIDTH = Object.freeze({ scale: 1.35, keep: Object.freeze(['service']) });
+
 /* one style.js per place in its divisions/ folder, by area id */
 const CITIES = { suva: SUVA };
 

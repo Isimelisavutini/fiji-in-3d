@@ -1,3 +1,4 @@
+import { getWeather, setWeather, onWeatherChange } from './graphics/weather.js';
 import { DEFAULT_TIME_MINUTES, TIME_PRESETS, formatTime, getTimeOfDay, onTimeOfDayChange, presetForTime, setTimeOfDay } from './graphics/time-of-day.js';
 /*
   The top-left panel and the credit line (styles in styles/global.css).
@@ -62,3 +63,14 @@ creditToggle.addEventListener('click', () => {
 const setCreditH = () => document.documentElement.style.setProperty('--credit-h', credit.offsetHeight + 'px');
 if ('ResizeObserver' in window) new ResizeObserver(setCreditH).observe(credit);
 setCreditH();
+
+/* weather: Dry, Wet roads, Rain (graphics/weather.js) */
+const weatherValue = document.getElementById('weather-value');
+const weatherButtons = [...document.querySelectorAll('[data-weather]')];
+function renderWeather(w) {
+  if (weatherValue) { weatherValue.value = w.label; weatherValue.textContent = w.label; }
+  for (const b of weatherButtons) b.setAttribute('aria-pressed', String(b.dataset.weather === w.id));
+}
+renderWeather(getWeather());
+onWeatherChange(renderWeather);
+for (const b of weatherButtons) b.addEventListener('click', () => setWeather(b.dataset.weather));

@@ -16,7 +16,22 @@ graphics/
   materials.js    shared materials: one per colour and finish, so the city draws cheaply
   batch.js        merges still models into a few big meshes (fewer draw calls)
   compact.js      the same for moving models (people, vehicles) without stopping their parts moving
+  post.js         the glow on lights and neon (bloom), High and Ultra only, stronger at night
+  atmosphere.js   night and weather: lit windows, glowing glass and signs, street lights with pools of light
+                  on the road, wet shiny roads with long light reflections, rain around the camera
+  weather.js      Dry / Wet roads / Rain, kept on the device (Weather in the side panel)
 ```
+
+## Night and weather
+At night (Time of day) windows light up floor by floor, about half of them, signs and lamps glow brighter,
+street lights stand every 36 m along the main roads with pools of light on the tarmac, clouds go dark with the
+town's orange glow on the horizon, and the glow (bloom) gets stronger. Wet roads go dark and shiny and each pool of
+light stretches along the road like a lamp's reflection in wet tarmac. Rain adds grey cloud, closer haze and rain.
+
+## Road width
+The map keeps every road's real width. `ROAD_WIDTH` in `look.js` draws drivable roads wider (1.35x, so a lane is
+about 4.3 m instead of 3.2 m) so there's room to race; service lanes and footpaths keep their real width, and
+buildings and footpaths step back to match.
 
 ## Quality
 `index.js` has four levels, picked for the device the first time and then kept:
