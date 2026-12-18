@@ -28,7 +28,7 @@ import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
 import { buildTreesTile, prepareAreas } from './map/planting.js';
 import { buildRadissonBlu, isRadissonFootprint, isRadissonPool } from '../Divisions/western/towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/site.js';
 import { TILE, tileOf } from './map/grid.js';
-import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS, buildGasStations, SUVA_GAS_STATIONS, REPLACED_GAS_FOOTPRINTS, buildSuvaCentralSdaChurch, SDA_CHURCH_OSM_INDICES, buildAlbertPark, markAlbertPark, buildTltb, markTltb } from '../Divisions/central/city/suva/index.js';
+import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS, buildGasStations, SUVA_GAS_STATIONS, REPLACED_GAS_FOOTPRINTS, buildSuvaCentralSdaChurch, SDA_CHURCH_OSM_INDICES, buildAlbertPark, markAlbertPark, buildTltb, markTltb, buildFbc, markFbc } from '../Divisions/central/city/suva/index.js';
 import { buildCrossings } from './map/crossings.js';
 import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
 import { createTraffic } from './life/traffic.js';
@@ -117,6 +117,7 @@ async function setupArea(m, { busStand = false } = {}) {
   const names = buildStreetNames(scene, roads);
   status('Placing ' + m.buildings.length.toLocaleString() + ' buildings…'); await nextFrame();
   if ((m.id || 'suva') === 'suva') { markAlbertPark(m); markTltb(m); }   // the pavilion and TLTB are built by their own layers
+  if ((m.id || 'suva') === 'suva') markFbc(m);          // so is the FBC Building
   const buildings = planBuildings(m, roads);
   // coast test for planting palms: within 60 m of the sea
   const coastPts = [];
@@ -166,6 +167,7 @@ async function setupArea(m, { busStand = false } = {}) {
   const government = m.buildings.some(b => b.v === 'government-buildings') ? buildGovernmentBuildings(scene, m) : null;
   const albertPark = m.buildings.some(b => b.v === 'albert-park-pavilion') ? buildAlbertPark(scene, m) : null;
   const tltb = m.buildings.some(b => b.v === 'tltb') ? buildTltb(scene, m) : null;
+  const fbc = m.buildings.some(b => b.v === 'fbc') ? buildFbc(scene, m) : null;
   const tappoo = busStand ? tappooSite(buildings.plan) : null;
   const fhlTower = busStand ? fhlTowerSite(buildings.plan) : null;
   const sdaChurch = (m.id || 'suva') === 'suva' ? buildSuvaCentralSdaChurch(scene) : null;
@@ -173,7 +175,7 @@ async function setupArea(m, { busStand = false } = {}) {
   const gasStations = (m.id || 'suva') === 'suva' ? buildGasStations(scene, m) : null;
   let signs = null;
   if (m.businesses) { status('Putting up ' + m.businesses.length + ' business signs…'); await nextFrame(); signs = buildBusinessSigns(scene, m, buildings, roads); }
-  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, albertPark, tltb, schools, gasStations, tappoo, fhlTower, sdaChurch, signs,
+  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, albertPark, tltb, fbc, schools, gasStations, tappoo, fhlTower, sdaChurch, signs,
     traffic: createTraffic(scene, roads, (m.id || 'suva') === 'suva' ? { chooseTurn: chooseSuvaTurn } : {}), people: createPeople(scene, roads, buildings) };
   areas.push(area);
   applyToggles();
@@ -304,6 +306,7 @@ if (suva.fhlTower) {
   select.add(new Option('FHL Tower (Gordon & Thurston St)', 'place:fhl-tower'));
 }
 if (suva.tltb) select.add(new Option('TLTB Building (Victoria Parade)', 'place:tltb'));
+if (suva.fbc) select.add(new Option('FBC Building (Thurston St)', 'place:fbc'));
 if (suva.tappoo && openTappoo) select.add(new Option('TappooCity · 3D showcase', 'showcase:tappoocity'));
 const mhccSite = businessPlace(map, 'MHCC Mall');
 if (mhccSite && openTappoo) select.add(new Option('MHCC Mall · 3D showcase', 'showcase:mhcc'));
@@ -339,6 +342,7 @@ const tripPlaces = [];
   const add = (label, area, kind, p, areaId) => { if (p && Number.isFinite(p.x)) tripPlaces.push({ label, area, kind, x: p.x, z: p.z, areaId }); };
   if (suva.fhlTower) add('FHL Tower', 'Suva', 'place', suva.fhlTower);
   if (suva.tltb) add('TLTB Building (iTaukei Land Trust Board)', 'Suva', 'place', suva.tltb);
+  if (suva.fbc) add('FBC Building (Fiji Broadcasting Corporation)', 'Suva', 'place', suva.fbc);
   for (const [label, street, area] of PLACES) add(label.replace(/^Downtown: /, ''), 'Suva', 'place', findPlace(street, area));
   for (const a of TOWNS) {
     const name = a.name;
@@ -367,6 +371,12 @@ select.onchange = () => {
   }
   if (v === 'place:tltb' && suva.tltb) {
     flyTo(suva.tltb, 110);
+    for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); }
+    select.blur();
+    return;
+  }
+  if (v === 'place:fbc' && suva.fbc) {
+    flyTo(suva.fbc, 95);
     for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); }
     select.blur();
     return;

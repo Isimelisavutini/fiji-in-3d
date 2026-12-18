@@ -227,6 +227,12 @@ ok('Holiday Inn Suva on its real outline (' + (hi && hi.storeys) + ' storeys), g
 const { buildGovernmentBuildings } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/government/government-buildings/site.js');
 const gov = buildGovernmentBuildings(new THREE.Scene(), map), govB = map.buildings.find(b => b.v === 'government-buildings');
 ok('Government Buildings on its real outline (' + (gov && gov.storeys) + ' storeys), entrance facing the grounds and clock tower in the Southern Cross Road wing', gov && gov.facesGrounds && gov.clockInSouthWing && gov.group.children.length > 0 && govB && govB.n === 'Government Buildings' && !plan.plan.some(b => map.buildings[b.i] === govB));
+const { buildFbc, markFbc } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/media/fbc/site.js');
+{
+  const fm = { ...map, buildings: map.buildings.map(b => ({ ...b })) }, ix = markFbc(fm), f = ix >= 0 && buildFbc(new THREE.Scene(), fm);
+  ok('FBC Building (the user\'s pasted scene) on its OpenStreetMap lot on Thurston Street, filling it to the footpaths, with its five studios and the broadcast mast',
+    ix >= 0 && f && f.studios === 5 && f.width > 35 && f.depth > 40 && f.height > 35 && Math.hypot(f.origin.x - (-1168.3), f.origin.z - 498.3) < 2);
+}
 const { buildTltb, markTltb } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/government/tltb/site.js');
 {
   const tm = { ...map, buildings: map.buildings.map(b => ({ ...b })) }, ix = markTltb(tm), t = ix && buildTltb(new THREE.Scene(), tm);
