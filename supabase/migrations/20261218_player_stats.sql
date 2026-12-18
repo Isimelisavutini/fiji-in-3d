@@ -1,5 +1,5 @@
 -- How many players there are, for the "N players" count in the game and for reports. Counts only: no names, no places.
--- (Not yet applied: run in the Supabase SQL editor.)
+-- Applied to the virtual-city Supabase project on 2026-12-18.
 create or replace function public.player_stats()
 returns table (players bigint, active_today bigint, drivers bigint)
 language sql stable security definer set search_path = '' as $$
