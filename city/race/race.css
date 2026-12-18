@@ -28,3 +28,6 @@
   .race-boost { bottom: auto; top: 136px; width: 130px; }
 }
 #race-online { position: fixed; z-index: 45; top: 70px; right: 14px; padding: 6px 12px; border-radius: 999px; background: rgba(15, 23, 42, .82); border: 1px solid rgba(255, 255, 255, .16); color: #86efac; font: 600 12.5px Inter, system-ui, sans-serif; }
+
+/* realistic driving has no boost */
+#race-hud.no-boost .race-boost, #race-hud.no-boost [data-c="boost"] { display: none; }

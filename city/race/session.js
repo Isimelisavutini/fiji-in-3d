@@ -148,7 +148,7 @@ export function startRace(city, track, { car, onFinish, onPause, settings = {} }
   function toStart() {
     const s = pointAt(track, 6);
     drive.enable(true);
-    drive.place(s.x - s.dz * 1.8, s.z + s.dx * 1.8, s.heading);   // keep left, as in Fiji
+    drive.place(s.x + s.dz * 1.8, s.z - s.dx * 1.8, s.heading);   // keep left, as in Fiji (left of the way you face is (dz, -dx))
     drive.hold(true);
     next = 0; ms = 0; hint = 0; d = 0; finished = false; running = false; splits.length = 0;
     wrongFor = offFor = 0;
@@ -171,7 +171,7 @@ export function startRace(city, track, { car, onFinish, onPause, settings = {} }
 
   function backToRoute() {
     const p = pointAt(track, Math.max(0, d - 10));
-    drive.place(p.x - p.dz * 1.8, p.z + p.dx * 1.8, p.heading);
+    drive.place(p.x + p.dz * 1.8, p.z - p.dx * 1.8, p.heading);
   }
   const onKey = e => {
     if (e.key === 'Escape' && !finished) { e.preventDefault(); onPause && onPause(); }

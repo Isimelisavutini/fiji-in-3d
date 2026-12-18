@@ -32,8 +32,11 @@ drive(car, 1.5, { forward: true, left: true, brake: true });
 ok('handbrake in a turn makes the back slide (drift)', car.state.sliding, 'sliding=' + car.state.sliding);
 ok('drifting fills the boost back up', car.state.boost > 40, car.state.boost.toFixed(0));
 car = drive(createVehicle(), 5, { forward: true });
-drive(car, 4, { backward: true });
-ok('S brakes to a stop', car.state.kmh < 10, car.state.kmh.toFixed(0));
+{ let slowest = Infinity; for (let i = 0; i < 4 * 60; i++) { car.step(1 / 60, { backward: true }); slowest = Math.min(slowest, car.state.kmh); }
+  ok('S brakes to a stop (then starts reversing)', slowest < 3, slowest.toFixed(1)); }
+{ const v = drive(createVehicle(), 5, { forward: true }); let tilt = 0, wheelsUp = false;
+  for (let i = 0; i < 3 * 60; i++) { v.step(1 / 60, { backward: true }); const p = v.pose(); tilt = Math.max(tilt, Math.abs(Math.atan2(p.up[2], p.up[1]) * 57.3)); wheelsUp = wheelsUp || v.vehicle.wheelInfos.some(w => !w.isInContact); }
+  ok('hard braking from 120 km/h dips the nose a little but keeps all four wheels down', tilt < 6 && !wheelsUp, tilt.toFixed(1) + '°'); }
 drive(car, 4, { backward: true });
 ok('holding S then reverses', car.state.forwardSpeed < -1, car.state.forwardSpeed.toFixed(2));
 car = drive(createVehicle(), 1, { forward: 0.5, right: 0.3 });
@@ -95,6 +98,37 @@ console.log('\nShared high scores (supabase/migrations/20261218_race_scores.sql)
   ok('impossible times are refused (under 1 minute)', /ms between 60000/.test(sql));
   const os = readFileSync(new URL('../city/race/online-scores.js', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   ok('only the route, car and time are sent', /insert\(\{ track: trackKey, car, ms: Math\.round\(ms\) \}\)/.test(os) && !/name|lat|lng|location/.test(os));
+}
+
+console.log('\nGround under each wheel, and arcade or realistic driving');
+{
+  const { GARAGE, tuneFor, REAL } = await import('../city/race/cars.js');
+  const hill = (x, z) => -z * 0.1;                 // 10% slope rising to the north
+  const up = createVehicle({ ground: hill, heading: Math.PI });
+  for (let i = 0; i < 120; i++) up.step(1 / 60, {});
+  const p = up.pose(), tilt = Math.atan2(p.up[2], p.up[1]) * 180 / Math.PI;
+  ok('on a 10% hill the car tilts with the slope (about 5.7°)', Math.abs(Math.abs(tilt) - 5.7) < 0.8, tilt.toFixed(2));
+  ok('and its wheels sit on the hill, not above or under it', Math.abs(p.y - hill(p.x, p.z)) < 0.15, (p.y - hill(p.x, p.z)).toFixed(3));
+  for (let i = 0; i < 60 * 15; i++) up.step(1 / 60, { forward: true });
+  const q = up.pose();
+  ok('it drives hundreds of metres uphill over the moving ground patch without dropping through', -q.z > 300 && Math.abs(q.y - hill(q.x, q.z)) < 0.3, (-q.z).toFixed(0) + ' m');
+  const bumpy = (x, z) => 3 * Math.sin(x / 15) + 2 * Math.cos(z / 11);
+  const b = createVehicle({ ground: bumpy, heading: 0.7 });
+  let sink = 0;
+  for (let i = 0; i < 60 * 12; i++) { b.step(1 / 60, { forward: true, left: i % 240 < 120 }); const s = b.pose(); sink = Math.min(sink, s.y - bumpy(s.x, s.z)); }
+  ok('over steep rolling hills it never sinks into the ground (springs squash on landings; it may fly off crests)', sink > -0.6, sink.toFixed(2));
+
+  for (const car of GARAGE) {
+    const r = REAL[car.id], v = createVehicle({ tune: tuneFor(car, 'real') });
+    let t = 0, t100 = null;
+    while (t < 40) { v.step(1 / 60, { forward: true, boost: true }); t += 1 / 60; if (t100 == null && v.state.kmh >= 100) t100 = t; }
+    ok(`realistic ${car.label}: 0-100 km/h in about ${r.zeroTo100} s, top near ${r.topKmh} km/h, no boost`,
+      Math.abs(t100 - r.zeroTo100) / r.zeroTo100 < 0.1 && v.state.kmh < r.topKmh + 3 && v.state.kmh > r.topKmh * 0.9 && !v.state.boosting && v.mode === 'real',
+      `${t100 && t100.toFixed(1)} s, ${v.state.kmh.toFixed(0)} km/h`);
+  }
+  const arc = createVehicle({ tune: tuneFor(GARAGE[0], 'arcade') }), rl = createVehicle({ tune: tuneFor(GARAGE[0], 'real') });
+  for (let i = 0; i < 300; i++) { arc.step(1 / 60, { forward: true }); rl.step(1 / 60, { forward: true }); }
+  ok('arcade is much quicker off the line than realistic', arc.state.kmh > rl.state.kmh * 1.6, `${arc.state.kmh.toFixed(0)} vs ${rl.state.kmh.toFixed(0)} km/h after 5 s`);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

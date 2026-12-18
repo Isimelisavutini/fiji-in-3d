@@ -51,3 +51,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke all on function public.top_race_scores(text) from public;
 grant execute on function public.top_race_scores(text) to anon, authenticated;
+
+-- 2026-12-18, applied: realistic driving keeps its own tables (route:real, route:rev:real)
+alter table public.race_scores drop constraint if exists race_scores_track_check;
+alter table public.race_scores add constraint race_scores_track_check check (track ~ '^[a-z0-9-]{2,40}(:rev)?(:real)?$');

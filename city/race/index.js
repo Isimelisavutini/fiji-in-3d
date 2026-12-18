@@ -157,7 +157,9 @@ export function createDrive(city) {
     placeCamera(dt, false);
     const s = car.state;
     kmhEl.textContent = Math.round(s.kmh);
-    boostEl.style.width = (100 * s.boost / CONFIG.maxBoost).toFixed(0) + '%';
+    const maxB = car.config.maxBoost;
+    hud.classList.toggle('no-boost', !maxB);              // realistic driving: no boost
+    boostEl.style.width = (maxB ? 100 * s.boost / maxB : 0).toFixed(0) + '%';
     hud.classList.toggle('boosting', s.boosting);
     hud.classList.toggle('drifting', s.sliding);
   }
@@ -200,7 +202,7 @@ export function createDrive(city) {
   function place(x, z, heading) {
     if (!car) car = createVehicle({ x, z, heading, tune, ground: (a, b) => city.ground(a, b) });
     else car.reset(x, z, heading);
-    car.state.boost = CONFIG.maxBoost;
+    car.state.boost = car.config.maxBoost;
     pose = car.pose();
     for (const fn of followers) fn(pose);
     controls.target.set(pose.x, pose.y, pose.z);
@@ -211,7 +213,8 @@ export function createDrive(city) {
     enable, tick, setTune, place,
     hold(on) { held_ = !!on; },
     get held() { return held_; },
-    get boostLevel() { return car ? car.state.boost / CONFIG.maxBoost : 0; },
+    get boostLevel() { return car && car.config.maxBoost ? car.state.boost / car.config.maxBoost : 0; },
+    get mode() { return car ? car.mode : 'arcade'; },
     follow(fn) { followers.push(fn); },
     get active() { return active; },
     get pose() { return pose; },

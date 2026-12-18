@@ -11,7 +11,7 @@
   Keyboard (↑ ↓ ← → Enter Esc), mouse, touch and gamepad (d-pad or stick, A, B) all work.
   High scores and settings are kept on this device. Free roam is the game as it was: sign in, walk or drive.
 */
-import { GARAGE, statsOf, findGarageCar } from '../cars.js';
+import { GARAGE, statsOf, findGarageCar, REAL, DRIVING, tuneFor } from '../cars.js';
 import { TRACKS, COMING, prepare, formatTime, topScores, addScore } from '../tracks/index.js';
 import { startRace } from '../session.js';
 import { createDrive } from '../index.js';
@@ -22,7 +22,7 @@ import { quality, setQuality, LEVELS } from '../../graphics/index.js';
 
 const store = (() => { try { localStorage.setItem('vc-t', '1'); localStorage.removeItem('vc-t'); return localStorage; } catch { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; } })();
 const PREFS = 'vc-race-prefs';
-const prefs = Object.assign({ car: 'hatchback', sound: true, guide: true, name: '', track: 'suva-nausori', reverse: false },
+const prefs = Object.assign({ car: 'hatchback', driving: 'arcade', sound: true, guide: true, name: '', track: 'suva-nausori', reverse: false },
   (() => { try { return JSON.parse(store.getItem(PREFS)) || {}; } catch { return {}; } })());
 const savePrefs = () => { try { store.setItem(PREFS, JSON.stringify(prefs)); } catch { /* fine */ } };
 
@@ -105,6 +105,11 @@ function focus(i, quiet) {
 function activate() { const b = items[sel]; if (b) { sOk(); ACTIONS[b.dataset.go](b.dataset.arg); } }
 function hide() { root.hidden = true; document.body.classList.remove('vc-front'); current = null; }
 
+/* realistic driving: bars from the real figures (same scale for every car) */
+const realBars = car => {
+  const r = REAL[car.id], k = (v, lo, hi) => Math.max(0.08, Math.min(1, (v - lo) / (hi - lo)));
+  return bar('TOP SPEED', k(r.topKmh, 140, 200)) + bar('ACCELERATION', k(14 - r.zeroTo100, 0, 9)) + bar('WEIGHT', k(r.mass, 900, 2300));
+};
 const bar = (label, v) => `<div class="vf-stat"><span>${label}</span><i><b style="width:${Math.round(v * 100)}%"></b></i></div>`;
 const loadingLine = () => city ? '' : `<p class="vf-loading" id="vf-loading">Loading the city…</p>`;
 
@@ -126,7 +131,7 @@ const SCREENS = {
           <button data-go="race" type="button" class="vf-default"><b>RACE</b><small>Pick a car, pick a real route, beat the clock</small></button>
           <button data-go="roam" type="button"><b>FREE ROAM</b><small>Explore Viti Levu, sign in, play with friends</small></button>
           <button data-go="scores" type="button"><b>HIGH SCORES</b><small>The best times on each route</small></button>
-          <button data-go="settings" type="button"><b>SETTINGS</b><small>Graphics quality, sound, guide line, your racing name</small></button>
+          <button data-go="settings" type="button"><b>SETTINGS</b><small>Arcade or realistic driving, graphics, sound, your racing name</small></button>
         </nav>
         ${loadingLine()}
       </div>`,
@@ -137,15 +142,17 @@ const SCREENS = {
       const car = findGarageCar(prefs.car), s = statsOf(car.tune), i = GARAGE.indexOf(car);
       return `
       <div class="vf-garage">
-        <header class="vf-head"><small>STEP 1 OF 2</small><h2>GARAGE</h2></header>
+        <header class="vf-head"><small>STEP 1 OF 2 · ${DRIVING[prefs.driving].toUpperCase()} DRIVING</small><h2>GARAGE</h2></header>
         <div class="vf-carbox">
           <button class="vf-arrow" data-go="prevCar" type="button" aria-label="Previous car">◀</button>
           <div class="vf-carinfo">
             <small>${i + 1} / ${GARAGE.length}</small>
             <h3>${esc(car.label)}</h3>
             <p>${esc(car.tune.blurb)}</p>
-            ${bar('TOP SPEED', s.speed)}${bar('ACCELERATION', s.accel)}${bar('HANDLING', s.handling)}${bar('BOOST', s.boost)}
-            <p class="vf-fine">Top speed ${car.tune.topKmh} km/h · ${car.tune.boostKmh} km/h on boost</p>
+            ${prefs.driving === 'real' ? realBars(car) : bar('TOP SPEED', s.speed) + bar('ACCELERATION', s.accel) + bar('HANDLING', s.handling) + bar('BOOST', s.boost)}
+            <p class="vf-fine">${prefs.driving === 'real'
+              ? `Realistic driving: ${REAL[car.id].mass.toLocaleString()} kg · 0–100 km/h in ${REAL[car.id].zeroTo100} s · top speed ${REAL[car.id].topKmh} km/h · no boost`
+              : `Arcade driving: top speed ${car.tune.topKmh} km/h · ${car.tune.boostKmh} km/h on boost`}</p>
           </div>
           <button class="vf-arrow" data-go="nextCar" type="button" aria-label="Next car">▶</button>
         </div>
@@ -236,13 +243,13 @@ const SCREENS = {
   scores: {
     html: () => {
       const tables = TRACKS.flatMap(t => [false, true].map(rev => {
-        const key = t.id + (rev ? ':rev' : ''), list = topScores(store, key);
-        const title = rev ? 'Nausori Bus Stand to Suva Bus Stand' : t.name;
+        const key = scoreKey(t.id + (rev ? ':rev' : '')), list = topScores(store, key);
+        const title = (rev ? 'Nausori Bus Stand to Suva Bus Stand' : t.name) + (prefs.driving === 'real' ? ' · Realistic' : ' · Arcade');
         return `<section><h3>${esc(title)}</h3>
           <div class="vf-cols"><div><h4>EVERYONE</h4><div data-online="${esc(key)}"><p class="vf-fine">Loading…</p></div></div>
           <div><h4>THIS DEVICE</h4>${list.length ? `<ol>${list.map(s => `<li><b>${formatTime(s.ms)}</b><span>${esc(s.name || 'Player')}</span><small>${esc(findGarageCar(s.car).label)} · ${new Date(s.at).toLocaleDateString()}</small></li>`).join('')}</ol>` : '<p class="vf-fine">No times yet. Be the first.</p>'}</div></div></section>`;
       })).join('');
-      return `<div class="vf-scores"><header class="vf-head"><small>EVERYONE AND THIS DEVICE</small><h2>HIGH SCORES</h2></header>
+      return `<div class="vf-scores"><header class="vf-head"><small>EVERYONE AND THIS DEVICE · ${DRIVING[prefs.driving].toUpperCase()} DRIVING (CHANGE IN SETTINGS)</small><h2>HIGH SCORES</h2></header>
         <div class="vf-scorelist">${tables}</div>
         <div class="vf-actions"><button data-go="menu" type="button" class="vf-default">BACK</button></div></div>`;
     },
@@ -254,7 +261,8 @@ const SCREENS = {
       <div class="vf-main">
         <header class="vf-head"><small>SETTINGS</small><h2>OPTIONS</h2></header>
         <nav class="vf-menu">
-          <button data-go="quality" type="button" class="vf-default"><b>GRAPHICS QUALITY</b><small>${quality().label} · ${{ low: 'fastest, no shadows', medium: 'good for phones', high: 'sharp, full shadows', ultra: 'sharpest, sees furthest' }[quality().level]}</small></button>
+          <button data-go="driving" type="button" class="vf-default"><b>DRIVING</b><small>${DRIVING[prefs.driving]} · ${prefs.driving === 'real' ? 'real weights, power and braking, no boost' : 'like Need for Speed: fast, boost, drifting'}</small></button>
+          <button data-go="quality" type="button"><b>GRAPHICS QUALITY</b><small>${quality().label} · ${{ low: 'fastest, no shadows', medium: 'good for phones', high: 'sharp, full shadows', ultra: 'sharpest, sees furthest' }[quality().level]}</small></button>
           <button data-go="toggle" data-arg="sound" type="button"><b>SOUND</b><small>${prefs.sound ? 'On' : 'Off'}</small></button>
           <button data-go="toggle" data-arg="guide" type="button"><b>GUIDE LINE ON THE ROAD</b><small>${prefs.guide ? 'On' : 'Off'}</small></button>
           <button data-go="toggle" data-arg="traffic" type="button"><b>TRAFFIC AND PEOPLE</b><small>${trafficOn() ? 'On' : 'Off'}</small></button>
@@ -303,7 +311,7 @@ async function fillTrackCards() {
       const P = p => `${(ox + (p.x - minX) * sc).toFixed(1)},${(oz + (p.z - minZ) * sc).toFixed(1)}`;
       svg.innerHTML = `<polyline points="${tr.pts.map(P).join(' ')}"/><circle class="s" r="3.4" cx="${P(tr.pts[0]).split(',')[0]}" cy="${P(tr.pts[0]).split(',')[1]}"/><circle class="e" r="3.4" cx="${P(tr.pts.at(-1)).split(',')[0]}" cy="${P(tr.pts.at(-1)).split(',')[1]}"/>`;
       name.textContent = tr.name;
-      const best = topScores(store, tr.id)[0];
+      const best = topScores(store, scoreKey(tr.id))[0];
       info.innerHTML = `${(tr.length / 1000).toFixed(1)} km · ${tr.checkpoints.length} checkpoints<br>${tr.via.map(v => esc(v.name)).join(' → ')}<br><span class="vf-best">Best: ${best ? formatTime(best.ms) : 'no time yet'}</span>`;
     } catch (e) { console.warn('track', e); }
   }
@@ -311,6 +319,8 @@ async function fillTrackCards() {
 
 /* ---------- racing ---------- */
 let race = null, beforeRace = null;
+/* high scores are kept apart for each driving mode: realistic times are slower */
+const scoreKey = (trackId, mode = prefs.driving) => trackId + (mode === 'real' ? ':real' : '');
 async function beginRace(id) {
   const c = await cityReady;
   const raw = await loadTrack(id), track = prepare(raw, prefs.reverse);
@@ -321,7 +331,7 @@ async function beginRace(id) {
   const hadPlayer = c.avatar && c.avatar.look;          // signed in: their own look comes back after the race
   const avatar = createAvatar(c);
   beforeRace = hadPlayer ? { ...hadPlayer } : null;
-  drive.setTune(car.tune);
+  drive.setTune(tuneFor(car, prefs.driving));
   await avatar.setLook({ mode: 'drive', car: car.id, person: 'sulu-blue' });
   avatar.setLive(false);
   hide();
@@ -331,11 +341,12 @@ async function beginRace(id) {
     onPause: () => { if (!race) return; race.session.pause(); show('pause'); },
     onFinish: ({ ms }) => {
       const entry = { ms: Math.round(ms), car: car.id, name: prefs.name || 'Player', at: Date.now() };
-      const rank = addScore(store, track.id, entry);
-      const best = topScores(store, track.id)[0].ms;
-      race.result = { ms, rank, best, entry, track, car: car.id, online: 'posting' };
+      const key = scoreKey(track.id);
+      const rank = addScore(store, key, entry);
+      const best = topScores(store, key)[0].ms;
+      race.result = { ms, rank, best, entry, track, key, car: car.id, online: 'posting' };
       show('results', race.result);
-      if (ms >= 60000) postTime(track.id, car.id, ms).then(r => {
+      if (ms >= 60000) postTime(key, car.id, ms).then(r => {
         if (!race || !race.result) return;
         race.result.online = r.ok ? 'posted' : r.reason === 'guest' ? 'guest' : 'failed';
         const el = screenEl.querySelector('#vf-online');
@@ -359,7 +370,7 @@ function endRace() {
 function rewriteScore(r) {          // the name typed after the race replaces "Player" on that entry
   try {
     const all = JSON.parse(store.getItem('vc-race-scores')) || {};
-    const list = all[r.track.id] || [];
+    const list = all[r.key] || [];
     const hit = list.find(s => s.at === r.entry.at && s.ms === r.entry.ms);
     if (hit) { hit.name = r.entry.name; store.setItem('vc-race-scores', JSON.stringify(all)); }
   } catch { /* fine */ }
@@ -390,6 +401,10 @@ const ACTIONS = {
   toggle: k => {
     if (k === 'traffic') { const b = document.getElementById('life'); if (b) b.click(); }
     else { prefs[k] = !prefs[k]; savePrefs(); }
+    const at = sel; show('settings'); focus(at, true);
+  },
+  driving: () => {
+    prefs.driving = prefs.driving === 'real' ? 'arcade' : 'real'; savePrefs();
     const at = sel; show('settings'); focus(at, true);
   },
   quality: () => {

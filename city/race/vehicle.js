@@ -4,8 +4,13 @@
   a 500 kg box on four ray-cast wheels with springs, rear-wheel drive, front-wheel steering,
   a boost that empties while held, and brakes. Added for Virtual City: a handbrake that lets the
   back end slide (drifting fills the boost back up), a top speed in km/h, a reset that puts the car
-  back on its wheels, and ground that follows Viti Levu's hills (a flat plane moved to the height
-  under the car every step).
+  back on its wheels, and ground that is the real shape of Viti Levu's hills under each wheel
+  (a 48 m patch of the land's heights that moves with the car).
+
+  Two ways to drive (tune.mode, race/cars.js):
+    arcade  like Need for Speed: light and quick, boost, drift handbrake, 200+ km/h
+    real    each car at its real weight, power, top speed and braking; no boost; the handbrake locks
+            the back wheels instead of swinging the back out
 
   No DOM and no three.js here, so tests/race.js can drive it in Node.
 */
@@ -31,8 +36,13 @@ export const WHEEL = {
   maxSuspensionTravel: 0.3, customSlidingRotationalSpeed: -30, useCustomSlidingRotationalSpeed: true,
 };
 const BASE = CONFIG, BASE_WHEEL = WHEEL;
-const RIDE = 0.95;              // chassis centre above the road when the car sits on its springs
-const HANDBRAKE_SLIP = 0.55;   // rear grip while the handbrake is on: low enough to swing the back out
+const LOW = 0.4;                // the car's weight sits this much lower than the middle of its body, like a real car
+                                // (with it in the middle, hard braking stood the car on its nose)
+const RIDE = 0.95 - LOW;        // the body's weight point above the road when the car sits on its springs
+const HANDBRAKE_SLIP = 0.55;   // arcade: rear grip while the handbrake is on, low enough to swing the back out
+const REAL_HANDBRAKE_SLIP = 1.1;   // real: the back wheels lock and skid, but the car stays mostly straight
+const PATCH = 24, CELL = 2;     // the ground patch: 24 cells of 2 m each way (48 m), rebuilt as the car moves
+export const ARCADE_MASS = 500;
 
 /*
   ground(x, z) gives the height of the land (city.ground in the game, 0 in tests).
@@ -42,28 +52,53 @@ const HANDBRAKE_SLIP = 0.55;   // rear grip while the handbrake is on: low enoug
 export function createVehicle({ x = 0, z = 0, heading = 0, ground = () => 0, tune = {} } = {}) {
   // each car in the garage has its own tune (race/cars.js): top speed, engine, grip, steering
   const CONFIG = { ...BASE, ...tune };
-  const WHEEL = { ...BASE_WHEEL, frictionSlip: BASE_WHEEL.frictionSlip * (tune.grip || 1) };
+  const real = tune.mode === 'real' && tune.real;
+  if (real) {
+    // real numbers for this car: weight, top speed, and engine force for its 0-100 km/h time
+    // (the engine fades towards top speed, so the force is set about 20% above the average needed; measured in tests/race.js)
+    CONFIG.mass = real.mass; CONFIG.topKmh = real.topKmh; CONFIG.boostKmh = real.topKmh; CONFIG.maxBoost = 0;
+    CONFIG.force = real.mass * (100 / 3.6 / real.zeroTo100) * 1.2 / 2;
+    CONFIG.maxBrake = BASE.maxBrake * real.mass / ARCADE_MASS * 0.68;
+    CONFIG.steer = 0.42;
+  }
+  const WHEEL = { ...BASE_WHEEL, frictionSlip: BASE_WHEEL.frictionSlip * (real ? 1 : tune.grip || 1) };
   const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.81, 0) });
   world.broadphase = new CANNON.NaiveBroadphase();
   world.defaultContactMaterial.friction = 1e-3;
   world.defaultContactMaterial.contactEquationRelaxation = 4;
 
-  // the ground under the car: a wide slab whose top is moved to the land's height under the car every step
-  // (a slab, not cannon's Plane: rays miss a Plane on half the map, cannon-es 0.20)
-  const floor = new CANNON.Body({ mass: 0, shape: new CANNON.Box(new CANNON.Vec3(200, 1, 200)) });
-  world.addBody(floor);
-  const setFloor = (px, pz) => { floor.position.set(px, ground(px, pz) - 1, pz); floor.aabbNeedsUpdate = true; };
+  // the ground under the car: a 48 m patch of the real land heights (a cannon Heightfield), so each wheel
+  // sits on the slope under it and the car tilts with the hill. Rebuilt around the car once it has moved 8 m.
+  // The heightfield lies in its own x-y plane with heights along z, so it is turned to face up:
+  // local (i, j) -> world (x0 + i*CELL, height, z0 - j*CELL).
+  let floor = null, patchX = Infinity, patchZ = Infinity;
+  const floorTurn = new CANNON.Quaternion(); floorTurn.setFromEuler(-Math.PI / 2, 0, 0);
+  function setFloor(px, pz, force = false) {
+    if (!force && Math.abs(px - patchX) < 8 && Math.abs(pz - patchZ) < 8) return;
+    patchX = px; patchZ = pz;
+    const x0 = Math.round(px / CELL) * CELL - PATCH * CELL / 2, z0 = Math.round(pz / CELL) * CELL + PATCH * CELL / 2;
+    const data = [];
+    for (let i = 0; i <= PATCH; i++) {
+      const row = [];
+      for (let j = 0; j <= PATCH; j++) row.push(ground(x0 + i * CELL, z0 - j * CELL));
+      data.push(row);
+    }
+    const body = new CANNON.Body({ mass: 0, shape: new CANNON.Heightfield(data, { elementSize: CELL }) });
+    body.position.set(x0, 0, z0); body.quaternion.copy(floorTurn);
+    if (floor) world.removeBody(floor);
+    world.addBody(body); floor = body;
+  }
 
   const [w, h, l] = CONFIG.chassis;
   const chassis = new CANNON.Body({ mass: CONFIG.mass, allowSleep: false });
-  chassis.addShape(new CANNON.Box(new CANNON.Vec3(w / 2, h / 2, l / 2)));
+  chassis.addShape(new CANNON.Box(new CANNON.Vec3(w / 2, h / 2, l / 2)), new CANNON.Vec3(0, LOW, 0));
   chassis.angularDamping = 0.4;
   world.addBody(chassis);
 
   const vehicle = new CANNON.RaycastVehicle({ chassisBody: chassis, indexRightAxis: 0, indexUpAxis: 1, indexForwardAxis: 2 });
   // 0 front left, 1 front right, 2 back left, 3 back right (+x is the car's left, +z its front)
   [[1, CONFIG.front], [-1, CONFIG.front], [1, CONFIG.back], [-1, CONFIG.back]].forEach(([side, at], i) => {
-    vehicle.addWheel({ ...WHEEL, isFrontWheel: i < 2, chassisConnectionPointLocal: new CANNON.Vec3(side * CONFIG.width / 2, CONFIG.height, at) });
+    vehicle.addWheel({ ...WHEEL, isFrontWheel: i < 2, chassisConnectionPointLocal: new CANNON.Vec3(side * CONFIG.width / 2, CONFIG.height + LOW, at) });
   });
   vehicle.addToWorld(world);
 
@@ -71,11 +106,11 @@ export function createVehicle({ x = 0, z = 0, heading = 0, ground = () => 0, tun
   const fwd = new CANNON.Vec3(), tmp = new CANNON.Vec3();
 
   function reset(px, pz, hd) {
-    const y = ground(px, pz) + 1.2;
+    const y = ground(px, pz) + 1.2 - LOW;
     chassis.position.set(px, y, pz);
     chassis.quaternion.setFromEuler(0, hd, 0);
     chassis.velocity.setZero(); chassis.angularVelocity.setZero();
-    setFloor(px, pz);
+    setFloor(px, pz, true);
     state.engine = 0; state.steering = 0; state.speed = 0; state.kmh = 0; state.forwardSpeed = 0;
   }
   reset(x, z, heading);
@@ -85,7 +120,7 @@ export function createVehicle({ x = 0, z = 0, heading = 0, ground = () => 0, tun
 
   function control(dt, c) {
     const fwdIn = amount(c.forward), backIn = amount(c.backward), left = amount(c.left), right = amount(c.right);
-    state.boosting = !!c.boost && state.boost > 0 && fwdIn > 0;
+    state.boosting = !real && !!c.boost && state.boost > 0 && fwdIn > 0;
     if (state.boosting) state.boost = Math.max(0, state.boost - 40 * dt);         // about 2.5 s from full
 
     chassis.quaternion.vmult(tmp.set(0, 0, 1), fwd);
@@ -98,11 +133,13 @@ export function createVehicle({ x = 0, z = 0, heading = 0, ground = () => 0, tun
       : backIn > 0 ? CONFIG.force * backIn * (state.forwardSpeed > 1 ? 0 : 0.6) : 0;  // backward brakes first, then reverses
     state.engine = lerp(state.engine, want, dt * 20);
     const top = (state.boosting ? CONFIG.boostKmh : CONFIG.topKmh) / 3.6;
-    const engine = state.forwardSpeed < top ? state.engine : 0;
+    // arcade: full push right up to top speed; real: the push fades as you near top speed, like air drag
+    const fade = real ? Math.max(0, 1 - Math.pow(Math.max(0, state.forwardSpeed) / (top * 1.06), 2.2)) : 1;
+    const engine = state.forwardSpeed < top ? state.engine * fade : 0;
     for (const i of [2, 3]) vehicle.applyEngineForce(engine, i);
 
     // steering eases in and gets gentler at speed, so 150 km/h isn't twitchy
-    const steerTarget = (left - right) * CONFIG.steer / (1 + state.speed / 22);
+    const steerTarget = (left - right) * CONFIG.steer / (1 + state.speed / (real ? 16 : 22));
     state.steering = lerp(state.steering, steerTarget, dt * 8);
     vehicle.setSteeringValue(state.steering, 0); vehicle.setSteeringValue(state.steering, 1);
 
@@ -111,7 +148,7 @@ export function createVehicle({ x = 0, z = 0, heading = 0, ground = () => 0, tun
     const hand = c.brake ? CONFIG.maxBrake / (fwdIn ? 1.5 : 1) : 0;
     vehicle.setBrake(footBrake, 0); vehicle.setBrake(footBrake, 1);
     vehicle.setBrake(footBrake + hand * 0.25, 2); vehicle.setBrake(footBrake + hand * 0.25, 3);
-    for (const i of [2, 3]) vehicle.wheelInfos[i].frictionSlip = c.brake ? HANDBRAKE_SLIP : WHEEL.frictionSlip;
+    for (const i of [2, 3]) vehicle.wheelInfos[i].frictionSlip = c.brake ? (real ? REAL_HANDBRAKE_SLIP : HANDBRAKE_SLIP) : WHEEL.frictionSlip;
     // a little drag so it rolls to a stop when you let go
     if (!fwdIn && !backIn) { chassis.velocity.x *= 1 - 0.25 * dt; chassis.velocity.z *= 1 - 0.25 * dt; }
   }
@@ -127,10 +164,10 @@ export function createVehicle({ x = 0, z = 0, heading = 0, ground = () => 0, tun
     }
     // sliding (drifting): fill the boost back up; a slow trickle otherwise
     state.sliding = vehicle.wheelInfos.some(wi => wi.sliding) && state.speed > 8;
-    state.boost = Math.min(CONFIG.maxBoost, state.boost + (state.sliding ? 30 : 2) * dt);
+    state.boost = Math.min(CONFIG.maxBoost, state.boost + (real ? 0 : state.sliding ? 30 : 2) * dt);
     // fell off something or rolled over and stopped: put it back on its wheels where it is
     const up = chassis.quaternion.vmult(tmp.set(0, 1, 0), new CANNON.Vec3());
-    if (chassis.position.y < floor.position.y + 1 - 5) reset(chassis.position.x, chassis.position.z, pose().heading);
+    if (chassis.position.y < ground(chassis.position.x, chassis.position.z) - 5) reset(chassis.position.x, chassis.position.z, pose().heading);
     state.upsideDown = up.y < 0.2;
   }
 
@@ -144,7 +181,7 @@ export function createVehicle({ x = 0, z = 0, heading = 0, ground = () => 0, tun
   }
 
   return {
-    step, pose, state, vehicle, chassis, config: CONFIG,
+    step, pose, state, vehicle, chassis, config: CONFIG, mode: real ? 'real' : 'arcade',
     reset: (px, pz, hd) => reset(px, pz, hd),
     flip() { const p = pose(); reset(p.x, p.z, p.heading); },
   };

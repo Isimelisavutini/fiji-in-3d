@@ -32,6 +32,11 @@ The game opens on a title screen, like a racing game: **Race · Free roam · Hig
   the King's Highway), raced either way, with a checkpoint about every 800 m.
 - **Racing** (`race/session.js`): 3-2-1-GO, a dashed guide line on the road, checkpoint arches, time, distance to go,
   a small map, WRONG WAY, and R to get back on the route. Esc pauses. High scores and settings stay on the device.
+- **Driving: Arcade or Realistic** (Settings). Arcade is like Need for Speed: light, quick, boost, drift handbrake.
+  Realistic gives each car about its real weight, 0-100 km/h time, top speed and braking (`race/cars.js` REAL),
+  no boost, and a handbrake that locks the back wheels. High scores are kept apart for each.
+- **Ground:** each wheel sits on the real shape of the hills under it (a 48 m patch of the land's heights that
+  moves with the car), so the car tilts and bounces with the road.
 - **Free roam** is the game as it was: sign in, walk or drive, see other players.
 
 ## Terrain

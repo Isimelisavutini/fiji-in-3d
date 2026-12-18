@@ -13,6 +13,22 @@ export const TUNES = {
   'fiji-ridge-001': { topKmh: 210, boostKmh: 270, force: 2150, grip: 1.1,  steer: 0.5,  blurb: 'Electric. Instant torque and the fastest top end.' },
 };
 
+/*
+  Realistic driving: each car at about the weight, top speed and 0-100 km/h time of the kind of vehicle
+  it is (a small hatchback, a sedan taxi, a mid-size SUV, a diesel double-cab ute, an electric SUV).
+  Typical figures for those kinds of vehicle, not any one maker's model.
+*/
+export const REAL = {
+  'hatchback':      { mass: 1150, topKmh: 180, zeroTo100: 11.0 },
+  'taxi-sedan':     { mass: 1300, topKmh: 185, zeroTo100: 10.5 },
+  'suv-white':      { mass: 1750, topKmh: 180, zeroTo100: 10.5 },
+  'double-cab-ute': { mass: 2100, topKmh: 170, zeroTo100: 12.5 },
+  'fiji-ridge-001': { mass: 2050, topKmh: 185, zeroTo100: 7.0 },
+};
+export const DRIVING = { arcade: 'Arcade', real: 'Realistic' };
+/* the tune race/vehicle.js gets for a car in a driving mode */
+export const tuneFor = (car, mode = 'arcade') => (mode === 'real' ? { ...car.tune, mode: 'real', real: REAL[car.id] || REAL['taxi-sedan'] } : car.tune);
+
 const span = (v, lo, hi) => Math.max(0.08, Math.min(1, (v - lo) / (hi - lo)));
 
 /* stat bars, 0..1: top speed, acceleration, handling, boost */
