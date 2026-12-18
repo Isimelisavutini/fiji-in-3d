@@ -4,6 +4,7 @@
     hotels/holiday-inn-suva/        model.js (the resort hotel) + site.js (grounds, pool, palms)
     hotels/grand-pacific-hotel/     model.js (the heritage hotel) + site.js (portico facing Victoria Parade)
     government/government-buildings/  model.js (civic stone block) + site.js (entrance and clock tower facing Victoria Parade)
+    government/tltb/                model.js (TLTB Building) + site.js (canopy, fence, palms on Victoria Parade)
     hospitals/cwm-hospital/         model.js (hospital block) + site.js (main block, maternity unit)
     sport/hfc-bank-stadium/         grandstand.js + site.js (track, pitch, terraces, floodlights)
     shopping/damodar-city/          model.js + site.js (car park, cinema, shops)
@@ -18,6 +19,7 @@
 export { buildHolidayInn } from './wards/suva-cbd/buildings/hotels/holiday-inn-suva/site.js';
 export { buildGPH } from './wards/suva-cbd/buildings/hotels/grand-pacific-hotel/site.js';
 export { buildGovernmentBuildings } from './wards/suva-cbd/buildings/government/government-buildings/site.js';
+export { buildTltb, markTltb } from './wards/suva-cbd/buildings/government/tltb/site.js';
 export { buildAlbertPark, markAlbertPark } from './wards/suva-cbd/buildings/parks/albert-park/site.js';
 export { buildCWM } from './wards/tamavua/buildings/hospitals/cwm-hospital/site.js';
 export { buildStadium } from './wards/muanikau/buildings/sport/hfc-bank-stadium/site.js';

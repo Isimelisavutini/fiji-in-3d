@@ -227,6 +227,15 @@ ok('Holiday Inn Suva on its real outline (' + (hi && hi.storeys) + ' storeys), g
 const { buildGovernmentBuildings } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/government/government-buildings/site.js');
 const gov = buildGovernmentBuildings(new THREE.Scene(), map), govB = map.buildings.find(b => b.v === 'government-buildings');
 ok('Government Buildings on its real outline (' + (gov && gov.storeys) + ' storeys), entrance facing the grounds and clock tower in the Southern Cross Road wing', gov && gov.facesGrounds && gov.clockInSouthWing && gov.group.children.length > 0 && govB && govB.n === 'Government Buildings' && !plan.plan.some(b => map.buildings[b.i] === govB));
+const { buildTltb, markTltb } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/government/tltb/site.js');
+{
+  const tm = { ...map, buildings: map.buildings.map(b => ({ ...b })) }, ix = markTltb(tm), t = ix && buildTltb(new THREE.Scene(), tm);
+  const box = t && new THREE.Box3().setFromObject(t.group);
+  const vp = tm.roads.find(r => r.n === 'Victoria Parade'), th = tm.roads.find(r => r.n === 'Thurston Street');
+  ok('TLTB Building (the user\'s scene, scaled to its lot at Victoria Parade / Thurston St), with the drop-off canopy, arched TLTB sign and curtain wall, clear of both kerbs',
+    ix && ix.parts.length >= 4 && tm.buildings[ix.main].osm.length >= 20 && t && t.lot.x1 > 40 && t.lot.zN < -55 && t.height > 30 && t.height < 40 &&
+    t.group.children.length > 0 && t.origin.x + (-9.4 + 3.6) * t.scale > -1237 + vp.w / 2 && t.origin.z + 2.6 < 544 - th.w / 2);
+}
 const { buildGPH } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/site.js');
 const { build: buildGPHModel, VERANDAH_DEPTH } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/model.js');
 const { hotelLayout } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/layout.js');
