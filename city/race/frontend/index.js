@@ -181,12 +181,24 @@ const SCREENS = {
         </div>
         <div class="vf-actions">
           <button data-go="back" type="button">BACK</button>
+          <button data-go="routeMap" data-arg="${TRACKS[0].id}" type="button">ROUTE MAP</button>
           <button data-go="pickTrack" data-arg="${TRACKS[0].id}" type="button" class="vf-primary">START RACE ▸</button>
         </div>
       </div>`;
     },
     after: () => { root.classList.remove('garage-on'); if (garage) garage.close(); fillTrackCards(); },
     back: () => show('garage'),
+  },
+  routeMap: {
+    html: id => `
+      <div class="vf-routemap">
+        <img src="${new URL('../tracks/' + id + '.png', import.meta.url).href}" alt="Map of the route from Suva Bus Stand to Nausori Bus Stand by Harris Road, Edinburgh Drive, Ratu Mara Road and the King's Highway, with 24 numbered checkpoints">
+        <div class="vf-actions">
+          <button data-go="back" type="button">BACK</button>
+          <button data-go="pickTrack" data-arg="${id}" type="button" class="vf-primary vf-default">START RACE ▸</button>
+        </div>
+      </div>`,
+    back: () => show('tracks'),
   },
   pause: {
     html: () => `
@@ -370,6 +382,7 @@ const ACTIONS = {
   pickCar: () => show('tracks'),
   dir: v => { prefs.reverse = v === '1'; savePrefs(); show('tracks'); },
   pickTrack: id => beginRace(id),
+  routeMap: id => show('routeMap', id),
   resume: () => { hide(); race && race.session.resume(); },
   restart: () => { hide(); race && race.session.restart(); },
   quit: () => ACTIONS.menu(),
