@@ -17,6 +17,7 @@ import { startRace } from '../session.js';
 import { createDrive } from '../index.js';
 import { createAvatar } from '../../account/avatar.js';
 import { createGarage } from './garage.js';
+import { postTime, onlineTop } from '../online-scores.js';
 import { quality, setQuality, LEVELS } from '../../graphics/index.js';
 
 const store = (() => { try { localStorage.setItem('vc-t', '1'); localStorage.removeItem('vc-t'); return localStorage; } catch { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; } })();
@@ -206,6 +207,7 @@ const SCREENS = {
         <div class="vf-bigtime">${formatTime(r.ms)}</div>
         <p class="vf-sub">${esc(findGarageCar(r.car).label)} · ${(r.track.length / 1000).toFixed(1)} km · average ${Math.round(r.track.length / (r.ms / 1000) * 3.6)} km/h</p>
         <p class="vf-sub">${r.rank ? `Number ${r.rank} on this device's high scores.` : 'Not in the top 10 this time.'} Best: ${formatTime(r.best)}</p>
+        <p class="vf-sub vf-online" id="vf-online">${ONLINE_NOTE[r.online] || ''}</p>
         ${r.rank ? `<label class="vf-name">Name for the high scores <input id="vf-name" maxlength="16" value="${esc(prefs.name || '')}" placeholder="Your name" autocomplete="nickname"></label>` : ''}
         <div class="vf-actions">
           <button data-go="menu" type="button">MAIN MENU</button>
@@ -224,12 +226,15 @@ const SCREENS = {
       const tables = TRACKS.flatMap(t => [false, true].map(rev => {
         const key = t.id + (rev ? ':rev' : ''), list = topScores(store, key);
         const title = rev ? 'Nausori Bus Stand to Suva Bus Stand' : t.name;
-        return `<section><h3>${esc(title)}</h3>${list.length ? `<ol>${list.map(s => `<li><b>${formatTime(s.ms)}</b><span>${esc(s.name || 'Player')}</span><small>${esc(findGarageCar(s.car).label)} · ${new Date(s.at).toLocaleDateString()}</small></li>`).join('')}</ol>` : '<p class="vf-fine">No times yet. Be the first.</p>'}</section>`;
+        return `<section><h3>${esc(title)}</h3>
+          <div class="vf-cols"><div><h4>EVERYONE</h4><div data-online="${esc(key)}"><p class="vf-fine">Loading…</p></div></div>
+          <div><h4>THIS DEVICE</h4>${list.length ? `<ol>${list.map(s => `<li><b>${formatTime(s.ms)}</b><span>${esc(s.name || 'Player')}</span><small>${esc(findGarageCar(s.car).label)} · ${new Date(s.at).toLocaleDateString()}</small></li>`).join('')}</ol>` : '<p class="vf-fine">No times yet. Be the first.</p>'}</div></div></section>`;
       })).join('');
-      return `<div class="vf-scores"><header class="vf-head"><small>ON THIS DEVICE</small><h2>HIGH SCORES</h2></header>
+      return `<div class="vf-scores"><header class="vf-head"><small>EVERYONE AND THIS DEVICE</small><h2>HIGH SCORES</h2></header>
         <div class="vf-scorelist">${tables}</div>
         <div class="vf-actions"><button data-go="menu" type="button" class="vf-default">BACK</button></div></div>`;
     },
+    after: () => fillOnline(),
     back: () => show('main'),
   },
   settings: {
@@ -248,6 +253,23 @@ const SCREENS = {
     back: () => show('main'),
   },
 };
+
+const ONLINE_NOTE = {
+  posting: 'Posting your time to the online high scores…',
+  posted: 'Posted to the online high scores. Everyone can see it under your player name.',
+  guest: 'Playing as a guest: this time stays on this device. Sign in (Free roam) to post times online.',
+  failed: "Couldn't post online just now. Your time is saved on this device.",
+  short: '',
+};
+async function fillOnline() {
+  for (const box of screenEl.querySelectorAll('[data-online]')) {
+    const list = await onlineTop(box.dataset.online);
+    if (!box.isConnected) return;
+    box.innerHTML = list == null ? '<p class="vf-fine">Online scores need an internet connection.</p>'
+      : !list.length ? '<p class="vf-fine">No online times yet. Sign in and race to be first.</p>'
+      : `<ol>${list.map(s => `<li class="${s.mine ? 'mine' : ''}"><b>${formatTime(s.ms)}</b><span>${esc(s.name)}</span><small>${esc(findGarageCar(s.car).label)} · ${new Date(s.created_at).toLocaleDateString()}</small></li>`).join('')}</ol>`;
+  }
+}
 
 function trafficOn() { const b = document.getElementById('life'); return !b || b.checked; }
 
@@ -299,8 +321,15 @@ async function beginRace(id) {
       const entry = { ms: Math.round(ms), car: car.id, name: prefs.name || 'Player', at: Date.now() };
       const rank = addScore(store, track.id, entry);
       const best = topScores(store, track.id)[0].ms;
-      race.result = { ms, rank, best, entry, track, car: car.id };
+      race.result = { ms, rank, best, entry, track, car: car.id, online: 'posting' };
       show('results', race.result);
+      if (ms >= 60000) postTime(track.id, car.id, ms).then(r => {
+        if (!race || !race.result) return;
+        race.result.online = r.ok ? 'posted' : r.reason === 'guest' ? 'guest' : 'failed';
+        const el = screenEl.querySelector('#vf-online');
+        if (el) el.textContent = ONLINE_NOTE[race.result.online];
+      });
+      else race.result.online = 'short';
     },
   });
   race = { session, track, id };

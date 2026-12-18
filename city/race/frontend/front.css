@@ -90,6 +90,11 @@
 .vf-scorelist h3 { margin: 0 0 8px; font: italic 800 17px Inter, system-ui, sans-serif; color: #7dd3fc; }
 .vf-scorelist ol { margin: 0; padding-left: 26px; display: grid; gap: 6px; }
 .vf-scorelist li { font-size: 14px; } .vf-scorelist li b { font-variant-numeric: tabular-nums; margin-right: 12px; }
+.vf-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.vf-cols h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: .2em; color: #fde047; }
+.vf-scorelist li.mine span { color: #86efac; }
+.vf-online { font-size: 13px !important; color: #93c5fd !important; }
+@media (max-width: 600px) { .vf-cols { grid-template-columns: 1fr; } }
 .vf-scorelist li span { font-weight: 700; margin-right: 10px; } .vf-scorelist li small { color: #94a3b8; }
 
 @media (max-width: 600px) {

@@ -87,5 +87,15 @@ console.log('\nGarage and tracks (race/cars.js, race/tracks/)');
   ok('high scores keep the best 10, fastest first, and say your place', r === 1 && T.topScores(st, 'x').length === 10 && T.topScores(st, 'x')[0].name === 'B');
 }
 
+console.log('\nShared high scores (supabase/migrations/20261218_race_scores.sql)');
+{
+  const sql = readFileSync(new URL('../supabase/migrations/20261218_race_scores.sql', import.meta.url), 'utf8');
+  ok('the name comes from the player, not from what is typed', /select coalesce\(p\.player_name/.test(sql) && /new\.player_id := auth\.uid\(\)/.test(sql));
+  ok('nobody can read, change or delete the table directly (only the top 10 function)', !/for (select|update|delete)/.test(sql) && /security definer/.test(sql));
+  ok('impossible times are refused (under 1 minute)', /ms between 60000/.test(sql));
+  const os = readFileSync(new URL('../city/race/online-scores.js', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  ok('only the route, car and time are sent', /insert\(\{ track: trackKey, car, ms: Math\.round\(ms\) \}\)/.test(os) && !/name|lat|lng|location/.test(os));
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
