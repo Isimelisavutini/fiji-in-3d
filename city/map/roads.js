@@ -16,7 +16,7 @@ import { Grid } from './grid.js';
 import { ribbon, wall, dashes, solid, roundCorners, cutNear, arrow, disc, offsetLine, densify } from './road-geometry.js';
 import { findRoundabouts, buildRoundaboutIslands } from './roundabouts.js';
 import { drape, seat, seatAll } from '../world/terrain/drape.js';
-import { GLOBAL_LOOK } from '../styles/global.js';
+import { GLOBAL_LOOK } from '../graphics/index.js';
 import { asphaltTexture, pavingTexture, worldUV } from '../styles/textures.js';
 
 import { DRIVE, PATHS, roadWidth, widthSource } from './road-width.js';

@@ -5,6 +5,7 @@
   worldUV() gives a merged, draped geometry UVs from its x/z position, so textures keep their real size.
 */
 import * as THREE from '../shared/three.js';
+import { quality } from '../graphics/index.js';
 
 const canDraw = typeof document !== 'undefined';
 const cache = new Map();
@@ -13,7 +14,7 @@ function canvas(size, draw) {
   const c = document.createElement('canvas'); c.width = c.height = size;
   draw(c.getContext('2d'), size);
   const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = quality().anisotropy; t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 

@@ -34,7 +34,7 @@ import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
 import { createTraffic } from './life/traffic.js';
 import { chooseSuvaTurn } from './life/suva-routing.js';
 import { createPeople } from './life/people.js';
-import { lookFor } from './styles/global.js';
+import { lookFor, createRenderer } from './graphics/index.js';
 import { buildMHCC } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/mhcc/model.js';
 import { createMarketArchitecture } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/architecture.js';
 import { addTappooFrontage } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/site.js';
@@ -48,10 +48,7 @@ const $ = id => document.getElementById(id);
 const status = t => { $('status').textContent = t; };
 const nextFrame = () => new Promise(res => requestAnimationFrame(res));
 
-const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, logarithmicDepthBuffer: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;     // exposure comes from the look (styles/)
+const renderer = createRenderer($('view'), { logarithmicDepthBuffer: true });   // graphics/: quality and the shared settings; exposure comes from the look
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 12000);
 const controls = new OrbitControls(camera, renderer.domElement);

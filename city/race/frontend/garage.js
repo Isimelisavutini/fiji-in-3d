@@ -6,17 +6,12 @@
 */
 import * as THREE from '../../shared/three.js';
 import { findGarageCar } from '../cars.js';
+import { createRenderer, shadowLight } from '../../graphics/index.js';
 
 const MODELS = import.meta.url;   // models load from city/vehicles/, relative to this file
 
 export function createGarage(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.35;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const renderer = createRenderer(canvas, { exposure: 1.35 });   // graphics/: same quality and settings as the city
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x05070d);
@@ -91,7 +86,7 @@ export function createGarage(canvas) {
   scene.add(new THREE.HemisphereLight(0x9cc8ff, 0x1a1208, 1.1));
   const key = new THREE.SpotLight(0xffffff, 260, 22, 0.6, 0.45, 1.4);
   key.position.set(0, H - 0.2, 1.5); key.target.position.set(0, 0, 0); key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024); scene.add(key, key.target);
+  shadowLight(key); scene.add(key, key.target);
   for (const s of [-1, 1]) {
     const f = new THREE.SpotLight(s < 0 ? 0x7dd3fc : 0xd8b4fe, 60, 18, 0.6, 0.6, 1.5);
     f.position.set(s * 5, 3.6, 5); f.target.position.set(0, 0.6, 0); scene.add(f, f.target);

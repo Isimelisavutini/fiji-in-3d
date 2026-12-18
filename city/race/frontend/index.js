@@ -17,6 +17,7 @@ import { startRace } from '../session.js';
 import { createDrive } from '../index.js';
 import { createAvatar } from '../../account/avatar.js';
 import { createGarage } from './garage.js';
+import { quality, setQuality, LEVELS } from '../../graphics/index.js';
 
 const store = (() => { try { localStorage.setItem('vc-t', '1'); localStorage.removeItem('vc-t'); return localStorage; } catch { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; } })();
 const PREFS = 'vc-race-prefs';
@@ -124,7 +125,7 @@ const SCREENS = {
           <button data-go="race" type="button" class="vf-default"><b>RACE</b><small>Pick a car, pick a real route, beat the clock</small></button>
           <button data-go="roam" type="button"><b>FREE ROAM</b><small>Explore Viti Levu, sign in, play with friends</small></button>
           <button data-go="scores" type="button"><b>HIGH SCORES</b><small>The best times on each route</small></button>
-          <button data-go="settings" type="button"><b>SETTINGS</b><small>Sound, guide line, your racing name</small></button>
+          <button data-go="settings" type="button"><b>SETTINGS</b><small>Graphics quality, sound, guide line, your racing name</small></button>
         </nav>
         ${loadingLine()}
       </div>`,
@@ -236,7 +237,8 @@ const SCREENS = {
       <div class="vf-main">
         <header class="vf-head"><small>SETTINGS</small><h2>OPTIONS</h2></header>
         <nav class="vf-menu">
-          <button data-go="toggle" data-arg="sound" type="button" class="vf-default"><b>SOUND</b><small>${prefs.sound ? 'On' : 'Off'}</small></button>
+          <button data-go="quality" type="button" class="vf-default"><b>GRAPHICS QUALITY</b><small>${quality().label} · ${{ low: 'fastest, no shadows', medium: 'good for phones', high: 'sharp, full shadows', ultra: 'sharpest, sees furthest' }[quality().level]}</small></button>
+          <button data-go="toggle" data-arg="sound" type="button"><b>SOUND</b><small>${prefs.sound ? 'On' : 'Off'}</small></button>
           <button data-go="toggle" data-arg="guide" type="button"><b>GUIDE LINE ON THE ROAD</b><small>${prefs.guide ? 'On' : 'Off'}</small></button>
           <button data-go="toggle" data-arg="traffic" type="button"><b>TRAFFIC AND PEOPLE</b><small>${trafficOn() ? 'On' : 'Off'}</small></button>
           <button data-go="rename" type="button"><b>RACING NAME</b><small>${esc(prefs.name || 'Not set')}</small></button>
@@ -346,6 +348,11 @@ const ACTIONS = {
   toggle: k => {
     if (k === 'traffic') { const b = document.getElementById('life'); if (b) b.click(); }
     else { prefs[k] = !prefs[k]; savePrefs(); }
+    const at = sel; show('settings'); focus(at, true);
+  },
+  quality: () => {
+    const before = quality();
+    setQuality(LEVELS[(LEVELS.indexOf(before.level) + 1) % LEVELS.length]);
     const at = sel; show('settings'); focus(at, true);
   },
   rename: () => {

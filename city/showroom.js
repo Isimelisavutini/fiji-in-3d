@@ -3,6 +3,7 @@
   with its name, so each one can be checked on its own. The characters walk on the spot.
 */
 import * as THREE from './shared/three.js';
+import { createRenderer, shadowLight } from './graphics/index.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { ALL_BUILDINGS } from './buildings/index.js';
 import { ALL_CHARACTERS } from './characters/index.js';
@@ -11,15 +12,13 @@ import { TREES } from './trees/index.js';
 import { PROPS } from './props/index.js';
 
 const SETS = { buildings: ALL_BUILDINGS, characters: ALL_CHARACTERS, vehicles: VEHICLES, trees: TREES, props: PROPS };
-const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('view'), antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = true; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const renderer = createRenderer(document.getElementById('view'));   // graphics/: the game's shared quality and settings
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#dfeaf0');
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 2000);
 const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
 scene.add(new THREE.HemisphereLight('#ffffff', '#88a070', 1.2));
 const sun = new THREE.DirectionalLight('#fff4e0', 2.2); sun.position.set(-60, 120, 80); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -200, right: 200, top: 200, bottom: -200, far: 600 });
+shadowLight(sun); Object.assign(sun.shadow.camera, { left: -200, right: 200, top: 200, bottom: -200, far: 600 });
 scene.add(sun);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#b9c99a' }));
 ground.receiveShadow = true; scene.add(ground);
