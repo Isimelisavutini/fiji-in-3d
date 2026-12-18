@@ -57,5 +57,35 @@ const acct = readFileSync(new URL('../city/account/index.js', import.meta.url), 
 ok('racing is off while live location is on', acct.includes("player.mode === 'drive' && !player.live_location"));
 ok('credits for cannon-es and racing-game are kept', readFileSync(new URL('../city/vendor/cannon-es.LICENSE', import.meta.url), 'utf8').includes('cannon.js Authors') && readFileSync(new URL('../city/race/racing-game.LICENSE.md', import.meta.url), 'utf8').includes('MIT'));
 
+console.log('\nGarage and tracks (race/cars.js, race/tracks/)');
+{
+  const { GARAGE, statsOf } = await import('../city/race/cars.js');
+  const T = await import('../city/race/tracks/index.js');
+  ok('every garage car has a tune and stat bars between 0 and 1', GARAGE.length >= 5 && GARAGE.every(c => c.tune && Object.values(statsOf(c.tune)).every(v => v > 0 && v <= 1)));
+  const fast = createVehicle({ tune: { topKmh: 150 } });
+  drive(fast, 12, { forward: true });
+  ok("a car's tune sets its top speed", fast.state.kmh < 153 && fast.state.kmh > 120, fast.state.kmh.toFixed(1));
+  const raw = JSON.parse(readFileSync(new URL('../city/race/tracks/suva-nausori.json', import.meta.url), 'utf8'));
+  const tr = T.prepare(raw), back = T.prepare(raw, true);
+  const near = (p, x, z, m) => Math.hypot(p.x - x, p.z - z) < m;
+  ok('Suva to Nausori starts at Suva Bus Station', near(tr.pts[0], -1059.3, -523.0, 80), JSON.stringify(tr.pts[0]));
+  ok('and finishes at Nausori Bus Station', near(tr.pts.at(-1), 9905, -12447, 80), JSON.stringify(tr.pts.at(-1)));
+  ok('it is the real road distance, about 19 km', tr.length > 17000 && tr.length < 22000, tr.length.toFixed(0));
+  ok("it runs along Ratu Mara Road and the King's Highway", raw.via.some(v => v.name === 'Ratu Mara Road') && raw.via.some(v => /King's Highway/.test(v.name)));
+  ok('no jump between points is longer than a road can be straight', tr.pts.every((p, i) => !i || Math.hypot(p.x - tr.pts[i - 1].x, p.z - tr.pts[i - 1].z) < 1500));
+  ok('checkpoints every 800 m or so, the last at the finish', tr.checkpoints.length > 15 && tr.checkpoints.at(-1) === tr.length);
+  ok('the other way round starts in Nausori', near(back.pts[0], 9905, -12447, 80) && back.id === 'suva-nausori:rev' && Math.abs(back.length - tr.length) < 1);
+  const mid = T.pointAt(tr, 5000), pr = T.progressAt(tr, mid.x + mid.dz * 6, mid.z - mid.dx * 6, mid.i);
+  ok('progress along the route is found from where the car is', Math.abs(pr.d - 5000) < 2 && Math.abs(pr.off - 6) < 0.5, JSON.stringify(pr));
+  const far = T.pointAt(tr, 15000), cut = T.progressAt(tr, far.x, far.z, 0);
+  ok('cutting across country does not count as progress', cut.d < 6000, cut.d.toFixed(0));
+  ok('times show as m:ss.cc', T.formatTime(83456) === '1:23.45' && T.formatTime(0) === '0:00.00' && T.formatTime(null) === '--:--.--');
+  const mem = new Map(), st = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  T.addScore(st, 'x', { ms: 900000, name: 'A' });
+  const r = T.addScore(st, 'x', { ms: 800000, name: 'B' });
+  for (let i = 0; i < 12; i++) T.addScore(st, 'x', { ms: 1000000 + i, name: 'C' });
+  ok('high scores keep the best 10, fastest first, and say your place', r === 1 && T.topScores(st, 'x').length === 10 && T.topScores(st, 'x')[0].name === 'B');
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

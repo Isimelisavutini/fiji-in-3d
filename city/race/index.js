@@ -26,8 +26,9 @@ const KEYS = {
 };
 
 export function createDrive(city) {
+  if (city.drive) return city.drive;          // one car: the sign-in flow and the race menus share it
   const { camera, controls } = city;
-  let car = null, active = false, camIndex = 0, pose = null, t = 0, shake = 0;
+  let car = null, active = false, camIndex = 0, pose = null, t = 0, shake = 0, held_ = false, tune = {};
   const held = new Set(), touch = {}, followers = [];
   const camPos = new THREE.Vector3(), look = new THREE.Vector3(), fwd = new THREE.Vector3();
   const baseFov = camera.fov;
@@ -61,6 +62,7 @@ export function createDrive(city) {
   }
 
   function controlsNow() {
+    if (held_) return { brake: true };       // race countdown, pause, finish: the car waits
     const has = list => list.some(k => held.has(k));
     const c = {};
     for (const [name, list] of Object.entries(KEYS)) c[name] = has(list) || !!touch[name];
@@ -124,7 +126,7 @@ export function createDrive(city) {
       camera.getWorldDirection(fwd);
       const heading = Math.atan2(fwd.x, fwd.z);
       const x = controls.target.x, z = controls.target.z;
-      if (!car) car = createVehicle({ x, z, heading, ground: (a, b) => city.ground(a, b) });
+      if (!car) car = createVehicle({ x, z, heading, tune, ground: (a, b) => city.ground(a, b) });
       else car.reset(x, z, heading);
       controls.enabled = false;
       pose = car.pose();
@@ -190,8 +192,26 @@ export function createDrive(city) {
     camera.updateProjectionMatrix();
   }
 
+  /* the race menus: which car's tune, where to start, and holding the car still */
+  function setTune(next) {
+    tune = next || {};
+    if (car) { const p = car.pose(); car = createVehicle({ x: p.x, z: p.z, heading: p.heading, tune, ground: (a, b) => city.ground(a, b) }); pose = car.pose(); }
+  }
+  function place(x, z, heading) {
+    if (!car) car = createVehicle({ x, z, heading, tune, ground: (a, b) => city.ground(a, b) });
+    else car.reset(x, z, heading);
+    car.state.boost = CONFIG.maxBoost;
+    pose = car.pose();
+    for (const fn of followers) fn(pose);
+    controls.target.set(pose.x, pose.y, pose.z);
+    if (active) placeCamera(1, true);
+  }
+
   const drive = {
-    enable, tick,
+    enable, tick, setTune, place,
+    hold(on) { held_ = !!on; },
+    get held() { return held_; },
+    get boostLevel() { return car ? car.state.boost / CONFIG.maxBoost : 0; },
     follow(fn) { followers.push(fn); },
     get active() { return active; },
     get pose() { return pose; },

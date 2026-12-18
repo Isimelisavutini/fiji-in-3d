@@ -30,6 +30,7 @@ export const WHEEL = {
   axleLocal: new CANNON.Vec3(-1, 0, 0), directionLocal: new CANNON.Vec3(0, -1, 0),
   maxSuspensionTravel: 0.3, customSlidingRotationalSpeed: -30, useCustomSlidingRotationalSpeed: true,
 };
+const BASE = CONFIG, BASE_WHEEL = WHEEL;
 const RIDE = 0.95;              // chassis centre above the road when the car sits on its springs
 const HANDBRAKE_SLIP = 0.55;   // rear grip while the handbrake is on: low enough to swing the back out
 
@@ -38,7 +39,10 @@ const HANDBRAKE_SLIP = 0.55;   // rear grip while the handbrake is on: low enoug
   Returns { step(dt, controls), reset(x, z, heading), pose, kmh, speed, boost, sliding, steering }.
   controls: { forward, backward, left, right, brake, boost } (true/false, or 0..1 for analogue sticks).
 */
-export function createVehicle({ x = 0, z = 0, heading = 0, ground = () => 0 } = {}) {
+export function createVehicle({ x = 0, z = 0, heading = 0, ground = () => 0, tune = {} } = {}) {
+  // each car in the garage has its own tune (race/cars.js): top speed, engine, grip, steering
+  const CONFIG = { ...BASE, ...tune };
+  const WHEEL = { ...BASE_WHEEL, frictionSlip: BASE_WHEEL.frictionSlip * (tune.grip || 1) };
   const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.81, 0) });
   world.broadphase = new CANNON.NaiveBroadphase();
   world.defaultContactMaterial.friction = 1e-3;
@@ -140,7 +144,7 @@ export function createVehicle({ x = 0, z = 0, heading = 0, ground = () => 0 } = 
   }
 
   return {
-    step, pose, state, vehicle, chassis,
+    step, pose, state, vehicle, chassis, config: CONFIG,
     reset: (px, pz, hd) => reset(px, pz, hd),
     flip() { const p = pose(); reset(p.x, p.z, p.heading); },
   };

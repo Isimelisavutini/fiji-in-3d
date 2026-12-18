@@ -19,19 +19,22 @@ const CAR_BUILDERS = {
 };
 
 export function createAvatar(city) {
+  if (city.avatar) return city.avatar;           // one player car: the sign-in flow and the race menus share it
   const root = new THREE.Group(); root.name = 'Player';
   const ring = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.0, 40), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85, depthWrite: false }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; ring.renderOrder = 2;
   root.add(ring);
   city.scene.add(root);
 
-  let body = null, walking = true, live = false, t = 0;
+  let body = null, walking = true, live = false, t = 0, ringOff = false;   // ringOff: the race hides the ring
   const pos = new THREE.Vector3(city.controls.target.x, 0, city.controls.target.z);
   const goal = pos.clone();
   let heading = 0, last = performance.now();
   let ridge = null;                                          // the Fiji Ridge 001's own extras while it's the car
 
+  let look = null;
   async function setLook(player) {
+    look = player; root.visible = true;
     walking = player.mode !== 'drive';
     let next;
     if (walking) {
@@ -67,7 +70,7 @@ export function createAvatar(city) {
     const now = performance.now(), dt = Math.min((now - last) / 1000, 0.1); last = now; t += dt;
     const racing = city.drive && city.drive.active && !live && !walking;
     if (racing) {
-      if (ridge) { ridge.car.update({ dt, speed: city.drive.speed, wheel: city.drive.car.state.wheel, slowing: false }); ring.visible = !ridge.view.on; }
+      if (ridge) { ridge.car.update({ dt, speed: city.drive.speed, wheel: city.drive.car.state.wheel, slowing: false }); ring.visible = !ringOff && !ridge.view.on; }
       requestAnimationFrame(frame); return;
     }
     if (body) body.quaternion.copy(upright);
@@ -89,12 +92,20 @@ export function createAvatar(city) {
       const was = ridge.smooth; ridge.smooth += (Math.abs(speed) - ridge.smooth) * Math.min(1, dt * 6);
       const slowing = ridge.smooth > 0.3 && (was - ridge.smooth) / Math.max(dt, 1e-3) > 1.5;     // brake lights
       ridge.car.update({ dt, speed, wheel, slowing });
-      ring.visible = !ridge.view.on;
-    } else ring.visible = true;
+      ring.visible = !ringOff && !ridge.view.on;
+    } else ring.visible = !ringOff;
     if (walking && body && body.userData.walk) body.userData.walk(t, step / Math.max(dt, 1e-3) > 0.2 ? 1 : 0);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 
-  return { setLook, setLive, moveTo, jumpTo, get position() { return pos; } };
+  // the race menus: take the car away again when nobody signed in owns it
+  function clear() {
+    if (body) root.remove(body);
+    if (ridge) { ridge.panel.dispose(); ridge.view.dispose(); ridge.car.dispose(); ridge = null; }
+    body = null; look = null; root.visible = false;
+  }
+  const api = { setLook, clear, get look() { return look; }, setLive, moveTo, jumpTo, get position() { return pos; }, set visible(v) { root.visible = v; }, set ring(v) { ringOff = !v; ring.visible = !!v; } };
+  city.avatar = api;
+  return api;
 }
