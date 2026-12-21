@@ -58,7 +58,7 @@ export function buildBusinessSigns(scene, map, buildings, roads) {
   const perWall = new Map(), signs = [];
   for (const biz of list) {
     const fp = biz.b >= 0 ? map.buildings[biz.b] : null;
-    const own = fp && fp.v;                                         // Damodar City, the stadium and CWM sign their own
+    const own = (fp && fp.v) || biz.v;                              // Damodar City, the stadium, CWM and Tiko's sign their own
     const item = fp && !own ? byIndex.get(biz.b) : null, [bg, fg] = colours(biz.k);
     const w = Math.min(9, Math.max(3.2, biz.n.length * 0.36)), h = 0.9;
     let at;

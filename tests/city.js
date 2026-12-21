@@ -241,6 +241,14 @@ const { buildSuvavou, markSuvavou } = await imp('../Divisions/central/city/suva/
     ix && ix.parts.length >= 2 && sm.buildings[ix.main].osm && s && s.group.children.length > 0 && s.height > 35 && s.height < 48 &&
     s.width > 35 && s.depth > 40 && s.x < -1237 - vp.w / 2 && Math.abs(s.z - 517) < 6 && s.palms >= 2);
 }
+const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/restaurants/tikos-floating-restaurant/site.js');
+{
+  const tm = { ...map, businesses: map.businesses.map(b => ({ ...b })) }, at = markTikos(tm), t = at && buildTikos(new THREE.Scene(), tm);
+  const named = tm.businesses.filter(b => /floating restaurant/i.test(b.n));
+  ok("Tiko's Floating Restaurant moored along the seawall off Sukuna Park, bow south, on the sea side, with its arch and gangway (one place, no sign post in the sea)",
+    at && t && t.group.children.length > 0 && !t.flip && t.along.z > 0 && Math.hypot(t.ship.x - (-1381.5), t.ship.z - (-3.3)) < 4 &&
+    t.gangway > 5 && t.gangway < 14 && named.length === 1 && named[0].v === 'tikos');
+}
 const { buildTltb, markTltb } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/government/tltb/site.js');
 {
   const tm = { ...map, buildings: map.buildings.map(b => ({ ...b })) }, ix = markTltb(tm), t = ix && buildTltb(new THREE.Scene(), tm);
