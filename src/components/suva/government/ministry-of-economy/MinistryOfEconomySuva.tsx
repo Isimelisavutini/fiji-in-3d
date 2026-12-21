@@ -74,9 +74,8 @@ function Block({
   castShadow?: boolean;
 }) {
   return (
-    <mesh position={position} castShadow={castShadow} receiveShadow>
+    <mesh position={position} castShadow={castShadow} receiveShadow material={material}>
       <boxGeometry args={size} />
-      <primitive object={material} attach="material" />
     </mesh>
   );
 }
@@ -289,6 +288,12 @@ export function MinistryOfEconomySuva({
         <Block position={[0, 0.35, 0]} size={[55.4, 0.7, 22.4]} material={materials.concrete} />
         <WindowGrid width={48} floors={8} bays={12} z={10.82} baseY={0.45} materials={materials} />
         <WindowGrid width={48} floors={8} bays={12} z={-10.82} baseY={0.45} materials={materials} />
+        <group position={[27.05, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <WindowGrid width={20.5} floors={8} bays={5} z={0} baseY={0.45} materials={materials} vertical />
+        </group>
+        <group position={[-27.05, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
+          <WindowGrid width={20.5} floors={8} bays={5} z={0} baseY={0.45} materials={materials} vertical />
+        </group>
         {Array.from({ length: 8 }, (_, i) => (
           <Block key={i} position={[0, 0.55 + i * 3.55, 0]} size={[55.4, 0.2, 22.2]} material={materials.lightWall} />
         ))}
