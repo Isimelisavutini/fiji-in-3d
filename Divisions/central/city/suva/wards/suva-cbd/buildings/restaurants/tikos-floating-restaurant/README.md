@@ -1,10 +1,8 @@
 # Tiko's Floating Restaurant, Stinson Parade seawall, Suva
 
 - Position: the OpenStreetMap / Overture place point "Tiko's Floating Restaurant" (-18.13998, 178.42195),
-  off Sukuna Park. The ship lies stern-to the OpenStreetMap coastline (© OpenStreetMap contributors, ODbL)
-  nearest that point: stern door 4.6 m off the gap in the seawall where the arch stands, gangway straight
-  out to it, bow pointing out into the harbour (Isimeli's reference picture and scene, 21 Dec 2026),
-  floating on the sea.
+  off Sukuna Park. The ship lies along the OpenStreetMap coastline (© OpenStreetMap contributors, ODbL)
+  nearest that point, a metre off the wall, bow south, stern and gangway north, floating on the sea.
 - Built from Isimeli's 15 photos (21 Dec 2026, at dusk): navy hull with red boot line and portholes,
   main-deck cabin with small windows, the full-width restaurant deck with big white-framed panes, the
   open bow deck with blue awning and outside stair, funnel, mast, water tanks and boxes on the roof,

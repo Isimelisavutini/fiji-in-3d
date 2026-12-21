@@ -3,11 +3,10 @@
   Sukuna Park, where the OpenStreetMap / Overture place point "Tiko's Floating Restaurant" is
   (-18.13998, 178.42195; Suva map x -1380, z -3).
 
-  The ship lies stern-to the seawall (the OpenStreetMap coastline nearest the point): its stern, with
-  the door, faces the gap in the wall where the arch stands, the gangway runs straight out from the
-  gap to the door, and the bow points out into the harbour, as in Isimeli's reference picture and
-  scene (21 Dec 2026). It floats: its waterline is on the sea (y -0.6, see city/world/sea.js), not on
-  the ground.
+  The ship lies along the seawall (the OpenStreetMap coastline nearest the point), a metre off it,
+  bow to the south and the stern, with its door and the gangway, to the north, as in the photos (the
+  port's lights are beyond the stern). It floats: its waterline is on the sea (y -0.6, see
+  city/world/sea.js), not on the ground.
   On the seawall: a low concrete parapet along the berth with a gap where the arch and gangway are,
   the "SEA FOOD Tiko's STEAK HOUSE" arch, the gangway down to the stern door, the old anchor, the
   mooring lines from bow and stern to the wall, the anchor chains and the little raft off the stern.
@@ -27,7 +26,8 @@ import { lightUp } from './night.js';
 
 export const TIKOS_POINT = toXZ(-18.13998, 178.42195);
 export const SEA_Y = -0.6;                      // the sea plane (city/world/sea.js)
-const STERN_GAP = 4.6;                          // from the wall face to the stern: the gangway's run
+const GAP = 1.0;                                // between the hull and the wall (fenders and ropes)
+const GANGWAY_RUN = 7;                          // the arch stands this far north of the stern, along the wall
 
 const isTikos = n => /^(tiko'?s|ticos) floating restaurant$/i.test(n || '');
 
@@ -78,18 +78,20 @@ export function buildTikos(scene, map) {
   const ground = q => terrain.ground(q.x, q.z);
   const root = new THREE.Group(); root.name = "Tiko's Floating Restaurant";
 
-  // ---- the ship: model +x (the bow) points out to sea, the stern to the gap in the wall; it floats
+  // ---- the ship: model +x is the bow (along), +z is out to sea; turn it so, and float it
   const ship = MODEL.build();
-  const centre = at(0, STERN_GAP + MODEL.LENGTH / 2);
+  const centre = at(0, GAP + MODEL.BEAM / 2);
   ship.position.set(centre.x, SEA_Y - MODEL.DRAFT, centre.z);
-  ship.rotation.y = Math.atan2(-sea.z, sea.x);                      // local +x -> out to sea
+  ship.rotation.y = Math.atan2(-along.z, along.x);                  // local +x -> along
+  const flip = Math.sin(ship.rotation.y) * sea.x + Math.cos(ship.rotation.y) * sea.z < 0;   // local +z must come out on the sea side
+  if (flip) ship.rotation.y += Math.PI;                             // (bow north then; never happens in Suva)
   root.add(ship); ship.updateMatrixWorld(true);
   const toWorld = v => v.clone().applyMatrix4(ship.matrixWorld);
 
   // ---- the seawall parapet along the berth, with the gap for the gangway
-  const archS = 0;                                                  // the gap is right behind the stern
+  const archS = -MODEL.LENGTH / 2 - GANGWAY_RUN;
   const wall = new THREE.Group(); wall.name = 'seawall'; root.add(wall);
-  for (let s = -30; s < 30; s += 3) {
+  for (let s = -MODEL.LENGTH / 2 - 26; s < MODEL.LENGTH / 2 + 22; s += 3) {
     if (Math.abs(s + 1.5 - archS) < 3) continue;
     const q = at(s + 1.5, -0.35), y = ground(q);
     const seg = new THREE.Mesh(new THREE.BoxGeometry(3.02, 0.75, 0.5), concrete);
@@ -107,21 +109,22 @@ export function buildTikos(scene, map) {
   const gw = gangway(len, gy - door.y); gw.position.set(shoreEnd.x, gy, shoreEnd.z); gw.rotation.y = yaw; root.add(gw);
   // the old anchor beside the arch, on the promenade
   const an = anchor(), aq = at(archS + 3.6, -2.2); an.position.set(aq.x, ground(aq), aq.z); an.rotation.y = Math.atan2(sea.x, sea.z) + Math.PI / 2; root.add(an);
-  // the raft beside the stern
-  const raft = pontoon(), rq = at(MODEL.BEAM / 2 + 3.5, STERN_GAP + 4); raft.position.set(rq.x, SEA_Y, rq.z); raft.rotation.y = ship.rotation.y; root.add(raft);
+  // the raft off the stern
+  const raft = pontoon(), rq = at(-MODEL.LENGTH / 2 + 2.5, GAP + MODEL.BEAM + 4); raft.position.set(rq.x, SEA_Y, rq.z); raft.rotation.y = ship.rotation.y; root.add(raft);
 
-  // ---- stern lines to the wall either side of the gap; bow lines and anchor chains out into the harbour
+  // ---- mooring lines to the wall, crossed fore and aft as in the photos; anchor chains out ahead
   const rope = new THREE.MeshStandardMaterial({ color: '#cfc6ad', roughness: 0.95 });
   const chain = new THREE.MeshStandardMaterial({ color: '#2b2a28', roughness: 0.7, metalness: 0.4 });
   const [bow1, bow2, st1, st2] = ship.userData.lines.map(toWorld);
   const wallPt = s => { const q = at(s, -0.3); return new THREE.Vector3(q.x, ground(q) + 0.5, q.z); };
-  const seaFloor = (s, o) => { const q = at(s, o); return new THREE.Vector3(q.x, SEA_Y - 2, q.z); };
-  const sideOf = v => Math.sign((v.x - centre.x) * along.x + (v.z - centre.z) * along.z) || 1;   // which side of the ship, along the wall
-  for (const st of [st1, st2]) line(root, st, wallPt(sideOf(st) * 6), 0.4, 0.05, rope);
-  const st3 = toWorld(new THREE.Vector3(-MODEL.LENGTH / 2 + 1.2, MODEL.LEVELS.deck + 0.4, MODEL.BEAM / 2 - 0.3));
-  line(root, st3, wallPt(sideOf(st3) * 6), 0.4, 0.05, rope);
-  for (const b of [bow1, bow2]) line(root, b, seaFloor(sideOf(b) * 6, STERN_GAP + MODEL.LENGTH + 6), 0.3, 0.05, rope);
-  for (const [k, c] of ship.userData.anchorLines.map(toWorld).entries()) line(root, c, seaFloor((k ? 1 : -1) * 4, STERN_GAP + MODEL.LENGTH + 10), 0.3, 0.05, chain);
+  line(root, bow1, wallPt(MODEL.LENGTH / 2 + 8), 0.6, 0.05, rope);
+  line(root, bow2, wallPt(MODEL.LENGTH / 2 - 9), 0.5, 0.05, rope);
+  line(root, st1, wallPt(-MODEL.LENGTH / 2 + 7), 0.5, 0.05, rope);
+  line(root, st2, wallPt(-MODEL.LENGTH / 2 - 3), 0.4, 0.05, rope);
+  for (const [k, c] of ship.userData.anchorLines.map(toWorld).entries()) {
+    const out = at(MODEL.LENGTH / 2 + 10 + k * 4, GAP + MODEL.BEAM / 2 + 6 + k * 5);
+    line(root, c, new THREE.Vector3(out.x, SEA_Y - 2, out.z), 0.3, 0.05, chain);
+  }
 
   // signs and the flag keep their own textures
   root.traverse(o => { if (o.isMesh && o.material.map) o.userData.sign = true; });
@@ -129,6 +132,6 @@ export function buildTikos(scene, map) {
   const out = batch(root, 'tikos-floating-restaurant');
   scene.add(out);
   lightUp(parts);
-  const front = at(archS, 6);
-  return { group: out, x: front.x, z: front.z, ship: { x: centre.x, z: centre.z, yaw: ship.rotation.y }, foot, along, sea, gangway: len };
+  const front = at(archS + 2, -6);
+  return { group: out, x: front.x, z: front.z, ship: { x: centre.x, z: centre.z, yaw: ship.rotation.y }, foot, along, sea, flip, gangway: len };
 }
