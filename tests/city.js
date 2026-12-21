@@ -245,9 +245,10 @@ const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/ward
 {
   const tm = { ...map, businesses: map.businesses.map(b => ({ ...b })) }, at = markTikos(tm), t = at && buildTikos(new THREE.Scene(), tm);
   const named = tm.businesses.filter(b => /floating restaurant/i.test(b.n));
-  ok("Tiko's Floating Restaurant moored along the seawall off Sukuna Park, bow south, on the sea side, with its arch and gangway (one place, no sign post in the sea)",
-    at && t && t.group.children.length > 0 && !t.flip && t.along.z > 0 && Math.hypot(t.ship.x - (-1381.5), t.ship.z - (-3.3)) < 4 &&
-    t.gangway > 5 && t.gangway < 14 && named.length === 1 && named[0].v === 'tikos');
+  const off = t && (t.ship.x - t.foot.x) * t.sea.x + (t.ship.z - t.foot.z) * t.sea.z, aside = t && Math.abs((t.ship.x - t.foot.x) * t.along.x + (t.ship.z - t.foot.z) * t.along.z);
+  ok("Tiko's Floating Restaurant moored stern-to the seawall off Sukuna Park, bow out to sea, gangway straight from the arch to the stern door (one place, no sign post in the sea)",
+    at && t && t.group.children.length > 0 && Math.hypot(t.foot.x - (-1376.6), t.foot.z - (-1.3)) < 3 && off > 20 && off < 25 && aside < 0.5 &&
+    t.gangway > 3 && t.gangway < 7 && named.length === 1 && named[0].v === 'tikos');
 }
 const { buildTltb, markTltb } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/government/tltb/site.js');
 {
