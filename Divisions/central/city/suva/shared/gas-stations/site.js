@@ -113,7 +113,7 @@ export function buildGasStations(scene, map) {
   station1.rotation.set(rx, 0, rz);
   models.add(station1);
 
-  const station2 = buildMobilVictoriaParade();
+  const station2 = buildMobilVictoriaParade({ scale: STATION_2_SITE.scale });
   station2.position.set(STATION_2_SITE.x, terrain.ground(STATION_2_SITE.x, STATION_2_SITE.z), STATION_2_SITE.z);
   models.add(station2);
 

@@ -178,3 +178,31 @@ export function buildTltbBuilding(g) {
   
   return g;
 }
+
+/*
+  Not in the scene: Wing A carried on north by `extra` scene metres, so the building reaches its north
+  fence by the Mobil station as in the aerial photos (Isimeli, 21 Dec 2026). The same parts as the
+  scene's Wing A: cream walls, the two maroon louvre bands with fins on the street front, the
+  checkerboard level 4 box and roof, ribbon windows on the new north end.
+*/
+export function extendWingANorth(g, extra) {
+  if (!(extra > 0.1)) return g;
+  const mats = materials(), z1 = -25.0, z0 = z1 - extra, zc = (z0 + z1) / 2, n = -25.47 - extra;
+  addBox(g, 11.4, 10.34, extra, 2.5, WALK_Y + 5.17, zc, mats.cream);
+  [5.5, 8.6].forEach(ly => {
+    addBox(g, 0.52, 1.9, extra, -3.4, ly, zc, mats.maroon);
+    addBox(g, 0.8, 0.14, extra, -3.5, ly + 1.0, zc, mats.cream);
+    for (let fz = z1 - 0.45; fz > z0 + 0.3; fz -= 0.9) addBox(g, 0.62, 1.84, 0.07, -3.52, ly, fz, mats.maroon);
+  });
+  [2.3, 5.5, 8.6].forEach(ry => {
+    const r = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 1.56), mats.ribbonShort);
+    r.position.set(2.5, ry, z0 - 0.01); r.rotation.y = Math.PI; g.add(r);
+  });
+  addBox(g, 13.0, 3.8, extra, 1.7, 12.4, -25.45 - extra / 2, mats.charcoal);
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(extra, 3.8), mats.checkerShort);
+  w.position.set(-4.82, 12.4, -25.45 - extra / 2); w.rotation.y = -Math.PI / 2; g.add(w);
+  const nf = new THREE.Mesh(new THREE.PlaneGeometry(13.0, 3.8), mats.checkerShort);
+  nf.position.set(1.7, 12.4, n); nf.rotation.y = Math.PI; g.add(nf);
+  addBox(g, 12.4, 0.22, extra, 1.7, 14.4, -25.45 - extra / 2, mats.roof);
+  return g;
+}

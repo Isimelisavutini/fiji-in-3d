@@ -22,6 +22,8 @@ import { buildNightLight } from './night.js';
 export const TLTB_POINT = { x: -1211, z: 505 };       // iTaukei Land Trust Board (Overture places)
 /* the lot, world metres: Victoria Parade kerb at x -1232 (centre -1237, 10 m wide), Thurston Street kerb at
    z 541 (centre 544, 6 m wide); north edge = the mapped outline's north edge; east = the commercial block edge */
+/* the strip between TLTB's north wall and its fence on the Mobil boundary (street photo: palm, papaya) */
+const NORTH_GARDEN = 2.6;
 export const SITE = { west: -1222, east: -1180, north: 476.7, south: 537, fenceSouth: 539.6, canopyWest: -1230.3 };
 
 function find(map, p, minPts) {
@@ -63,7 +65,9 @@ export function buildTltb(scene, map) {
   const lot = { x1: SITE.east - SITE.west, zN: SITE.north - SITE.south };
   const root = new THREE.Group();
   const site = new THREE.Group(); site.position.set(origin.x, 0, origin.z); root.add(site);
-  const building = MODEL.build();
+  // Wing A runs on north to a garden strip and fence on the boundary with the Mobil station
+  const northEnd = MODEL.fromScene(0, -25.47).z, wanted = lot.zN + NORTH_GARDEN;
+  const building = MODEL.build({ northExtra: Math.max(0, northEnd - wanted) });
   site.add(building);
   const palms = buildGrounds(site, lot);
   // the textured parts (curtain wall, ribbons, checkerboard, stucco, signs) keep their own UVs

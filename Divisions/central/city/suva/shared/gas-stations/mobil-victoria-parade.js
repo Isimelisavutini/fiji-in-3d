@@ -4,8 +4,8 @@
   Architectural model faithful to the concept drawing:
     - Concrete forecourt facing Victoria Parade (West, -x) with dual entry/exit driveways, lane arrows,
       kerb planters & low directional monument signs
-    - Signature T-shaped ribbed canopy: wide front cobalt-blue & white pump canopy with red pinstripe
-      PLUS covered walkway canopy linking back to the Mobil Mart convenience store
+    - Ribbed cobalt-blue & white pump canopy with red pinstripe along Victoria Parade,
+      with the long hip-roofed Mobil Mart right behind it on the east side
     - 3 twin-pump fuel islands (6 dispensers) with cobalt-blue trim, glowing screens, hoses, yellow
       safety bollards & refuelling cars
     - Mobil Mart convenience store with blue-and-red fascia, sunlit glass storefront, rooftop AC unit,
@@ -22,14 +22,22 @@ import {
   addStreetLamp, addPalm, addHibiscusBush,
 } from './parts.js';
 
+/*
+  Isimeli (21 Dec 2026): the station was too small and left a gap before TLTB. In aerial photos the
+  forecourt runs right up to TLTB's north fence, so the whole station is built SCALE times bigger,
+  its west edge on the Victoria Parade footpath and its south edge on the TLTB boundary (z 476.7).
+  The small mapped building it now covers (1152) is left to the station too.
+*/
+const SCALE = 1.2, WEST = -1230.2, SOUTH = 476.6;
 export const STATION_2_SITE = {
   id: 'mobil-victoria-parade',
-  x: -1217.0,
-  z: 459.5,
-  replacedFootprints: [7],
+  x: WEST + 12.7 * SCALE,
+  z: SOUTH - 15.3 * SCALE,
+  scale: SCALE,
+  replacedFootprints: [7, 1152],
 };
 
-export function buildMobilVictoriaParade() {
+export function buildMobilVictoriaParade({ scale = 1 } = {}) {
   const root = new THREE.Group();
   root.name = 'station-2-mobil-victoria-parade';
 
@@ -55,7 +63,7 @@ export function buildMobilVictoriaParade() {
     [-11.2, -13.0, 2.8, 4.4],  // NW totem planter
     [-11.2, -0.5, 2.4, 7.6],   // West central divider kerb planter
     [-11.2, 13.0, 2.8, 4.4],   // SW exit planter
-    [6.0, 13.8, 12.0, 2.4],    // South side planter
+    [10.2, 13.8, 4.4, 2.4],    // South side planter (east of the shop)
   ];
   for (const [px, pz, pw, pd] of planters) {
     addBox(root, pw, 0.32, pd, curbMat, px, 0.14, pz);
@@ -65,7 +73,7 @@ export function buildMobilVictoriaParade() {
   // Painted entry/exit lane arrows along Victoria Parade driveways
   addLaneArrow(root, -11.0, 0.16, -7.8, -Math.PI / 2);  // North driveway entry
   addLaneArrow(root, -11.0, 0.16, 7.8, Math.PI / 2);    // South driveway exit
-  addLaneArrow(root, -4.0, 0.16, 12.2, Math.PI / 2);    // Forecourt flow arrow
+  addLaneArrow(root, -6.6, 0.16, 12.2, Math.PI / 2);    // Forecourt flow arrow
 
   // Low Mobil directional entry monument sign on central west island
   const miniSign = makeFasciaMaterial({ bg: '#ffffff', text: 'Mobil', textColor: '#0369a1', accent: '#dc2626', w: 256, h: 128 });
@@ -105,14 +113,6 @@ export function buildMobilVictoriaParade() {
   southBanner.position.set(fx, ch + 0.50, fz + fd / 2 + 0.14);
   canopy.add(southBanner);
 
-  // Covered T-link walkway canopy connecting east straight to the Mobil Mart entrance
-  const lw = 6.6, ld = 5.6, lx = 3.2, lz = -1.2;
-  addBox(canopy, lw, 0.18, ld, colMat, lx, ch - 0.45, lz);
-  addBox(canopy, lw + 0.16, 0.42, ld + 0.16, mobilBlueMat, lx, ch - 0.25, lz);
-  addBox(canopy, lw + 0.22, 0.09, ld + 0.22, colMat, lx, ch + 0.17, lz);
-  addBox(canopy, lw - 0.3, 0.10, ld - 0.3, roofMat, lx, ch + 0.24, lz);
-  addBox(canopy, lw - 1.2, 0.05, 0.24, ledStripMat, lx, ch - 0.47, lz);
-
   // Under-canopy glowing LED strips
   for (const sx of [fx - 1.8, fx + 1.8]) {
     addBox(canopy, 0.26, 0.05, fd - 3.2, ledStripMat, sx, ch - 0.03, fz);
@@ -133,38 +133,41 @@ export function buildMobilVictoriaParade() {
   canopy.add(pumps);
   root.add(canopy);
 
-  // 3. Mobil Mart Convenience Store (East side behind T-link canopy)
+  // 3. Mobil Mart Convenience Store: the long hip-roofed block on the east side of the canopy.
+  //    Sized from the OSM outline (way 273529407) and the satellite view: about 8.6 m x 23.6 m,
+  //    right against the canopy, from the north driveway to the TLTB boundary.
+  const SW = 7.2, SD = 19.7, SH = 3.85;
   const shop = new THREE.Group();
   shop.name = 'mobil-mart';
-  shop.position.set(8.6, 0.14, -1.2);
+  shop.position.set(4.2, 0.14, 4.45);
 
-  addBox(shop, 6.2, 3.85, 16.0, wallMat, 0, 0, 0);
-  addBox(shop, 6.5, 0.58, 16.3, mobilBlueMat, 0, 3.55, 0);
-  addBox(shop, 6.58, 0.12, 16.38, mobilRedMat, 0, 3.45, 0);
-  addBox(shop, 6.1, 0.14, 15.8, roofMat, 0, 4.13, 0);
+  addBox(shop, SW, SH, SD, wallMat, 0, 0, 0);
+  addBox(shop, SW + 0.3, 0.58, SD + 0.3, mobilBlueMat, 0, SH - 0.3, 0);
+  addBox(shop, SW + 0.38, 0.12, SD + 0.38, mobilRedMat, 0, SH - 0.4, 0);
+  shop.add(hipRoof(SW + 0.5, SD + 0.5, 1.5, mat('#8a6a5c', { roughness: 0.8 }), SH + 0.28));
 
-  // Wide glass storefront facing west onto the forecourt
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 2.55), makeShopGlassMaterial());
-  glass.position.set(-3.13, 1.32, 0.4);
+  // Long glass storefront facing west onto the forecourt, under the canopy edge
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(SD - 4.0, 2.55), makeShopGlassMaterial());
+  glass.position.set(-SW / 2 - 0.03, 1.32, -0.6);
   glass.rotation.y = -Math.PI / 2;
   shop.add(glass);
 
-  const shopBanner = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.62), mobilFascia);
-  shopBanner.position.set(-3.28, 3.84, 0.4);
+  const shopBanner = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.62), mobilFascia);
+  shopBanner.position.set(-SW / 2 - 0.18, SH - 0.01, -0.6);
   shopBanner.rotation.y = -Math.PI / 2;
   shop.add(shopBanner);
 
   // Rooftop AC unit, outdoor ATM/ice chest, and rear utility box
-  addBox(shop, 1.15, 0.68, 0.95, mat('#94a3b8', { roughness: 0.5 }), 0.6, 4.25, 3.6);
-  addBox(shop, 0.72, 1.35, 0.95, mat('#0284c7', { roughness: 0.35 }), -3.45, 0, 6.2);
-  addBox(shop, 0.65, 0.95, 1.25, mat('#e2e8f0', { roughness: 0.4 }), -3.45, 0, -5.8);
-  addBox(shop, 2.2, 1.85, 2.6, mat('#cbd5e1', { roughness: 0.7 }), 1.2, 0, -9.8); // utility enclosure
+  addBox(shop, 1.15, 0.68, 0.95, mat('#94a3b8', { roughness: 0.5 }), 1.4, SH + 0.3, 5.5);
+  addBox(shop, 0.72, 1.35, 0.95, mat('#0284c7', { roughness: 0.35 }), -SW / 2 - 0.45, 0, 2.5);
+  addBox(shop, 0.65, 0.95, 1.25, mat('#e2e8f0', { roughness: 0.4 }), -SW / 2 - 0.4, 0, -8.6);
+  addBox(shop, 2.2, 1.85, 2.6, mat('#cbd5e1', { roughness: 0.7 }), SW / 2 + 1.4, 0, -6.5); // utility enclosure
   root.add(shop);
 
-  // Accessible blue parking bay pad in front of Mobil Mart
-  const accBay = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 4.2), new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.75, depthWrite: false }));
+  // Accessible blue parking bay south of the canopy, beside the shop
+  const accBay = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.6), new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.75, depthWrite: false }));
   accBay.rotation.x = -Math.PI / 2;
-  accBay.position.set(3.2, 0.16, 6.6);
+  accBay.position.set(-2.0, 0.16, 12.0);
   root.add(accBay);
 
   // 4. Tall Signature Mobil Blue & White Price Totem Pylon (NW Victoria Parade corner)
@@ -192,19 +195,17 @@ export function buildMobilVictoriaParade() {
 
   // 5. Tropical Suva Palms, Kerb Shrubs & Streetlamps
   const shrubs = [
-    [-11.2, -11.4], [-11.2, -3.2], [-11.2, 2.2], [-11.2, 12.2], [2.2, 13.8], [6.5, 13.8], [10.2, 13.8],
+    [-11.2, -11.4], [-11.2, -3.2], [-11.2, 2.2], [-11.2, 12.2], [9.4, 13.8], [11.2, 13.8],
   ];
   for (const [sx, sz] of shrubs) addHibiscusBush(root, sx, 0.44, sz, 0.58, false);
 
   addPalm(root, -9.2, -13.6, 5.8, 0.08);
   addPalm(root, 4.5, -13.8, 6.8, 0.07);
-  addPalm(root, 9.8, -13.6, 6.4, -0.07);
-  addPalm(root, 10.6, 12.8, 6.5, -0.09);
-  addPalm(root, 4.8, 13.8, 4.2, 0.05);
+  // (the palm that stood at 9.8, -13.6 would now be inside the building north of the station)
+  addPalm(root, 10.6, 12.6, 6.5, -0.09);
 
   addStreetLamp(root, -11.0, -14.2, Math.PI * 0.5);
   addStreetLamp(root, -11.0, 14.0, Math.PI * 0.5);
-  addStreetLamp(root, 1.2, 13.6, Math.PI);
 
   // 6. Refuelling & parked Suva cars
   const car1 = taxiSedan.build({ seed: 1 });
@@ -218,9 +219,30 @@ export function buildMobilVictoriaParade() {
   root.add(car2);
 
   const car3 = taxiSedan.build({ seed: 4 });
-  car3.position.set(3.2, 0.14, 3.0);
+  car3.position.set(-2.0, 0.14, 12.0);
   car3.rotation.y = Math.PI / 2;
   root.add(car3);
 
+  // a bigger station, but the cars keep their true size
+  root.scale.setScalar(scale);
+  for (const car of [car1, car2, car3]) car.scale.setScalar(1 / scale);
   return root;
+}
+
+// Low hip roof: rectangle w x d at height y, ridge along z.
+function hipRoof(w, d, h, material, y) {
+  const r = Math.max(0, d / 2 - w / 2);
+  const v = [
+    -w / 2, 0, -d / 2,  w / 2, 0, -d / 2,  w / 2, 0, d / 2,  -w / 2, 0, d / 2,
+    0, h, -r,  0, h, r,
+  ];
+  const idx = [0, 4, 1,  1, 4, 5,  1, 5, 2,  2, 5, 3,  3, 5, 4,  3, 4, 0];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, material);
+  m.position.y = y;
+  m.castShadow = true;
+  return m;
 }

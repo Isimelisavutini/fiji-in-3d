@@ -4,7 +4,7 @@
   (buildFenceRun as in the scene) along Victoria Parade north of the driveway, round the south-west
   corner and along Thurston Street; the hedge behind it; the white flagpole on its corner lawn; the
   white vehicle gate at the east end; red cordylines by the corner; coconut palms on the footpaths;
-  and a paved service yard on the north side of the lot.
+  and the north fence and garden strip on the boundary with the Mobil station.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
 import * as coconutPalm from '../../../../../../../../../city/trees/coconut-palm/coconut-palm.js';
@@ -36,7 +36,7 @@ function buildFenceRun(root, mats, x1, z1, x2, z2, fixedPiers = null) {
 
 export function buildGrounds(root, lot) {
   const mats = materials();
-  const canopyN = fromScene(0, -2.8).z, north = fromScene(0, -25.47).z;
+  const canopyN = fromScene(0, -2.8).z;
   const fx = -5.5, south = 2.4, east = lot.x1;
   // Victoria Parade: fence from the north boundary to the driveway north of the canopy, hedge behind
   buildFenceRun(root, mats, fx, lot.zN + 0.6, fx, canopyN - 5);
@@ -62,10 +62,16 @@ export function buildGrounds(root, lot) {
       root.add(blade);
     }
   });
-  // paved service yard on the north side of the lot (between the building and the Mobil station)
-  addBox(root, east, 0.06, north - lot.zN, east / 2, 0, (north + lot.zN) / 2, mats.courtyard);
+  // the north boundary with the Mobil station (street photo, Dec 2026): the same fence on a cream
+  // knee wall, a strip of garden with a palm and a papaya in front of TLTB's north wall
+  const nz = lot.zN + 0.3;
+  buildFenceRun(root, mats, fx, nz, fromScene(8.2, 0).x + 1.5, nz);
+  addBox(root, fromScene(8.2, 0).x - fx, 0.12, 2.0, (fromScene(8.2, 0).x + fx) / 2, 0, nz + 1.2, mats.yardGrass);
+  const papaya = new THREE.Group(); papaya.position.set(8.5, 0, nz + 1.4); root.add(papaya);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 3.6, 8), mats.kneeWall); trunk.position.y = 1.8; papaya.add(trunk);
+  for (let i = 0; i < 7; i++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.7), mats.hedge); l.position.set(Math.cos(i) * 0.5, 3.6, Math.sin(i) * 0.5); l.rotation.set(-0.9, i * 0.9, 0); papaya.add(l); }
   // coconut palms on the Victoria Parade footpath, and inside the Thurston Street fence
-  const palms = [[-7.0, lot.zN + 12], [-7.0, lot.zN + 25], [10, 1.3], [32, 1.3]];
+  const palms = [[-7.0, lot.zN + 12], [-7.0, lot.zN + 25], [2.5, lot.zN + 1.5], [10, 1.3], [32, 1.3]];
   palms.forEach(([x, z], i) => { const t = coconutPalm.build({ seed: 61 + i, scale: 1.05, upright: true }); t.position.set(x, 0, z); t.rotation.y = i * 1.9; root.add(t); });
   return palms.length;
 }

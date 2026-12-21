@@ -4,6 +4,7 @@
 
   The building is the user's own pasted three.js scene (Dec 2026), ported as it is: same shapes,
   same canvas textures, same colours (parts/building.js, parts/textures.js). The only changes:
+    - Wing A carried on north to its fence by the Mobil station (extendWingANorth)
     - it is scaled up by SCALE as a whole, so it fills its lot between the two footpaths
       (the user asked for it bigger; the scene's own street layout is tighter than Suva's)
     - no gold emblem on the canopy sign (no logos in the game)
@@ -16,7 +17,7 @@
   OpenStreetMap outline.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { buildTltbBuilding, WALK_Y } from './parts/building.js';
+import { buildTltbBuilding, extendWingANorth, WALK_Y } from './parts/building.js';
 
 export const meta = { id: 'tltb-building', name: 'TLTB Building', storeys: 6, size: [50, 54] };
 
@@ -26,10 +27,12 @@ export const SCENE_CORNER = { x: -3.6, z: 11.43 };
 /* scene coordinates to the model frame */
 export const fromScene = (x, z, s = SCALE) => ({ x: (x - SCENE_CORNER.x) * s, z: (z - SCENE_CORNER.z) * s });
 
-export function build({ scale = SCALE } = {}) {
+/* northExtra: metres (model frame) to carry Wing A on north beyond the scene's north end */
+export function build({ scale = SCALE, northExtra = 0 } = {}) {
   const g = new THREE.Group(); g.name = meta.name;
   const inner = new THREE.Group(); inner.name = 'TLTB_Building_Suva';
   buildTltbBuilding(inner);
+  extendWingANorth(inner, northExtra / scale);
   inner.scale.setScalar(scale);
   inner.position.set(-SCENE_CORNER.x * scale, -WALK_Y * scale, -SCENE_CORNER.z * scale);
   g.add(inner);
