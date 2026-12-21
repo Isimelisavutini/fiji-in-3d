@@ -264,6 +264,17 @@ const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/ward
   ok('Sukuna Park seawall and promenade 2.5 m above the sea along ' + Math.round(w.length) + ' m, with ' + w.trees + ' shade trees, ' + w.benches + ' benches and ' + w.lamps + ' lamps, and no general planting on it',
     w.length > 140 && PROMENADE_Y - (-0.6) === 2.5 && w.trees >= 4 && w.benches >= 3 && w.lamps >= 6 && tm.keepOut.includes(strip) && strip.length > 100);
 }
+const { buildYwca, markYwca } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/ywca-building/site.js');
+{
+  const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js');
+  const ym = { ...map, buildings: map.buildings.map(b => ({ ...b })), businesses: map.businesses.map(b => ({ ...b })) }, i = markYwca(ym), y = buildYwca(new THREE.Scene(), ym);
+  const n = 40, edge = y.lot.flatMap((a, k) => { const b = y.lot[(k + 1) % 4]; return Array.from({ length: n }, (_, j) => ({ x: a.x + (b.x - a.x) * j / n, z: a.z + (b.z - a.z) * j / n })); });
+  const gap = (r, p) => { let d = Infinity; for (let k = 0; k + 3 < r.p.length; k += 2) { const ax = r.p[k], az = r.p[k + 1], dx = r.p[k + 2] - ax, dz = r.p[k + 3] - az, t = Math.max(0, Math.min(1, ((p.x - ax) * dx + (p.z - az) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(ax + dx * t - p.x, az + dz * t - p.z)); } return d - (r.w || 6) / 2; };
+  const clear = Math.min(...ym.roads.map(r => Math.min(...edge.map(p => gap(r, p))))), park = points(ym.areas.find(a => a.n === 'Sukuna Park').p);
+  ok('YWCA building (De Vos on the Park) fills its lot beside Sukuna Park, clear of the lanes and Stinson Parade by ' + clear.toFixed(1) + ' m, off the park and every mapped building',
+    markYwca(ym) === i && clear > 0 && !edge.some(p => inside(park, p.x, p.z)) && !ym.buildings.some((b, k) => k !== i && points(b.p).some(p => inside(y.lot, p.x, p.z))) &&
+    y.width > 50 && y.height > 25 && y.height < 30 && y.parked === 8 && !ym.businesses.some(b => b.b < 0 && inside(y.lot, b.x, b.z)));
+}
 const { buildTltb, markTltb } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/government/tltb/site.js');
 {
   const tm = { ...map, buildings: map.buildings.map(b => ({ ...b })) }, ix = markTltb(tm), t = ix && buildTltb(new THREE.Scene(), tm);

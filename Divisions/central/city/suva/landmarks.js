@@ -2,6 +2,7 @@
   Suva's named places, one folder each, grouped by kind:
 
     hotels/holiday-inn-suva/        model.js (the resort hotel) + site.js (grounds, pool, palms)
+    hotels/ywca-building/           model.js (YWCA building, De Vos on the Park) + site.js (lot, car park and garden wall beside Sukuna Park)
     hotels/grand-pacific-hotel/     model.js (the heritage hotel) + site.js (portico facing Victoria Parade)
     government/government-buildings/  model.js (civic stone block) + site.js (entrance and clock tower facing Victoria Parade)
     government/tltb/                model.js (TLTB Building) + site.js (canopy, fence, palms on Victoria Parade)
@@ -22,6 +23,7 @@
   outline in the Suva map. Shared parts (props, vehicles, characters, trees) stay in their own folders.
 */
 export { buildHolidayInn } from './wards/suva-cbd/buildings/hotels/holiday-inn-suva/site.js';
+export { buildYwca, markYwca } from './wards/suva-cbd/buildings/hotels/ywca-building/site.js';
 export { buildGPH } from './wards/suva-cbd/buildings/hotels/grand-pacific-hotel/site.js';
 export { buildGovernmentBuildings } from './wards/suva-cbd/buildings/government/government-buildings/site.js';
 export { buildTltb, markTltb } from './wards/suva-cbd/buildings/government/tltb/site.js';
