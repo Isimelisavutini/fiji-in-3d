@@ -24,10 +24,11 @@ export const PROMENADE_Y = SEA_Y + 2.5;          // walking level, the top of th
 export const PARAPET = 0.85;                     // the parapet above the walk
 const WALL_T = 0.5, WALK_W = 6.5, STEP = 2;
 
-/* the coastline along Sukuna Park, north to south (OpenStreetMap coastline points; the ends cut
-   45 m and 12 m along the neighbouring segments) */
+/* the coastline along Stinson Parade and Sukuna Park, north to south (OpenStreetMap coastline
+   points): from the corner by the Victoria Parade end of Stinson Parade, past Tiko's, to the park's
+   south end (cut 12 m along the next segment) */
 export const SEAWALL_LINE = [
-  { x: -1337.1, z: -92.4 }, { x: -1356.5, z: -51.8 }, { x: -1390.4, z: 33.4 }, { x: -1393.3, z: 45.0 },
+  { x: -1206.1, z: -293.2 }, { x: -1304.8, z: -159.9 }, { x: -1356.5, z: -51.8 }, { x: -1390.4, z: 33.4 }, { x: -1393.3, z: 45.0 },
 ];
 
 const HAS_DOM = typeof document !== 'undefined';
