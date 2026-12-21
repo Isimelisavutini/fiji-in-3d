@@ -285,6 +285,21 @@ const { buildCarPark, markCarPark } = await imp('../Divisions/central/city/suva/
     mark.loop >= 0 && cm.roads.length === map.roads.length - 1 && markCarPark(cm) === mark && c.cars >= 20 && c.trees.length >= 6 && c.fence > 50 && c.bollards > 5 &&
     c.outline.every(p => p.side && !onRoad(p)) && c.parked.every(p => inside(c.surface, p.x, p.z)) && Math.min(...near) > 2.5);
 }
+const { buildHandicraftBlock, markHandicraftBlock } = await imp('../Divisions/central/city/suva/wards/suva-cbd/blocks/stinson-parade-handicraft/site.js');
+{
+  const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js'), { roadWidth, PATHS } = await imp('map/road-width.js');
+  const hm = { ...map, buildings: map.buildings.map(b => ({ ...b })), keepOut: [] }, ix = markHandicraftBlock(hm), h = ix && buildHandicraftBlock(new THREE.Scene(), hm);
+  const gap = p => Math.min(...hm.roads.filter(r => !PATHS.has(r.t)).map(r => points(r.p).reduce((d, a, k, P) => {
+    const b = P[k + 1]; if (!b) return d;
+    const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+    return Math.min(d, Math.hypot(a.x + dx * t - p.x, a.z + dz * t - p.z));
+  }, Infinity) - roadWidth(r) / 2));
+  const clear = h && Math.min(...[...h.lawn, ...h.apron, ...h.island].map(gap)), named = n => hm.businesses.find(b => b.n === n).b;
+  ok('Stinson Parade corner: the car park over the Suva Handicraft Market, the Curio & Handicraft Centre and Post Fiji on their mapped outlines, with ' + (h && h.shelters) + ' picnic shelters, ' + (h && h.palms) + ' royal palms and a traffic island, all off the roads',
+    ix && named('Suva Handicraft Market') === ix.deck && named('Suva Curio and Handicraft Centre') === ix.centre && named('Postal Fiji') === ix.post &&
+    ['deck', 'centre', 'post'].every(k => inside(points(hm.buildings[ix[k]].p), h[k].x, h[k].z)) &&
+    h.height > 18 && h.height < 23 && h.shelters === 5 && h.palms === 8 && h.cars > 30 && clear > -0.35 && hm.keepOut.length === 4, 'clear by ' + clear);
+}
 const { buildTltb, markTltb } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/government/tltb/site.js');
 {
   const tm = { ...map, buildings: map.buildings.map(b => ({ ...b })) }, ix = markTltb(tm), t = ix && buildTltb(new THREE.Scene(), tm);

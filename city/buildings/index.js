@@ -27,6 +27,9 @@ import * as regalBuilding from '../../Divisions/central/city/suva/wards/suva-cbd
 import * as fijiAirwaysBuilding from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/offices/fiji-airways-building/model.js';
 import * as fbcBuilding from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/media/fbc/model.js';
 import * as ywcaBuilding from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/ywca-building/model.js';
+import * as stinsonCarPark from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/transport/stinson-parade-car-park/model.js';
+import * as handicraftCentre from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-handicraft-centre/model.js';
+import * as postFiji from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/offices/post-fiji-building/model.js';
 import * as officeTower from './multi-storey/office-tower/model.js';
 import * as governmentBlock from './multi-storey/government-block/model.js';
 import * as harbourHotel from './multi-storey/harbour-hotel/model.js';
@@ -40,4 +43,6 @@ export const BUILDINGS = {
   'multi-storey': [officeTower, governmentBlock, harbourHotel, apartmentTower, stadiumGrandstand, hospitalBlock, tltbBuilding, suvavouHouse, fijiAirwaysBuilding]
 };
 BUILDINGS['multi-storey'].push(ywcaBuilding);          // the YWCA building (De Vos on the Park) beside Sukuna Park
+BUILDINGS['multi-storey'].push(stinsonCarPark, postFiji);   // the Stinson Parade corner at Central Street
+BUILDINGS['single-storey'].push(handicraftCentre);
 export const ALL_BUILDINGS = Object.values(BUILDINGS).flat();

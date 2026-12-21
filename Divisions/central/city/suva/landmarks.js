@@ -16,6 +16,9 @@
     shopping/damodar-city/          model.js + site.js (car park, cinema, shops)
     transport/suva-bus-station/     shelter.js + site.js (yard, stops, buses, passengers)
     transport/central-street-car-park/  site.js (the car park between Central Street, Stinson Parade and the YWCA building)
+    transport/stinson-parade-car-park/   model.js (the multi-storey car park with the Suva Handicraft Market under it)
+    shopping/suva-handicraft-centre/     model.js (Suva Curio & Handicraft Centre)
+    offices/post-fiji-building/          model.js; blocks/stinson-parade-handicraft/site.js places all three and their grounds
     parks/<park>/                   one folder per named park
     schools/<school>/               one folder per school (school.js); schools/site.js puts up each gate
 
@@ -38,6 +41,7 @@ export { buildStadium } from './wards/muanikau/buildings/sport/hfc-bank-stadium/
 export { buildDamodar } from './wards/muanikau/buildings/shopping/damodar-city/site.js';
 export { buildBusStand } from './wards/suva-cbd/buildings/transport/suva-bus-station/site.js';
 export { buildCarPark, markCarPark } from './wards/suva-cbd/buildings/transport/central-street-car-park/site.js';
+export { buildHandicraftBlock, markHandicraftBlock } from './wards/suva-cbd/blocks/stinson-parade-handicraft/site.js';
 export { buildSchools } from './shared/schools/site.js';
 export { SCHOOLS } from './shared/schools/index.js';
 export { buildGasStations, REPLACED_GAS_FOOTPRINTS } from './shared/gas-stations/site.js';
