@@ -3,25 +3,29 @@
   the creekside glass atrium between the curved sails, the stepped silver sail wall on the street
   side, the louvred side facades, the signs and the corner cafe. Nothing is redrawn here.
 
-  The showcase model is 38 m x 22 m. In the city it is scaled evenly (so it looks exactly like the
-  showcase) until it fills its OpenStreetMap footprint, turned to lie along the block, with its
-  creekside atrium facing Nubukalou Creek. Its windows, louvre uplights and signs light up at dusk
+  The showcase model is 38 m x 22 m. In the city it is enlarged to fill its whole block (see LOT),
+  with its creekside atrium facing Nubukalou Creek. Its windows, louvre uplights and signs light up at dusk
   and at night like they do in the showcase.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
 import { createTappooArchitecture } from './architecture.js';
-import { footprintFrame } from './frame.js';
 import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../../city/world/time-of-day.js';
 
 // The showcase model's own measurements (architecture.js), in its metres.
 const SHOWCASE_ROOF = 22.4;
 const SHOWCASE_TOP = 30.4;                          // top of the tallest sail
-// Even scale that fits the whole model, canopies and sails included (45.8 m x 29.8 m), into the
-// 71 m x 37.5 m OSM footprint (building 3898 in the Suva map). Its depth sets the scale, which also
-// gives the mall about its real height.
-export const SCALE = 1.26;
-export const ROOF_HEIGHT = SHOWCASE_ROOF * SCALE;   // 28.2 m
-export const SAIL_HEIGHT = SHOWCASE_TOP * SCALE;    // 38.3 m
+// The mall fills its whole block, from Scott Street to Thomson Street and from Usher Street to
+// the creek walk, as on the satellite view. LOT is the largest rectangle that fits inside the
+// block's usable frontage (site.js), in map metres: centre, long side, short side and the
+// direction of the long side. The showcase model (45.8 m x 29.8 m with its sails and canopies)
+// is stretched along its length to fill it and scaled evenly across, so its storeys keep the
+// showcase's proportions.
+export const LOT = { x: -1006, z: -293, L: 77, D: 40, angle: 35 * Math.PI / 180 };
+const MODEL_L = 45.8, MODEL_D = 29.8;
+export const SCALE = LOT.D / MODEL_D;               // 1.34 across and up
+export const STRETCH = LOT.L / MODEL_L;             // 1.68 along the block
+export const ROOF_HEIGHT = SHOWCASE_ROOF * SCALE;   // 30.1 m
+export const SAIL_HEIGHT = SHOWCASE_TOP * SCALE;    // 40.8 m
 
 // a point on the creek walk beside the mall, in map metres
 const CREEK = [-1025, -280];
@@ -65,14 +69,15 @@ function showcaseModel() {
 
 export function buildTappooCity(site) {
   const g = showcaseModel().clone();
-  const fr = footprintFrame(site.P);
-  // local +x along the long side; the atrium (+z) faces the creek
-  const flip = fr.toLocal(...CREEK).z < 0 ? Math.PI : 0;
+  const ux = Math.cos(LOT.angle), uz = Math.sin(LOT.angle);
+  // local +x along the block; the atrium (+z) faces the creek
+  const creekZ = -(CREEK[0] - LOT.x) * uz + (CREEK[1] - LOT.z) * ux;
+  const flip = creekZ < 0 ? Math.PI : 0;
   const outer = new THREE.Group();
   outer.name = 'tappoo-city-site';
   outer.add(g);
-  outer.scale.setScalar(SCALE);
-  outer.rotation.y = fr.yaw + flip;
-  outer.position.set(fr.x, site.y ?? 0, fr.z);
+  outer.scale.set(STRETCH, SCALE, SCALE);
+  outer.rotation.y = -LOT.angle + flip;
+  outer.position.set(LOT.x, site.y ?? 0, LOT.z);
   return outer;
 }
