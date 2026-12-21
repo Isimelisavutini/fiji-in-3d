@@ -5,6 +5,7 @@
     hotels/grand-pacific-hotel/     model.js (the heritage hotel) + site.js (portico facing Victoria Parade)
     government/government-buildings/  model.js (civic stone block) + site.js (entrance and clock tower facing Victoria Parade)
     government/tltb/                model.js (TLTB Building) + site.js (canopy, fence, palms on Victoria Parade)
+    government/suvavou-house/       model.js (Suvavou House) + site.js (lot, palms on Victoria Parade, opposite TLTB)
     media/fbc/                      model.js (FBC Building) + site.js (studios, mast, corner planter, car park on Thurston St)
     hospitals/cwm-hospital/         model.js (hospital block) + site.js (main block, maternity unit)
     sport/hfc-bank-stadium/         grandstand.js + site.js (track, pitch, terraces, floodlights)
@@ -22,6 +23,7 @@ export { buildGPH } from './wards/suva-cbd/buildings/hotels/grand-pacific-hotel/
 export { buildGovernmentBuildings } from './wards/suva-cbd/buildings/government/government-buildings/site.js';
 export { buildTltb, markTltb } from './wards/suva-cbd/buildings/government/tltb/site.js';
 export { buildFbc, markFbc } from './wards/suva-cbd/buildings/media/fbc/site.js';
+export { buildSuvavou, markSuvavou } from './wards/suva-cbd/buildings/government/suvavou-house/site.js';
 export { buildAlbertPark, markAlbertPark } from './wards/suva-cbd/buildings/parks/albert-park/site.js';
 export { buildCWM } from './wards/tamavua/buildings/hospitals/cwm-hospital/site.js';
 export { buildStadium } from './wards/muanikau/buildings/sport/hfc-bank-stadium/site.js';

@@ -233,6 +233,14 @@ const { buildFbc, markFbc } = await imp('../Divisions/central/city/suva/wards/su
   ok('FBC Building (the user\'s pasted scene) on its OpenStreetMap lot on Thurston Street, filling it to the footpaths, with its five studios and the broadcast mast',
     ix >= 0 && f && f.studios === 5 && f.width > 35 && f.depth > 40 && f.height > 35 && Math.hypot(f.origin.x - (-1168.3), f.origin.z - 498.3) < 2);
 }
+const { buildSuvavou, markSuvavou } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/government/suvavou-house/site.js');
+{
+  const sm = { ...map, buildings: map.buildings.map(b => ({ ...b })) }, ix = markSuvavou(sm), s = ix && buildSuvavou(new THREE.Scene(), sm);
+  const vp = sm.roads.find(r => r.n === 'Victoria Parade');
+  ok('Suvavou House (the user\'s scene) on Victoria Parade opposite TLTB, facing the road, filling its lot (' + (s && s.palms) + ' palms)',
+    ix && ix.parts.length >= 2 && sm.buildings[ix.main].osm && s && s.group.children.length > 0 && s.height > 35 && s.height < 48 &&
+    s.width > 35 && s.depth > 40 && s.x < -1237 - vp.w / 2 && Math.abs(s.z - 517) < 6 && s.palms >= 2);
+}
 const { buildTltb, markTltb } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/government/tltb/site.js');
 {
   const tm = { ...map, buildings: map.buildings.map(b => ({ ...b })) }, ix = markTltb(tm), t = ix && buildTltb(new THREE.Scene(), tm);
