@@ -14,7 +14,7 @@
   here are planted by this layer.
 */
 import * as THREE from '../../../../../city/shared/three.js';
-import { terrain } from '../../../../../city/world/terrain/heights.js';
+import { terrain, addSeaCut } from '../../../../../city/world/terrain/heights.js';
 import { batch } from '../../../../../city/shared/batch.js';
 import { TREES } from '../../../../../city/trees/index.js';
 import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../city/world/time-of-day.js';
@@ -140,6 +140,13 @@ function lampPost(lampMat) {
 
 /* skip: [{ s, half }] stretches of the parapet left open (Tiko's gangway) */
 export function buildSeawall(scene, map, { gaps = [] } = {}) {
+  // the 30 m terrain grid (and the harbour water sheet laid on it) still stands 0.4-0.9 m high up to
+  // ~40 m offshore here, which hid the sea and most of Tiko's hull: neither is drawn within 45 m
+  // seaward of the wall, so the real sea meets the wall face (past that the grid drops below the sea)
+  for (let i = 0; i + 1 < SEAWALL_LINE.length; i++) {
+    const a = SEAWALL_LINE[i], b = SEAWALL_LINE[i + 1];
+    addSeaCut(a.x, a.z, b.x, b.z, 45);
+  }
   const st = stations(), root = new THREE.Group(); root.name = 'Sukuna Park seawall';
   const two = THREE.DoubleSide;
   const concrete = new THREE.MeshStandardMaterial({ color: '#8f8d86', roughness: 0.95, side: two });

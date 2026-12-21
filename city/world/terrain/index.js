@@ -10,12 +10,15 @@
 */
 import * as THREE from '../../shared/three.js';
 import { terrain, loadTerrain, loadFine, fineKey, loadDenarauTerrain } from './heights.js';
+import { seaCuts, seaCutCount, SEA_CUT_UNIFORMS, seaCutTest } from './seacut.js';
 import { terrainGeometry, terrainMaterial } from './mesh.js';
 import { addTint, painter } from './tint.js';
 
 import { loadLandCover } from './landcover.js';
 
 export { terrain };
+
+
 
 const SEA_LINE = -0.3;                           // metres: terrain below this is under the sea
 const COARSE_SHOW = 16000, COARSE_DROP = 20000;   // metres from the camera target
@@ -34,11 +37,12 @@ export async function createTerrain(scene, base) {
     material.customProgramCacheKey = () => id;
     material.onBeforeCompile = shader => {
       shader.uniforms.uDenarauBounds = replacement;
+      shader.uniforms.uSeaCuts = seaCuts; shader.uniforms.uSeaCutCount = seaCutCount;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vTerrainPosition;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTerrainPosition = position;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vTerrainPosition;\nuniform vec4 uDenarauBounds;')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTerrainPosition;\nuniform vec4 uDenarauBounds;\n' + SEA_CUT_UNIFORMS)
         .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + clause);
     };
   }
@@ -47,7 +51,8 @@ export async function createTerrain(scene, base) {
         vTerrainPosition.x <= uDenarauBounds.z && vTerrainPosition.z <= uDenarauBounds.w) discard;
     // the sea floor is not drawn: below the water line the sea (world/sea.js) shows instead of sand
     if (vTerrainPosition.y < SEA_LINE) discard;
-  `.replace('SEA_LINE', SEA_LINE.toFixed(2)));
+    SEA_CUT_TEST(vTerrainPosition)
+  `.replace('SEA_LINE', SEA_LINE.toFixed(2)).replace('SEA_CUT_TEST(vTerrainPosition)', seaCutTest('vTerrainPosition')));
   clipMaterial(localMaterial, 'denarau-coast', 'if (vTerrainPosition.y < 0.0) discard;');
 
   function drawDenarau() {

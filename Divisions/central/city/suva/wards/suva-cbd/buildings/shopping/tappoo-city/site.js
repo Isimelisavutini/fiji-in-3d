@@ -1,5 +1,6 @@
 import * as THREE from '../../../../../../../../../city/shared/three.js';
 import { drape } from '../../../../../../../../../city/world/terrain/drape.js';
+import { clipToSeaCuts } from '../../../../../../../../../city/world/terrain/seacut.js';
 
 // Local map coordinates along Scott Street, Usher Street, Thomson Street and Terry Walk.
 // Each segment records its clearance from the mapped centreline to the usable frontage.
@@ -100,9 +101,12 @@ function surface(points, height, colour, name) {
   const geometry = new THREE.ShapeGeometry(new THREE.Shape(outline));
   geometry.rotateX(-Math.PI / 2);
   geometry.translate(0,height,0);
-  const mesh = new THREE.Mesh(drape(geometry),new THREE.MeshStandardMaterial({
+  const material = new THREE.MeshStandardMaterial({
     color: colour, roughness: name === 'Nabukalou Creek' ? 0.32 : 0.9, side: THREE.DoubleSide
-  }));
+  });
+  // the harbour sheet reaches along the Sukuna Park seawall: off the wall the real sea shows instead
+  if (name === 'Nabukalou Creek') clipToSeaCuts(material, 'nabukalou-sea-cut');
+  const mesh = new THREE.Mesh(drape(geometry), material);
   mesh.name = name;
   mesh.receiveShadow = true;
   return mesh;

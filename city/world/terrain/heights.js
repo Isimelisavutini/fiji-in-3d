@@ -67,6 +67,19 @@ function heightAt(x, z) {
   return sample(terrain.coarse, C.w, C.h, u, v);
 }
 
+/*
+  Sea cuts: built sea walls (a quay face straight down into deep water) where the 30 m grid still
+  has shallow land just offshore. Each cut is a wall segment {x0, z0, x1, z1}, land on its left as drawn on a north-up map
+  (with z south, the land on the side (z1-z0, x0-x1)); the terrain is not drawn within `reach` metres seaward of it, so the sea
+  shows right up to the wall. Up to MAX_SEA_CUTS segments.
+*/
+export const MAX_SEA_CUTS = 8;
+export function addSeaCut(x0, z0, x1, z1, reach = 80) {
+  if (!terrain.seaCuts) terrain.seaCuts = [];
+  if (terrain.seaCuts.length < MAX_SEA_CUTS) terrain.seaCuts.push({ x0, z0, x1, z1, reach });
+  if (terrain.onSeaCut) terrain.onSeaCut();
+}
+
 function ground(x, z) { return Math.max(0, heightAt(x, z)); }
 
 function normalAt(x, z, out = { x: 0, y: 1, z: 0 }) {

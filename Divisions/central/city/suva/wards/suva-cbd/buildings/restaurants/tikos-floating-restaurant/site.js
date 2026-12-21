@@ -28,7 +28,8 @@ import { arch, gangway, anchor, pontoon } from './entrance.js';
 import { lightUp } from './night.js';
 
 export const TIKOS_POINT = toXZ(-18.13998, 178.42195);
-export const SEA_Y = -0.6;                      // the sea plane (city/world/sea.js)
+export const SEA_Y = -0.6;
+export const RIDE = 1.0;                        // how much higher the ship floats than its modelled draft                      // the sea plane (city/world/sea.js)
 const STERN_GAP = 10;                           // from the wall face to the stern: the gangway's run (Street View)
 
 const isTikos = n => /^(tiko'?s|ticos) floating restaurant$/i.test(n || '');
@@ -83,7 +84,9 @@ export function buildTikos(scene, map) {
   // ---- the ship: model +x (the bow) points out to sea, the stern to the gap in the wall; it floats
   const ship = MODEL.build();
   const centre = at(0, STERN_GAP + MODEL.LENGTH / 2);
-  ship.position.set(centre.x, SEA_Y - MODEL.DRAFT, centre.z);
+  // ride 1 m higher than the model's draft: the real ship shows a tall dark hull above the water
+  // (about 1.5 m of navy, then the red line and the white topside), with its deck level with the promenade
+  ship.position.set(centre.x, SEA_Y - MODEL.DRAFT + RIDE, centre.z);
   ship.rotation.y = Math.atan2(-sea.z, sea.x);                      // local +x -> out to sea
   root.add(ship); ship.updateMatrixWorld(true);
   const toWorld = v => v.clone().applyMatrix4(ship.matrixWorld);
