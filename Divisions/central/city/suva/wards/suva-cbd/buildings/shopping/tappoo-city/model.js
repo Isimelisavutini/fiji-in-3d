@@ -1,67 +1,78 @@
 /*
-  TappooCity in the city game, rebuilt in December 2026 from the owner's street photos (Thomson
-  Street corner, the louvre facade and the view from Terry Walk). It stands on its OpenStreetMap
-  footprint (frame.js) at its real size: seven floors, silver sail walls on both ends (sail.js),
-  louvres, green glass and tall fins along both long sides (facade.js), and a canopied, lit
-  ground floor with the red phone shop, LED screens and palms (ground.js).
-  The showcase page still uses the older architecture.js.
+  TappooCity in the city game. It is the very same model as the 3D showcase (architecture.js):
+  the creekside glass atrium between the curved sails, the stepped silver sail wall on the street
+  side, the louvred side facades, the signs and the corner cafe. Nothing is redrawn here.
+
+  The showcase model is 38 m x 22 m. In the city it is scaled evenly (so it looks exactly like the
+  showcase) until it fills its OpenStreetMap footprint, turned to lie along the block, with its
+  creekside atrium facing Nubukalou Creek. Its windows, louvre uplights and signs light up at dusk
+  and at night like they do in the showcase.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
+import { createTappooArchitecture } from './architecture.js';
 import { footprintFrame } from './frame.js';
-import { tappooTextures } from './textures.js';
-import { sailEnd, nameSign } from './sail.js';
-import { longSide } from './facade.js';
-import { groundFloor, phoneShopCorner, ledScreen, palmRow } from './ground.js';
+import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../../city/world/time-of-day.js';
 
-export const GROUND_HEIGHT = 5.4;
-export const FLOORS = 6;                       // above the ground floor
-export const FLOOR_HEIGHT = 3.7;
-export const ROOF_HEIGHT = GROUND_HEIGHT + FLOORS * FLOOR_HEIGHT;   // 27.6 m
-export const SAIL_HEIGHT = ROOF_HEIGHT + 7.5;
+// The showcase model's own measurements (architecture.js), in its metres.
+const SHOWCASE_ROOF = 22.4;
+const SHOWCASE_TOP = 30.4;                          // top of the tallest sail
+// Even scale that fits the whole model, canopies and sails included (45.8 m x 29.8 m), into the
+// 71 m x 37.5 m OSM footprint (building 3898 in the Suva map). Its depth sets the scale, which also
+// gives the mall about its real height.
+export const SCALE = 1.26;
+export const ROOF_HEIGHT = SHOWCASE_ROOF * SCALE;   // 28.2 m
+export const SAIL_HEIGHT = SHOWCASE_TOP * SCALE;    // 38.3 m
 
-// where the phone shop is (OSM business point) and a point on the creek walk, in map metres
-const PHONE_SHOP = [-979.4, -291.7];
+// a point on the creek walk beside the mall, in map metres
 const CREEK = [-1025, -280];
 
-export function buildTappooCity(site) {
-  const tex = tappooTextures() || null;
-  const fr = footprintFrame(site.P);
-  const L = fr.L - 1.0, D = fr.D - 1.0, base = GROUND_HEIGHT, roof = ROOF_HEIGHT;
-  const creek = Math.sign(fr.toLocal(...CREEK).z) || 1;
-  const shop = fr.toLocal(...PHONE_SHOP);
+// The model is made once; each build is a copy sharing its geometry and materials, so one
+// time-of-day listener lights every copy.
+let template = null;
+function showcaseModel() {
+  if (template) return template;
+  const arch = createTappooArchitecture(THREE);
+  const g = arch.buildingGroup;
+  g.name = 'tappoo-city';
+  // The showcase's interior point lights are for its close-up night views; in the city they would
+  // add a light to every material on screen, so the glowing materials carry the night look alone.
+  for (const light of arch.interiorPointLights) light.removeFromParent();
+  g.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = o.receiveShadow = true;
+    if (o.material === arch.matTealGlass) o.name = 'tappoo-glass';
+    if (o.material === arch.matSignage) o.name = 'sign: TAPPOOCITY';
+  });
+  // Centre the model's full extent (sails and canopies too) on its origin.
+  const mid = new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3());
+  g.position.set(-mid.x, 0, -mid.z);
 
-  const g = new THREE.Group(); g.name = 'tappoo-city';
-  const coreMat = new THREE.MeshStandardMaterial({ color: '#cfd3d6', roughness: 0.8 });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(L - 1.2, roof - base, D - 1.2), coreMat);
-  body.position.y = (roof + base) / 2; body.castShadow = body.receiveShadow = true;
-  g.add(body);
-  const roofDeck = new THREE.Mesh(new THREE.BoxGeometry(L - 0.6, 0.4, D - 0.6), new THREE.MeshStandardMaterial({ color: '#a9aeb2', roughness: 0.9 }));
-  roofDeck.position.y = roof + 0.2; g.add(roofDeck);
-  const plant = new THREE.Mesh(new THREE.BoxGeometry(L * 0.3, 3, D * 0.35), coreMat);
-  plant.position.set(-L * 0.1, roof + 1.5, 0); g.add(plant);
-
-  for (const side of [1, -1]) {
-    const s = longSide(L, base, roof, FLOORS, tex);
-    s.position.z = side * D / 2; if (side < 0) s.rotation.y = Math.PI;
-    g.add(s);
-    const end = sailEnd(D, base - 0.4, roof, side * creek, tex);
-    end.position.x = side * L / 2; if (side < 0) end.rotation.y = Math.PI;
-    end.add(nameSign(D, base + (roof - base) * 0.42, side * creek, tex));
-    g.add(end);
-    const palms = palmRow(L - 8, side > 0 ? 11 : 31);
-    palms.position.z = side * (D / 2 + 4.3); g.add(palms);
-  }
-  g.add(groundFloor(L, D, base, tex));
-  const sx = Math.sign(shop.x) || 1, sz = Math.sign(shop.z) || 1;
-  g.add(phoneShopCorner(L, D, base, sx, sz, tex));
-  // LED screens on the long sides, at the corners beside the sails
-  for (const [x, z] of [[sx, sz], [sx, -sz], [-sx, creek]]) {
-    const scr = ledScreen(tex);
-    scr.position.set(x * (L / 2 - 3.4), base + 2.6, z * (D / 2 + 0.6)); if (z < 0) scr.rotation.y = Math.PI;
-    g.add(scr);
-  }
-
-  g.rotation.y = fr.yaw;
-  g.position.set(fr.x, site.y ?? 0, fr.z);
+  // Night glow, using the showcase's own formula for its time-of-day lighting.
+  const glow = minutes => {
+    const p = timeOfDayProfile(minutes);
+    const k = THREE.MathUtils.clamp(p.night * 1.15 + p.warmth * 0.35, 0, 1.2);
+    arch.matInteriorGlow.emissiveIntensity = 0.12 + k * 2.1;
+    arch.matCafeGlow.emissiveIntensity = 0.22 + k * 1.9;
+    arch.matLouverUplight.emissiveIntensity = k * 2.2;
+    arch.matSignage.emissiveIntensity = 0.08 + k * 1.25;
+    arch.matTealGlass.opacity = THREE.MathUtils.lerp(0.60, 0.40, Math.min(k, 1));
+  };
+  glow(getTimeOfDay());
+  onTimeOfDayChange(glow);
+  template = g;
   return g;
+}
+
+export function buildTappooCity(site) {
+  const g = showcaseModel().clone();
+  const fr = footprintFrame(site.P);
+  // local +x along the long side; the atrium (+z) faces the creek
+  const flip = fr.toLocal(...CREEK).z < 0 ? Math.PI : 0;
+  const outer = new THREE.Group();
+  outer.name = 'tappoo-city-site';
+  outer.add(g);
+  outer.scale.setScalar(SCALE);
+  outer.rotation.y = fr.yaw + flip;
+  outer.position.set(fr.x, site.y ?? 0, fr.z);
+  return outer;
 }

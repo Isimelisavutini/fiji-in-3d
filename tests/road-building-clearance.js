@@ -7,6 +7,7 @@ import { planBuildings, buildFarTile, buildNearTile } from '../city/map/building
 import { buildRoads } from '../city/map/roads.js';
 import * as THREE from '../city/shared/three.js';
 import { ROOF_HEIGHT, SAIL_HEIGHT } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/model.js';
+import { footprintFrame } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/frame.js';
 assert.equal(roadWidth({t:'primary',width:'8 m',l:4}),8);
 assert.equal(roadWidth({t:'primary',l:4}),12.8);
 assert.equal(roadWidth({t:'residential',w:7}),5.5);
@@ -49,6 +50,11 @@ assert.ok(nearMall.getObjectByName('tappoo-glass'));
 assert.ok(nearMall.getObjectByName('sign: TAPPOOCITY'));
 const bounds = new THREE.Box3().setFromObject(nearMall);
 assert.ok(bounds.max.y - mall.y > ROOF_HEIGHT && bounds.max.y - mall.y < SAIL_HEIGHT + 1);
-// it fills its own footprint: within a metre of the OSM outline's rectangle, and not far beyond it
-const size = bounds.getSize(new THREE.Vector3());
-assert.ok(Math.max(size.x, size.z) > 60, 'Tappoo City spans its block');
+// the showcase model, scaled evenly, fills the depth of its OSM footprint and stays inside it
+const site = nearMall.getObjectByName('tappoo-city-site');
+const yaw = site.rotation.y; site.rotation.y = 0; site.updateMatrixWorld(true);
+const size = new THREE.Box3().setFromObject(site).getSize(new THREE.Vector3());
+site.rotation.y = yaw; site.updateMatrixWorld(true);
+const frame = footprintFrame(points(map.buildings[mallBusiness.b].p));
+assert.ok(size.x > 50 && size.x <= frame.L + 0.5, 'Tappoo City runs along its block');
+assert.ok(size.z > frame.D - 2 && size.z <= frame.D + 0.5, 'Tappoo City fills the depth of its block');

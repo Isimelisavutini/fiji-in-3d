@@ -1,7 +1,7 @@
 /*
   TappooCity's interactive 3D showcase (showcase.html), opened in a dialog when you tap the mall
   in the city or pick "TappooCity · 3D showcase" in Go to. The mall itself is built by model.js
-  through map/buildings.js; tappooSite() finds it in the building plan and gives an invisible box
+  from the same architecture.js as this showcase; tappooSite() finds it in the building plan and gives an invisible box
   on its footprint to tap.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';

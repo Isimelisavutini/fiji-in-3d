@@ -1,4 +1,4 @@
-// Both the map and the architectural showcase build the mall from this geometry.
+// Both the city (model.js) and the architectural showcase build the mall from this geometry.
 export function createTappooArchitecture(THREE, anisotropy = 1) {
   const hasCanvas = typeof document !== 'undefined';
   function createAlucobondTextures() {
