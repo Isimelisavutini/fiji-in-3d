@@ -241,6 +241,16 @@ const { buildSuvavou, markSuvavou } = await imp('../Divisions/central/city/suva/
     ix && ix.parts.length >= 2 && sm.buildings[ix.main].osm && s && s.group.children.length > 0 && s.height > 35 && s.height < 48 &&
     s.width > 35 && s.depth > 40 && s.x < -1237 - vp.w / 2 && Math.abs(s.z - 517) < 6 && s.palms >= 2);
 }
+const { buildVictoriaParadeBlock, markVictoriaParadeBlock, toBlock } = await imp('../Divisions/central/city/suva/wards/suva-cbd/blocks/victoria-parade-central-street/site.js');
+{
+  const vm = { ...map, buildings: map.buildings.map(b => ({ ...b })) }, ix = markVictoriaParadeBlock(vm), v = ix && buildVictoriaParadeBlock(new THREE.Scene(), vm);
+  const n = p => p && toBlock(p.x, p.z).n;
+  ok('McDonald\'s, Regal (Value City) and Fiji Airways (the user\'s scene) on Victoria Parade, park end to Central Street, facing the road (' + (v && v.palms) + ' palms)',
+    ix && ix.parts.length >= 1 && v && v.group.children.length > 0 && n(v.mcdonalds) < n(v.regal) && n(v.regal) < n(v.fijiAirways) &&
+    v.sizes.fijiAirways.height > 22 && v.sizes.fijiAirways.height < 34 && v.sizes.mcdonalds.height < 9 && v.sizes.regal.height > 12 &&
+    ['mcdonalds', 'regal', 'fijiAirways'].every(k => toBlock(v[k].x, v[k].z).e < -10) && v.palms === 2 &&
+    !vm.businesses.some(b => ['McDonald\'s', 'Value City', 'Fiji Airways Office'].includes(b.n) && Math.hypot(b.x - v.regal.x, b.z - v.regal.z) < 60 && !vm.buildings[b.b]?.v));
+}
 const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/restaurants/tikos-floating-restaurant/site.js');
 {
   const tm = { ...map, businesses: map.businesses.map(b => ({ ...b })) }, at = markTikos(tm), t = at && buildTikos(new THREE.Scene(), tm);

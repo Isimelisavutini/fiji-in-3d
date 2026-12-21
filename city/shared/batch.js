@@ -15,6 +15,7 @@ export function batch(root, name = 'batched') {
     for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal') geo.deleteAttribute(k);
     if (!geo.attributes.normal) geo.computeVertexNormals();
     geo.applyMatrix4(o.matrixWorld);
+    if (o.matrixWorld.determinant() < 0) flipWinding(geo);   // a mirrored model: keep its faces facing out
     const list = byMat.get(o.material) || [];
     list.push(geo); byMat.set(o.material, list);
   });
@@ -28,4 +29,15 @@ export function batch(root, name = 'batched') {
   }
   for (const o of signs) { const s = o.clone(); o.matrixWorld.decompose(s.position, s.quaternion, s.scale); out.add(s); }
   return out;
+}
+
+/* swap the 2nd and 3rd corner of every triangle (non-indexed geometry), so a mirrored shape still faces out */
+function flipWinding(geo) {
+  for (const k of Object.keys(geo.attributes)) {
+    const a = geo.attributes[k], n = a.itemSize, arr = a.array;
+    for (let t = 0; t + 2 < a.count; t += 3) for (let c = 0; c < n; c++) {
+      const i1 = (t + 1) * n + c, i2 = (t + 2) * n + c, v = arr[i1]; arr[i1] = arr[i2]; arr[i2] = v;
+    }
+    a.needsUpdate = true;
+  }
 }

@@ -22,6 +22,9 @@ import * as albertParkPavilion from '../../Divisions/central/city/suva/wards/suv
 import * as tltbBuilding from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/government/tltb/model.js';
 import * as suvavouHouse from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/government/suvavou-house/model.js';
 import * as tikosFloatingRestaurant from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/restaurants/tikos-floating-restaurant/model.js';
+import * as mcdonaldsSuva from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/restaurants/mcdonalds-suva/model.js';
+import * as regalBuilding from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/regal-building/model.js';
+import * as fijiAirwaysBuilding from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/offices/fiji-airways-building/model.js';
 import * as fbcBuilding from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/media/fbc/model.js';
 import * as officeTower from './multi-storey/office-tower/model.js';
 import * as governmentBlock from './multi-storey/government-block/model.js';
@@ -31,8 +34,8 @@ import * as stadiumGrandstand from '../../Divisions/central/city/suva/wards/muan
 import * as hospitalBlock from '../../Divisions/central/city/suva/wards/tamavua/buildings/hospitals/cwm-hospital/model.js';
 
 export const BUILDINGS = {
-  'single-storey': [raisedTimberHouse, concreteBlockHouse, cornerShop, bure, warehouse, marketShed, busTerminalShelter],
-  'double-storey': [verandahShophouse, colonialVilla, walkUpFlats, smallOffice, damodarCity, resortHotel, heritageHotel, civicStoneBlock, albertParkPavilion, fbcBuilding, tikosFloatingRestaurant],
-  'multi-storey': [officeTower, governmentBlock, harbourHotel, apartmentTower, stadiumGrandstand, hospitalBlock, tltbBuilding, suvavouHouse]
+  'single-storey': [raisedTimberHouse, concreteBlockHouse, cornerShop, bure, warehouse, marketShed, busTerminalShelter, mcdonaldsSuva],
+  'double-storey': [verandahShophouse, colonialVilla, walkUpFlats, smallOffice, damodarCity, resortHotel, heritageHotel, civicStoneBlock, albertParkPavilion, fbcBuilding, tikosFloatingRestaurant, regalBuilding],
+  'multi-storey': [officeTower, governmentBlock, harbourHotel, apartmentTower, stadiumGrandstand, hospitalBlock, tltbBuilding, suvavouHouse, fijiAirwaysBuilding]
 };
 export const ALL_BUILDINGS = Object.values(BUILDINGS).flat();
