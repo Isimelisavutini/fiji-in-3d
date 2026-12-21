@@ -1,7 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { Ring, Text, TeleportControls } from '@react-three/drei';
+import { Ring, Text } from '@react-three/drei';
 import { TeleportTarget } from '@react-three/xr';
 import { gpsToSuvaWorld } from '../../SuvaCityHolidayInnMount';
 import { LABEL_FONT } from '../../labelFont';
