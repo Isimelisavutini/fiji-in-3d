@@ -29,6 +29,7 @@ import { buildTreesTile, prepareAreas } from './map/planting.js';
 import { buildRadissonBlu, isRadissonFootprint, isRadissonPool } from '../Divisions/western/towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/site.js';
 import { TILE, tileOf } from './map/grid.js';
 import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS, buildGasStations, SUVA_GAS_STATIONS, REPLACED_GAS_FOOTPRINTS, buildSuvaCentralSdaChurch, SDA_CHURCH_OSM_INDICES, buildAlbertPark, markAlbertPark, buildTltb, markTltb, buildFbc, markFbc, buildSuvavou, markSuvavou, buildTikos, markTikos } from '../Divisions/central/city/suva/index.js';
+import { buildSeawall, markSeawall } from '../Divisions/central/city/suva/waterfront/seawall.js';
 import { buildCrossings } from './map/crossings.js';
 import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
 import { createTraffic } from './life/traffic.js';
@@ -120,6 +121,7 @@ async function setupArea(m, { busStand = false } = {}) {
   if ((m.id || 'suva') === 'suva') markFbc(m);          // so is the FBC Building
   if ((m.id || 'suva') === 'suva') markSuvavou(m);      // and Suvavou House, opposite TLTB
   if ((m.id || 'suva') === 'suva') markTikos(m);        // Tiko's floats on the seawall: no sign post in the sea
+  if ((m.id || 'suva') === 'suva') markSeawall(m);      // the Sukuna Park seawall and promenade plant their own trees
   const buildings = planBuildings(m, roads);
   // coast test for planting palms: within 60 m of the sea
   const coastPts = [];
@@ -172,6 +174,7 @@ async function setupArea(m, { busStand = false } = {}) {
   const fbc = m.buildings.some(b => b.v === 'fbc') ? buildFbc(scene, m) : null;
   const suvavou = m.buildings.some(b => b.v === 'suvavou-house') ? buildSuvavou(scene, m) : null;
   const tikos = (m.businesses || []).some(b => b.v === 'tikos') ? buildTikos(scene, m) : null;
+  const seawall = (m.id || 'suva') === 'suva' ? buildSeawall(scene, m, { gaps: tikos ? [{ s: tikos.wallS, half: 2.6 }] : [] }) : null;
   const tappoo = busStand ? tappooSite(buildings.plan) : null;
   const fhlTower = busStand ? fhlTowerSite(buildings.plan) : null;
   const sdaChurch = (m.id || 'suva') === 'suva' ? buildSuvaCentralSdaChurch(scene) : null;
@@ -179,7 +182,7 @@ async function setupArea(m, { busStand = false } = {}) {
   const gasStations = (m.id || 'suva') === 'suva' ? buildGasStations(scene, m) : null;
   let signs = null;
   if (m.businesses) { status('Putting up ' + m.businesses.length + ' business signs…'); await nextFrame(); signs = buildBusinessSigns(scene, m, buildings, roads); }
-  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, albertPark, tltb, fbc, suvavou, tikos, schools, gasStations, tappoo, fhlTower, sdaChurch, signs,
+  const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, albertPark, tltb, fbc, suvavou, tikos, seawall, schools, gasStations, tappoo, fhlTower, sdaChurch, signs,
     traffic: createTraffic(scene, roads, (m.id || 'suva') === 'suva' ? { chooseTurn: chooseSuvaTurn } : {}), people: createPeople(scene, roads, buildings) };
   areas.push(area);
   applyToggles();

@@ -3,8 +3,8 @@
     arch()     the curved white board "SEA FOOD  Tiko's  STEAK HOUSE" with its rope trim, on two
                round concrete pillars that stand on the concrete blocks either side of the gap in
                the seawall, with the little wall lamps
-    gangway()  the timber walkway with white lattice rails from the gap down to the stern door, on its
-               yellow float
+    gangway()  the timber walkway with white lattice rails from the gap out to the stern door, with the
+               yellow float in the water at the foot of the wall
     anchor()   the big old iron anchor standing on the promenade beside the arch
     pontoon()  the small timber raft moored off the stern
   Frames: arch and anchor stand on y 0 with their front (the promenade side) towards +z; the gangway
@@ -83,7 +83,7 @@ export function arch() {
 }
 
 /* the gangway from the seawall gap (origin) along +z for `len` metres, dropping `drop` metres */
-export function gangway(len, drop) {
+export function gangway(len, drop, toWater = 0.9) {
   const g = new THREE.Group(); g.name = "Tiko's gangway";
   const pitch = Math.atan2(drop, len), W = 1.15, run = new THREE.Group(); run.rotation.x = pitch; g.add(run);
   const L = Math.hypot(len, drop);
@@ -101,7 +101,7 @@ export function gangway(len, drop) {
     }
   }
   // the yellow float under the shore end
-  const float = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.55, 0.9), yellow); float.position.set(0, -0.45, 0.6); g.add(float);
+  const float = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.55, 0.9), yellow); float.position.set(0, -toWater + 0.15, 0.9); g.add(float);   // floating at the foot of the wall
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return g;
 }

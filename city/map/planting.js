@@ -56,7 +56,7 @@ export function buildTreesTile(tx, tz, ctx) {
     ctx.keepOut = {
       hotel: hotelPlanting(hotel),
       // and the Albert Park avenue verges, where only the laid-out palm rows stand
-      all: shapes.concat(avenueEdges(map).bands).map(P => ({ P, box: box(P) })),
+      all: shapes.concat(avenueEdges(map).bands, map.keepOut || []).map(P => ({ P, box: box(P) })),   // keepOut: strips laid out by hand (the Sukuna Park seawall)
       laid: grounds.map(P => ({ P, box: box(P) })),
     };
   }

@@ -247,8 +247,12 @@ const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/ward
   const named = tm.businesses.filter(b => /floating restaurant/i.test(b.n));
   const off = t && (t.ship.x - t.foot.x) * t.sea.x + (t.ship.z - t.foot.z) * t.sea.z, aside = t && Math.abs((t.ship.x - t.foot.x) * t.along.x + (t.ship.z - t.foot.z) * t.along.z);
   ok("Tiko's Floating Restaurant moored stern-to the seawall off Sukuna Park, bow out to sea, gangway straight from the arch to the stern door (one place, no sign post in the sea)",
-    at && t && t.group.children.length > 0 && Math.hypot(t.foot.x - (-1376.6), t.foot.z - (-1.3)) < 3 && off > 20 && off < 25 && aside < 0.5 &&
-    t.gangway > 3 && t.gangway < 7 && named.length === 1 && named[0].v === 'tikos');
+    at && t && t.group.children.length > 0 && Math.hypot(t.foot.x - (-1376.6), t.foot.z - (-1.3)) < 3 && off > 26 && off < 30 && aside < 0.5 &&
+    t.gangway > 8 && t.gangway < 11 && named.length === 1 && named[0].v === 'tikos');
+  const { buildSeawall, markSeawall, PROMENADE_Y } = await import(pathToFileURL(join(ROOT, 'Divisions/central/city/suva/waterfront/seawall.js')).href);
+  const strip = markSeawall(tm), w = buildSeawall(new THREE.Scene(), tm, { gaps: [{ s: t.wallS, half: 2.6 }] });
+  ok('Sukuna Park seawall and promenade 2.5 m above the sea along ' + Math.round(w.length) + ' m, with ' + w.trees + ' shade trees, ' + w.benches + ' benches and ' + w.lamps + ' lamps, and no general planting on it',
+    w.length > 140 && PROMENADE_Y - (-0.6) === 2.5 && w.trees >= 4 && w.benches >= 3 && w.lamps >= 6 && tm.keepOut.includes(strip) && strip.length > 100);
 }
 const { buildTltb, markTltb } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/government/tltb/site.js');
 {

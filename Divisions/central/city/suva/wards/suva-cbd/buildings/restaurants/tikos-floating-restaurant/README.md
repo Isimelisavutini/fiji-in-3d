@@ -17,3 +17,9 @@
   "Ticos Floating Restaurant" placed at Walu Bay, is dropped as a misplaced duplicate.
 
 Files: model.js (the ship), entrance.js (arch, gangway, anchor, raft), site.js, night.js.
+
+## Surroundings (seawall and promenade)
+- The Sukuna Park seawall is built by `Divisions/central/city/suva/waterfront/seawall.js`: a concrete wall face down into the sea, the promenade on top at 2.5 m above the water (y 1.9, sea at -0.6), dark paving with white tile lines and red-brick diamonds, a parapet with an opening at Tiko's arch, and a grass verge with rain trees, flame trees, benches and lamp posts back to Stinson Parade.
+- The strip is kept clear of generated palms and street trees (map.keepOut).
+- The gangway runs about 10 m from the arch to the stern door, almost level with the promenade, as in Street View.
+- The anchor stands on the north side of the arch (right-hand side when facing the sea).
