@@ -30,7 +30,7 @@ import { buildRadissonBlu, isRadissonFootprint, isRadissonPool } from '../Divisi
 import { TILE, tileOf } from './map/grid.js';
 import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS, buildGasStations, SUVA_GAS_STATIONS, REPLACED_GAS_FOOTPRINTS, buildSuvaCentralSdaChurch, SDA_CHURCH_OSM_INDICES, buildAlbertPark, markAlbertPark, buildTltb, markTltb, buildFbc, markFbc, buildSuvavou, markSuvavou, buildVictoriaParadeBlock, markVictoriaParadeBlock, buildTikos, markTikos } from '../Divisions/central/city/suva/index.js';
 import { buildSeawall, markSeawall } from '../Divisions/central/city/suva/waterfront/seawall.js';
-import { buildYwca, markYwca } from '../Divisions/central/city/suva/index.js';
+import { buildYwca, markYwca, buildCarPark, markCarPark } from '../Divisions/central/city/suva/index.js';
 import { buildCrossings } from './map/crossings.js';
 import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
 import { createTraffic } from './life/traffic.js';
@@ -115,6 +115,7 @@ async function setupArea(m, { busStand = false } = {}) {
   const look = lookFor(m.id || 'suva');
   buildGround(scene, m, land3d, look);
   status('Laying the roads…'); await nextFrame();
+  if ((m.id || 'suva') === 'suva') markCarPark(m);      // before the roads: the lane looping round it is part of the car park
   const roads = buildRoads(scene, m, look);
   const names = buildStreetNames(scene, roads);
   status('Placing ' + m.buildings.length.toLocaleString() + ' buildings…'); await nextFrame();
@@ -173,6 +174,7 @@ async function setupArea(m, { busStand = false } = {}) {
   const gph = m.buildings.some(b => b.v === 'gph') ? buildGPH(scene, m) : null;
   const government = m.buildings.some(b => b.v === 'government-buildings') ? buildGovernmentBuildings(scene, m) : null;
   const ywca = m.buildings.some(b => b.v === 'ywca-building') ? buildYwca(scene, m) : null;
+  const carPark = m.carPark ? buildCarPark(scene, m) : null;
   const albertPark = m.buildings.some(b => b.v === 'albert-park-pavilion') ? buildAlbertPark(scene, m) : null;
   const tltb = m.buildings.some(b => b.v === 'tltb') ? buildTltb(scene, m) : null;
   const fbc = m.buildings.some(b => b.v === 'fbc') ? buildFbc(scene, m) : null;
@@ -190,7 +192,7 @@ async function setupArea(m, { busStand = false } = {}) {
   const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, albertPark, tltb, fbc, suvavou, vpBlock, tikos, seawall, schools, gasStations, tappoo, fhlTower, sdaChurch, signs,
     traffic: createTraffic(scene, roads, (m.id || 'suva') === 'suva' ? { chooseTurn: chooseSuvaTurn } : {}), people: createPeople(scene, roads, buildings) };
   areas.push(area);
-  area.ywca = ywca;
+  area.ywca = ywca; area.carPark = carPark;
   applyToggles();
   return area;
 }
@@ -319,6 +321,7 @@ if (suva.fhlTower) {
   select.add(new Option('FHL Tower (Gordon & Thurston St)', 'place:fhl-tower'));
 }
 if (suva.ywca) select.add(new Option('YWCA building / De Vos on the Park (Sukuna Park)', 'place:ywca-building'));
+if (suva.carPark) select.add(new Option('Central Street car park (beside De Vos on the Park)', 'place:central-street-car-park'));
 if (suva.tltb) select.add(new Option('TLTB Building (Victoria Parade)', 'place:tltb'));
 if (suva.fbc) select.add(new Option('FBC Building (Thurston St)', 'place:fbc'));
 if (suva.suvavou) select.add(new Option('Suvavou House (Victoria Parade)', 'place:suvavou-house'));
@@ -363,6 +366,7 @@ const tripPlaces = [];
   const add = (label, area, kind, p, areaId) => { if (p && Number.isFinite(p.x)) tripPlaces.push({ label, area, kind, x: p.x, z: p.z, areaId }); };
   if (suva.fhlTower) add('FHL Tower', 'Suva', 'place', suva.fhlTower);
   if (suva.ywca) add('YWCA building (De Vos on the Park)', 'Suva', 'place', suva.ywca);
+  if (suva.carPark) add('Central Street car park', 'Suva', 'place', suva.carPark);
   if (suva.tltb) add('TLTB Building (iTaukei Land Trust Board)', 'Suva', 'place', suva.tltb);
   if (suva.fbc) add('FBC Building (Fiji Broadcasting Corporation)', 'Suva', 'place', suva.fbc);
   if (suva.suvavou) add('Suvavou House', 'Suva', 'place', suva.suvavou);
@@ -400,6 +404,12 @@ select.onchange = () => {
   }
   if (v === 'place:ywca-building' && suva.ywca) {
     flyTo(suva.ywca, 95);
+    for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); }
+    select.blur();
+    return;
+  }
+  if (v === 'place:central-street-car-park' && suva.carPark) {
+    flyTo(suva.carPark, 80);
     for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); }
     select.blur();
     return;

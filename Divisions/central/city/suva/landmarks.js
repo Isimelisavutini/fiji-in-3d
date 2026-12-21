@@ -15,6 +15,7 @@
     sport/hfc-bank-stadium/         grandstand.js + site.js (track, pitch, terraces, floodlights)
     shopping/damodar-city/          model.js + site.js (car park, cinema, shops)
     transport/suva-bus-station/     shelter.js + site.js (yard, stops, buses, passengers)
+    transport/central-street-car-park/  site.js (the car park between Central Street, Stinson Parade and the YWCA building)
     parks/<park>/                   one folder per named park
     schools/<school>/               one folder per school (school.js); schools/site.js puts up each gate
 
@@ -36,6 +37,7 @@ export { buildCWM } from './wards/tamavua/buildings/hospitals/cwm-hospital/site.
 export { buildStadium } from './wards/muanikau/buildings/sport/hfc-bank-stadium/site.js';
 export { buildDamodar } from './wards/muanikau/buildings/shopping/damodar-city/site.js';
 export { buildBusStand } from './wards/suva-cbd/buildings/transport/suva-bus-station/site.js';
+export { buildCarPark, markCarPark } from './wards/suva-cbd/buildings/transport/central-street-car-park/site.js';
 export { buildSchools } from './shared/schools/site.js';
 export { SCHOOLS } from './shared/schools/index.js';
 export { buildGasStations, REPLACED_GAS_FOOTPRINTS } from './shared/gas-stations/site.js';

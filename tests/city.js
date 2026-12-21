@@ -275,6 +275,16 @@ const { buildYwca, markYwca } = await imp('../Divisions/central/city/suva/wards/
     markYwca(ym) === i && clear > 0 && !edge.some(p => inside(park, p.x, p.z)) && !ym.buildings.some((b, k) => k !== i && points(b.p).some(p => inside(y.lot, p.x, p.z))) &&
     y.width > 50 && y.height > 25 && y.height < 30 && y.parked === 8 && !ym.businesses.some(b => b.b < 0 && inside(y.lot, b.x, b.z)));
 }
+const { buildCarPark, markCarPark } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/transport/central-street-car-park/site.js');
+{
+  const { inside } = await imp('shared/outline.js'), { points } = await imp('map/projection.js'), { roadWidth, PATHS } = await imp('map/road-width.js');
+  const cm = { ...map, roads: map.roads.slice(), keepOut: [] }, mark = markCarPark(cm), c = buildCarPark(new THREE.Scene(), cm);
+  const onRoad = p => cm.roads.some(r => !PATHS.has(r.t) && points(r.p).some((a, k, P) => { const b = P[k + 1]; if (!b) return false; const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(a.x + dx * t - p.x, a.z + dz * t - p.z) < roadWidth(r) / 2; }));
+  const near = c.parked.flatMap((a, i) => c.parked.slice(i + 1).map(b => Math.hypot(a.x - b.x, a.z - b.z)));
+  ok('Central Street car park beside De Vos on the Park: ' + c.cars + ' parked cars, ' + c.trees.length + ' shade trees and ' + Math.round(c.fence) + ' m of white fence, off the roads, in place of the looped lane',
+    mark.loop >= 0 && cm.roads.length === map.roads.length - 1 && markCarPark(cm) === mark && c.cars >= 20 && c.trees.length >= 6 && c.fence > 50 && c.bollards > 5 &&
+    c.outline.every(p => p.side && !onRoad(p)) && c.parked.every(p => inside(c.surface, p.x, p.z)) && Math.min(...near) > 2.5);
+}
 const { buildTltb, markTltb } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/government/tltb/site.js');
 {
   const tm = { ...map, buildings: map.buildings.map(b => ({ ...b })) }, ix = markTltb(tm), t = ix && buildTltb(new THREE.Scene(), tm);

@@ -10,5 +10,6 @@
   (storeyofmelbourne.org, "Australian Brutalist in Fiji").
 - The businesses mapped inside the lot now belong to this building, so their sign posts are gone; they
   can still be found in Go to and the trip search.
+- The big car park north of the building is ../../transport/central-street-car-park/.
 
-Files: model.js, parts/building.js (every part), site.js (lot, car park, garden wall), night.js.
+Files: model.js, parts/building.js (every part), site.js (lot, bays by the building, garden wall, Stinson Parade forecourt), night.js.
