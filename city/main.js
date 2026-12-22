@@ -42,7 +42,7 @@ import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
 import { createTraffic } from './life/traffic.js';
 import { chooseSuvaTurn } from './life/suva-routing.js';
 import { createPeople } from './life/people.js';
-import { lookFor } from './styles/global.js';
+import { lookFor, createRenderer } from './graphics/index.js';
 import { buildMHCC } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/mhcc/model.js';
 import { markMarket, buildMarket } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/site.js';
 import { addTappooFrontage } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/site.js';
@@ -57,10 +57,7 @@ const $ = id => document.getElementById(id);
 const status = t => { $('status').textContent = t; };
 const nextFrame = () => new Promise(res => requestAnimationFrame(res));
 
-const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, logarithmicDepthBuffer: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;     // exposure comes from the look (styles/)
+const renderer = createRenderer($('view'), { logarithmicDepthBuffer: true });   // graphics/: quality and the shared settings; exposure comes from the look
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 12000);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -649,9 +646,9 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   if (tappooDialog.open) { keys.clear(); return; }
   t += dt;
-  keyMove(dt);
-  followGround(dt);
-  controls.update();
+  const drive = window.__city && window.__city.drive;      // race/: the player's car drives itself and the camera
+  if (drive && drive.active) drive.tick(dt);
+  else { keyMove(dt); followGround(dt); controls.update(); }
   if (land3d && frames % 3 === 0) land3d.update(controls.target);
   if (frames % 3 === 1) water.update(controls.target);
   if (frames % 20 === 0) sky.setLook(lookFor(areaAt(controls.target)));   // each city's own sky and light

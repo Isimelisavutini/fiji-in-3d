@@ -24,6 +24,22 @@ Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributor
 
 Ground heights come from the [Copernicus DEM](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) GLO-30 (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA). This is the only data not from OpenStreetMap, used for heights only. The page shows its credit next to OpenStreetMap's; keep both.
 
+## Racing: menus, garage and real-road routes
+The game opens on a title screen, like a racing game: **Race · Free roam · High scores · Settings** (`race/frontend/`).
+- **Garage:** you walk in under a roller door and pick a car on a turntable. Each car has its own tune (top speed,
+  engine, grip, steering) in `race/cars.js`, and the stat bars are worked out from the same numbers.
+- **Routes:** real roads, worked out by `tools/build-race-track.py` from the game's OpenStreetMap road files.
+  The first is **Suva Bus Stand to Nausori Bus Stand** (19.3 km: Harris Road, Edinburgh Drive, Ratu Mara Road,
+  the King's Highway), raced either way, with a checkpoint about every 800 m.
+- **Racing** (`race/session.js`): 3-2-1-GO, a dashed guide line on the road, checkpoint arches, time, distance to go,
+  a small map, WRONG WAY, and R to get back on the route. Esc pauses. High scores and settings stay on the device.
+- **Driving: Arcade or Realistic** (Settings). Arcade is like Need for Speed: light, quick, boost, drift handbrake.
+  Realistic gives each car about its real weight, 0-100 km/h time, top speed and braking (`race/cars.js` REAL),
+  no boost, and a handbrake that locks the back wheels. High scores are kept apart for each.
+- **Ground:** each wheel sits on the real shape of the hills under it (a 48 m patch of the land's heights that
+  moves with the car), so the car tilts and bounces with the road.
+- **Free roam** is the game as it was: sign in, walk or drive, see other players.
+
 ## Terrain
 
 `tools/build-terrain.py` turns the four Copernicus tiles over Viti Levu into `map/data/global/terrain/`: a coarse 240 m grid of the whole island (`island.png`) and 4.8 km squares on a 30 m grid (`t_<tx>_<tz>.png`), heights packed in the red and green bytes. The download commands are at the top of the script. Roofs and tree tops are taken off the surface model, and everything outside the island's outline sits below the sea.

@@ -17,6 +17,7 @@
     avatar.js        the player's person or car in the 3D city, with a blue ring
     tips.js          screen 6: three welcome tips for a new player
     delete-account.js  Delete my account (confirm, then the database removes everything)
+    ../race/         racing-style driving for the player's car, and seeing the other players' cars
     errors.js        what each problem says
 */
 import { getClient } from './client.js';
@@ -33,6 +34,8 @@ import { createAvatar } from './avatar.js';
 import { showTips } from './tips.js';
 import { confirmDelete, deleteAccount } from './delete-account.js';
 import { loadTowns, goToTown } from './towns.js';
+import { createDrive } from '../race/index.js';
+import { joinWorld } from '../race/multiplayer.js';
 
 const sb = getClient();
 const back = returnState(location.href);
@@ -97,16 +100,30 @@ async function signedIn(user) {
 }
 
 /* the person or car in the 3D city, and live location */
-let avatar = null, stopFollowing = null;
+let avatar = null, stopFollowing = null, drive = null, world = null;
+/* racing: on when the player drives in the game (not walking, not following their real location) */
+function syncDrive(player) {
+  if (!drive) return;
+  drive.enable(!!player && player.mode === 'drive' && !player.live_location);
+}
+function syncWorld(user, player) {
+  if (!user || !player) { if (world) { world.leave(); world = null; } return; }
+  const me = { id: user.id, name: player.player_name, car: player.car };
+  if (!world) whenCityReady(city => { if (!world && current === user.id) world = joinWorld(sb, me, city); });
+  else world.update(me);
+}
 function whenCityReady(fn) {
   if (window.__city) fn(window.__city);
   else addEventListener('city-ready', () => fn(window.__city), { once: true });
 }
 function putInCity(user, player) {
   whenCityReady(async city => {
+    if (!drive) drive = createDrive(city);
     if (!avatar) avatar = createAvatar(city);
     await avatar.setLook(player);
     setLive(user, player, !!player.live_location);
+    syncDrive(player);
+    syncWorld(user, player);
   });
 }
 function setLive(user, player, on) {
@@ -129,7 +146,7 @@ function setLive(user, player, on) {
     onSave: spot => updatePlayer(sb, user.id, { ...spot, last_seen_at: new Date().toISOString() }).catch(e => console.warn('spot not saved', e)),
     onDenied: why => {
       // the player said Allow but the browser blocked it: keep their choice, turn it off for now, keep playing
-      player.live_location = false; avatar && avatar.setLive(false);
+      player.live_location = false; avatar && avatar.setLive(false); syncDrive(player);
       updatePlayer(sb, user.id, { live_location: false }).catch(e => console.warn(e));
       goToTown(player.start_town);
       showPlayer(user, player);
@@ -149,20 +166,23 @@ function showPlayer(user, player) {
       } catch (e) { console.warn('account not deleted', e); toast("We couldn't delete your account just now. Please try again, or email us from the Privacy page.", 9000); return; }
       current = null;
       avatar && avatar.setLive(false);
+      syncDrive(null); syncWorld(null);
       hideChip();
       showStart();
       toast('Your account and everything in it has been deleted.');
     },
     onMode: async mode => {
       player.mode = mode; showPlayer(user, player);
-      avatar && avatar.setLook(player);
+      avatar && await avatar.setLook(player);
+      syncDrive(player);
       updatePlayer(sb, user.id, { mode }).catch(e => console.warn('mode not saved', e));
     },
     onLive: on => {
       Object.assign(player, locationChoiceFields(on)); showPlayer(user, player);
       updatePlayer(sb, user.id, locationChoiceFields(on)).catch(e => console.warn(e));
       setLive(user, player, on);
-      if (!on) toast('Live location is off. Drag and use WASD to explore.');
+      syncDrive(player);
+      if (!on) toast(player.mode === 'drive' ? 'Live location is off. Drive with WASD or the arrow keys.' : 'Live location is off. Drag and use WASD to explore.');
     },
     onChange: async () => {
       hideChip();
@@ -171,7 +191,8 @@ function showPlayer(user, player) {
       if (row) {
         try { player = { ...player, ...(await savePlayer(sb, { id: user.id, ...row })) }; }
         catch (e) { console.warn('player not saved', e); }
-        avatar && avatar.setLook(player);
+        avatar && await avatar.setLook(player);
+        syncDrive(player); syncWorld(user, player);
       }
       showPlayer(user, player);
     },
@@ -182,6 +203,7 @@ async function signOut() {
   current = null;
   if (stopFollowing) { stopFollowing(); stopFollowing = null; }
   avatar && avatar.setLive(false);
+  syncDrive(null); syncWorld(null);
   await sb.auth.signOut();
   hideChip();
   showStart();
