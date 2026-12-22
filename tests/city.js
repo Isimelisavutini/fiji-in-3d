@@ -305,6 +305,19 @@ const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/ward
     !rm.buildings.some(q => !q.v && points(q.p).some(p => Object.values(FOOTPRINTS).some(P => inside(P, p.x, p.z)))) && markRodwellBlock({ buildings: [], roads: [] }) === null, 'clear by ' + clear);
 }
 {
+  const { buildAnzHouse, markAnzHouse, FOOTPRINTS, toMap } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/offices/anz-house/site.js');
+  const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js'), { roadWidth, PATHS } = await imp('map/road-width.js');
+  const am = { ...map, buildings: map.buildings.map(b => ({ ...b })), keepOut: [] }, i = markAnzHouse(am), h = i === null ? null : buildAnzHouse(new THREE.Scene(), am);
+  const gap = p => Math.min(...am.roads.filter(r => !PATHS.has(r.t)).map(r => points(r.p).reduce((d, a, k, P) => { const q = P[k + 1]; if (!q) return d; const dx = q.x - a.x, dz = q.z - a.z, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.min(d, Math.hypot(a.x + dx * t - p.x, a.z + dz * t - p.z)); }, Infinity) - roadWidth(r) / 2));
+  const along = P => P.flatMap((a, j) => { const c = P[(j + 1) % P.length]; return Array.from({ length: 40 }, (_, k) => ({ x: a.x + (c.x - a.x) * k / 40, z: a.z + (c.z - a.z) * k / 40 })); });
+  const edge = Object.values(FOOTPRINTS).flatMap(along), canopy = Array.from({ length: 31 }, (_, k) => toMap({ x: -2.4 + k * 30.4 / 30, z: 3 })), walls = Math.min(...edge.map(gap)), over = Math.min(...canopy.map(gap));
+  const others = am.buildings.filter(b => !b.v).map(b => points(b.p)).filter(P => P.some(p => Math.hypot(p.x - h.x, p.z - h.z) < 120));
+  const hit = others.some(P => edge.some(p => inside(P, p.x, p.z)) || along(P).some(p => Object.values(FOOTPRINTS).some(F => inside(F, p.x, p.z))));
+  ok('ANZ House on its mapped outline, ' + h.height.toFixed(0) + ' m high, walls ' + walls.toFixed(1) + ' m and canopy ' + over.toFixed(1) + ' m clear of the kerb, and off every other building',
+    am.businesses.find(b => b.n === 'ANZ').b === i && inside(points(am.buildings[i].p), h.x, h.z) && h.height > 28 && h.height < 36 && walls > 1.5 && over > 0.4 && !hit && h.group.children.length < 100 && markAnzHouse({ buildings: [] }) === null,
+    JSON.stringify({ walls, over, hit, height: h.height, meshes: h.group.children.length }));
+}
+{
   const { buildNabua, markNabua, BLOCKS } = await imp('../Divisions/central/city/suva/wards/nabua/site.js'), { createRoadClearance } = await imp('map/road-building-clearance.js');
   const { tuneRoundabout } = await imp('../Divisions/central/city/suva/wards/nabua/index.js'), { nearestStretch } = await imp('map/road-markings.js');
   const nm = { ...map, roads: map.roads.map(r => ({ ...r })), buildings: map.buildings.map(b => ({ ...b })), keepOut: [] }, tuned = tuneRoundabout(nm), mark = markNabua(nm), n = buildNabua(new THREE.Scene(), nm, roads), road = createRoadClearance(nm.roads);

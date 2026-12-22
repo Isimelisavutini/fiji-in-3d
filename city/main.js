@@ -31,6 +31,7 @@ import { TILE, tileOf } from './map/grid.js';
 import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS, buildGasStations, SUVA_GAS_STATIONS, REPLACED_GAS_FOOTPRINTS, buildSuvaCentralSdaChurch, SDA_CHURCH_OSM_INDICES, buildAlbertPark, markAlbertPark, buildTltb, markTltb, buildFbc, markFbc, buildSuvavou, markSuvavou, buildVictoriaParadeBlock, markVictoriaParadeBlock, buildTikos, markTikos } from '../Divisions/central/city/suva/index.js';
 import { buildNabua, markNabua, tuneRoundabout } from '../Divisions/central/city/suva/index.js';
 import { buildSeawall, markSeawall } from '../Divisions/central/city/suva/waterfront/seawall.js';
+import { buildAnzHouse, markAnzHouse } from '../Divisions/central/city/suva/index.js';
 import { buildYwca, markYwca, buildCarPark, markCarPark } from '../Divisions/central/city/suva/index.js';
 import { buildBridge, markBridge, raiseDeck, buildCreekMouth, markCreekMouth } from '../Divisions/central/city/suva/index.js';
 import { buildKingsWharf, markKingsWharf, buildScottStreetCorner, markScottStreetCorner, buildRodwellBlock, markRodwellBlock } from '../Divisions/central/city/suva/index.js';
@@ -131,6 +132,7 @@ async function setupArea(m, { busStand = false } = {}) {
   if ((m.id || 'suva') === 'suva') markYwca(m);         // the YWCA building beside Sukuna Park, which the map has no outline for
   if ((m.id || 'suva') === 'suva') { markAlbertPark(m); markTltb(m); }   // the pavilion and TLTB are built by their own layers
   if ((m.id || 'suva') === 'suva') markFbc(m);          // so is the FBC Building
+  if ((m.id || 'suva') === 'suva') markAnzHouse(m);     // ANZ House on Renwick Road
   if ((m.id || 'suva') === 'suva') markSuvavou(m);      // and Suvavou House, opposite TLTB
   if ((m.id || 'suva') === 'suva') markVictoriaParadeBlock(m);   // McDonald's, Regal and Fiji Airways, by Sukuna Park
   if ((m.id || 'suva') === 'suva') markHandicraftBlock(m);   // the car park, Handicraft Centre and Post Fiji on Stinson Parade
@@ -186,6 +188,7 @@ async function setupArea(m, { busStand = false } = {}) {
   const gph = m.buildings.some(b => b.v === 'gph') ? buildGPH(scene, m) : null;
   const government = m.buildings.some(b => b.v === 'government-buildings') ? buildGovernmentBuildings(scene, m) : null;
   const ywca = m.buildings.some(b => b.v === 'ywca-building') ? buildYwca(scene, m) : null;
+  const anz = m.buildings.some(b => b.v === 'anz-house') ? buildAnzHouse(scene, m) : null;
   const carPark = m.carPark ? buildCarPark(scene, m) : null;
   const albertPark = m.buildings.some(b => b.v === 'albert-park-pavilion') ? buildAlbertPark(scene, m) : null;
   const tltb = m.buildings.some(b => b.v === 'tltb') ? buildTltb(scene, m) : null;
@@ -210,6 +213,7 @@ async function setupArea(m, { busStand = false } = {}) {
   const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, albertPark, tltb, fbc, suvavou, vpBlock, tikos, seawall, schools, gasStations, tappoo, fhlTower, sdaChurch, signs,
     traffic: createTraffic(scene, roads, (m.id || 'suva') === 'suva' ? { chooseTurn: chooseSuvaTurn } : {}), people: createPeople(scene, roads, buildings) };
   areas.push(area);
+  area.anz = anz;
   area.ywca = ywca; area.carPark = carPark; area.handicraft = handicraft; area.bridge = bridge; area.creek = creek; area.port = port; area.scottCorner = scottCorner; area.rodwell = rodwell; area.scottRow = scottRow; area.nabua = nabua;
   applyToggles();
   return area;
@@ -333,6 +337,7 @@ if (suva.fhlTower) {
   select.add(new Option('FHL Tower (Gordon & Thurston St)', 'place:fhl-tower'));
 }
 if (suva.ywca) select.add(new Option('YWCA building / De Vos on the Park (Sukuna Park)', 'place:ywca-building'));
+if (suva.anz) select.add(new Option('ANZ House (Renwick Road)', 'place:anz-house'));
 if (suva.carPark) select.add(new Option('Central Street car park (beside De Vos on the Park)', 'place:central-street-car-park'));
 if (suva.handicraft) {
   select.add(new Option('Suva Curio & Handicraft Centre (Stinson Parade)', 'place:suva-handicraft-centre'));
@@ -400,6 +405,7 @@ const tripPlaces = [];
   const add = (label, area, kind, p, areaId) => { if (p && Number.isFinite(p.x)) tripPlaces.push({ label, area, kind, x: p.x, z: p.z, areaId }); };
   if (suva.fhlTower) add('FHL Tower', 'Suva', 'place', suva.fhlTower);
   if (suva.ywca) add('YWCA building (De Vos on the Park)', 'Suva', 'place', suva.ywca);
+  if (suva.anz) add('ANZ House', 'Suva', 'place', suva.anz);
   if (suva.carPark) add('Central Street car park', 'Suva', 'place', suva.carPark);
   if (suva.handicraft) {
     add('Suva Curio & Handicraft Centre', 'Suva', 'place', suva.handicraft.centre);
@@ -479,6 +485,13 @@ select.onchange = () => {
     'place:rb-patel-market-point': [suva.rodwell && suva.rodwell.patel, [-27, 9, -27], 4], 'place:harbour-front-building': [suva.rodwell && suva.rodwell.harbour, [-38, 12, 2], 8],
     'place:westpac-building': [suva.scottRow && suva.scottRow.westpac, [40, 11, 32], 6], 'place:chands-clothing-building': [suva.scottRow && suva.scottRow.chands, [31, 14, 12], 4], 'place:suva-general-post-office': [suva.scottRow && suva.scottRow.post, [46, 12, -26], 7],
   }[v];
+  if (v === 'place:anz-house' && suva.anz) {               // from across Renwick Road, where its front faces
+    const { x, y, z } = suva.anz;
+    controls.target.set(x, y + 13, z); camera.position.set(x - 52, y + 15, z - 42); controls.update();
+    for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); }
+    select.blur();
+    return;
+  }
   if (nearCreek && nearCreek[0]) {
     const [{ x, z }, [dx, y, dz], h] = nearCreek;
     controls.target.set(x, h, z); camera.position.set(x + dx, y, z + dz); controls.update();

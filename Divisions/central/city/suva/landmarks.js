@@ -19,6 +19,7 @@
     transport/stinson-parade-car-park/   model.js (the multi-storey car park with the Suva Handicraft Market under it)
     shopping/suva-handicraft-centre/     model.js (Suva Curio & Handicraft Centre)
     offices/post-fiji-building/          model.js; blocks/stinson-parade-handicraft/site.js places all three and their grounds
+    offices/anz-house/              model.js, parts/deck.js + site.js (ANZ House, Renwick Road)
     offices/westpac-building/, shopping/chands-clothing-building/, offices/suva-general-post-office/
                                     model.js each; ../../blocks/scott-street-central-street/site.js stands the row on Scott Street
     ../../bridges/unnamed-crossing-way-275127659/   the Stinson Parade bridge; ../../waterfront/creek-mouth/ the water, banks and boats round it
@@ -44,6 +45,7 @@ export { buildCWM } from './wards/tamavua/buildings/hospitals/cwm-hospital/site.
 export { buildStadium } from './wards/muanikau/buildings/sport/hfc-bank-stadium/site.js';
 export { buildDamodar } from './wards/muanikau/buildings/shopping/damodar-city/site.js';
 export { buildBusStand } from './wards/suva-cbd/buildings/transport/suva-bus-station/site.js';
+export { buildAnzHouse, markAnzHouse } from './wards/suva-cbd/buildings/offices/anz-house/site.js';
 export { buildCarPark, markCarPark } from './wards/suva-cbd/buildings/transport/central-street-car-park/site.js';
 export { buildHandicraftBlock, markHandicraftBlock } from './wards/suva-cbd/blocks/stinson-parade-handicraft/site.js';
 export { buildBridge, markBridge, raiseDeck } from './bridges/unnamed-crossing-way-275127659/site.js';

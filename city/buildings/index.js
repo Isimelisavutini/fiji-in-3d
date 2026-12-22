@@ -34,6 +34,7 @@ import * as scottStreetCorner from '../../Divisions/central/city/suva/wards/suva
 import * as suvaFishMarket from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-fish-market/model.js';
 import * as rbPatelMarketPoint from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/rb-patel-market-point/model.js';
 import * as harbourFront from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/offices/harbour-front-building/model.js';
+import * as anzHouse from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/offices/anz-house/model.js';
 import * as westpacBuilding from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/offices/westpac-building/model.js';
 import * as chandsClothing from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/chands-clothing-building/model.js';
 import * as suvaPostOffice from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/offices/suva-general-post-office/model.js';
@@ -49,6 +50,7 @@ export const BUILDINGS = {
   'double-storey': [verandahShophouse, colonialVilla, walkUpFlats, smallOffice, damodarCity, resortHotel, heritageHotel, civicStoneBlock, albertParkPavilion, fbcBuilding, tikosFloatingRestaurant, regalBuilding],
   'multi-storey': [officeTower, governmentBlock, harbourHotel, apartmentTower, stadiumGrandstand, hospitalBlock, tltbBuilding, suvavouHouse, fijiAirwaysBuilding]
 };
+BUILDINGS['multi-storey'].push(anzHouse);              // ANZ House on Renwick Road
 BUILDINGS['multi-storey'].push(ywcaBuilding);          // the YWCA building (De Vos on the Park) beside Sukuna Park
 BUILDINGS['multi-storey'].push(stinsonCarPark, postFiji);   // the Stinson Parade corner at Central Street
 BUILDINGS['single-storey'].push(handicraftCentre, suvaFishMarket);
