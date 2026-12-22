@@ -2,7 +2,7 @@
   "name": "virtual-city",
   "private": true,
   "license": "UNLICENSED",
-  "author": "Isimeli Savutini",
+  "author": "Gonerogo Foundation Trust",
   "type": "module",
   "description": "Virtual City: a 3D road through a computer-generated Fiji. The city game is plain files with no build step; the Suva VR scene in src/ is built with Vite into vr/.",
   "scripts": {

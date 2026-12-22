@@ -322,7 +322,7 @@ struct CityMapScreen: View {
                         Link("© OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
                         Link("Suva pilot road data · ODbL 1.0", destination: URL(string: "https://opendatacommons.org/licenses/odbl/1-0/")!)
                         Text("Heights: Copernicus DEM © DLR e.V., Airbus DS, EU/ESA")
-                        Text("Game © Isimeli Savutini. All rights reserved.")
+                        Text("Game © Gonerogo Foundation Trust. All rights reserved.")
                     }
                     .navigationTitle("Map credits")
                 }
