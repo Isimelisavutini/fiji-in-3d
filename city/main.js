@@ -122,6 +122,7 @@ async function setupArea(m, { busStand = false } = {}) {
   if ((m.id || 'suva') === 'suva') markCarPark(m);      // before the roads: the lane looping round it is part of the car park
   if ((m.id || 'suva') === 'suva') markMarket(m);       // before the roads too: a footpath goes round the market's pavilion
   if ((m.id || 'suva') === 'suva' && markBridge(m)) { raiseDeck(); markCreekMouth(m); }   // the Stinson Parade bridge draws its own deck
+  if ((m.id || 'suva') === 'suva') markScottStreetRow(m);   // Westpac, Chands Clothing and the General Post Office on Scott Street: the post office stands over a mapped footpath
   const roads = buildRoads(scene, m, look);
   const names = buildStreetNames(scene, roads);
   status('Placing ' + m.buildings.length.toLocaleString() + ' buildings…'); await nextFrame();
@@ -132,7 +133,6 @@ async function setupArea(m, { busStand = false } = {}) {
   if ((m.id || 'suva') === 'suva') markVictoriaParadeBlock(m);   // McDonald's, Regal and Fiji Airways, by Sukuna Park
   if ((m.id || 'suva') === 'suva') markHandicraftBlock(m);   // the car park, Handicraft Centre and Post Fiji on Stinson Parade
   if ((m.id || 'suva') === 'suva') { markKingsWharf(m); markScottStreetCorner(m); markRodwellBlock(m); }   // the Port of Suva sheds and gate; the old corner building and fish market by the creek; RB Patel and the Harbour Front building
-  if ((m.id || 'suva') === 'suva') markScottStreetRow(m);   // Westpac, Chands Clothing and the General Post Office on Scott Street
   if ((m.id || 'suva') === 'suva') markTikos(m);        // Tiko's floats on the seawall: no sign post in the sea
   if ((m.id || 'suva') === 'suva') markSeawall(m);      // the Sukuna Park seawall and promenade plant their own trees
   const buildings = planBuildings(m, roads);

@@ -364,11 +364,13 @@ const { buildScottStreetRow, markScottStreetRow, FOOTPRINTS: ROW } = await imp('
     const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1)));
     return Math.min(d, Math.hypot(a.x + dx * t - p.x, a.z + dz * t - p.z));
   }, Infinity) - roadWidth(r) / 2));
+  const area = P => Math.abs(P.reduce((t, a, i) => { const b = P[(i + 1) % P.length]; return t + a.x * b.z - b.x * a.z; }, 0)) / 2;
   // every wall, sampled each half metre, keeps a footpath's width off the kerb
   const walls = Object.values(ROW).flat().flatMap(P => P.flatMap((a, i) => { const b = P[(i + 1) % P.length], n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) * 2); return Array.from({ length: n }, (_, k) => ({ x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n })); }));
   const clear = Math.min(...walls.map(gap)), named = n => rm.businesses.find(b => b.n === n).b;
-  ok('Scott Street row: Westpac, Chands Clothing and the General Post Office on their mapped outlines, with a footpath in front and the fan palm off the road',
-    ix && named('Westpac Suva Branch') === ix.westpac && named('Suva General Post Office') === ix.post && ['westpac', 'chands', 'post'].every(k => inside(points(rm.buildings[ix[k]].p), s[k].x, s[k].z)) &&
+  ok('Scott Street row: Westpac, Chands Clothing and the General Post Office at the size the satellite view shows, not overlapping, with a footpath in front and the fan palm off the road',
+    ix && named('Westpac Suva Branch') === ix.westpac && named('Suva General Post Office') === ix.post && ix.south !== ix.post && rm.buildings[ix.south].v === 'suva-general-post-office' && rm.roads.length === map.roads.length - 1 &&
+    ['westpac', 'chands', 'post'].every(k => inside(ROW[k][0], s[k].x, s[k].z) && ROW[k].flat().every(p => !Object.keys(ROW).some(o => o !== k && ROW[o].some(P => inside(P, p.x, p.z))))) && area(ROW.post[0]) > 1500 &&
     clear > 0.75 && gap(s.palm) > 0.6 && s.westpac.height > 9 && s.chands.height < s.westpac.height && s.post.height > 14, 'walls clear by ' + clear + ', palm by ' + gap(s.palm));
   const { setClock } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/offices/suva-general-post-office/model.js'), g = s.group, hand = n => { let o; g.traverse(x => { if (x.name === n) o = x; }); return o; };
   const turned = (n, from, to) => { setClock(g, from); const q = hand(n).quaternion.clone(); setClock(g, to); return q.angleTo(hand(n).quaternion); };

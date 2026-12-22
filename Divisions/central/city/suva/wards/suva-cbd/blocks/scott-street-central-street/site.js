@@ -1,9 +1,11 @@
 /*
   The west side of Scott Street, Suva, from Central Street to Edward Street: the Westpac building, the
-  Chands Clothing building and the Suva General Post Office, from the user's 12 street photos (Dec 2026).
+  Chands Clothing building and the Suva General Post Office, from the user's street photos and satellite view
+  (Dec 2026). The satellite view gives the row's proportions: the post office takes the ground of OpenStreetMap's
+  two northern outlines and the footpath mapped between them, and Chands Clothing part of the bank's.
 
-  markScottStreetRow(map) tags the three OpenStreetMap outlines so the generic buildings and business signs
-  leave them alone; buildScottStreetRow stands each model on its outline. The fan palm and the litter bin on
+  markScottStreetRow(map) runs before the roads are laid: it takes that footpath out and tags the three outlines so the generic buildings and business signs
+  leave them alone; buildScottStreetRow stands each model on its lot. The fan palm and the litter bin on
   the footpath are placed by eye. The planted strip and green railing between the two carriageways in the
   photos are not here: the map's carriageways touch, so there is no ground for them.
 */
@@ -25,22 +27,25 @@ function frame(a, b) {
   const L = Math.hypot(b.x - a.x, b.z - a.z), u = { x: (b.x - a.x) / L, z: (b.z - a.z) / L };
   return { o: a, yaw: -Math.atan2(u.z, u.x), toMap: ({ x, z }) => ({ x: a.x + x * u.x - z * u.z, z: a.z + x * u.z + z * u.x }) };
 }
-/* `in` is a point inside each OpenStreetMap outline; `front` is how many of the model's corners lie on the street */
+/* the outlines on the map, by a point inside each, and the building that stands there now */
+const MAPPED = { westpac: [{ x: -1185, z: -128 }, WESTPAC.meta.id], post: [{ x: -1155, z: -172 }, POST.meta.id], south: [{ x: -1165, z: -142 }, POST.meta.id] };
+/* `in` is a point inside each building; `front` is how many of the model's corners lie on the street */
 const LOTS = {
   westpac: { M: WESTPAC, in: { x: -1185, z: -128 }, front: 4, prints: [WESTPAC.OUTLINE, WESTPAC.SHOP_OUTLINE], f: frame({ x: -1209.2, z: -122.2 }, { x: -1183.1, z: -105 }) },
-  chands:  { M: CHANDS,  in: { x: -1163, z: -142 }, front: 2, prints: [CHANDS.OUTLINE], f: frame({ x: -1160.5, z: -133 }, { x: -1150.3, z: -147.3 }) },
-  post:    { M: POST,    in: { x: -1155, z: -172 }, front: 4, prints: [POST.OUTLINE], f: frame({ x: -1158.4, z: -156 }, { x: -1140.2, z: -183.7 }) },
+  chands:  { M: CHANDS,  in: { x: -1167, z: -138 }, front: 2, prints: [CHANDS.OUTLINE], f: frame({ x: -1166.58, z: -129.35 }, { x: -1154.6, z: -142 }) },
+  post:    { M: POST,    in: { x: -1155, z: -172 }, front: 4, prints: [POST.OUTLINE], f: frame({ x: -1154.6, z: -142 }, { x: -1145, z: -177 }) },
 };
 /* the outlines this row builds on, in map metres */
 export const FOOTPRINTS = Object.fromEntries(Object.entries(LOTS).map(([k, l]) => [k, l.prints.map(P => P.map(l.f.toMap))]));
 
 export function markScottStreetRow(map) {
   const ix = {};
-  for (const [k, l] of Object.entries(LOTS)) {
-    const i = map.buildings.findIndex(b => inside(points(b.p), l.in.x, l.in.z)); if (i < 0) return null;
+  for (const [k, [p]] of Object.entries(MAPPED)) {
+    const i = map.buildings.findIndex(b => inside(points(b.p), p.x, p.z)); if (i < 0) return null;
     ix[k] = i;
   }
-  for (const [k, l] of Object.entries(LOTS)) map.buildings[ix[k]].v = l.M.meta.id;
+  for (const [k, [, id]] of Object.entries(MAPPED)) map.buildings[ix[k]].v = id;
+  map.roads = map.roads.filter(r => !(r.t === 'footway' && points(r.p).some((a, i, P) => P[i + 1] && inside(FOOTPRINTS.post[0], (a.x + P[i + 1].x) / 2, (a.z + P[i + 1].z) / 2))));
   // no street trees on the footpath in front, where the canopies are
   const walk = [[-16, 9], [35.5, 9], [35.5, -34.8], [-16, -34.8]].map(([x, z]) => LOTS.westpac.f.toMap({ x, z }));
   (map.keepOut ||= []).push(walk, ...['chands', 'post'].map(k => offsetOutline(FOOTPRINTS[k][0], 3)));

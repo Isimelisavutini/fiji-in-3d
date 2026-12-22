@@ -6,7 +6,8 @@
     - a carved frieze under a blue-grey coping, broken by small rosettes, and a dark base
     - the entrance at the far end of Scott Street: a red canopy, cash machines, small windows above
   and beside it on Central Street the low white shop with a red canopy.
-  The outline is OpenStreetMap's (one outline holds both). Heights, the back and the white shop's front
+  The Central Street side is OpenStreetMap's (one outline holds both buildings); the Scott Street side is 28.5 m,
+  what the user's satellite view leaves for the bank beside Chands Clothing and the post office. Heights, the back and the white shop's front
   are estimates. The name is in plain lettering, without the bank's logo.
 
   Model frame (1 unit = 1 m): the origin is the west end of the bank's Central Street front, +x along that
@@ -15,15 +16,15 @@
 import * as THREE from '../../../../../../../../../city/shared/three.js';
 import { wall, bx, fill, painted, write, sign } from '../../../../../../../../../city/shared/facade.js';
 
-export const W = 31.2, D = 34.8, CUT = 3.2, H = 10.1;               // Central Street side, Scott Street side, cut corner, height
-const SHOP = { w: 15.6, out: 5, h: 6.2 };                            // the white shop
-const ENTRY = { x0: 25.2, x1: 30.2, deep: 3, h: 4 };                 // the entrance recess, along Scott Street from the cut corner
-export const meta = { id: 'westpac-building', name: 'Westpac building', storeys: 2, size: [W + SHOP.w, D + SHOP.out] };
+export const W = 31.2, D = 28.5, CUT = 3.2, H = 10.1;               // Central Street side, Scott Street side, cut corner, height
+const SHOP = { w: 15.6, out: 5, h: 6.2, deep: 34.8 };                            // the white shop
+const ENTRY = { x0: 20.3, x1: 24.6, deep: 3, h: 4 };                 // the entrance recess, along Scott Street from the cut corner
+export const meta = { id: 'westpac-building', name: 'Westpac building', storeys: 2, size: [W + SHOP.w, SHOP.deep + SHOP.out] };
 
 const V = (x, z) => ({ x, z });
 /* the bank's corners, anticlockwise on the map from the west end of Central Street */
 export const OUTLINE = [V(0, 0), V(W - CUT, 0), V(W, -CUT), V(W, -D), V(0, -D)];
-export const SHOP_OUTLINE = [V(-SHOP.w, SHOP.out), V(0, SHOP.out), V(0, -D), V(-SHOP.w, -D)];
+export const SHOP_OUTLINE = [V(-SHOP.w, SHOP.out), V(0, SHOP.out), V(0, -SHOP.deep), V(-SHOP.w, -SHOP.deep)];
 
 const BASE = 1.3, SILL = 1.55, HEAD = 7.7;                           // the dark base, and the window bays' bottom and top
 
@@ -87,18 +88,18 @@ export function build() {
   slots(south, 3, 1.7); slots(south, 24.2, 1.7); frieze(south, 1.2, 4.8); rosette(south, 5.6); frieze(south, 6.4, 20); rosette(south, 20.9); frieze(south, 21.8, 26.4);
 
   // ---- Scott Street: a pair, three bays of three, the entrance ----
-  const east = front(C, E, [[1.5, 3.5, 2], [6, 10.2, 3], [12.6, 16.8, 3], [19.2, 23.4, 3]], [ENTRY.x0, ENTRY.x1]);
-  slots(east, 2.5, 1.7); frieze(east, 0.9, 3.9); rosette(east, 4.7); frieze(east, 5.5, 23.6); rosette(east, 24.4); frieze(east, 25.2, 31);
-  for (const [x, w] of [[25.6, 0.7], [27.3, 0.75], [28.3, 0.75], [30, 0.7]]) { bx(east, x - w / 2, x + w / 2, 5.1, 7.3, -0.05, 0.015, M.dark); bx(east, x - w / 2 + 0.09, x + w / 2 - 0.09, 5.2, 7.2, 0, 0.03, M.glass); bx(east, x - w / 2, x + w / 2, 6.5, 6.56, 0, 0.05, M.frame); slots(east, x, 0.8); }
+  const east = front(C, E, [[1.2, 3, 2], [4.6, 8.4, 3], [10, 13.8, 3], [15.4, 19.2, 3]], [ENTRY.x0, ENTRY.x1]);
+  slots(east, 2.1, 1.6); frieze(east, 0.7, 3.2); rosette(east, 3.9); frieze(east, 4.6, 19.2); rosette(east, 19.8); frieze(east, 20.4, 25);
+  for (const [x, w] of [[20.8, 0.6], [22.1, 0.65], [22.95, 0.65], [24.3, 0.6]]) { bx(east, x - w / 2, x + w / 2, 5.1, 7.3, -0.05, 0.015, M.dark); bx(east, x - w / 2 + 0.09, x + w / 2 - 0.09, 5.2, 7.2, 0, 0.03, M.glass); bx(east, x - w / 2, x + w / 2, 6.5, 6.56, 0, 0.05, M.frame); slots(east, x, 0.7); }
   // the entrance: red canopy, glass doors at the back of the recess, two cash machines and a notice board
-  bx(east, 24.5, g1(east), 4.05, 4.75, 0, 3, M.red); bx(east, 24.7, g1(east) - 0.2, 3.98, 4.05, 0, 2.8, M.dark);
+  bx(east, 19.9, g1(east), 4.05, 4.75, 0, 3, M.red); bx(east, 20.1, g1(east) - 0.2, 3.98, 4.05, 0, 2.8, M.dark);
   const inz = -back - ENTRY.deep;
   bx(east, ENTRY.x0, ENTRY.x1, 0, 0.06, inz, 0, M.step); bx(east, ENTRY.x0, ENTRY.x1, 0.06, ENTRY.h, inz, inz + 0.05, M.dark);
-  for (const x of [27.7, 28.8]) { bx(east, x - 0.48, x + 0.48, 0.1, 2.5, inz + 0.05, inz + 0.1, M.glass); bx(east, x - 0.5, x + 0.5, 2.5, 2.6, inz + 0.05, inz + 0.14, M.steel); }
-  bx(east, 27.68, 28.82, 2.9, 3.4, inz + 0.05, inz + 0.16, M.red);
-  for (const x of [25.75, 26.65]) { bx(east, x - 0.36, x + 0.36, 0.06, 1.95, inz + 0.05, inz + 0.6, M.steel); bx(east, x - 0.3, x + 0.3, 1.62, 1.86, inz + 0.6, inz + 0.63, M.screen); bx(east, x - 0.24, x + 0.24, 1.05, 1.42, inz + 0.6, inz + 0.63, M.dark); }
+  for (const x of [22.9, 23.9]) { bx(east, x - 0.48, x + 0.48, 0.1, 2.5, inz + 0.05, inz + 0.1, M.glass); bx(east, x - 0.5, x + 0.5, 2.5, 2.6, inz + 0.05, inz + 0.14, M.steel); }
+  bx(east, 22.85, 23.95, 2.9, 3.4, inz + 0.05, inz + 0.16, M.red);
+  for (const x of [20.85, 21.75]) { bx(east, x - 0.36, x + 0.36, 0.06, 1.95, inz + 0.05, inz + 0.6, M.steel); bx(east, x - 0.3, x + 0.3, 1.62, 1.86, inz + 0.6, inz + 0.63, M.screen); bx(east, x - 0.24, x + 0.24, 1.05, 1.42, inz + 0.6, inz + 0.63, M.dark); }
   const name = painted(1024, 192, '#b5262b', (g, w, h) => { g.clearRect(0, 0, w, h); write(g, 'WESTPAC', w / 2, h / 2 + 8, 170, w - 30, '#d62b30'); }, { transparent: true, alphaTest: 0.4, emissive: '#c4181f', emissiveIntensity: 0.45 });
-  if (typeof document !== 'undefined') sign(east, 4.9, 0.92, 14.7, 8.17, 0.03, name, 'WESTPAC');
+  if (typeof document !== 'undefined') sign(east, 4.4, 0.86, 11.9, 8.17, 0.03, name, 'WESTPAC');
 
   // ---- the cut corner: doors, the tall window over them, a small name board, the flagpole ----
   const corner = wall(root, B, C), m = corner.L / 2;
