@@ -287,7 +287,7 @@ const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/ward
   const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js');
   const pm = { ...map, buildings: map.buildings.map(b => ({ ...b })), keepOut: [] }, ix = markKingsWharf(pm), p = ix && buildKingsWharf(new THREE.Scene(), pm);
   ok('Port of Suva: the wharf shed, south gate and customs shed on their mapped outlines, ' + p.cranes + ' cranes, ' + p.cars + ' import cars and ' + p.containers + ' containers clear of every lane and building, behind ' + Math.round(p.fence) + ' m of wire fence',
-    ['shed', 'customs'].every(k => inside(points(pm.buildings[ix[k]].p), p[k].x, p[k].z)) && ix.small.length === 4 && p.cars > 40 && p.containers > 80 && p.fence > 130 && p.lights >= 6 && p.tents === 4 &&
+    ['shed', 'customs'].every(k => inside(points(pm.buildings[ix[k]].p), p[k].x, p[k].z)) && ix.small.length === 4 && p.cars > 40 && p.containers > 80 && p.fence > 130 && p.lights >= 6 &&
     p.gap(p.gate) < 0 && p.spots.every(s => p.gap(s) > 1.5 && !pm.buildings.some(b => inside(points(b.p), s.x, s.z))) && markKingsWharf({ buildings: [] }) === null);
   const c = markScottStreetCorner(pm) && buildScottStreetCorner(new THREE.Scene(), pm), own = n => pm.buildings[pm.businesses.find(b => b.n === n).b].v;
   ok('Scott Street: the old corner building (' + c.height.toFixed(1) + ' m to its curved gable) and the low fish market by the creek stand on their mapped outlines',
@@ -303,6 +303,21 @@ const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/ward
   ok('Rodwell Road block: RB Patel, Marketpoint and the Harbour Front building with its ' + b.heights.harbour.toFixed(0) + ' m clock tower stand clear of the roads by ' + clear.toFixed(1) + ' m and off every other building, with ' + b.plants + ' plants on the islands',
     named('RB Patel') === 'rb-patel-market-point' && clear > 1.2 && [...b.island, ...b.bed].every(p => gap(p) > 1.5) && b.heights.harbour > 18 && b.heights.harbour < 22 && b.heights.patel > 9 && b.heights.patel < 12 && b.plants > 30 &&
     !rm.buildings.some(q => !q.v && points(q.p).some(p => Object.values(FOOTPRINTS).some(P => inside(P, p.x, p.z)))) && markRodwellBlock({ buildings: [], roads: [] }) === null, 'clear by ' + clear);
+}
+{
+  const { buildMarket, markMarket, FOOTPRINTS } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/site.js');
+  const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js'), { roadWidth, PATHS } = await imp('map/road-width.js');
+  const mm = { ...map, roads: map.roads.slice(), keepOut: [] }, marked = markMarket(mm), b = buildMarket(new THREE.Scene());
+  const gap = p => Math.min(...mm.roads.filter(r => !PATHS.has(r.t)).map(r => points(r.p).reduce((d, a, k, P) => { const q = P[k + 1]; if (!q) return d; const dx = q.x - a.x, dz = q.z - a.z, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.min(d, Math.hypot(a.x + dx * t - p.x, a.z + dz * t - p.z)); }, Infinity) - roadWidth(r) / 2));
+  const edges = Object.entries(FOOTPRINTS).map(([k, P]) => [k, P.flatMap((a, i) => { const c = P[(i + 1) % P.length]; return Array.from({ length: 12 }, (_, j) => ({ x: a.x + (c.x - a.x) * j / 12, z: a.z + (c.z - a.z) * j / 12 })); })]);
+  const tight = edges.map(([k, E]) => [k, Math.min(...E.map(gap))]).sort((a, c) => a[1] - c[1])[0], lot = points(map.areas.find(a => a.n === 'Suva Market' && a.k === 'market').p);
+  const xs = lot.map(p => p.x), zs = lot.map(p => p.z); let used = 0, all = 0;
+  for (let x = Math.min(...xs); x < Math.max(...xs); x += 2) for (let z = Math.min(...zs); z < Math.max(...zs); z += 2) if (inside(lot, x, z)) { all++; if (Object.values(FOOTPRINTS).some(P => inside(P, x, z))) used++; }
+  const wide = b.bounds.max.x - b.bounds.min.x, deep = b.bounds.max.z - b.bounds.min.z, walk = mm.roads.filter(r => r.t === 'footway').flatMap(r => points(r.p));
+  ok('Suva Municipal Market at its real size: ' + Math.round(wide) + ' x ' + Math.round(deep) + ' m, filling ' + Math.round(used / all * 100) + '% of its mapped block, clear of every road by ' + tight[1].toFixed(1) + ' m (' + tight[0] + ') and off every mapped building',
+    marked && wide > 118 && wide < 132 && deep > 130 && deep < 148 && used / all > 0.75 && tight[1] > 0.4 && b.height > 12 && b.height < 17 &&
+    !map.buildings.some(q => points(q.p).some(p => Object.values(FOOTPRINTS).some(P => inside(P, p.x, p.z)))) && !walk.some(p => inside(FOOTPRINTS.pavilion, p.x, p.z)) &&
+    b.group.children.length < 60 && markMarket({ businesses: [], roads: [] }) === false, JSON.stringify({ tight, used: used / all, wide, deep, h: b.height, meshes: b.group.children.length }));
 }
 const { buildYwca, markYwca } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/ywca-building/site.js');
 {

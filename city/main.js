@@ -41,7 +41,7 @@ import { chooseSuvaTurn } from './life/suva-routing.js';
 import { createPeople } from './life/people.js';
 import { lookFor } from './styles/global.js';
 import { buildMHCC } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/mhcc/model.js';
-import { createMarketArchitecture } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/architecture.js';
+import { markMarket, buildMarket } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/site.js';
 import { addTappooFrontage } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/site.js';
 import { buildTappooCity } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/model.js';
 import { buildFhlTower } from '../Realestate-business/featured-property/fhl-tower/model.js';
@@ -119,6 +119,7 @@ async function setupArea(m, { busStand = false } = {}) {
   buildGround(scene, m, land3d, look);
   status('Laying the roads…'); await nextFrame();
   if ((m.id || 'suva') === 'suva') markCarPark(m);      // before the roads: the lane looping round it is part of the car park
+  if ((m.id || 'suva') === 'suva') markMarket(m);       // before the roads too: a footpath goes round the market's pavilion
   if ((m.id || 'suva') === 'suva' && markBridge(m)) { raiseDeck(); markCreekMouth(m); }   // the Stinson Parade bridge draws its own deck
   const roads = buildRoads(scene, m, look);
   const names = buildStreetNames(scene, roads);
@@ -250,13 +251,7 @@ function applyToggles() {
 
 const suva = await setupArea(map, { busStand: true });
 const marketSite = map.businesses?.find(place => place.n === 'Suva Market' && place.k === 'amenity:marketplace');
-if (marketSite) {
-  const { marketComplex } = createMarketArchitecture(THREE);
-  marketComplex.name = 'suva-municipal-market';
-  marketComplex.rotation.y = -0.663;
-  marketComplex.position.set(marketSite.x, terrain.ground(marketSite.x, marketSite.z), marketSite.z);
-  scene.add(marketComplex);
-}
+if (marketSite) buildMarket(scene);
 const { roads, buildings } = suva, busStand = suva.busStand;
 
 const NEAR = 2;            // tiles each side of the camera's tile that get full detail

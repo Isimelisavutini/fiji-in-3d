@@ -67,7 +67,7 @@ export function buildBusinessSigns(scene, map, buildings, roads) {
       const fx = Math.sin(item.yaw), fz = Math.cos(item.yaw);
       at = { x: item.x + fx * item.d / 2, z: item.z + fz * item.d / 2, L: item.w, ox: fx, oz: fz };
     }
-    if (own) { /* the venue's model carries its name */ }
+    if (own || biz.top) { /* the venue's model carries its name */ }
     else if (at) {
       // several businesses on one wall stand side by side along it, then stack up
       const key = Math.round(at.x) + ',' + Math.round(at.z), n = perWall.get(key) || 0; perWall.set(key, n + 1);
@@ -86,7 +86,7 @@ export function buildBusinessSigns(scene, map, buildings, roads) {
     if (LANDMARK.has(biz.k) && typeof document !== 'undefined') {
       const tex = labelTexture(biz.n, biz.k === 'amenity:hospital' ? '#b3261e' : '#7a1f2b');
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.t, fog: false }));
-      const c = own ? centre(points(fp.p)) : item || biz, top = own ? (fp.l || 2) * 3.6 : item ? item.h : 4, hh = 4.5;
+      const c = own ? centre(points(fp.p)) : item || biz, top = own ? (fp.l || 2) * 3.6 : item ? item.h : biz.top || 4, hh = 4.5;
       sp.scale.set(hh * tex.aspect, hh, 1); sp.position.set(c.x, top + 9 + (own ? terrain.ground(c.x, c.z) : item ? item.y || 0 : terrain.ground(c.x, c.z)), c.z); sp.renderOrder = 10; sp.name = biz.n; sp.userData.own = !!own;
       labels.add(sp);
     }

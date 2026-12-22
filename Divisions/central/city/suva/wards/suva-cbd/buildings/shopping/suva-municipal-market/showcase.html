@@ -623,7 +623,7 @@
 
   <!-- Main Three.js Application Module -->
   <script type="module">
-    import { createMarketArchitecture } from './architecture.js';
+    import { createMarketArchitecture, MARKET_YAW } from './architecture.js';
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -642,13 +642,13 @@
       // 1. REAL-WORLD COORDINATE SYSTEM & CONFIGURATION
       // =======================================================================
       // World axes: North = -Z, South = +Z, West = -X (Suva Harbour), East = +X
-      // Real Suva Municipal Market complex is rotated -38 deg (-0.663 rad) around Y
-      const MARKET_ORIGIN = new THREE.Vector3(6, 0, -6);
-      const MARKET_ROT_Y = -0.663;
+      // The market model is at its real size; this scene round it is a smaller sketch, so the market is scaled to fit
+      const MARKET_ORIGIN = new THREE.Vector3(2, 0, -9);
+      const MARKET_ROT_Y = MARKET_YAW, MARKET_SCALE = 0.62;
 
       function localToWorld(lx, ly, lz) {
-        const c = Math.cos(MARKET_ROT_Y);
-        const s = Math.sin(MARKET_ROT_Y);
+        const c = Math.cos(MARKET_ROT_Y) * MARKET_SCALE;
+        const s = Math.sin(MARKET_ROT_Y) * MARKET_SCALE;
         return new THREE.Vector3(
           MARKET_ORIGIN.x + lx * c + lz * s,
           MARKET_ORIGIN.y + ly,
@@ -675,11 +675,11 @@
         },
         superButcher: {
           pos: new THREE.Vector3(-44, 7.5, 10),
-          target: localToWorld(-23, 3.2, 13.5)
+          target: localToWorld(-33.5, 3.2, 22)
         },
         yellowCorridor: {
-          pos: localToWorld(-23, 2.35, 19.3),
-          target: localToWorld(18, 2.5, 19.3)
+          pos: localToWorld(-26, 2.2, 23.5),
+          target: localToWorld(24, 2.5, 23.5)
         },
         unWomen: {
           pos: new THREE.Vector3(-24, 11.5, 36),
@@ -691,7 +691,7 @@
         },
         octagon: {
           pos: new THREE.Vector3(58, 20, 42),
-          target: localToWorld(35, 6.5, 3.5)
+          target: localToWorld(65.6, 6.5, 4.7)
         }
       };
 
@@ -701,15 +701,15 @@
           id: 'yellowCorridor',
           short: 'Yellow Corridor',
           title: 'Yellow & Maroon Covered Walkway (Stalls 2 & 5)',
-          pos: localToWorld(-12, 1.75, 19.3),
-          lookAt: localToWorld(22, 2.2, 19.3)
+          pos: localToWorld(-20, 1.75, 23.5),
+          lookAt: localToWorld(24, 2.2, 23.5)
         },
         {
           id: 'superButcher',
           short: 'Super Butcher',
           title: "Harris Rd & Fresh'et Super Butcher",
           pos: new THREE.Vector3(-34.5, 1.75, 4.5),
-          lookAt: localToWorld(-22, 2.8, 14)
+          lookAt: localToWorld(-33.5, 2.8, 22)
         },
         {
           id: 'unWomen',
@@ -729,15 +729,15 @@
           id: 'octagon',
           short: 'Octagon Corner',
           title: 'Usher St & Octagonal Pavilion',
-          pos: localToWorld(28, 1.75, 25.5),
-          lookAt: localToWorld(35, 6.2, 3.5)
+          pos: localToWorld(44, 1.75, 34),
+          lookAt: localToWorld(65.6, 6.2, 4.7)
         },
         {
           id: 'busStand',
           short: 'Suva Bus Stand',
           title: 'Suva Bus Stand & White Vendor Tents',
-          pos: localToWorld(8, 1.75, -39.5),
-          lookAt: localToWorld(4, 3.8, -22)
+          pos: localToWorld(-8, 1.75, -58),
+          lookAt: localToWorld(-14, 3.8, -28)
         }
       ];
 
@@ -852,6 +852,7 @@
       const { marketComplex, matWeatheredRoof, matBeigeRoof, matCreamWall, matRedTruss, matTealCanopy, matUNBanner, matGreyTarp, matBlueTarp, matPaleBlueWall, matMustardCinema, matConcrete, matBridgeConcrete, matSeawall, matDarkSteel, matWhiteSteel, matPendantBulb, matSignTebara, corridorGroup, interiorPointLights } = createMarketArchitecture(THREE);
       marketComplex.position.copy(MARKET_ORIGIN);
       marketComplex.rotation.y = MARKET_ROT_Y;
+      marketComplex.scale.setScalar(MARKET_SCALE);
       scene.add(marketComplex);
 
       // 5. OUTDOOR PRODUCE COURTYARD — TEAL "UN WOMEN" CANOPIES & PRODUCE MATS
@@ -926,7 +927,9 @@
 
       // Shoppers walking through the Yellow Corridor
       [-14, -8, -3, 2, 7, 13, 18].forEach((px, idx) => {
-        corridorGroup.add(createPerson(px, 0.25, 2.2 + (idx % 3) * 0.9, idx % 2 === 0 ? Math.PI / 2 : -Math.PI / 2, idx));
+        const shopper = createPerson(px * 1.5, 0.25, 2.8 + (idx % 3) * 1.9, idx % 2 === 0 ? Math.PI / 2 : -Math.PI / 2, idx);
+        shopper.scale.setScalar(1 / MARKET_SCALE);
+        corridorGroup.add(shopper);
       });
       // Vendors & shoppers in the UN Women Courtyard
       [[-8, 1.5], [-3, 5.2], [2, 1.8], [7, 6.0], [-5, 9.2], [4, 9.5]].forEach(([px, pz], idx) => {

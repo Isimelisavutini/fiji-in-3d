@@ -1,7 +1,7 @@
 /*
   The Port of Suva at King's Wharf, north of the Stinson Parade bridge: the long wharf shed, the south
   gate, the customs shed on Harris Road, the green terminal canopies, two harbour cranes, ships, the
-  container and car yards, the wire fence, and Harris Road's street lights and market tents. From the
+  container and car yards, the wire fence, and Harris Road's street lights. From the
   user's 11 photos (Dec 2026). Buildings stand on their OpenStreetMap outlines (frames.js); what is
   parked, stacked or moored where, and all heights, are estimates.
 */
@@ -88,15 +88,9 @@ export function buildKingsWharf(scene, map) {
   const fence = wireFence(root, [...on(SHED, [[23, -28.5], [24.6, -19.2], [32.5, -18.6]]), ...on(CUSTOMS, [[-12, 5.4], [30, 5.6], [120, 6.2]])], M);
   for (const x of [-7, 9]) { const g = put(new THREE.Group(), CUSTOMS.toMap(x, 5.62), CUSTOMS.yaw); block(g, -1, 1, 1, 1.9, 0, 0.05, x < 0 ? M.red : M.blue); block(g, -0.8, 0.8, 1.12, 1.45, 0.05, 0.07, M.white); }
 
-  // ---- Harris Road: lights on the market side, the rail posts, and the traders' tents behind ----
-  let lights = 0, tents = 0;
+  // ---- Harris Road: lights on the market side, and the rail posts (the tents behind belong to the market) ----
+  let lights = 0;
   for (let x = -8; x < 240; x += 34) { const p = CUSTOMS.toMap(x, 23.6 + x * 0.022); if (gap(p) < 0.4) continue; put(lightPole(new THREE.Group(), -1, glow), p, CUSTOMS.yaw - Math.PI / 2); lights++; }
-  for (const [x, z, c] of [[-4, 31, 'yellow'], [3.5, 31.5, 'red'], [11, 32, 'yellow'], [18.5, 32.5, 'red']]) {
-    const p = CUSTOMS.toMap(x, z); if (!clear(p, 3.4)) continue;
-    const g = put(new THREE.Group(), p, CUSTOMS.yaw), top = new THREE.Mesh(new THREE.ConeGeometry(4.4, 1.7, 4), M[c]); top.rotation.y = Math.PI / 4; top.position.y = 3.35; top.castShadow = true; g.add(top); tents++;
-    for (const sx of [-2.9, 2.9]) for (const sz of [-2.9, 2.9]) block(g, sx - 0.05, sx + 0.05, 0, 2.6, sz - 0.05, sz + 0.05, M.steel);
-    for (const z0 of [-1.6, 0.9]) block(g, -2.3, 2.3, 0, 0.85, z0, z0 + 0.8, M.wallDark);
-  }
 
   // a few cars standing on the wharf beside the shed
   const kinds = VEHICLES.filter(v => ['hatchback', 'minivan', 'double-cab-ute'].includes(v.meta.id)); let parked = 0;
@@ -107,7 +101,7 @@ export function buildKingsWharf(scene, map) {
   for (const m of out.children) if ([M.wire, M.tarmac, M.grass].includes(m.material)) m.castShadow = false;
   const apply = minutes => { glow.emissiveIntensity = 0.1 + (timeOfDayProfile(minutes).night || 0) * 2.8; };
   apply(getTimeOfDay()); onTimeOfDayChange(apply);
-  return { group: out, gate: SHED.toMap((DRIVE.x0 + DRIVE.x1) / 2, DRIVE.front), shed: SHED.toMap(0, -45), customs: CUSTOMS.toMap(40, -11), cars: yard.cars, containers: yard.containers, spots: yard.spots, yard: yard.group, fence, lights, tents, cranes: cranes.length, parked, gap };
+  return { group: out, gate: SHED.toMap((DRIVE.x0 + DRIVE.x1) / 2, DRIVE.front), shed: SHED.toMap(0, -45), customs: CUSTOMS.toMap(40, -11), cars: yard.cars, containers: yard.containers, spots: yard.spots, yard: yard.group, fence, lights, cranes: cranes.length, parked, gap };
 }
 
 /* listed in waterfront/index.js */
