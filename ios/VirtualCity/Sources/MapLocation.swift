@@ -7,7 +7,8 @@ final class MapLocation: NSObject, @preconcurrency CLLocationManagerDelegate {
     enum Mode { case once, follow, drive }
     enum Issue { case permission, weakSignal }
 
-    @ObservationIgnored private let manager = CLLocationManager()
+    @ObservationIgnored private let manager: CLLocationManager
+    @ObservationIgnored private let signalTimeout: Duration
     @ObservationIgnored private var requesting = false
     @ObservationIgnored private var watchdog: Task<Void, Never>?
     @ObservationIgnored private var foreground = true
@@ -18,13 +19,22 @@ final class MapLocation: NSObject, @preconcurrency CLLocationManagerDelegate {
 
     var needsPermission: Bool { manager.authorizationStatus == .notDetermined }
     var denied: Bool { manager.authorizationStatus == .denied || manager.authorizationStatus == .restricted }
+    /// Precise Location is off for Virtual City: fixes come with an accuracy of a kilometre or more,
+    /// too coarse for turn-by-turn guidance.
+    var isApproximate: Bool { manager.accuracyAuthorization == .reducedAccuracy }
+    /// Location updates are running (stopped when the app leaves the foreground, after a one-off fix,
+    /// when permission goes, or when the trip or Follow Me ends).
+    var isUpdating: Bool { requesting }
 
     var recentFix: CLLocation? {
         guard let fix, fix.timestamp.timeIntervalSinceNow > -20 else { return nil }
         return fix
     }
 
-    override init() {
+    // The manager and the weak-signal wait can be swapped in tests, which feed simulated fixes.
+    init(manager: CLLocationManager = CLLocationManager(), signalTimeout: Duration = .seconds(14)) {
+        self.manager = manager
+        self.signalTimeout = signalTimeout
         super.init()
         manager.desiredAccuracy = kCLLocationAccuracyBest
         manager.distanceFilter = kCLDistanceFilterNone
@@ -87,9 +97,10 @@ final class MapLocation: NSObject, @preconcurrency CLLocationManagerDelegate {
 
     private func watchForSignal() {
         watchdog?.cancel()
+        let timeout = signalTimeout
         watchdog = Task { [weak self] in
             do {
-                try await Task.sleep(for: .seconds(14))
+                try await Task.sleep(for: timeout)
                 guard let self, self.requesting else { return }
                 if self.mode == .once { self.stop() }
                 self.isLocating = false
@@ -101,7 +112,9 @@ final class MapLocation: NSObject, @preconcurrency CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard requesting, let mode, let candidate = locations.last,
               CLLocationCoordinate2DIsValid(candidate.coordinate),
-              candidate.horizontalAccuracy >= 0, abs(candidate.timestamp.timeIntervalSinceNow) < 10 else { return }
+              candidate.horizontalAccuracy >= 0, abs(candidate.timestamp.timeIntervalSinceNow) < 10,
+              // a fix older than the one we already have (iOS can deliver a cached one late) is ignored
+              fix.map({ candidate.timestamp > $0.timestamp }) ?? true else { return }
         if mode == .once {
             stop()
         } else {

@@ -40,6 +40,7 @@ final class DriveTrip {
     @ObservationIgnored private var misses = 0
     @ObservationIgnored private var finishFixes = 0
     @ObservationIgnored private var lastReroute = Date.distantPast
+    @ObservationIgnored private var lastFix = Date.distantPast
     @ObservationIgnored private var announcedDistance: Double?
     @ObservationIgnored private let speech = AVSpeechSynthesizer()
 
@@ -90,6 +91,7 @@ final class DriveTrip {
         finishFixes = 0
         misses = 0
         lastReroute = .distantPast
+        lastFix = .distantPast
     }
 
     func pauseGPS() {
@@ -102,6 +104,10 @@ final class DriveTrip {
     // Returns true when a new route needs to be painted in the 3D view.
     func update(_ fix: CLLocation) async -> Bool {
         guard stage == .drive, let route, !calculating else { return false }
+        // Each fix counts once and only while fresh: the map re-sends the last fix after it reloads, and
+        // counting it again could finish the trip (two fixes near the end) without the car moving.
+        guard fix.timestamp > lastFix, fix.timestamp.timeIntervalSinceNow > -10 else { return false }
+        lastFix = fix.timestamp
         guard fix.horizontalAccuracy <= 50 else {
             pauseGPS()
             return false
@@ -147,8 +153,10 @@ final class DriveTrip {
         offRoute = true
         guard Date().timeIntervalSince(lastReroute) >= 20 else { return false }
         lastReroute = .now
+        let revision = routeRevision
         await calculate(from: position)
-        return error == nil && stage == .drive
+        // false when the trip was ended (stop()) or replanned while the new route was being worked out
+        return routeRevision == revision + 1 && error == nil && stage == .drive
     }
 
     func stop() {

@@ -58,7 +58,9 @@ struct CityMapScreen: View {
             }
             .overlay(alignment: .top) { searchResults }
             .safeAreaInset(edge: .top, spacing: 0) {
-                if let trip, trip.stage == .drive { TripTurnBanner(trip: trip, mapReady: map.isReady) }
+                if let trip, trip.stage == .drive {
+                    TripTurnBanner(trip: trip, mapReady: map.isReady, approximate: location.isApproximate)
+                }
                 else { searchBar }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -89,7 +91,9 @@ struct CityMapScreen: View {
             .onChange(of: map.isReady) { _, ready in
                 if ready, let trip, trip.destination.point.inSuva {
                     Task {
-                        await map.drawTrip(points: trip.route?.points ?? [], pin: trip.destination.point,
+                        // after arrival only the pin stays, as when the trip finished
+                        await map.drawTrip(points: trip.stage == .arrived ? [] : trip.route?.points ?? [],
+                                           pin: trip.destination.point,
                                            frame: trip.stage == .plan)
                         if trip.stage == .drive, let fix = location.recentFix { updateLocation(fix) }
                     }
