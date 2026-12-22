@@ -31,6 +31,8 @@ import { TILE, tileOf } from './map/grid.js';
 import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS, buildGasStations, SUVA_GAS_STATIONS, REPLACED_GAS_FOOTPRINTS, buildSuvaCentralSdaChurch, SDA_CHURCH_OSM_INDICES, buildAlbertPark, markAlbertPark, buildTltb, markTltb, buildFbc, markFbc, buildSuvavou, markSuvavou, buildVictoriaParadeBlock, markVictoriaParadeBlock, buildTikos, markTikos } from '../Divisions/central/city/suva/index.js';
 import { buildSeawall, markSeawall } from '../Divisions/central/city/suva/waterfront/seawall.js';
 import { buildYwca, markYwca, buildCarPark, markCarPark } from '../Divisions/central/city/suva/index.js';
+import { buildBridge, markBridge, raiseDeck, buildCreekMouth, markCreekMouth } from '../Divisions/central/city/suva/index.js';
+import { buildKingsWharf, markKingsWharf, buildScottStreetCorner, markScottStreetCorner, buildRodwellBlock, markRodwellBlock } from '../Divisions/central/city/suva/index.js';
 import { buildHandicraftBlock, markHandicraftBlock } from '../Divisions/central/city/suva/index.js';
 import { buildCrossings } from './map/crossings.js';
 import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
@@ -117,6 +119,7 @@ async function setupArea(m, { busStand = false } = {}) {
   buildGround(scene, m, land3d, look);
   status('Laying the roads…'); await nextFrame();
   if ((m.id || 'suva') === 'suva') markCarPark(m);      // before the roads: the lane looping round it is part of the car park
+  if ((m.id || 'suva') === 'suva' && markBridge(m)) { raiseDeck(); markCreekMouth(m); }   // the Stinson Parade bridge draws its own deck
   const roads = buildRoads(scene, m, look);
   const names = buildStreetNames(scene, roads);
   status('Placing ' + m.buildings.length.toLocaleString() + ' buildings…'); await nextFrame();
@@ -126,6 +129,7 @@ async function setupArea(m, { busStand = false } = {}) {
   if ((m.id || 'suva') === 'suva') markSuvavou(m);      // and Suvavou House, opposite TLTB
   if ((m.id || 'suva') === 'suva') markVictoriaParadeBlock(m);   // McDonald's, Regal and Fiji Airways, by Sukuna Park
   if ((m.id || 'suva') === 'suva') markHandicraftBlock(m);   // the car park, Handicraft Centre and Post Fiji on Stinson Parade
+  if ((m.id || 'suva') === 'suva') { markKingsWharf(m); markScottStreetCorner(m); markRodwellBlock(m); }   // the Port of Suva sheds and gate; the old corner building and fish market by the creek; RB Patel and the Harbour Front building
   if ((m.id || 'suva') === 'suva') markTikos(m);        // Tiko's floats on the seawall: no sign post in the sea
   if ((m.id || 'suva') === 'suva') markSeawall(m);      // the Sukuna Park seawall and promenade plant their own trees
   const buildings = planBuildings(m, roads);
@@ -185,6 +189,9 @@ async function setupArea(m, { busStand = false } = {}) {
   const handicraft = m.buildings.some(b => b.v === 'stinson-parade-car-park') ? buildHandicraftBlock(scene, m) : null;
   const tikos = (m.businesses || []).some(b => b.v === 'tikos') ? buildTikos(scene, m) : null;
   const seawall = (m.id || 'suva') === 'suva' ? buildSeawall(scene, m, { gaps: tikos ? [{ s: tikos.wallS, half: 2.6 }] : [] }) : null;
+  const bridge = m.roads.some(r => r.deck) ? buildBridge(scene, m) : null, creek = bridge ? buildCreekMouth(scene) : null;   // Stinson Parade bridge, over the creek mouth
+  const port = m.buildings.some(b => b.v === 'suva-wharf-shed') ? buildKingsWharf(scene, m) : null, scottCorner = m.buildings.some(b => b.v === 'scott-street-corner-building') ? buildScottStreetCorner(scene, m) : null;
+  const rodwell = m.buildings.some(b => b.v === 'harbour-front-building') ? buildRodwellBlock(scene, m) : null;
   const tappoo = busStand ? tappooSite(buildings.plan) : null;
   const fhlTower = busStand ? fhlTowerSite(buildings.plan) : null;
   const sdaChurch = (m.id || 'suva') === 'suva' ? buildSuvaCentralSdaChurch(scene) : null;
@@ -195,7 +202,7 @@ async function setupArea(m, { busStand = false } = {}) {
   const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, albertPark, tltb, fbc, suvavou, vpBlock, tikos, seawall, schools, gasStations, tappoo, fhlTower, sdaChurch, signs,
     traffic: createTraffic(scene, roads, (m.id || 'suva') === 'suva' ? { chooseTurn: chooseSuvaTurn } : {}), people: createPeople(scene, roads, buildings) };
   areas.push(area);
-  area.ywca = ywca; area.carPark = carPark; area.handicraft = handicraft;
+  area.ywca = ywca; area.carPark = carPark; area.handicraft = handicraft; area.bridge = bridge; area.creek = creek; area.port = port; area.scottCorner = scottCorner; area.rodwell = rodwell;
   applyToggles();
   return area;
 }
@@ -329,6 +336,13 @@ if (suva.handicraft) {
   select.add(new Option('Suva Curio & Handicraft Centre (Stinson Parade)', 'place:suva-handicraft-centre'));
   select.add(new Option('Stinson Parade car park / Suva Handicraft Market', 'place:stinson-parade-car-park'));
 }
+if (suva.bridge) select.add(new Option('Stinson Parade bridge (by the Suva Market)', 'place:stinson-parade-bridge'));
+if (suva.port) select.add(new Option('Port of Suva south gate (Harris Road)', 'place:port-of-suva'));
+if (suva.scottCorner) select.add(new Option('Scott Street corner building (by the Suva Market)', 'place:scott-street-corner'));
+if (suva.rodwell) {
+  select.add(new Option('RB Patel Market Point (Rodwell Road)', 'place:rb-patel-market-point'));
+  select.add(new Option('Harbour Front building, 1930 (Usher Street)', 'place:harbour-front-building'));
+}
 if (suva.tltb) select.add(new Option('TLTB Building (Victoria Parade)', 'place:tltb'));
 if (suva.fbc) select.add(new Option('FBC Building (Thurston St)', 'place:fbc'));
 if (suva.suvavou) select.add(new Option('Suvavou House (Victoria Parade)', 'place:suvavou-house'));
@@ -378,6 +392,13 @@ const tripPlaces = [];
     add('Suva Curio & Handicraft Centre', 'Suva', 'place', suva.handicraft.centre);
     add('Stinson Parade car park (Suva Handicraft Market)', 'Suva', 'place', suva.handicraft.deck);
     add('Post Fiji building', 'Suva', 'place', suva.handicraft.post);
+  }
+  if (suva.bridge) add('Stinson Parade bridge', 'Suva', 'place', suva.bridge);
+  if (suva.port) add('Port of Suva (King\'s Wharf)', 'Suva', 'place', suva.port.gate);
+  if (suva.scottCorner) add('Scott Street corner building', 'Suva', 'place', suva.scottCorner);
+  if (suva.rodwell) {
+    add('RB Patel Market Point', 'Suva', 'place', suva.rodwell.patel);
+    add('Harbour Front building (1930)', 'Suva', 'place', suva.rodwell.harbour);
   }
   if (suva.tltb) add('TLTB Building (iTaukei Land Trust Board)', 'Suva', 'place', suva.tltb);
   if (suva.fbc) add('FBC Building (Fiji Broadcasting Corporation)', 'Suva', 'place', suva.fbc);
@@ -430,6 +451,17 @@ select.onchange = () => {
   if (craftPlace && suva.handicraft) {                    // from over the harbour, where their fronts face
     const p = suva.handicraft[craftPlace], y = terrain.ground(p.x, p.z), k = craftPlace === 'deck' ? 1 : 0.7;
     controls.target.set(p.x, y + 5, p.z); camera.position.set(p.x - 75 * k, y + 34 * k, p.z + (craftPlace === 'deck' ? 48 : -20)); controls.update();
+    for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); }
+    select.blur();
+    return;
+  }
+  const nearCreek = {                                          // [look at, camera from there]: the bridge from up the creek, where its piers show; the port from Harris Road; the corner from the market; the Rodwell Road block from across the junction
+    'place:stinson-parade-bridge': [suva.bridge, [42, 13, 31], 2], 'place:port-of-suva': [suva.port && suva.port.gate, [48, 13, 33], 3], 'place:scott-street-corner': [suva.scottCorner, [58, 12, -14], 4],
+    'place:rb-patel-market-point': [suva.rodwell && suva.rodwell.patel, [-27, 9, -27], 4], 'place:harbour-front-building': [suva.rodwell && suva.rodwell.harbour, [-38, 12, 2], 8],
+  }[v];
+  if (nearCreek && nearCreek[0]) {
+    const [{ x, z }, [dx, y, dz], h] = nearCreek;
+    controls.target.set(x, h, z); camera.position.set(x + dx, y, z + dz); controls.update();
     for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); }
     select.blur();
     return;

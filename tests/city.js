@@ -264,6 +264,46 @@ const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/ward
   ok('Sukuna Park seawall and promenade 2.5 m above the sea along ' + Math.round(w.length) + ' m, with ' + w.trees + ' shade trees, ' + w.benches + ' benches and ' + w.lamps + ' lamps, and no general planting on it',
     w.length > 140 && PROMENADE_Y - (-0.6) === 2.5 && w.trees >= 4 && w.benches >= 3 && w.lamps >= 6 && tm.keepOut.includes(strip) && strip.length > 100);
 }
+{
+  const SUVA = '../Divisions/central/city/suva/', { markBridge, buildBridge, raiseDeck } = await imp(SUVA + 'bridges/unnamed-crossing-way-275127659/site.js');
+  const { at, LENGTH, RISE } = await imp(SUVA + 'bridges/unnamed-crossing-way-275127659/path.js');
+  const { buildCreekMouth, markCreekMouth } = await imp(SUVA + 'waterfront/creek-mouth/site.js'), { RING } = await imp(SUVA + 'waterfront/creek-mouth/shore.js');
+  const { terrain } = await imp('world/terrain/heights.js'), { inside } = await imp('shared/outline.js'), { buildRoads } = await imp('map/roads.js');
+  const bm = { ...map, roads: map.roads.map(r => ({ ...r })) }, deck = markBridge(bm), key = (p, i) => p[i] + ',' + p[i + 1];
+  raiseDeck(); markCreekMouth(bm);
+  const b = buildBridge(new THREE.Scene(), bm), c = buildCreekMouth(new THREE.Scene()), net = buildRoads(new THREE.Scene(), bm);
+  const before = bm.roads.find(r => !r.deck && key(r.p, r.p.length - 2) === key(deck.p, 0)), after = bm.roads.find(r => !r.deck && key(r.p, 0) === key(deck.p, deck.p.length - 2));
+  const driven = net.network.find(r => r.P.length === deck.p.length / 2 && r.P[0].x === deck.p[0]);
+  ok('Stinson Parade bridge (OpenStreetMap way 275127659) over the creek mouth: ' + Math.round(LENGTH) + ' m deck on ' + b.piers + ' piers, joined to the road at both ends and still driven one way north',
+    before && after && driven && driven.oneway && driven.name === 'Stinson Parade' && LENGTH > 50 && LENGTH < 80 && b.piers === 2 && b.group.children.length > 0 && at(LENGTH).z < at(0).z);
+  const m = at(LENGTH / 2);
+  ok('its deck stands ' + RISE + ' m proud in the middle and level with the road at each end, with open water under it and the creek up to Scott Street (' + c.boats + ' boats, ' + c.trees + ' trees)',
+    Math.abs(terrain.ground(m.x, m.z) - RISE) < 0.02 && terrain.ground(at(0).x, at(0).z) < 0.01 && terrain.ground(at(LENGTH).x, at(LENGTH).z) < 0.01 && inside(RING, m.x, m.z) && inside(RING, -1100, -325) &&
+    !inside(RING, at(-5).x, at(-5).z) && !inside(RING, at(LENGTH + 3).x, at(LENGTH + 3).z) && c.boats >= 5 && c.trees >= 8 && markBridge({ roads: [] }) === null);
+  terrain.decks = null; terrain.seaBasin = null;
+}
+{
+  const SUVA = '../Divisions/central/city/suva/', { buildKingsWharf, markKingsWharf } = await imp(SUVA + 'waterfront/kings-wharf/site.js'), { buildScottStreetCorner, markScottStreetCorner } = await imp(SUVA + 'wards/suva-cbd/buildings/shopping/scott-street-corner-building/site.js');
+  const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js');
+  const pm = { ...map, buildings: map.buildings.map(b => ({ ...b })), keepOut: [] }, ix = markKingsWharf(pm), p = ix && buildKingsWharf(new THREE.Scene(), pm);
+  ok('Port of Suva: the wharf shed, south gate and customs shed on their mapped outlines, ' + p.cranes + ' cranes, ' + p.cars + ' import cars and ' + p.containers + ' containers clear of every lane and building, behind ' + Math.round(p.fence) + ' m of wire fence',
+    ['shed', 'customs'].every(k => inside(points(pm.buildings[ix[k]].p), p[k].x, p[k].z)) && ix.small.length === 4 && p.cars > 40 && p.containers > 80 && p.fence > 130 && p.lights >= 6 && p.tents === 4 &&
+    p.gap(p.gate) < 0 && p.spots.every(s => p.gap(s) > 1.5 && !pm.buildings.some(b => inside(points(b.p), s.x, s.z))) && markKingsWharf({ buildings: [] }) === null);
+  const c = markScottStreetCorner(pm) && buildScottStreetCorner(new THREE.Scene(), pm), own = n => pm.buildings[pm.businesses.find(b => b.n === n).b].v;
+  ok('Scott Street: the old corner building (' + c.height.toFixed(1) + ' m to its curved gable) and the low fish market by the creek stand on their mapped outlines',
+    own('Leylands') === 'scott-street-corner-building' && own('Fish Market') === 'suva-fish-market' && c.height > 9 && c.height < 12 && markScottStreetCorner({ buildings: [] }) === null);
+}
+{
+  const { buildRodwellBlock, markRodwellBlock, FOOTPRINTS } = await imp('../Divisions/central/city/suva/wards/suva-cbd/blocks/rodwell-road-usher-street/site.js');
+  const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js'), { roadWidth, PATHS } = await imp('map/road-width.js');
+  const rm = { ...map, buildings: map.buildings.map(b => ({ ...b })), keepOut: [] }, ix = markRodwellBlock(rm), b = ix && buildRodwellBlock(new THREE.Scene(), rm);
+  const gap = p => Math.min(...rm.roads.filter(r => !PATHS.has(r.t)).map(r => points(r.p).reduce((d, a, k, P) => { const q = P[k + 1]; if (!q) return d; const dx = q.x - a.x, dz = q.z - a.z, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.min(d, Math.hypot(a.x + dx * t - p.x, a.z + dz * t - p.z)); }, Infinity) - roadWidth(r) / 2));
+  const edge = Object.values(FOOTPRINTS).flatMap(P => P.flatMap((a, i) => { const c = P[(i + 1) % P.length]; return Array.from({ length: 10 }, (_, k) => ({ x: a.x + (c.x - a.x) * k / 10, z: a.z + (c.z - a.z) * k / 10 })); }));
+  const clear = Math.min(...edge.map(gap)), named = n => rm.buildings[rm.businesses.find(q => q.n === n).b].v;
+  ok('Rodwell Road block: RB Patel, Marketpoint and the Harbour Front building with its ' + b.heights.harbour.toFixed(0) + ' m clock tower stand clear of the roads by ' + clear.toFixed(1) + ' m and off every other building, with ' + b.plants + ' plants on the islands',
+    named('RB Patel') === 'rb-patel-market-point' && clear > 1.2 && [...b.island, ...b.bed].every(p => gap(p) > 1.5) && b.heights.harbour > 18 && b.heights.harbour < 22 && b.heights.patel > 9 && b.heights.patel < 12 && b.plants > 30 &&
+    !rm.buildings.some(q => !q.v && points(q.p).some(p => Object.values(FOOTPRINTS).some(P => inside(P, p.x, p.z)))) && markRodwellBlock({ buildings: [], roads: [] }) === null, 'clear by ' + clear);
+}
 const { buildYwca, markYwca } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/ywca-building/site.js');
 {
   const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js');

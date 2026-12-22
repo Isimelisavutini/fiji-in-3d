@@ -17,7 +17,7 @@ import { batch } from '../../../../../../../../city/shared/batch.js';
 import { inside } from '../../../../../../../../city/shared/outline.js';
 import { rng } from '../../../../../../../../city/shared/rng.js';
 import { points } from '../../../../../../../../city/map/projection.js';
-import { roadWidth, PATHS } from '../../../../../../../../city/map/road-width.js';
+import { islandAt } from '../../../../../../../../city/map/traffic-island.js';
 import { terrain } from '../../../../../../../../city/world/terrain/heights.js';
 import { seatAll } from '../../../../../../../../city/world/terrain/drape.js';
 import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../city/world/time-of-day.js';
@@ -64,23 +64,7 @@ export function markHandicraftBlock(map) {
   return ix;
 }
 
-/* the traffic island's edge, `pad` metres in from the kerbs of the roads round it */
-function island(map, pad) {
-  const near = map.roads.filter(r => !PATHS.has(r.t) && r.t !== 'service').map(r => ({ P: points(r.p), pad: roadWidth(r) / 2 + pad }))
-    .filter(r => r.P.some(p => Math.hypot(p.x - ISLAND.x, p.z - ISLAND.z) < 45));
-  const hit = (x, z) => near.some(r => r.P.some((a, k) => {
-    const b = r.P[k + 1]; if (!b) return false;
-    const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
-    return Math.hypot(a.x + dx * t - x, a.z + dz * t - z) < r.pad;
-  }));
-  const out = [];
-  for (let deg = 0; deg < 360; deg += 4) {
-    const ux = Math.cos(deg * Math.PI / 180), uz = Math.sin(deg * Math.PI / 180); let d = 0.5;
-    while (d < 40 && !hit(ISLAND.x + ux * d, ISLAND.z + uz * d)) d += 0.1;
-    out.push({ x: ISLAND.x + ux * d, z: ISLAND.z + uz * d });
-  }
-  return out;
-}
+const island = (map, pad) => islandAt(map, ISLAND, pad);
 
 /* a flat sheet with this outline (map coordinates), facing up at height y above the ground: seatAll lays it over the slope */
 function sheet(P, y, material, name) {

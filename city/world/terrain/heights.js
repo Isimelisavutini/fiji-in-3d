@@ -80,7 +80,47 @@ export function addSeaCut(x0, z0, x1, z1, reach = 80) {
   if (terrain.onSeaCut) terrain.onSeaCut();
 }
 
-function ground(x, z) { return Math.max(0, heightAt(x, z)); }
+/*
+  The sea basin: water cut into the land with a hard edge (a harbour and the creek mouth running into
+  it) where the 30 m grid still has land or shallows. Neither the terrain nor any flat water laid on
+  it is drawn inside the ring [{x, z}, ...], so the real sea shows; whoever adds it builds the banks.
+  One basin of up to MAX_BASIN points.
+*/
+export const MAX_BASIN = 64;
+export function setSeaBasin(ring) {
+  if (ring.length > MAX_BASIN) throw new Error('Sea basin has more than ' + MAX_BASIN + ' points');
+  terrain.seaBasin = ring;
+  if (terrain.onSeaCut) terrain.onSeaCut();
+}
+
+/*
+  Bridge decks: over a deck the ground things stand on is the deck, not the land or water below it.
+  Each deck is { P, half, lift(s) }: its centre line [{x, z}, ...], half its width, and how far it stands
+  above the natural ground s metres along. ground() includes it, so vehicles, people and route lines
+  ride over the bridge.
+*/
+export function addDeck({ P, half, lift }) {
+  const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z));
+  const xs = P.map(p => p.x), zs = P.map(p => p.z);
+  const deck = { P, S, half, lift, length: S[S.length - 1], box: [Math.min(...xs) - half, Math.min(...zs) - half, Math.max(...xs) + half, Math.max(...zs) + half] };
+  (terrain.decks ||= []).push(deck);
+  return deck;
+}
+function deckLift(x, z) {
+  for (const d of terrain.decks) {
+    if (x < d.box[0] || z < d.box[1] || x > d.box[2] || z > d.box[3]) continue;
+    let best = d.half, s = -1;
+    for (let i = 1; i < d.P.length; i++) {
+      const a = d.P[i - 1], b = d.P[i], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+      const off = Math.hypot(a.x + dx * t - x, a.z + dz * t - z);
+      if (off < best) { best = off; s = d.S[i - 1] + (d.S[i] - d.S[i - 1]) * t; }
+    }
+    if (s >= 0) return d.lift(s);
+  }
+  return 0;
+}
+
+function ground(x, z) { return Math.max(0, heightAt(x, z)) + (terrain.decks ? deckLift(x, z) : 0); }
 
 function normalAt(x, z, out = { x: 0, y: 1, z: 0 }) {
   const e = 4, dx = heightAt(x + e, z) - heightAt(x - e, z), dz = heightAt(x, z + e) - heightAt(x, z - e);

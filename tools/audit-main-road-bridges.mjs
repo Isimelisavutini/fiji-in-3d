@@ -190,6 +190,21 @@ function auditTownMainRoadBridges(townCenters) {
       });
     }
   }
+  return applyBuilt(items);
+}
+
+/* a bridge that has been built says so in its own site.js, with its real name and place */
+function applyBuilt(items) {
+  for (const b of items) {
+    const dir = join(ROOT, b.folder);
+    if (!b.osmWayId || !existsSync(dir)) continue;
+    const own = readdirSync(dir).find(d => d.endsWith(`-way-${b.osmWayId}`)), file = own && join(dir, own, 'site.js');
+    if (!file || !existsSync(file)) continue;
+    const src = readFileSync(file, 'utf8'), read = k => (src.match(new RegExp(`"${k}":\\s*("[^"]*"|-?[\\d.]+)`)) || [])[1];
+    if (read('status') !== '"modelled"') continue;
+    for (const k of ['name', 'waterway', 'x', 'z', 'lat', 'lon', 'status']) b[k] = JSON.parse(read(k));
+    b.folder += own + '/';
+  }
   return items;
 }
 

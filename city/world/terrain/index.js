@@ -10,7 +10,7 @@
 */
 import * as THREE from '../../shared/three.js';
 import { terrain, loadTerrain, loadFine, fineKey, loadDenarauTerrain } from './heights.js';
-import { seaCuts, seaCutCount, SEA_CUT_UNIFORMS, seaCutTest } from './seacut.js';
+import { bindSeaCuts, SEA_CUT_UNIFORMS, seaCutTest } from './seacut.js';
 import { terrainGeometry, terrainMaterial } from './mesh.js';
 import { addTint, painter } from './tint.js';
 
@@ -37,7 +37,7 @@ export async function createTerrain(scene, base) {
     material.customProgramCacheKey = () => id;
     material.onBeforeCompile = shader => {
       shader.uniforms.uDenarauBounds = replacement;
-      shader.uniforms.uSeaCuts = seaCuts; shader.uniforms.uSeaCutCount = seaCutCount;
+      bindSeaCuts(shader);
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vTerrainPosition;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTerrainPosition = position;');

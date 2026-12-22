@@ -5,6 +5,7 @@
   so they never flicker against the hills under them; roads (drawn higher) stay on top at bridges.
 */
 import * as THREE from '../../shared/three.js';
+import { clipToSeaCuts } from '../terrain/seacut.js';
 
 export const uTime = { value: 0 };
 
@@ -33,4 +34,6 @@ function ripple(material, id) {
 const flat = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, side: THREE.DoubleSide };
 export const riverMaterial = ripple(new THREE.MeshStandardMaterial({ color: '#2f7f95', roughness: 0.22, metalness: 0.1, ...flat }), 'water-river');
 export const lakeMaterial = ripple(new THREE.MeshStandardMaterial({ color: '#2c7d9c', roughness: 0.2, metalness: 0.1, ...flat }), 'water-lake');
+// where the harbour or a creek mouth is cut into the land (terrain/seacut.js) the real sea is drawn, not these
 export const surfMaterial = new THREE.MeshStandardMaterial({ color: '#e4efe9', roughness: 0.6, transparent: true, opacity: 0.75, depthWrite: false, ...flat });
+clipToSeaCuts(riverMaterial, 'water-river'); clipToSeaCuts(surfMaterial, 'water-surf');

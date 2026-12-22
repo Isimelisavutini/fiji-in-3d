@@ -40,7 +40,11 @@ export function buildRoads(scene, map, look = GLOBAL_LOOK) {
   const drive = [];
   for (const r of map.roads) {
     const P = points(r.p); if (P.length < 2) continue;
-    if (DRIVE.has(r.t)) drive.push({ r, P, w: roadWidth(r) });
+    if (r.deck) {                                                          // a bridge deck, drawn by its own model: only driven and walked on
+      const w = roadWidth(r);
+      network.push({ name: r.n || '', type: r.t, width: w, widthSource: widthSource(r), oneway: !!r.o, P, len: length(P) });
+      walks.push({ P, side: w / 2 + 1.2, name: r.n || '' });
+    } else if (DRIVE.has(r.t)) drive.push({ r, P, w: roadWidth(r) });
     else if (PATHS.has(r.t)) { paths.push(ribbon(roundCorners(P, 2), roadWidth(r) / 2, 0.05)); walks.push({ P, side: 0, name: r.n || '' }); }
   }
   // junctions: points where roads meet (OSM roads share their junction nodes), sized by the widest road there

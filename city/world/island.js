@@ -4,6 +4,7 @@
   Nadi, Lautoka, Ba, Tavua, Rakiraki, Korovou and Nausori is land. The hills are not modelled yet.
 */
 import * as THREE from '../shared/three.js';
+import { clipToSeaCuts } from './terrain/seacut.js';
 import { points } from '../map/projection.js';
 
 export function buildIsland(scene, island) {
@@ -13,7 +14,8 @@ export function buildIsland(scene, island) {
     return g;
   });
   const group = new THREE.Group(); group.name = 'viti-levu';
-  for (const g of geos) { const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#86a55c', roughness: 1 })); m.receiveShadow = true; group.add(m); }
+  const material = clipToSeaCuts(new THREE.MeshStandardMaterial({ color: '#86a55c', roughness: 1 }), 'island-sea-cut');   // no sheet under water cut into the land
+  for (const g of geos) { const m = new THREE.Mesh(g, material); m.receiveShadow = true; group.add(m); }
   scene.add(group);
   return group;
 }

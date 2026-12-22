@@ -1,7 +1,7 @@
 /*
   Traffic light: a grey pole with a black three-lamp head (red, amber, green) on a white-edged
   backboard, the kind at Suva's signalised junctions. The head faces +z, towards the traffic it
-  controls. `lit` picks which lamp is on.
+  controls. `lit` picks which lamp is on, `pole` the pole's colour (yellow ones stand on Stinson Parade).
 */
 import { box, cyl, ball, group } from '../shared/parts.js';
 import { mat } from '../shared/materials.js';
@@ -10,9 +10,9 @@ export const meta = { id: 'traffic-light', name: 'Traffic light' };
 
 const LAMP = { red: '#ff2a1a', amber: '#ffb000', green: '#2bd34f' }, OFF = { red: '#4a1612', amber: '#4a3a10', green: '#12401c' };
 
-export function build({ lit = 'red' } = {}) {
+export function build({ lit = 'red', pole } = {}) {
   const g = group(meta.name);
-  cyl(g, 0.09, 0.08, 3.4, mat('#9aa3a8', 'metal'), 0, 0, 0, 10);
+  cyl(g, 0.09, 0.08, 3.4, pole ? mat(pole, 'satin') : mat('#9aa3a8', 'metal'), 0, 0, 0, 10);
   box(g, 0.5, 1.25, 0.04, '#f2f2ee', 0, 2.25, -0.05);                        // white-edged backboard
   box(g, 0.34, 1.05, 0.3, '#16181a', 0, 2.35, 0.1);                         // lamp housing
   ['red', 'amber', 'green'].forEach((c, i) => {

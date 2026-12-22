@@ -1,6 +1,6 @@
 # Suva bridges
 
-These 19 bridge-tagged road and path sections from [OpenStreetMap](https://www.openstreetmap.org/copyright) match routes in the [Suva map](../../../../../map/data/places/suva/map.json). The [city renderer](../../../../../map/roads.js) draws the routes as roads or paths. Dedicated bridge models are pending.
+These 19 bridge-tagged road and path sections from [OpenStreetMap](https://www.openstreetmap.org/copyright) match routes in the [Suva map](../../../../../map/data/places/suva/map.json). The [city renderer](../../../../../map/roads.js) draws the routes as roads or paths. One is built: way 275127659 is the [Stinson Parade bridge](./unnamed-crossing-way-275127659/README.md); the other bridge models are pending.
 
 | Bridge name or route | Route type | OpenStreetMap |
 | --- | --- | --- |
