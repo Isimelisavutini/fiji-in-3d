@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="styles/global.css">
 <link rel="stylesheet" href="account/account.css">
 <link rel="stylesheet" href="trip/trip.css">
+<link rel="stylesheet" href="fiji-map/fiji-map.css">
 </head>
 <body>
 <canvas id="view" aria-label="3D view of Suva and the towns of Viti Levu, Fiji"></canvas>
@@ -22,6 +23,7 @@
     <select id="goto" aria-label="Go to a place or street"><option value="">Go to…</option></select>
     <button id="street" type="button">Street level</button>
     <button id="directions" type="button" aria-controls="trip" aria-expanded="false">Directions</button>
+    <button id="map-open" type="button" aria-controls="fiji-map" aria-expanded="false">Map</button>
   </div>
   <div class="row">
     <label><input type="checkbox" id="labels" checked> Street names</label>
@@ -105,7 +107,16 @@
   <div id="help-touch">Drag to turn · two fingers to move · pinch to zoom. Traffic drives on the left, as in Fiji.</div>
   </div>
 </div>
-<div id="credit"><span class="credit-data">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, ODbL · Heights: <a href="https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model" target="_blank" rel="noopener">Copernicus DEM</a> © DLR e.V., Airbus DS, EU/ESA</span><span class="credit-more" id="credit-more"> · <a href="showroom.html">Model showroom</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · Game © 2026 Isimeli Savutini. All rights reserved.</span> <button id="credit-toggle" type="button" aria-expanded="false" aria-controls="credit-more" aria-label="More: showroom, privacy, terms">⋯</button></div>
+<div id="credit"><span class="credit-data">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, ODbL · Heights: <a href="https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model" target="_blank" rel="noopener">Copernicus DEM</a> © DLR e.V., Airbus DS, EU/ESA</span><span class="credit-more" id="credit-more"> · 2D map: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · <a href="showroom.html">Model showroom</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · Game © 2026 Isimeli Savutini. All rights reserved.</span> <button id="credit-toggle" type="button" aria-expanded="false" aria-controls="credit-more" aria-label="More: showroom, privacy, terms">⋯</button></div>
+<section id="fiji-map" data-mode="off" hidden aria-label="Map of Fiji">
+  <div class="fiji-map-bar">
+    <span class="fiji-map-title">Fiji</span>
+    <button class="fiji-map-expand" type="button" aria-label="Open the full map">Expand</button>
+    <button id="map-mini" type="button" aria-pressed="false">Minimap</button>
+    <button class="fiji-map-close" type="button">Close</button>
+  </div>
+  <div class="fiji-map-canvas"><p class="fiji-map-note" aria-live="polite"></p></div>
+</section>
 <dialog id="tappoo-showcase" aria-label="TappooCity 3D showcase">
   <div class="tappoo-showcase-toolbar">
     <button type="button" autofocus>Close showcase</button>

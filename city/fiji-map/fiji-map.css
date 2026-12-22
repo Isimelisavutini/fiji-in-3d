@@ -1,0 +1,27 @@
+/* The Fiji map (fiji-map/index.js): corner minimap, or the full map over the city */
+#fiji-map { position: fixed; z-index: 64; background: #cfe8f3; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 24px rgba(15, 23, 42, .35); display: flex; flex-direction: column; }
+#fiji-map[hidden] { display: none; }
+#fiji-map[data-mode="mini"] { right: max(12px, env(safe-area-inset-right)); bottom: calc(max(6px, env(safe-area-inset-bottom)) + 34px); width: 220px; height: 220px; }
+#fiji-map[data-mode="full"] { z-index: 70; inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.fiji-map-bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; background: rgba(15, 23, 42, .88); color: #f8fafc; font: 600 14px/1.2 system-ui, sans-serif; }
+.fiji-map-bar .fiji-map-title { flex: 1; }
+.fiji-map-bar button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 6px 10px; background: rgba(255, 255, 255, .14); color: inherit; cursor: pointer; }
+.fiji-map-bar button:focus-visible { outline: 2px solid #7dd3fc; }
+#fiji-map[data-mode="mini"] .fiji-map-bar { padding: 3px 4px 3px 8px; font-size: 12px; }
+#fiji-map[data-mode="mini"] .fiji-map-close { display: none; }
+#fiji-map[data-mode="full"] .fiji-map-expand { display: none; }
+.fiji-map-canvas { flex: 1; min-height: 0; position: relative; }
+#fiji-map[data-mode="mini"] .fiji-map-canvas { cursor: pointer; }
+#fiji-map[data-mode="mini"] .maplibregl-ctrl-top-right { display: none; }
+.fiji-map-note { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); margin: 0; padding: 4px 10px; border-radius: 8px; background: rgba(15, 23, 42, .8); color: #fff; font: 13px/1.3 system-ui, sans-serif; pointer-events: none; z-index: 2; }
+.fiji-map-note:empty { display: none; }
+#fiji-map[data-mode="mini"] .fiji-map-note { top: 36px; font-size: 11px; white-space: nowrap; }
+.fiji-map-you { width: 16px; height: 16px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, .35); }
+.fiji-map-star { width: 26px; height: 26px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #b45309; color: #fff; font: 700 14px/1 system-ui, sans-serif; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+.fiji-map-star::before { content: "★"; }
+.fiji-map-pop .maplibregl-popup-content { font: 13px/1.35 system-ui, sans-serif; max-width: 220px; }
+@media (max-width: 600px) {
+  #fiji-map[data-mode="mini"] { width: 150px; height: 150px; bottom: calc(max(6px, env(safe-area-inset-bottom)) + var(--credit-h, 40px) + 8px); }
+  #fiji-map[data-mode="full"] { inset: 0; border-radius: 0; }
+  .fiji-map-bar { padding-top: max(6px, env(safe-area-inset-top)); }
+}
