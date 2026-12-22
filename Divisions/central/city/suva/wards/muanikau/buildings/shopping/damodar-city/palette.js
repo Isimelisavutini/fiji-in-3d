@@ -4,7 +4,7 @@
   grey roof edge, and a light grey cinema block with a red and yellow wave mural, gold fins and a
   slate-blue gable under a white steel truss. Heights are in metres.
 */
-import { mat, C } from '../../../../../../../../../city/shared/materials.js';
+import { mat, C } from '../../../../../../../../../city/graphics/materials.js';
 
 export const H = 10.5;          // top of the shopping wings' walls
 export const CINEMA_H = 17;     // top of the cinema block

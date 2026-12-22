@@ -3,7 +3,7 @@
   a long access balcony, louvre windows and laundry lines on the balcony.
 */
 import { box, gable, windows, group } from '../../../shared/parts.js';
-import { C } from '../../../shared/materials.js';
+import { C } from '../../../graphics/materials.js';
 import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'walk-up-flats', name: 'Walk-up flats', storeys: 2, size: [20, 10] };

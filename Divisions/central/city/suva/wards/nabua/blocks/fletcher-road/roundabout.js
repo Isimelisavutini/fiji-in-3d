@@ -10,7 +10,7 @@ import * as THREE from '../../../../../../../../city/shared/three.js';
 import { drape } from '../../../../../../../../city/world/terrain/drape.js';
 import { points } from '../../../../../../../../city/map/projection.js';
 import { roadWidth, PATHS } from '../../../../../../../../city/map/road-width.js';
-import { mat } from '../../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../../city/graphics/materials.js';
 import { rng } from '../../../../../../../../city/shared/rng.js';
 import { sheet, put } from '../../grounds.js';
 import { strip, roadSign } from './street-kit.js';

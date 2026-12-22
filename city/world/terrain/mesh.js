@@ -46,7 +46,7 @@ export function terrainGeometry(h, size, x0, z0, cell, { skirt = 20, paint } = {
     const cover = getLandCoverAt(x,z);
     if (cover && y >= 0) tmp.copy(landColours[cover]);
     if (paint) paint(i, j, tmp);
-    // a soft hill shade (light from the same side as the sun in world/sky.js), so ridges and valleys read from above
+    // a soft hill shade (light from the same side as the sun in graphics/sky.js), so ridges and valleys read from above
     const sh = 1 + 0.4 * ((-dx * SUN[0] + SUN[1] - dz * SUN[2]) / L - SUN[1]) / 0.4;
     tmp.multiplyScalar(Math.max(0.6, Math.min(1.15, sh)));
     col[k * 3] = tmp.r; col[k * 3 + 1] = tmp.g; col[k * 3 + 2] = tmp.b;

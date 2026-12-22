@@ -4,13 +4,13 @@
   outline so the generic buildings and business signs leave it alone.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../../../city/graphics/batch.js';
 import { fill } from '../../../../../../../../../city/shared/facade.js';
 import { inside, offsetOutline } from '../../../../../../../../../city/shared/outline.js';
 import { points } from '../../../../../../../../../city/map/projection.js';
 import { terrain } from '../../../../../../../../../city/world/terrain/heights.js';
 import { groundRange } from '../../../../../../../../../city/world/terrain/drape.js';
-import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../../city/world/time-of-day.js';
+import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../../city/graphics/time-of-day.js';
 import { VEHICLES } from '../../../../../../../../../city/vehicles/index.js';
 import * as ANZ from './model.js';
 

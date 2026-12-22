@@ -3,7 +3,7 @@
   gable roof, a loading dock and a tall roller door.
 */
 import { box, gable, group } from '../../../shared/parts.js';
-import { C, mat } from '../../../shared/materials.js';
+import { C, mat } from '../../../graphics/materials.js';
 import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'warehouse', name: 'Warehouse', storeys: 1, size: [30, 20] };

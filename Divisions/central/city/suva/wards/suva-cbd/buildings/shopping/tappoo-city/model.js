@@ -9,7 +9,7 @@
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
 import { createTappooArchitecture } from './architecture.js';
-import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../../city/world/time-of-day.js';
+import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../../city/graphics/time-of-day.js';
 
 // The showcase model's own measurements (architecture.js), in its metres.
 const SHOWCASE_ROOF = 22.4;

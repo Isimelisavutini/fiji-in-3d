@@ -2,7 +2,7 @@
   Tiko's after dark: the restaurant windows glow warm, the string of bulbs from bow to mast to stern
   lights up, and so do the stern door and the lamps on the arch. Follows the game's time of day.
 */
-import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../../city/world/time-of-day.js';
+import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../../city/graphics/time-of-day.js';
 import { lampMat } from './entrance.js';
 
 export function lightUp(parts) {

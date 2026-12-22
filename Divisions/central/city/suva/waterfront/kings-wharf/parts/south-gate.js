@@ -5,7 +5,7 @@
 */
 import * as THREE from '../../../../../../../city/shared/three.js';
 import { signBoard } from '../../../../../../../city/shared/sign.js';
-import { mat } from '../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../city/graphics/materials.js';
 import { block, through, bar } from './kit.js';
 import { WIDE } from './wharf-shed.js';
 

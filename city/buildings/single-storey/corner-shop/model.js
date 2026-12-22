@@ -3,7 +3,7 @@
   sign board, a wide awning over the footpath and a steel roller door.
 */
 import { box, windows, group } from '../../../shared/parts.js';
-import { C, mat } from '../../../shared/materials.js';
+import { C, mat } from '../../../graphics/materials.js';
 import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'corner-shop', name: 'Corner shop', storeys: 1, size: [10, 10] };

@@ -6,7 +6,7 @@
 */
 import { sheet, bayRow, tree } from '../../grounds.js';
 import { bx, wall } from '../../../../../../../../city/shared/facade.js';
-import { mat } from '../../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../../city/graphics/materials.js';
 
 const PARK = [[2674, -2112], [2696, -2124], [2716, -2113], [2742, -2103], [2729, -2070], [2716, -2074], [2676, -2092]];
 const SPC = { wall: '#e9e4d6', trim: '#3f7f6d' };

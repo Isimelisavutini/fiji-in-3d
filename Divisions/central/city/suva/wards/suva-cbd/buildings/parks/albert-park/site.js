@@ -5,7 +5,7 @@
   markAlbertPark(map) tags the pavilion's footprint so the generic building layer leaves it to us.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../../../city/graphics/batch.js';
 import { seatAll } from '../../../../../../../../../city/world/terrain/drape.js';
 import { parkLayout, pavilionIndex } from './layout.js';
 import * as PAVILION from './model.js';

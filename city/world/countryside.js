@@ -7,7 +7,7 @@
 import * as THREE from '../shared/three.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 import { TREES } from '../trees/index.js';
-import { batch } from '../shared/batch.js';
+import { batch } from '../graphics/batch.js';
 import { rng } from '../shared/rng.js';
 import { terrain } from './terrain/heights.js';
 

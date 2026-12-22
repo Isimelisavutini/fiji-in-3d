@@ -10,9 +10,9 @@
   drive-in entrance and its apron on the Victoria Parade side. These are best guesses from photos.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../../../city/graphics/batch.js';
 import { box } from '../../../../../../../../../city/shared/parts.js';
-import { C, mat } from '../../../../../../../../../city/shared/materials.js';
+import { C, mat } from '../../../../../../../../../city/graphics/materials.js';
 import { inside } from '../../../../../../../../../city/shared/outline.js';
 import { points } from '../../../../../../../../../city/map/projection.js';
 import { BUILDINGS } from '../../../../../../../../../city/buildings/index.js';

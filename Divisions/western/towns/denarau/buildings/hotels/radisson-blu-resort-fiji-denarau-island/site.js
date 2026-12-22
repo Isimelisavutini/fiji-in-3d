@@ -5,7 +5,7 @@
   drapes the lagoons and decks onto Denarau's 15 m terrain grid, and seats each wing, pavilion,
   cabana and tree individually on the local ground height.
 */
-import { batch } from '../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../city/graphics/batch.js';
 import { seatAll } from '../../../../../../../city/world/terrain/drape.js';
 import { build } from './model.js';
 

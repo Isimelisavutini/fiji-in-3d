@@ -1,5 +1,5 @@
 /*
-  Suva's look: only what differs from the global look (../../../../styles/global.js).
+  Suva's look: only what differs from the global look (city/graphics/look.js).
   Aim: crisp architectural daylight over a real tropical harbour city:
     - deep Pacific cobalt zenith fading to a luminous sunlit coastal horizon
     - strong warm sun casting clean shadows; rich GPU cloud-sky reflections on glass, cars & harbour

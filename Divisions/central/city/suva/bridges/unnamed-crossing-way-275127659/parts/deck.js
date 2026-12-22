@@ -3,7 +3,7 @@
   expansion joints at each end, and under it the slab, four beams, two piers and the end walls.
 */
 import * as THREE from '../../../../../../../city/shared/three.js';
-import { asphaltTexture, worldUV } from '../../../../../../../city/styles/textures.js';
+import { asphaltTexture, worldUV } from '../../../../../../../city/graphics/textures.js';
 import { LENGTH, HALF_ROAD, HALF } from '../path.js';
 import { sweep, rect, stand, surface, std, flat } from './sweep.js';
 

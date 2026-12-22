@@ -4,7 +4,7 @@
 */
 import * as THREE from '../../shared/three.js';
 import { group } from '../../shared/parts.js';
-import { mat } from '../../shared/materials.js';
+import { mat } from '../../graphics/materials.js';
 import { rng } from '../../shared/rng.js';
 import { trunk } from '../shared/canopy.js';
 

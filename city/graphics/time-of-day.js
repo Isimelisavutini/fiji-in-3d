@@ -24,8 +24,8 @@ const KEYFRAMES = Object.freeze([
   { minutes: 720, warmth: 0.02, night: 0.00, sun: 1.08, hemi: 1.00, exposure: 1.04, elevation: 0.98, yaw: 0.48 },
   { minutes: 900, warmth: 0.08, night: 0.00, sun: 1.00, hemi: 1.00, exposure: 1.00, elevation: 0.777, yaw: 0.00 },
   { minutes: 1080, warmth: 0.58, night: 0.08, sun: 0.38, hemi: 0.75, exposure: 0.78, elevation: 0.12, yaw: -0.72 },
-  { minutes: 1200, warmth: 0.06, night: 0.82, sun: 0.02, hemi: 0.42, exposure: 0.58, elevation: -0.30, yaw: -1.25 },
-  { minutes: 1260, warmth: 0.00, night: 1.00, sun: 0.00, hemi: 0.35, exposure: 0.54, elevation: -0.42, yaw: -1.38 }
+  { minutes: 1200, warmth: 0.06, night: 0.9, sun: 0.02, hemi: 0.26, exposure: 0.5, elevation: -0.30, yaw: -1.25 },   // darker nights: the city's own lights carry it (atmosphere.js)
+  { minutes: 1260, warmth: 0.00, night: 1.00, sun: 0.00, hemi: 0.17, exposure: 0.44, elevation: -0.42, yaw: -1.38 }
 ]);
 
 export function clampTimeMinutes(value) {

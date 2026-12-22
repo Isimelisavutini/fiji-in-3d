@@ -4,7 +4,7 @@
   city can spin them as the vehicle drives.
 */
 import * as THREE from '../../shared/three.js';
-import { mat, C } from '../../shared/materials.js';
+import { mat, C } from '../../graphics/materials.js';
 import { box } from '../../shared/parts.js';
 
 export function wheels(g, list, r = 0.33, width = 0.24) {

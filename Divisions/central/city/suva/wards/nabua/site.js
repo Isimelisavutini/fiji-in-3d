@@ -4,7 +4,7 @@
   Built from the user's site maps and satellite views (Dec 2026) on OpenStreetMap outlines. No logos.
 */
 import * as THREE from '../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../city/graphics/batch.js';
 import { points } from '../../../../../../city/map/projection.js';
 import { nearestRoad } from '../../../../../../city/map/roads.js';
 import { createRoadClearance } from '../../../../../../city/map/road-building-clearance.js';

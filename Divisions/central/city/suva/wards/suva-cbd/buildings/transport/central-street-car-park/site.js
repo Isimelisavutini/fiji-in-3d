@@ -12,7 +12,7 @@
   How many cars, which kinds and where they stand are made up.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../../../city/graphics/batch.js';
 import { points } from '../../../../../../../../../city/map/projection.js';
 import { roadWidth, PATHS } from '../../../../../../../../../city/map/road-width.js';
 import { seatAll } from '../../../../../../../../../city/world/terrain/drape.js';

@@ -2,7 +2,7 @@
   Albert Park Pavilion colours, read from the user's photos (Dec 2026): cream render, dark grey
   steel columns and roof, warm timber soffit and struts, galvanised stair rails, mixed seats.
 */
-import { mat } from '../../../../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../../../../city/graphics/materials.js';
 
 export const P = {
   cream: mat('#e8e0c9'),           // walls

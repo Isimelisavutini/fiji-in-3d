@@ -5,7 +5,7 @@
     world/      land and sea, sky and sun; terrain/ the real ground heights (Copernicus DEM); water/ rivers, creeks, lakes, coastline
     buildings/  characters/  vehicles/  trees/   the models, one file each; divisions/central/city/suva/buildings/ Suva's named places
     life/       traffic (keeping left) and people on the footpaths
-    styles/     the look: global.js for every city, divisions/<division>/<group>/<id>/style.js for one place's own (Suva), global.css for the page
+    graphics/   how everything is drawn: quality and renderers, the look (look.js; a place's own style.js), sky, light, textures, materials
   Detail follows the camera: the whole city shows as simple blocks, and the 200 m tiles near the
   camera are rebuilt with the real models and trees, a few tiles per frame.
 */
@@ -14,8 +14,8 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 import { loadMap } from './map/load.js';
 import { buildGround, onLand } from './world/ground.js';
 import { buildSea } from './world/sea.js';
-import { buildSky } from './world/sky.js';
-import { getTimeOfDay, onTimeOfDayChange } from './world/time-of-day.js';
+import { buildSky } from './graphics/sky.js';
+import { getTimeOfDay, onTimeOfDayChange } from './graphics/time-of-day.js';
 import { buildCountryside } from './world/countryside.js';
 import { buildIsland } from './world/island.js';
 import { createTerrain, terrain } from './world/terrain/index.js';
@@ -43,6 +43,8 @@ import { createTraffic } from './life/traffic.js';
 import { chooseSuvaTurn } from './life/suva-routing.js';
 import { createPeople } from './life/people.js';
 import { lookFor, createRenderer } from './graphics/index.js';
+import { createPost } from './graphics/post.js';
+import { createAtmosphere } from './graphics/atmosphere.js';
 import { buildMHCC } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/mhcc/model.js';
 import { markMarket, buildMarket } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/site.js';
 import { addTappooFrontage } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/site.js';
@@ -71,6 +73,8 @@ status('Loading the Suva map…');
 const map = await loadMap();
 const sky = buildSky(scene, renderer, lookFor('suva'));
 sky.setTimeOfDay(getTimeOfDay(), true);
+const post = createPost(renderer, scene, camera);                       // glow on lights (High, Ultra)
+const atmosphere = createAtmosphere({ scene, camera, sky, post });      // night lights, street lights, wet roads, rain
 onTimeOfDayChange(minutes => sky.setTimeOfDay(minutes));
 const island = await (await fetch(new URL('./map/data/global/island.json', import.meta.url))).json();
 const sea = buildSea(scene, island);
@@ -105,6 +109,7 @@ async function setupArea(m, { busStand = false } = {}) {
   if (m.kind === 'highways') {
     const roads = buildRoads(scene, m, lookFor(m.id));
     buildCrossings(scene, m, roads);
+    atmosphere.streetLights(roads.network, (x, z) => terrain.ground(x, z));
     const area = { id: m.id, map: m, roads, names: buildStreetNames(scene, roads), countryside: buildCountryside(scene, roads), traffic: createTraffic(scene, roads, { count: 30, radius: 900, seed: 21 }) };
     areas.push(area); return area;
   }
@@ -125,6 +130,7 @@ async function setupArea(m, { busStand = false } = {}) {
   if ((m.id || 'suva') === 'suva') tuneRoundabout(m);   // Fletcher Road roundabout, Nabua: measured widths, give-way and stop lines
   if ((m.id || 'suva') === 'suva') markScottStreetRow(m);   // Westpac, Chands Clothing and the General Post Office on Scott Street: the post office stands over a mapped footpath
   const roads = buildRoads(scene, m, look);
+  atmosphere.streetLights(roads.network, (x, z) => terrain.ground(x, z));
   const names = buildStreetNames(scene, roads);
   status('Placing ' + m.buildings.length.toLocaleString() + ' buildings…'); await nextFrame();
   if ((m.id || 'suva') === 'suva') markYwca(m);         // the YWCA building beside Sukuna Park, which the map has no outline for
@@ -653,6 +659,7 @@ renderer.setAnimationLoop(() => {
   if (frames % 3 === 1) water.update(controls.target);
   if (frames % 20 === 0) sky.setLook(lookFor(areaAt(controls.target)));   // each city's own sky and light
   sky.tick(dt, t); sky.follow(controls.target); sea.tick(t); water.tick(t);
+  atmosphere.tick(dt);
   flood.update(dt, t, camera, controls.target);
   updateDetail(controls.target);
   if (frames % 30 === 0) loadNearby(controls.target);
@@ -664,7 +671,7 @@ renderer.setAnimationLoop(() => {
       a.traffic.update(dt, controls.target); if (a.people) a.people.update(dt, controls.target);
     }
   }
-  renderer.render(scene, camera);
+  post.render();
   if (++frames === 30) window.__cityReady = true;      // for tests
 });
 bindFloodPanel(flood, { flyTo, loadArea, camera, canvas: renderer.domElement });
@@ -684,5 +691,5 @@ const fijiMap = createFijiMap({
     marketSite && { name: 'Suva Municipal Market', x: marketSite.x, z: marketSite.z },
   ].filter(Boolean),
 });
-window.__city = { fijiMap, flood, scene, camera, renderer, controls, map, roads, buildings, tiles, busStand, gasStations: suva.gasStations, areas, loadArea, water, places: tripPlaces, flyTo, onLand: (x, z) => onLand(map, x, z), ground: (x, z) => terrain.ground(x, z) };
+window.__city = { fijiMap, flood, scene, camera, renderer, atmosphere, post, sky, controls, map, roads, buildings, tiles, busStand, gasStations: suva.gasStations, areas, loadArea, water, places: tripPlaces, flyTo, onLand: (x, z) => onLand(map, x, z), ground: (x, z) => terrain.ground(x, z) };
 window.dispatchEvent(new Event('city-ready'));      // account/ puts the player's person or car in once the city is up

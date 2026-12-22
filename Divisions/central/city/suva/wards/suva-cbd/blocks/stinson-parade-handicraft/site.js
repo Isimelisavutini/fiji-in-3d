@@ -13,14 +13,14 @@
   roads. Which cars are parked, and the exact spots of the palms and shelters, are estimates.
 */
 import * as THREE from '../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../../city/graphics/batch.js';
 import { inside } from '../../../../../../../../city/shared/outline.js';
 import { rng } from '../../../../../../../../city/shared/rng.js';
 import { points } from '../../../../../../../../city/map/projection.js';
 import { islandAt } from '../../../../../../../../city/map/traffic-island.js';
 import { terrain } from '../../../../../../../../city/world/terrain/heights.js';
 import { seatAll } from '../../../../../../../../city/world/terrain/drape.js';
-import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../city/world/time-of-day.js';
+import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../city/graphics/time-of-day.js';
 import { VEHICLES } from '../../../../../../../../city/vehicles/index.js';
 import { TREES } from '../../../../../../../../city/trees/index.js';
 import * as DECK from '../../buildings/transport/stinson-parade-car-park/model.js';

@@ -10,7 +10,7 @@
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
 import { box, cyl, group } from '../../../../../../../../../city/shared/parts.js';
-import { mat } from '../../../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../../../city/graphics/materials.js';
 import { signBoard } from '../../../../../../../../../city/shared/sign.js';
 import { rectOutline, offsetOutline, slab } from '../../../../../../../../../city/shared/outline.js';
 

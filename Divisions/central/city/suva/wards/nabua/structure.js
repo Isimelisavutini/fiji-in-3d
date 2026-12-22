@@ -12,7 +12,7 @@
 import * as THREE from '../../../../../../city/shared/three.js';
 import { wall, bx, fill, painted, write, sign } from '../../../../../../city/shared/facade.js';
 import { offsetOutline } from '../../../../../../city/shared/outline.js';
-import { mat } from '../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../city/graphics/materials.js';
 import { fitRect } from '../../../../../../city/map/buildings.js';
 import { groundRange } from '../../../../../../city/world/terrain/drape.js';
 

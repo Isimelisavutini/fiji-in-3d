@@ -8,8 +8,8 @@
   Colours and column spacing are a fair guess; the outline, size and names are from the map.
 */
 import { box, cyl, group } from '../../../../../../../../../city/shared/parts.js';
-import { C } from '../../../../../../../../../city/shared/materials.js';
-import { mat } from '../../../../../../../../../city/shared/materials.js';
+import { C } from '../../../../../../../../../city/graphics/materials.js';
+import { mat } from '../../../../../../../../../city/graphics/materials.js';
 import { signBoard } from '../../../../../../../../../city/shared/sign.js';
 import { rectOutline, offsetOutline, inside, slab } from '../../../../../../../../../city/shared/outline.js';
 

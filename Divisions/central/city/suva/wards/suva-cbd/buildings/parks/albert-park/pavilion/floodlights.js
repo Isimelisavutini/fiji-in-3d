@@ -3,7 +3,7 @@
   lamp heads tilted down onto the field. The lamp material is shared, so night.js can turn it up.
 */
 import { box, cyl } from '../../../../../../../../../../city/shared/parts.js';
-import { mat } from '../../../../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../../../../city/graphics/materials.js';
 import { P } from './palette.js';
 import { DIMS } from './dims.js';
 

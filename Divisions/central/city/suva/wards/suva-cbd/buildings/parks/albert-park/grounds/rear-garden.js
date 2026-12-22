@@ -5,7 +5,7 @@
 */
 import * as coconutPalm from '../../../../../../../../../../city/trees/coconut-palm/coconut-palm.js';
 import { box } from '../../../../../../../../../../city/shared/parts.js';
-import { mat } from '../../../../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../../../../city/graphics/materials.js';
 import { points } from '../../../../../../../../../../city/map/projection.js';
 import { inside } from '../../../../../../../../../../city/shared/outline.js';
 import { flat } from './shapes.js';

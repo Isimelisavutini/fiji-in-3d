@@ -4,11 +4,11 @@
   model while traffic still drives it; buildBridge(scene, map) puts up the model, and the ground
   lookup carries vehicles and people over the deck. The water and banks are waterfront/creek-mouth/.
 */
-import { batch } from '../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../city/graphics/batch.js';
 import * as THREE from '../../../../../../city/shared/three.js';
 import { addDeck } from '../../../../../../city/world/terrain/heights.js';
-import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../city/world/time-of-day.js';
-import { lookFor } from '../../../../../../city/styles/global.js';
+import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../city/graphics/time-of-day.js';
+import { lookFor } from '../../../../../../city/graphics/look.js';
 import { LENGTH, HALF, LAST, FIRST, at, steps, lift } from './path.js';
 import { build } from './model.js';
 

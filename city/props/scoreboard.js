@@ -2,7 +2,7 @@
   Stadium scoreboard: a big screen on two legs at the end of a ground, facing +z. Size is a guess.
 */
 import { box, group } from '../shared/parts.js';
-import { mat } from '../shared/materials.js';
+import { mat } from '../graphics/materials.js';
 import { signBoard } from '../shared/sign.js';
 
 export const meta = { id: 'scoreboard', name: 'Scoreboard', tall: true };

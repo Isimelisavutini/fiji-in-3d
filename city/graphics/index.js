@@ -6,8 +6,8 @@
     QUALITY   how much work the picture takes: sharpness (pixel ratio), smooth edges, shadows and their detail,
               sky reflections, how far you can see, texture sharpness. Low / Medium / High / Ultra, picked
               for the device the first time and then kept (Settings → Graphics quality in the game's menu).
-    LOOK      what it looks like: colours, sky, sun, light, roads. That lives in styles/global.js (one look for
-              every city, each place's style.js changes only what it needs); it is re-exported here so the
+    LOOK      what it looks like: colours, sky, sun, light, roads. That lives in look.js next to this file (one look
+              for every city, each place's style.js changes only what it needs); it is re-exported here so the
               game has one door for graphics (lookFor, GLOBAL_LOOK come from this file too).
 
   createRenderer(canvas, extra)   a three.js renderer with the shared settings (colour, tone mapping, shadows)
@@ -15,15 +15,18 @@
   setQuality(name)                change it everywhere, right away (smooth edges need a reload)
   onGraphicsChange(fn)            be told when it changes (sky.js redoes shadows and reflections)
   shadowLight(light)              a light whose shadow detail follows the quality
+
+  Also in this folder: post.js (the glow on lights, High and Ultra), atmosphere.js (night lights, street lights,
+  wet roads, rain) and weather.js (Dry / Wet roads / Rain).
 */
 import * as THREE from '../shared/three.js';
-export { lookFor, GLOBAL_LOOK } from '../styles/global.js';
+export { lookFor, GLOBAL_LOOK } from './look.js';
 
 export const QUALITY = {
-  low:    { label: 'Low',    pixelRatio: 1,   antialias: false, shadows: false, shadowSize: 1024, reflections: false, view: 0.7,  anisotropy: 2 },
-  medium: { label: 'Medium', pixelRatio: 1.5, antialias: true,  shadows: true,  shadowSize: 1024, reflections: true,  view: 0.85, anisotropy: 4 },
-  high:   { label: 'High',   pixelRatio: 2,   antialias: true,  shadows: true,  shadowSize: 2048, reflections: true,  view: 1,    anisotropy: 8 },
-  ultra:  { label: 'Ultra',  pixelRatio: 3,   antialias: true,  shadows: true,  shadowSize: 4096, reflections: true,  view: 1.3,  anisotropy: 16 },
+  low:    { label: 'Low',    bloom: false, pixelRatio: 1,   antialias: false, shadows: false, shadowSize: 1024, reflections: false, view: 0.7,  anisotropy: 2 },
+  medium: { label: 'Medium', bloom: false, pixelRatio: 1.5, antialias: true,  shadows: true,  shadowSize: 1024, reflections: true,  view: 0.85, anisotropy: 4 },
+  high:   { label: 'High',   bloom: true,  pixelRatio: 2,   antialias: true,  shadows: true,  shadowSize: 2048, reflections: true,  view: 1,    anisotropy: 8 },
+  ultra:  { label: 'Ultra',  bloom: true,  pixelRatio: 3,   antialias: true,  shadows: true,  shadowSize: 4096, reflections: true,  view: 1.3,  anisotropy: 16 },
 };
 export const LEVELS = Object.keys(QUALITY);
 

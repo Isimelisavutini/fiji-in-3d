@@ -6,7 +6,7 @@ import * as THREE from '../../../../../../city/shared/three.js';
 import { terrain } from '../../../../../../city/world/terrain/heights.js';
 import { drape } from '../../../../../../city/world/terrain/drape.js';
 import { inside } from '../../../../../../city/shared/outline.js';
-import { mat } from '../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../city/graphics/materials.js';
 import { rng } from '../../../../../../city/shared/rng.js';
 import { VEHICLES } from '../../../../../../city/vehicles/index.js';
 import { TREES } from '../../../../../../city/trees/index.js';

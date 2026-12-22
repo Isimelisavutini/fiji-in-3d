@@ -88,13 +88,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd3ee; fon
 
 
 /* Compact, expandable time-of-day control. The 3D canvas keeps the full viewport. */
-#time-control, #flood-control { margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.14); }
-#time-control summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; cursor: pointer; list-style: none; font-size: 12px; font-weight: 700; color: #f8fafc; }
-#time-control summary::-webkit-details-marker { display: none; }
-#time-control summary::after { content: ""; width: 7px; height: 7px; flex: none; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .15s ease; }
-#time-control[open] summary::after { transform: rotate(225deg) translate(-1px, -1px); }
-#time-control summary:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; border-radius: 4px; }
-#time-value { color: #bae6fd; font-weight: 600; text-align: right; }
+#time-control, #weather-control, #flood-control { margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.14); }
+#time-control summary, #weather-control summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; cursor: pointer; list-style: none; font-size: 12px; font-weight: 700; color: #f8fafc; }
+#time-control summary::-webkit-details-marker, #weather-control summary::-webkit-details-marker { display: none; }
+#time-control summary::after, #weather-control summary::after { content: ""; width: 7px; height: 7px; flex: none; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .15s ease; }
+#time-control[open] summary::after, #weather-control[open] summary::after { transform: rotate(225deg) translate(-1px, -1px); }
+#time-control summary:focus-visible, #weather-control summary:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; border-radius: 4px; }
+#time-value, #weather-value { color: #bae6fd; font-weight: 600; text-align: right; }
 .time-options { padding-top: 8px; }
 .time-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 #hud .time-presets button { min-height: 34px; padding: 6px 8px; border-radius: 7px; background: rgba(30, 41, 59, .88); border-color: rgba(255,255,255,.18); }
@@ -104,7 +104,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd3ee; fon
 #time-slider:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; border-radius: 4px; }
 #hud .time-reset { display: block; min-height: 32px; margin: 5px 0 0 auto; padding: 5px 9px; background: rgba(30,41,59,.72); border-color: rgba(255,255,255,.18); color: #dbeafe; }
 @media (max-width: 600px) {
-  #time-control summary { min-height: 38px; }
+  #time-control summary, #weather-control summary { min-height: 38px; }
   #hud .time-presets button { min-height: 40px; }
   #hud .time-reset { min-height: 40px; }
 }
@@ -153,3 +153,5 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd3ee; fon
 .flood-probe-gauge { margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,.1); color: #bae6fd; font-size: 10px; }
 .flood-note { margin: 6px 0 0; font-size: 10px; line-height: 1.35; color: #94a3b8; }
 .flood-note a { color: #7dd3fc; text-decoration: underline; }
+
+#weather-control .time-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 6px 0; }

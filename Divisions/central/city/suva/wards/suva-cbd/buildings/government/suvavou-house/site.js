@@ -8,7 +8,7 @@
   not planted inside it.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../../../city/graphics/batch.js';
 import { inside } from '../../../../../../../../../city/shared/outline.js';
 import { points, toXZ } from '../../../../../../../../../city/map/projection.js';
 import { seatAll } from '../../../../../../../../../city/world/terrain/drape.js';

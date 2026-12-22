@@ -3,7 +3,7 @@
   the edge of town, with a balcony and air-conditioner unit per flat and a lift core on top.
 */
 import { box, group } from '../../../shared/parts.js';
-import { C } from '../../../shared/materials.js';
+import { C } from '../../../graphics/materials.js';
 import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'apartment-tower', name: 'Apartment tower', storeys: 7, size: [22, 16] };

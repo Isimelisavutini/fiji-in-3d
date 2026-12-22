@@ -5,7 +5,7 @@
 */
 import * as THREE from '../../../../../../../../city/shared/three.js';
 import { bx } from '../../../../../../../../city/shared/facade.js';
-import { mat } from '../../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../../city/graphics/materials.js';
 import { sheet, put, tree } from '../../grounds.js';
 import { strip, board, fence, powerLine, arches, facing } from './street-kit.js';
 

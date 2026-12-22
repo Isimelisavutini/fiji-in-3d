@@ -11,7 +11,7 @@
 import * as THREE from '../shared/three.js';
 import { mergeGeometries, toCreasedNormals } from '../vendor/BufferGeometryUtils.js';
 import { group } from '../shared/parts.js';
-import { mat, C } from '../shared/materials.js';
+import { mat, C } from '../graphics/materials.js';
 import { rng, pick } from '../shared/rng.js';
 
 export const meta = { id: 'single-cab-ute', name: '4x4 ute', length: 5.35 };

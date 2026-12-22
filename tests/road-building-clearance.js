@@ -19,7 +19,7 @@ const result=c.clear(p);
 assert.equal(result.status,'clipped');
 assert.ok(result.parts.length>=2);
 assert.ok(result.parts.every(q=>!c.intersects(q)));
-assert.ok(result.parts.reduce((s,q)=>s+polygonArea(q),0)>80);
+assert.ok(result.parts.reduce((s,q)=>s+polygonArea(q),0)>60);   // a 10 x 16 m building either side of a road drawn 1.35x wide (graphics/look.js ROAD_WIDTH)
 const map=JSON.parse(readFileSync(new URL('../Divisions/central/city/suva/map.json',import.meta.url)));
 const roads=buildRoads(new THREE.Scene(),map), plan=planBuildings(map,roads);
 const collisions=plan.plan.filter(b=>b.parts.some(p=>plan.clearance.intersects(p)));

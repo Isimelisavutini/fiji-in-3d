@@ -5,7 +5,7 @@
   at the wharf (boat.js). From the user's photos; the boats, cars and exact tree spots are estimates.
 */
 import * as THREE from '../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../city/graphics/batch.js';
 import { rng } from '../../../../../../city/shared/rng.js';
 import { terrain, setSeaBasin } from '../../../../../../city/world/terrain/heights.js';
 import { drape } from '../../../../../../city/world/terrain/drape.js';

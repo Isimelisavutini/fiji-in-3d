@@ -11,11 +11,11 @@
   lamp posts and trolley shelters (carpark.js). Bay size is the usual 2.5 x 5 m; the bay count is a best fit, not counted.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../../../city/graphics/batch.js';
 import { rng, pick } from '../../../../../../../../../city/shared/rng.js';
 import { inside, offsetOutline } from '../../../../../../../../../city/shared/outline.js';
 import { box } from '../../../../../../../../../city/shared/parts.js';
-import { C } from '../../../../../../../../../city/shared/materials.js';
+import { C } from '../../../../../../../../../city/graphics/materials.js';
 import { points } from '../../../../../../../../../city/map/projection.js';
 import { BUILDINGS } from '../../../../../../../../../city/buildings/index.js';
 import { seatAll } from '../../../../../../../../../city/world/terrain/drape.js';

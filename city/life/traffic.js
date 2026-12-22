@@ -6,7 +6,7 @@
 */
 import * as THREE from '../shared/three.js';
 import { VEHICLES, TRAFFIC_MIX } from '../vehicles/index.js';
-import { compact } from '../shared/compact.js';
+import { compact } from '../graphics/compact.js';
 import { terrain } from '../world/terrain/heights.js';
 import { rng } from '../shared/rng.js';
 

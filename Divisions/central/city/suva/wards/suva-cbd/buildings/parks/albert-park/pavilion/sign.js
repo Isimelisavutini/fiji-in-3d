@@ -5,7 +5,7 @@
 */
 import * as THREE from '../../../../../../../../../../city/shared/three.js';
 import { box } from '../../../../../../../../../../city/shared/parts.js';
-import { mat } from '../../../../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../../../../city/graphics/materials.js';
 import { P } from './palette.js';
 import { DIMS } from './dims.js';
 import { louvred } from './ground-floor.js';

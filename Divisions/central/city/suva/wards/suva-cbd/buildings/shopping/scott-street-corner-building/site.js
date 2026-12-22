@@ -3,11 +3,11 @@
   OpenStreetMap outlines in the Suva map (© OpenStreetMap contributors, ODbL).
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../../../city/graphics/batch.js';
 import { inside, slab, offsetOutline } from '../../../../../../../../../city/shared/outline.js';
 import { points } from '../../../../../../../../../city/map/projection.js';
 import { groundRange } from '../../../../../../../../../city/world/terrain/drape.js';
-import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../../city/world/time-of-day.js';
+import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../../city/graphics/time-of-day.js';
 import * as CORNER from './model.js';
 import * as FISH from '../suva-fish-market/model.js';
 

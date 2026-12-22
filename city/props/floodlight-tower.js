@@ -4,7 +4,7 @@
   Height and lamp count are a guess, not measured.
 */
 import { box, cyl, group } from '../shared/parts.js';
-import { mat } from '../shared/materials.js';
+import { mat } from '../graphics/materials.js';
 
 export const meta = { id: 'floodlight-tower', name: 'Floodlight tower', tall: true };
 

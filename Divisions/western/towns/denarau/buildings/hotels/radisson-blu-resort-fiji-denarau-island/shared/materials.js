@@ -2,7 +2,7 @@
   Shared cached materials for Radisson Blu Resort Fiji Denarau Island.
   Every section imports from here so batch.js merges all resort meshes cleanly by finish.
 */
-import { mat } from '../../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../../city/graphics/materials.js';
 
 export const M_WALL = mat('#f5f2ec', 'matte');
 export const M_PLINTH = mat('#d6cec0', 'matte');

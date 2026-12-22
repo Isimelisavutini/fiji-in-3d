@@ -5,7 +5,7 @@
 */
 import * as THREE from '../../../../../../city/shared/three.js';
 import { box, cyl, group } from '../../../../../../city/shared/parts.js';
-import { mat } from '../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../city/graphics/materials.js';
 
 export const meta = { id: 'work-boat', name: 'Work boat' };
 

@@ -7,7 +7,7 @@
   models, whose fronts are drawn back to leave a footpath. Plants, the rail and the post box are estimates.
 */
 import * as THREE from '../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../../city/graphics/batch.js';
 import { rng } from '../../../../../../../../city/shared/rng.js';
 import { inside, offsetOutline } from '../../../../../../../../city/shared/outline.js';
 import { fill, wall, bx } from '../../../../../../../../city/shared/facade.js';
@@ -15,7 +15,7 @@ import { points } from '../../../../../../../../city/map/projection.js';
 import { islandAt } from '../../../../../../../../city/map/traffic-island.js';
 import { terrain } from '../../../../../../../../city/world/terrain/heights.js';
 import { drape, groundRange } from '../../../../../../../../city/world/terrain/drape.js';
-import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../city/world/time-of-day.js';
+import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../city/graphics/time-of-day.js';
 import { TREES } from '../../../../../../../../city/trees/index.js';
 import * as PATEL from '../../buildings/shopping/rb-patel-market-point/model.js';
 import { buildMarketpoint, PARTS, FRONT } from '../../buildings/shopping/rb-patel-market-point/parts/marketpoint.js';

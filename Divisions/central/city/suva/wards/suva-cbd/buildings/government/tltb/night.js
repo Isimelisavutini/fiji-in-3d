@@ -4,7 +4,7 @@
   lane. Follows the game's time-of-day setting.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../../city/world/time-of-day.js';
+import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../../city/graphics/time-of-day.js';
 import { materials, glowing } from './parts/textures.js';
 import { fromScene } from './model.js';
 

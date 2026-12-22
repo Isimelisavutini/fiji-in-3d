@@ -11,7 +11,7 @@
   upgrade), stop signs and the bean carts. The bay angle and count are a best fit, not surveyed.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../../../city/graphics/batch.js';
 import { rng, pick } from '../../../../../../../../../city/shared/rng.js';
 import { signBoard } from '../../../../../../../../../city/shared/sign.js';
 import { inside } from '../../../../../../../../../city/shared/outline.js';

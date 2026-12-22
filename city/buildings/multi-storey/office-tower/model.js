@@ -4,7 +4,7 @@
   storeys: 4 to 14 (default from the footprint size).
 */
 import { box, group } from '../../../shared/parts.js';
-import { C, mat } from '../../../shared/materials.js';
+import { C, mat } from '../../../graphics/materials.js';
 import { rng, pick } from '../../../shared/rng.js';
 
 export const meta = { id: 'office-tower', name: 'Office tower', storeys: 10, size: [24, 20] };

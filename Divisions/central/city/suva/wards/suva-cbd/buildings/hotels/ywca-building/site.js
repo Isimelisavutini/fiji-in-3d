@@ -10,7 +10,7 @@
   hands the businesses mapped on it to this building, so their sign posts do not stand inside it.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../../../city/graphics/batch.js';
 import { inside } from '../../../../../../../../../city/shared/outline.js';
 import { points } from '../../../../../../../../../city/map/projection.js';
 import { terrain } from '../../../../../../../../../city/world/terrain/heights.js';

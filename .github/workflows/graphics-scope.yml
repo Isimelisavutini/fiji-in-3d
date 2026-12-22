@@ -1,0 +1,26 @@
+# Only the `graphics` branch may change city/graphics/ on its way into main.
+name: Graphics Scope
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  scope:
+    name: Graphics only from the graphics branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$HEAD_BRANCH" = graphics ]; then exit 0; fi
+          changed=$(git diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA" -- city/graphics/)
+          if [ -n "$changed" ]; then
+            printf 'Change these on the graphics branch instead:\n%s\n' "$changed"
+            exit 1
+          fi

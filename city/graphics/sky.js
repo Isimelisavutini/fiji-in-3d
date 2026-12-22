@@ -4,7 +4,7 @@
   blend the active area's lighting without rebuilding lights or regenerating reflections.
 */
 import * as THREE from '../shared/three.js';
-import { GLOBAL_LOOK, quality, shadowLight, fogDistance, onGraphicsChange } from '../graphics/index.js';
+import { GLOBAL_LOOK, quality, shadowLight, fogDistance, onGraphicsChange } from './index.js';
 import { clampTimeMinutes, timeOfDayProfile } from './time-of-day.js';
 
 const DOME_VERT = `
@@ -46,6 +46,8 @@ const DOME_FRAG = `
     }
     return v;
   }
+  uniform float uNight;
+  uniform float uOvercast;
   void main() {
     vec3 d = normalize(vDir);
     float h = clamp(d.y, 0.0, 1.0);
@@ -59,11 +61,15 @@ const DOME_FRAG = `
       vec2 uv = d.xz / (d.y + 0.19) * 1.25 + vec2(uTime * 0.005, uTime * 0.002);
       float c1 = fbm(uv);
       float c2 = fbm(uv * 2.15 + vec2(2.7, -1.5));
-      float cloud = smoothstep(0.49, 0.80, c1 * 0.72 + c2 * 0.28);
+      float cloud = smoothstep(0.49 - 0.22 * uOvercast, 0.80 - 0.1 * uOvercast, c1 * 0.72 + c2 * 0.28);   // rain: more cloud
       float fade = smoothstep(0.025, 0.16, d.y) * (1.0 - smoothstep(0.65, 0.96, d.y) * 0.45);
       vec3 cloudCol = mix(vec3(0.92, 0.95, 0.98), vec3(1.0, 0.99, 0.96) + sunColor * 0.12, pow(sunDot, 2.0));
+      cloudCol = mix(cloudCol, vec3(0.62, 0.66, 0.7), uOvercast * 0.6);        // rain clouds are grey
+      cloudCol *= mix(1.0, 0.13, uNight);                                     // at night clouds are dark shapes
+      cloudCol += vec3(0.16, 0.09, 0.04) * uNight * (1.0 - smoothstep(0.0, 0.35, d.y));   // lit from below by the town
       col = mix(col, cloudCol, cloud * fade * 0.76);
     }
+    col += vec3(0.20, 0.11, 0.04) * uNight * (1.0 - smoothstep(0.0, 0.12, h)) * 0.6;     // the town's glow on the horizon
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -79,6 +85,8 @@ export function buildSky(scene, renderer, look = GLOBAL_LOOK) {
       sunDir: { value: new THREE.Vector3(0.5, 0.7, 0.4).normalize() },
       sunColor: { value: new THREE.Color('#fff2d6') },
       uTime: { value: 0 },
+      uNight: { value: 0 },
+      uOvercast: { value: 0 },
     },
     vertexShader: DOME_VERT, fragmentShader: DOME_FRAG
   });
@@ -125,12 +133,20 @@ export function buildSky(scene, renderer, look = GLOBAL_LOOK) {
     scene.environment = env; scene.environmentIntensity = L.reflections.intensity;
   }
 
+  // weather (graphics/weather.js): rain greys the sky and light and pulls the haze in
+  let overcast = 0, nightNow = 0;
+  const greyDay = new THREE.Color('#9aa3ab'), greyNight = new THREE.Color('#1c2229');
+  const fogBase = { near: 0, far: 0 };
   function blend(baseColor, warmAmount, nightAmount, target) {
-    target.copy(baseColor).lerp(warmTint, warmAmount).lerp(nightTint, nightAmount);
+    target.copy(baseColor).lerp(warmTint, warmAmount * (1 - overcast * 0.8)).lerp(nightTint, nightAmount);
+    if (overcast) target.lerp(scratchGrey.copy(greyDay).lerp(greyNight, nightNow), overcast * 0.62);
     return target;
   }
+  const scratchGrey = new THREE.Color();
   function applyTime(value) {
     const p = timeOfDayProfile(value);
+    nightNow = p.night;
+    domeMat.uniforms.uNight.value = p.night; domeMat.uniforms.uOvercast.value = overcast;
     scene.background.copy(blend(base.background, p.warmth * 0.72, p.night * 0.92, scratch));
     scene.fog.color.copy(blend(base.fog, p.warmth * 0.48, p.night * 0.84, scratch));
     domeMat.uniforms.top.value.copy(blend(base.top, p.warmth * 0.52, p.night * 0.92, scratch));
@@ -139,7 +155,9 @@ export function buildSky(scene, renderer, look = GLOBAL_LOOK) {
     hemi.groundColor.copy(blend(base.hemiGround, p.warmth * 0.12, p.night * 0.76, scratch));
     sun.color.copy(blend(base.sun, p.warmth * 0.76, p.night * 0.35, scratch));
     hemi.intensity = base.hemiIntensity * p.hemi;
-    sun.intensity = base.sunIntensity * p.sun;
+    sun.intensity = base.sunIntensity * p.sun * (1 - 0.75 * overcast);
+    hemi.intensity *= 1 - 0.2 * overcast;
+    if (fogBase.far) { scene.fog.near = fogBase.near * (1 - 0.55 * overcast); scene.fog.far = fogBase.far * (1 - 0.45 * overcast); }
     renderer.toneMappingExposure = base.exposure * p.exposure;
     const length = baseSunOffset.length();
     const elevation = Math.max(-0.48, Math.min(0.99, p.elevation)) * length;
@@ -154,7 +172,7 @@ export function buildSky(scene, renderer, look = GLOBAL_LOOK) {
     currentLook = L;
     scene.background.set(L.sky.background);
     scene.fog.color.set(L.sky.fog.color);
-    { const f = fogDistance(L.sky.fog.near, L.sky.fog.far); scene.fog.near = f.near; scene.fog.far = f.far; }   // further on higher quality
+    { const f = fogDistance(L.sky.fog.near, L.sky.fog.far); scene.fog.near = fogBase.near = f.near; scene.fog.far = fogBase.far = f.far; }   // further on higher quality
     domeMat.uniforms.top.value.set(L.sky.dome.top); domeMat.uniforms.bottom.value.set(L.sky.dome.bottom);
     hemi.color.set(L.sky.hemi.sky); hemi.groundColor.set(L.sky.hemi.ground); hemi.intensity = L.sky.hemi.intensity;
     sun.color.set(L.sky.sun.color); sun.intensity = L.sky.sun.intensity;
@@ -184,6 +202,8 @@ export function buildSky(scene, renderer, look = GLOBAL_LOOK) {
   setLook(look);
   return {
     dome, sun, setLook, setTimeOfDay, tick,
+    get night() { return nightNow; },                                  // 0 by day, 1 at night (graphics/atmosphere.js)
+    setOvercast(v) { overcast = Math.max(0, Math.min(1, v)); applyTime(minutes); },
     follow(target) { sun.position.copy(target).add(offset); sun.target.position.copy(target); dome.position.set(target.x, 0, target.z); }
   };
 }

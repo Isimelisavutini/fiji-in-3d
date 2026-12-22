@@ -5,7 +5,7 @@
   worldUV() gives a merged, draped geometry UVs from its x/z position, so textures keep their real size.
 */
 import * as THREE from '../shared/three.js';
-import { quality } from '../graphics/index.js';
+import { quality } from './index.js';
 
 const canDraw = typeof document !== 'undefined';
 const cache = new Map();

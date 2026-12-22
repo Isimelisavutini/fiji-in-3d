@@ -9,9 +9,10 @@
     far   every footprint extruded to its height, coloured like its model (cheap, whole city)
     near  the real models from buildings/, built for tiles close to the camera and merged (batch.js)
 */
+import { litWindows } from '../graphics/atmosphere.js';
 import * as THREE from '../shared/three.js';
 import { BUILDINGS } from '../buildings/index.js';
-import { batch } from '../shared/batch.js';
+import { batch } from '../graphics/batch.js';
 import { rng } from '../shared/rng.js';
 import { mappedBuildingHeight } from './mapped-building-heights.js';
 import { points } from './projection.js';
@@ -138,7 +139,7 @@ export function planBuildings(map, roads) {
 }
 
 /* far view for one tile: all its footprints extruded, walls and roofs as vertex colours, one mesh */
-const farMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
+const farMat = litWindows(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), '#526b7e');   // window bands light up at night
 export function buildFarTile(items) {
   const pos = [], col = [], cw = new THREE.Color(), cr = new THREE.Color();
   for (const b of items) {

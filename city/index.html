@@ -48,6 +48,16 @@
       <button id="time-reset" class="time-reset" type="button">Reset to afternoon</button>
     </div>
   </details>
+  <details id="weather-control" class="time-control">
+    <summary><span>Weather</span><output id="weather-value" aria-live="polite">Dry</output></summary>
+    <div class="time-options">
+      <div class="time-presets" role="group" aria-label="Weather">
+        <button type="button" data-weather="dry" aria-pressed="true">Dry</button>
+        <button type="button" data-weather="wet" aria-pressed="false">Wet roads</button>
+        <button type="button" data-weather="rain" aria-pressed="false">Rain</button>
+      </div>
+    </div>
+  </details>
   <details id="flood-control" class="time-control">
     <summary><span>Flooding (Real Data)</span><output id="flood-value" aria-live="polite">Off</output></summary>
     <div class="time-options">

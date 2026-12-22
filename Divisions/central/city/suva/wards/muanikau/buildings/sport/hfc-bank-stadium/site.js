@@ -12,8 +12,8 @@
   and a scoreboard at the south end.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../../city/shared/batch.js';
-import { mat, C } from '../../../../../../../../../city/shared/materials.js';
+import { batch } from '../../../../../../../../../city/graphics/batch.js';
+import { mat, C } from '../../../../../../../../../city/graphics/materials.js';
 import { inside } from '../../../../../../../../../city/shared/outline.js';
 import { box, cyl } from '../../../../../../../../../city/shared/parts.js';
 import { points } from '../../../../../../../../../city/map/projection.js';

@@ -15,9 +15,9 @@
 */
 import * as THREE from '../../../../../city/shared/three.js';
 import { terrain, addSeaCut } from '../../../../../city/world/terrain/heights.js';
-import { batch } from '../../../../../city/shared/batch.js';
+import { batch } from '../../../../../city/graphics/batch.js';
 import { TREES } from '../../../../../city/trees/index.js';
-import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../city/world/time-of-day.js';
+import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../city/graphics/time-of-day.js';
 
 export const SEA_Y = -0.6;                       // the sea plane (city/world/sea.js)
 export const PROMENADE_Y = SEA_Y + 2.5;          // walking level, the top of the wall

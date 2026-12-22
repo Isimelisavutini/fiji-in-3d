@@ -4,7 +4,7 @@
 */
 import * as THREE from '../../../../../../../../city/shared/three.js';
 import { wall, bx, painted, write, sign } from '../../../../../../../../city/shared/facade.js';
-import { mat } from '../../../../../../../../city/shared/materials.js';
+import { mat } from '../../../../../../../../city/graphics/materials.js';
 import { terrain } from '../../../../../../../../city/world/terrain/heights.js';
 import { put, xz } from '../../grounds.js';
 

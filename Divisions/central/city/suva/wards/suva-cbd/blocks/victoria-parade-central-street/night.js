@@ -2,7 +2,7 @@
   After dark the lit fascia signs (McDonald's, FinanceHub) glow brighter. Follows the game's
   time-of-day setting. The corner LED screen is always lit (as in the scene).
 */
-import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../city/world/time-of-day.js';
+import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../city/graphics/time-of-day.js';
 
 export function lightUp(mats) {
   const base = mats.map(m => m.emissiveIntensity);

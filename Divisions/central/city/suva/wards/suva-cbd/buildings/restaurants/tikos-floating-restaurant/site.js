@@ -19,7 +19,7 @@
   ("Ticos Floating Restaurant") that the place data puts by a building at Walu Bay.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../../../city/graphics/batch.js';
 import { inside } from '../../../../../../../../../city/shared/outline.js';
 import { points, toXZ } from '../../../../../../../../../city/map/projection.js';
 import { PROMENADE_Y, PARAPET, along as wallAlong } from '../../../../../waterfront/seawall.js';

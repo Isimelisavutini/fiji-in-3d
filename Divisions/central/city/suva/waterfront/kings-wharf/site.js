@@ -6,13 +6,13 @@
   parked, stacked or moored where, and all heights, are estimates.
 */
 import * as THREE from '../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../city/graphics/batch.js';
 import { inside, slab, offsetOutline } from '../../../../../../city/shared/outline.js';
 import { points } from '../../../../../../city/map/projection.js';
 import { roadWidth, PATHS } from '../../../../../../city/map/road-width.js';
 import { terrain } from '../../../../../../city/world/terrain/heights.js';
 import { drape, groundRange } from '../../../../../../city/world/terrain/drape.js';
-import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../city/world/time-of-day.js';
+import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../city/graphics/time-of-day.js';
 import { VEHICLES } from '../../../../../../city/vehicles/index.js';
 import { lightPole } from '../../bridges/unnamed-crossing-way-275127659/parts/street-furniture.js';
 import { build as buildBoat } from '../creek-mouth/boat.js';

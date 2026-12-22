@@ -4,9 +4,9 @@
   from the user's satellite view (Dec 2026) lined up with the OpenStreetMap streets round it.
 */
 import * as THREE from '../../../../../../../../../city/shared/three.js';
-import { batch } from '../../../../../../../../../city/shared/batch.js';
+import { batch } from '../../../../../../../../../city/graphics/batch.js';
 import { groundRange } from '../../../../../../../../../city/world/terrain/drape.js';
-import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../../city/world/time-of-day.js';
+import { getTimeOfDay, onTimeOfDayChange, timeOfDayProfile } from '../../../../../../../../../city/graphics/time-of-day.js';
 import { createMarketArchitecture, MARKET_YAW } from './architecture.js';
 
 export const CENTRE = { x: -1090.6, z: -440.2 };                          // the middle of the main hall
