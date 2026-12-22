@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "fletcher-road-way-724021517",
+  "bridgeId": "town-suva-724021517",
+  "name": "Fletcher Road",
+  "scope": "town",
+  "corridor": "Fletcher Road",
+  "routeType": "Main road",
+  "division": "central",
+  "placeId": "suva",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 724021517,
+  "osmUrl": "https://www.openstreetmap.org/way/724021517",
+  "x": 2000,
+  "z": 468,
+  "lat": -18.14423,
+  "lon": 178.45391,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

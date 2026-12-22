@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "foster-road-way-1546450077",
+  "bridgeId": "town-suva-1546450077",
+  "name": "Foster Road",
+  "scope": "town",
+  "corridor": "Foster Road",
+  "routeType": "Main road",
+  "division": "central",
+  "placeId": "suva",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 1546450077,
+  "osmUrl": "https://www.openstreetmap.org/way/1546450077",
+  "x": -450,
+  "z": -1915,
+  "lat": -18.12268,
+  "lon": 178.43075,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "navutu-road-way-399799595",
+  "bridgeId": "town-lautoka-399799595",
+  "name": "Navutu Road",
+  "scope": "town",
+  "corridor": "Navutu Road",
+  "routeType": "Main road",
+  "division": "western",
+  "placeId": "lautoka",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 399799595,
+  "osmUrl": "https://www.openstreetmap.org/way/399799595",
+  "x": -105736,
+  "z": -57657,
+  "lat": -17.61857,
+  "lon": 177.43548,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

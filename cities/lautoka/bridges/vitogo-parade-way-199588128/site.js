@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "vitogo-parade-way-199588128",
+  "bridgeId": "town-lautoka-199588128",
+  "name": "Vitogo Parade",
+  "scope": "town",
+  "corridor": "Vitogo Parade",
+  "routeType": "Main road",
+  "division": "western",
+  "placeId": "lautoka",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 199588128,
+  "osmUrl": "https://www.openstreetmap.org/way/199588128",
+  "x": -103979,
+  "z": -59129,
+  "lat": -17.60525,
+  "lon": 177.45209,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});
