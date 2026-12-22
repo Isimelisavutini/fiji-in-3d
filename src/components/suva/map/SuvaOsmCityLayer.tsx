@@ -65,6 +65,7 @@ const HERO_EXCLUSION_ZONES = [
   { x: -370, z: 412, r: 42 }, // Holiday Inn Suva
   { x: -374, z: 569, r: 45 }, // Grand Pacific Hotel
   { x: -272, z: 408, r: 58 }, // Government Buildings
+  { x: -386.12, z: 204.83, r: 48 }, // Ministry of Economy / Ro Lalabalavu House
 ];
 
 function isInsideHeroZone(x: number, z: number): boolean {

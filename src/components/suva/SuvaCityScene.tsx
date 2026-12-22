@@ -15,6 +15,7 @@ import { HolidayInnSuvaVR, VRPlayerRig, type TeleportAnchor } from './hotels/hol
 import { HolidayInnParcelGrounds } from './hotels/holiday-inn-suva/HolidayInnParcelGrounds';
 import { GrandPacificHotel } from './hotels/grand-pacific-hotel/GrandPacificHotel';
 import { GovernmentBuildingsSuva } from './government/government-buildings/GovernmentBuildingsSuva';
+import { MinistryOfEconomySuva } from './government/ministry-of-economy/MinistryOfEconomySuva';
 import { SuvaCoastlineAndSeawall } from './waterfront/SuvaCoastlineAndSeawall';
 import { SuvaPeninsulaHarbourWater } from './waterfront/SuvaPeninsulaHarbourWater';
 import { SuvaOsmCityLayer } from './map/SuvaOsmCityLayer';
@@ -325,6 +326,14 @@ export function SuvaCityScene({ initialDusk = false }: SceneProps) {
               onTeleport={handleTeleport}
               onSelectAnchor={handleWorldAnchor}
               activeAnchorId={activeAnchorId ?? undefined}
+            />
+
+            {/* Hero Landmark: Ministry of Economy / Ro Lalabalavu House */}
+            <MinistryOfEconomySuva
+              isDusk={isDusk}
+              onTeleport={handleTeleport}
+              onSelectAnchor={handleWorldAnchor}
+              activeAnchorId={activeAnchorId}
             />
 
             {/* Hero Landmark 4: HFC Bank Stadium (Laucala Bay) */}
