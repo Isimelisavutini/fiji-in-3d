@@ -19,6 +19,8 @@
     transport/stinson-parade-car-park/   model.js (the multi-storey car park with the Suva Handicraft Market under it)
     shopping/suva-handicraft-centre/     model.js (Suva Curio & Handicraft Centre)
     offices/post-fiji-building/          model.js; blocks/stinson-parade-handicraft/site.js places all three and their grounds
+    offices/westpac-building/, shopping/chands-clothing-building/, offices/suva-general-post-office/
+                                    model.js each; ../../blocks/scott-street-central-street/site.js stands the row on Scott Street
     ../../bridges/unnamed-crossing-way-275127659/   the Stinson Parade bridge; ../../waterfront/creek-mouth/ the water, banks and boats round it
     parks/<park>/                   one folder per named park
     schools/<school>/               one folder per school (school.js); schools/site.js puts up each gate
@@ -48,6 +50,7 @@ export { buildCreekMouth, markCreekMouth } from './waterfront/creek-mouth/site.j
 export { buildKingsWharf, markKingsWharf } from './waterfront/kings-wharf/site.js';
 export { buildScottStreetCorner, markScottStreetCorner } from './wards/suva-cbd/buildings/shopping/scott-street-corner-building/site.js';
 export { buildRodwellBlock, markRodwellBlock } from './wards/suva-cbd/blocks/rodwell-road-usher-street/site.js';
+export { buildScottStreetRow, markScottStreetRow } from './wards/suva-cbd/blocks/scott-street-central-street/site.js';
 export { buildSchools } from './shared/schools/site.js';
 export { SCHOOLS } from './shared/schools/index.js';
 export { buildGasStations, REPLACED_GAS_FOOTPRINTS } from './shared/gas-stations/site.js';

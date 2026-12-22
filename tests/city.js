@@ -355,6 +355,25 @@ const { buildHandicraftBlock, markHandicraftBlock } = await imp('../Divisions/ce
     ['deck', 'centre', 'post'].every(k => inside(points(hm.buildings[ix[k]].p), h[k].x, h[k].z)) &&
     h.height > 18 && h.height < 23 && h.shelters === 5 && h.palms === 8 && h.cars > 30 && clear > -0.35 && hm.keepOut.length === 4, 'clear by ' + clear);
 }
+const { buildScottStreetRow, markScottStreetRow, FOOTPRINTS: ROW } = await imp('../Divisions/central/city/suva/wards/suva-cbd/blocks/scott-street-central-street/site.js');
+{
+  const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js'), { roadWidth, PATHS } = await imp('map/road-width.js');
+  const rm = { ...map, buildings: map.buildings.map(b => ({ ...b })), keepOut: [] }, ix = markScottStreetRow(rm), s = ix && buildScottStreetRow(new THREE.Scene(), rm);
+  const gap = p => Math.min(...rm.roads.filter(r => !PATHS.has(r.t)).map(r => points(r.p).reduce((d, a, k, P) => {
+    const b = P[k + 1]; if (!b) return d;
+    const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+    return Math.min(d, Math.hypot(a.x + dx * t - p.x, a.z + dz * t - p.z));
+  }, Infinity) - roadWidth(r) / 2));
+  // every wall, sampled each half metre, keeps a footpath's width off the kerb
+  const walls = Object.values(ROW).flat().flatMap(P => P.flatMap((a, i) => { const b = P[(i + 1) % P.length], n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) * 2); return Array.from({ length: n }, (_, k) => ({ x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n })); }));
+  const clear = Math.min(...walls.map(gap)), named = n => rm.businesses.find(b => b.n === n).b;
+  ok('Scott Street row: Westpac, Chands Clothing and the General Post Office on their mapped outlines, with a footpath in front and the fan palm off the road',
+    ix && named('Westpac Suva Branch') === ix.westpac && named('Suva General Post Office') === ix.post && ['westpac', 'chands', 'post'].every(k => inside(points(rm.buildings[ix[k]].p), s[k].x, s[k].z)) &&
+    clear > 0.75 && gap(s.palm) > 0.6 && s.westpac.height > 9 && s.chands.height < s.westpac.height && s.post.height > 14, 'walls clear by ' + clear + ', palm by ' + gap(s.palm));
+  const { setClock } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/offices/suva-general-post-office/model.js'), g = s.group, hand = n => { let o; g.traverse(x => { if (x.name === n) o = x; }); return o; };
+  const turned = (n, from, to) => { setClock(g, from); const q = hand(n).quaternion.clone(); setClock(g, to); return q.angleTo(hand(n).quaternion); };
+  ok('the post office clock tells the game\'s time', Math.abs(turned('hour hand', 0, 180) - Math.PI / 2) < 0.01 && Math.abs(turned('minute hand', 0, 15) - Math.PI / 2) < 0.01 && turned('minute hand', 0, 120) < 0.01);
+}
 const { buildTltb, markTltb } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/government/tltb/site.js');
 {
   const tm = { ...map, buildings: map.buildings.map(b => ({ ...b })) }, ix = markTltb(tm), t = ix && buildTltb(new THREE.Scene(), tm);

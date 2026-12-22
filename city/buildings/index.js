@@ -34,6 +34,9 @@ import * as scottStreetCorner from '../../Divisions/central/city/suva/wards/suva
 import * as suvaFishMarket from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-fish-market/model.js';
 import * as rbPatelMarketPoint from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/rb-patel-market-point/model.js';
 import * as harbourFront from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/offices/harbour-front-building/model.js';
+import * as westpacBuilding from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/offices/westpac-building/model.js';
+import * as chandsClothing from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/chands-clothing-building/model.js';
+import * as suvaPostOffice from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/offices/suva-general-post-office/model.js';
 import * as officeTower from './multi-storey/office-tower/model.js';
 import * as governmentBlock from './multi-storey/government-block/model.js';
 import * as harbourHotel from './multi-storey/harbour-hotel/model.js';
@@ -51,4 +54,6 @@ BUILDINGS['multi-storey'].push(stinsonCarPark, postFiji);   // the Stinson Parad
 BUILDINGS['single-storey'].push(handicraftCentre, suvaFishMarket);
 BUILDINGS['double-storey'].push(scottStreetCorner, rbPatelMarketPoint);
 BUILDINGS['multi-storey'].push(harbourFront);           // the 1930 clock tower building on Usher Street
+BUILDINGS['double-storey'].push(westpacBuilding, chandsClothing);   // Scott Street, from Central Street
+BUILDINGS['multi-storey'].push(suvaPostOffice);         // to the clock tower at Edward Street
 export const ALL_BUILDINGS = Object.values(BUILDINGS).flat();

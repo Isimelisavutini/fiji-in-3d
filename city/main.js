@@ -33,6 +33,7 @@ import { buildSeawall, markSeawall } from '../Divisions/central/city/suva/waterf
 import { buildYwca, markYwca, buildCarPark, markCarPark } from '../Divisions/central/city/suva/index.js';
 import { buildBridge, markBridge, raiseDeck, buildCreekMouth, markCreekMouth } from '../Divisions/central/city/suva/index.js';
 import { buildKingsWharf, markKingsWharf, buildScottStreetCorner, markScottStreetCorner, buildRodwellBlock, markRodwellBlock } from '../Divisions/central/city/suva/index.js';
+import { buildScottStreetRow, markScottStreetRow } from '../Divisions/central/city/suva/index.js';
 import { buildHandicraftBlock, markHandicraftBlock } from '../Divisions/central/city/suva/index.js';
 import { buildCrossings } from './map/crossings.js';
 import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
@@ -131,6 +132,7 @@ async function setupArea(m, { busStand = false } = {}) {
   if ((m.id || 'suva') === 'suva') markVictoriaParadeBlock(m);   // McDonald's, Regal and Fiji Airways, by Sukuna Park
   if ((m.id || 'suva') === 'suva') markHandicraftBlock(m);   // the car park, Handicraft Centre and Post Fiji on Stinson Parade
   if ((m.id || 'suva') === 'suva') { markKingsWharf(m); markScottStreetCorner(m); markRodwellBlock(m); }   // the Port of Suva sheds and gate; the old corner building and fish market by the creek; RB Patel and the Harbour Front building
+  if ((m.id || 'suva') === 'suva') markScottStreetRow(m);   // Westpac, Chands Clothing and the General Post Office on Scott Street
   if ((m.id || 'suva') === 'suva') markTikos(m);        // Tiko's floats on the seawall: no sign post in the sea
   if ((m.id || 'suva') === 'suva') markSeawall(m);      // the Sukuna Park seawall and promenade plant their own trees
   const buildings = planBuildings(m, roads);
@@ -193,6 +195,7 @@ async function setupArea(m, { busStand = false } = {}) {
   const bridge = m.roads.some(r => r.deck) ? buildBridge(scene, m) : null, creek = bridge ? buildCreekMouth(scene) : null;   // Stinson Parade bridge, over the creek mouth
   const port = m.buildings.some(b => b.v === 'suva-wharf-shed') ? buildKingsWharf(scene, m) : null, scottCorner = m.buildings.some(b => b.v === 'scott-street-corner-building') ? buildScottStreetCorner(scene, m) : null;
   const rodwell = m.buildings.some(b => b.v === 'harbour-front-building') ? buildRodwellBlock(scene, m) : null;
+  const scottRow = m.buildings.some(b => b.v === 'westpac-building') ? buildScottStreetRow(scene, m) : null;
   const tappoo = busStand ? tappooSite(buildings.plan) : null;
   const fhlTower = busStand ? fhlTowerSite(buildings.plan) : null;
   const sdaChurch = (m.id || 'suva') === 'suva' ? buildSuvaCentralSdaChurch(scene) : null;
@@ -203,7 +206,7 @@ async function setupArea(m, { busStand = false } = {}) {
   const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, albertPark, tltb, fbc, suvavou, vpBlock, tikos, seawall, schools, gasStations, tappoo, fhlTower, sdaChurch, signs,
     traffic: createTraffic(scene, roads, (m.id || 'suva') === 'suva' ? { chooseTurn: chooseSuvaTurn } : {}), people: createPeople(scene, roads, buildings) };
   areas.push(area);
-  area.ywca = ywca; area.carPark = carPark; area.handicraft = handicraft; area.bridge = bridge; area.creek = creek; area.port = port; area.scottCorner = scottCorner; area.rodwell = rodwell;
+  area.ywca = ywca; area.carPark = carPark; area.handicraft = handicraft; area.bridge = bridge; area.creek = creek; area.port = port; area.scottCorner = scottCorner; area.rodwell = rodwell; area.scottRow = scottRow;
   applyToggles();
   return area;
 }
@@ -334,6 +337,11 @@ if (suva.handicraft) {
 if (suva.bridge) select.add(new Option('Stinson Parade bridge (by the Suva Market)', 'place:stinson-parade-bridge'));
 if (suva.port) select.add(new Option('Port of Suva south gate (Harris Road)', 'place:port-of-suva'));
 if (suva.scottCorner) select.add(new Option('Scott Street corner building (by the Suva Market)', 'place:scott-street-corner'));
+if (suva.scottRow) {
+  select.add(new Option('Westpac building (Scott Street)', 'place:westpac-building'));
+  select.add(new Option('Chands Clothing building (Scott Street)', 'place:chands-clothing-building'));
+  select.add(new Option('Suva General Post Office (Scott Street)', 'place:suva-general-post-office'));
+}
 if (suva.rodwell) {
   select.add(new Option('RB Patel Market Point (Rodwell Road)', 'place:rb-patel-market-point'));
   select.add(new Option('Harbour Front building, 1930 (Usher Street)', 'place:harbour-front-building'));
@@ -391,6 +399,11 @@ const tripPlaces = [];
   if (suva.bridge) add('Stinson Parade bridge', 'Suva', 'place', suva.bridge);
   if (suva.port) add('Port of Suva (King\'s Wharf)', 'Suva', 'place', suva.port.gate);
   if (suva.scottCorner) add('Scott Street corner building', 'Suva', 'place', suva.scottCorner);
+  if (suva.scottRow) {
+    add('Westpac building', 'Suva', 'place', suva.scottRow.westpac);
+    add('Chands Clothing building', 'Suva', 'place', suva.scottRow.chands);
+    add('Suva General Post Office', 'Suva', 'place', suva.scottRow.post);
+  }
   if (suva.rodwell) {
     add('RB Patel Market Point', 'Suva', 'place', suva.rodwell.patel);
     add('Harbour Front building (1930)', 'Suva', 'place', suva.rodwell.harbour);
@@ -450,9 +463,10 @@ select.onchange = () => {
     select.blur();
     return;
   }
-  const nearCreek = {                                          // [look at, camera from there]: the bridge from up the creek, where its piers show; the port from Harris Road; the corner from the market; the Rodwell Road block from across the junction
+  const nearCreek = {                                          // [look at, camera from there]: the bridge from up the creek, where its piers show; the port from Harris Road; the corner from the market; the Rodwell Road block from across the junction; the Scott Street row from the street
     'place:stinson-parade-bridge': [suva.bridge, [42, 13, 31], 2], 'place:port-of-suva': [suva.port && suva.port.gate, [48, 13, 33], 3], 'place:scott-street-corner': [suva.scottCorner, [58, 12, -14], 4],
     'place:rb-patel-market-point': [suva.rodwell && suva.rodwell.patel, [-27, 9, -27], 4], 'place:harbour-front-building': [suva.rodwell && suva.rodwell.harbour, [-38, 12, 2], 8],
+    'place:westpac-building': [suva.scottRow && suva.scottRow.westpac, [40, 11, 32], 6], 'place:chands-clothing-building': [suva.scottRow && suva.scottRow.chands, [31, 14, 12], 4], 'place:suva-general-post-office': [suva.scottRow && suva.scottRow.post, [46, 12, -26], 7],
   }[v];
   if (nearCreek && nearCreek[0]) {
     const [{ x, z }, [dx, y, dz], h] = nearCreek;
