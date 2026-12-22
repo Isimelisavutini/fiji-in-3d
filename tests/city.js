@@ -305,6 +305,21 @@ const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/ward
     !rm.buildings.some(q => !q.v && points(q.p).some(p => Object.values(FOOTPRINTS).some(P => inside(P, p.x, p.z)))) && markRodwellBlock({ buildings: [], roads: [] }) === null, 'clear by ' + clear);
 }
 {
+  const { buildNabua, markNabua, BLOCKS } = await imp('../Divisions/central/city/suva/wards/nabua/site.js'), { createRoadClearance } = await imp('map/road-building-clearance.js');
+  const { tuneRoundabout } = await imp('../Divisions/central/city/suva/wards/nabua/index.js'), { nearestStretch } = await imp('map/road-markings.js');
+  const nm = { ...map, roads: map.roads.map(r => ({ ...r })), buildings: map.buildings.map(b => ({ ...b })), keepOut: [] }, tuned = tuneRoundabout(nm), mark = markNabua(nm), n = buildNabua(new THREE.Scene(), nm, roads), road = createRoadClearance(nm.roads);
+  const total = Object.values(BLOCKS).reduce((t, b) => t + b.BUILDINGS.length, 0), built = Object.values(n.stats).reduce((t, s) => t + s.buildings, 0), signs = n.group.children.flatMap(g => g.children).filter(o => o.userData.sign).map(o => o.name.slice(6));
+  let bad = 0; n.group.traverse(o => { if (o.isMesh && o.geometry.attributes.position.array.some(v => !Number.isFinite(v))) bad++; });
+  ok('Nabua: ' + built + ' buildings in four blocks, every mapped outline found, none on a road, ' + signs.length + ' names',
+    !mark.missing.length && built === total && !n.skipped.length && !bad && n.footprints.every(P => !road.intersects(P)), JSON.stringify({ missing: mark.missing, skipped: n.skipped, bad, built, total }));
+  {
+    const tr = buildRoads(new THREE.Scene(), nm), r = n.stats['fletcher-road'].roundabout;
+    const added = [...nm.giveWays.slice(-4), ...nm.stops.slice(-1)], on = added.filter(s => { const q = nearestStretch(tr, s.x, s.z, 3); return q && Math.abs(q.dx * s.dx + q.dz * s.dz) > 0.9; }).length;
+    ok('Nabua: the Fletcher Road roundabout has its 7 arms at measured widths, 5 give-way and stop lines on their roads, ' + r.plants + ' plants and ' + r.signs + ' signs', tuned === 7 && on === 5 && r.plants > 200 && r.signs >= 14, JSON.stringify({ tuned, on, signs: r.signs, splitters: Object.keys(r.splitters) }));
+  }
+  ok('Nabua: the temple and the church are plain buildings with no name', !signs.some(t => /temple|church|kankal|kali|immanuel/i.test(t)) && !nm.businesses.some(b => /temple|church/i.test(b.n)));
+}
+{
   const { buildMarket, markMarket, FOOTPRINTS } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/site.js');
   const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js'), { roadWidth, PATHS } = await imp('map/road-width.js');
   const mm = { ...map, roads: map.roads.slice(), keepOut: [] }, marked = markMarket(mm), b = buildMarket(new THREE.Scene());

@@ -29,6 +29,7 @@ import { buildTreesTile, prepareAreas } from './map/planting.js';
 import { buildRadissonBlu, isRadissonFootprint, isRadissonPool } from '../Divisions/western/towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/site.js';
 import { TILE, tileOf } from './map/grid.js';
 import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS, buildGasStations, SUVA_GAS_STATIONS, REPLACED_GAS_FOOTPRINTS, buildSuvaCentralSdaChurch, SDA_CHURCH_OSM_INDICES, buildAlbertPark, markAlbertPark, buildTltb, markTltb, buildFbc, markFbc, buildSuvavou, markSuvavou, buildVictoriaParadeBlock, markVictoriaParadeBlock, buildTikos, markTikos } from '../Divisions/central/city/suva/index.js';
+import { buildNabua, markNabua, tuneRoundabout } from '../Divisions/central/city/suva/index.js';
 import { buildSeawall, markSeawall } from '../Divisions/central/city/suva/waterfront/seawall.js';
 import { buildYwca, markYwca, buildCarPark, markCarPark } from '../Divisions/central/city/suva/index.js';
 import { buildBridge, markBridge, raiseDeck, buildCreekMouth, markCreekMouth } from '../Divisions/central/city/suva/index.js';
@@ -122,6 +123,7 @@ async function setupArea(m, { busStand = false } = {}) {
   if ((m.id || 'suva') === 'suva') markCarPark(m);      // before the roads: the lane looping round it is part of the car park
   if ((m.id || 'suva') === 'suva') markMarket(m);       // before the roads too: a footpath goes round the market's pavilion
   if ((m.id || 'suva') === 'suva' && markBridge(m)) { raiseDeck(); markCreekMouth(m); }   // the Stinson Parade bridge draws its own deck
+  if ((m.id || 'suva') === 'suva') tuneRoundabout(m);   // Fletcher Road roundabout, Nabua: measured widths, give-way and stop lines
   if ((m.id || 'suva') === 'suva') markScottStreetRow(m);   // Westpac, Chands Clothing and the General Post Office on Scott Street: the post office stands over a mapped footpath
   const roads = buildRoads(scene, m, look);
   const names = buildStreetNames(scene, roads);
@@ -135,6 +137,7 @@ async function setupArea(m, { busStand = false } = {}) {
   if ((m.id || 'suva') === 'suva') { markKingsWharf(m); markScottStreetCorner(m); markRodwellBlock(m); }   // the Port of Suva sheds and gate; the old corner building and fish market by the creek; RB Patel and the Harbour Front building
   if ((m.id || 'suva') === 'suva') markTikos(m);        // Tiko's floats on the seawall: no sign post in the sea
   if ((m.id || 'suva') === 'suva') markSeawall(m);      // the Sukuna Park seawall and promenade plant their own trees
+  if ((m.id || 'suva') === 'suva') markNabua(m);        // Nabua town centre: the shops, SPC, MGM High School and the houses round them
   const buildings = planBuildings(m, roads);
   // coast test for planting palms: within 60 m of the sea
   const coastPts = [];
@@ -195,6 +198,7 @@ async function setupArea(m, { busStand = false } = {}) {
   const bridge = m.roads.some(r => r.deck) ? buildBridge(scene, m) : null, creek = bridge ? buildCreekMouth(scene) : null;   // Stinson Parade bridge, over the creek mouth
   const port = m.buildings.some(b => b.v === 'suva-wharf-shed') ? buildKingsWharf(scene, m) : null, scottCorner = m.buildings.some(b => b.v === 'scott-street-corner-building') ? buildScottStreetCorner(scene, m) : null;
   const rodwell = m.buildings.some(b => b.v === 'harbour-front-building') ? buildRodwellBlock(scene, m) : null;
+  const nabua = m.nabua ? buildNabua(scene, m, roads) : null;
   const scottRow = m.buildings.some(b => b.v === 'westpac-building') ? buildScottStreetRow(scene, m) : null;
   const tappoo = busStand ? tappooSite(buildings.plan) : null;
   const fhlTower = busStand ? fhlTowerSite(buildings.plan) : null;
@@ -206,7 +210,7 @@ async function setupArea(m, { busStand = false } = {}) {
   const area = { id: m.id || 'suva', map: m, roads, names, buildings, busStand: stand, crossings, stadium, damodar, cwm, holidayInn, gph, government, albertPark, tltb, fbc, suvavou, vpBlock, tikos, seawall, schools, gasStations, tappoo, fhlTower, sdaChurch, signs,
     traffic: createTraffic(scene, roads, (m.id || 'suva') === 'suva' ? { chooseTurn: chooseSuvaTurn } : {}), people: createPeople(scene, roads, buildings) };
   areas.push(area);
-  area.ywca = ywca; area.carPark = carPark; area.handicraft = handicraft; area.bridge = bridge; area.creek = creek; area.port = port; area.scottCorner = scottCorner; area.rodwell = rodwell; area.scottRow = scottRow;
+  area.ywca = ywca; area.carPark = carPark; area.handicraft = handicraft; area.bridge = bridge; area.creek = creek; area.port = port; area.scottCorner = scottCorner; area.rodwell = rodwell; area.scottRow = scottRow; area.nabua = nabua;
   applyToggles();
   return area;
 }
@@ -346,6 +350,12 @@ if (suva.rodwell) {
   select.add(new Option('RB Patel Market Point (Rodwell Road)', 'place:rb-patel-market-point'));
   select.add(new Option('Harbour Front building, 1930 (Usher Street)', 'place:harbour-front-building'));
 }
+const NABUA = [                                             // [label, place, camera from there]
+  ['Nabua town centre (Ratu Mara Road)', 'mas-medical-centre', [75, 62, 70]], ['Shop N Save, Nabua (Fletcher Road)', 'shop-n-save', [38, 34, -62]], ['Rajendras, Nabua (Fletcher Road)', 'rajendras-nabua', [52, 30, -34]],
+  ['Pacific Community (SPC), Nabua', 'spc-front', [-46, 34, 52]], ['MGM High School and field (Fletcher Road)', 'mgm-high-school', [60, 60, -120]],
+  ['Fletcher Road roundabout, Nabua', 'fletcher-roundabout', [22, 26, 44]]
+].filter(([, id]) => suva.nabua && suva.nabua.places[id]);
+for (const [label, id] of NABUA) select.add(new Option(label, 'nabua:' + id));
 if (suva.tltb) select.add(new Option('TLTB Building (Victoria Parade)', 'place:tltb'));
 if (suva.fbc) select.add(new Option('FBC Building (Thurston St)', 'place:fbc'));
 if (suva.suvavou) select.add(new Option('Suvavou House (Victoria Parade)', 'place:suvavou-house'));
@@ -408,6 +418,7 @@ const tripPlaces = [];
     add('RB Patel Market Point', 'Suva', 'place', suva.rodwell.patel);
     add('Harbour Front building (1930)', 'Suva', 'place', suva.rodwell.harbour);
   }
+  for (const [label, id] of NABUA) add(label, 'Suva', 'place', suva.nabua.places[id]);
   if (suva.tltb) add('TLTB Building (iTaukei Land Trust Board)', 'Suva', 'place', suva.tltb);
   if (suva.fbc) add('FBC Building (Fiji Broadcasting Corporation)', 'Suva', 'place', suva.fbc);
   if (suva.suvavou) add('Suvavou House', 'Suva', 'place', suva.suvavou);
@@ -471,6 +482,13 @@ select.onchange = () => {
   if (nearCreek && nearCreek[0]) {
     const [{ x, z }, [dx, y, dz], h] = nearCreek;
     controls.target.set(x, h, z); camera.position.set(x + dx, y, z + dz); controls.update();
+    for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); }
+    select.blur();
+    return;
+  }
+  if (v.startsWith('nabua:')) {
+    const [, id, [dx, dy, dz]] = NABUA.find(([, id]) => id === v.slice(6)), p = suva.nabua.places[id], y = terrain.ground(p.x, p.z);
+    controls.target.set(p.x, y + 4, p.z); camera.position.set(p.x + dx, y + dy, p.z + dz); controls.update();
     for (const a of areas) { a.traffic.start(controls.target); if (a.people) a.people.start(controls.target); }
     select.blur();
     return;

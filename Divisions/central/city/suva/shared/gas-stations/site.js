@@ -1,6 +1,6 @@
 /*
   Builds Suva's bespoke 3D gas station models (Station 1: TotalEnergies Hibiscus,
-  Station 2: Mobil Service Station — Victoria Parade) AND points all 11 verified Suva gas stations
+  Station 2: Mobil Service Station — Victoria Parade) AND points all 13 mapped Suva gas stations
   on the 3D Virtual Map with colour-coded fuel map pins & floating badges.
   Uses zero real Three.js lights so rendering stays fast on phones.
 */

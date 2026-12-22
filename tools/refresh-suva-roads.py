@@ -6,7 +6,7 @@ stop and give-way signs. Buildings, businesses, areas and everything else in the
 
 Map data (c) OpenStreetMap contributors, available under the Open Database Licence (ODbL).
 
-1. Download the same four tiles as tools/build-suva-map.py (t1.osm .. t4.osm) into a folder.
+1. Download the same tiles as tools/build-suva-map.py (t1.osm .. t5.osm) into a folder.
 2. python3 tools/refresh-suva-roads.py path/to/tiles Divisions/central/city/suva/map.json
 
 What it keeps per road (compact keys, read by city/map/road-width.js and city/map/roads.js):
@@ -28,7 +28,7 @@ import xml.etree.ElementTree as ET
 SRC, OUT = sys.argv[1], sys.argv[2]
 OVERRIDES = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'roads', 'street-overrides.json')
 LAT0, LON0 = -18.140, 178.435
-S, N, W, E = -18.160, -18.120, 178.410, 178.460
+S, N, W, E = -18.160, -18.116, 178.410, 178.464
 KX = 111320 * math.cos(math.radians(LAT0)); KZ = 110574
 def xy(lat, lon): return (round((lon - LON0) * KX, 1), round((LAT0 - lat) * KZ, 1))
 XMIN, ZMAX = xy(S, W); XMAX, ZMIN = xy(N, E)

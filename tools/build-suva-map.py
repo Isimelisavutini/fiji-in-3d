@@ -6,11 +6,13 @@ Turn OpenStreetMap extracts of central Suva into the compact map file the city l
 Map data (c) OpenStreetMap contributors, available under the Open Database Licence (ODbL):
 https://www.openstreetmap.org/copyright . The city credits this on screen.
 
-1. Download the four tiles (central Suva, about 5.3 x 4.4 km) from the OpenStreetMap API, e.g.
+1. Download the box in tiles (Suva with Nabua, about 5.7 x 4.9 km) from the OpenStreetMap API, e.g.
      curl -A "virtual-city-map-builder/1.0" \
        "https://api.openstreetmap.org/api/0.6/map?bbox=178.410,-18.160,178.435,-18.140" -o t1.osm
-   and the same for bbox 178.435,-18.160,178.460,-18.140 / 178.410,-18.140,178.435,-18.120 /
-   178.435,-18.140,178.460,-18.120 (t2, t3, t4).
+   and the same for bbox 178.435,-18.160,178.4645,-18.140 / 178.410,-18.140,178.435,-18.1155 /
+   178.435,-18.140,178.450,-18.1155 / 178.450,-18.140,178.4645,-18.1155 (t2 to t5).
+   The live map.json has had hand-placed changes since, and building numbers are used in the code: write to a
+   scratch file and bring in new ground with tools/extend-suva-map.py instead of overwriting it.
 2. python3 tools/build-suva-map.py path/to/folder-with-t1-t4.osm Divisions/central/city/suva/map.json
 
 Coordinates in the output are metres from the origin: x east, z south (so north is -z, as in three.js).
@@ -20,7 +22,7 @@ import xml.etree.ElementTree as ET
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 LAT0, LON0 = -18.140, 178.435                     # origin: centre of the box, near Albert Park
-S, N, W, E = -18.160, -18.120, 178.410, 178.460   # the box
+S, N, W, E = -18.160, -18.116, 178.410, 178.464   # the box (widened 22 Dec 2026 to take in all of Nabua)
 KX = 111320 * math.cos(math.radians(LAT0)); KZ = 110574
 
 def xy(lat, lon): return (round((lon - LON0) * KX, 1), round((LAT0 - lat) * KZ, 1))

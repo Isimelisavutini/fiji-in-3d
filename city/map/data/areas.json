@@ -159,10 +159,10 @@
   "file": "../../../Divisions/western/towns/denarau/map.json",
   "kind": "town",
   "bounds": [
-   -114540,
-   -42510,
+   -114540.0,
+   -42510.0,
    -110018.7,
-   -38010
+   -38010.0
   ],
   "centre": {
    "x": -111489.9,
@@ -171,8 +171,8 @@
   "places": [
    [
     "Denarau: Sheraton Fiji Golf & Beach Resort",
-    -113043,
-    -40554
+    -113043.0,
+    -40554.0
    ],
    [
     "Denarau: Former Westin site (JW Marriott redevelopment)",
@@ -187,7 +187,7 @@
    [
     "Denarau: Sheraton Denarau Villas",
     -112915.1,
-    -40648
+    -40648.0
    ],
    [
     "Denarau: Denarau Golf Course",
@@ -212,7 +212,7 @@
    [
     "Denarau: The Palms Denarau",
     -111662.1,
-    -40526
+    -40526.0
    ],
    [
     "Denarau: Hilton Fiji Beach Resort & Spa",
@@ -409,10 +409,10 @@
   "file": "global/highways/hw_0_m1.json",
   "kind": "highways",
   "bounds": [
-   313.4,
+   332.6,
    -10009.3,
    9925.0,
-   -1686.1
+   -2038.2
   ]
  },
  {
@@ -651,7 +651,7 @@
   "bounds": [
    -10011.0,
    -4079.9,
-   -155.6,
+   -407.5,
    -2076.1
   ]
  },

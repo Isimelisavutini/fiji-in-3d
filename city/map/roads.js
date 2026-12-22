@@ -124,7 +124,7 @@ export function buildRoads(scene, map, look = GLOBAL_LOOK) {
       const fw = main ? 2.2 : 1.6;
       for (const Q0 of cutNear(P, cut(fw + 1))) {
         const Q = roundCorners(Q0, hw + 2);
-        for (const s of [1, -1]) {
+        for (const s of r.fs || [1, -1]) {                    // fs: the sides that have a footpath, where known
           // only the stretches of this side that do not run onto another road (dual carriageways, crossings)
           const O = offsetLine(densify(Q, 4), s * (hw + fw / 2));
           let run = [];

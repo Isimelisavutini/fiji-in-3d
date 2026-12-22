@@ -27,8 +27,8 @@ const [bx0, bz0, bx1, bz1] = map.bounds;
 const roads = buildRoads(new THREE.Scene(), map);
 
 console.log('\nSuva Gas Stations');
-ok('lists all 11 verified retail gas stations in Suva with unique IDs',
-  SUVA_GAS_STATIONS.length === 11 && new Set(SUVA_GAS_STATIONS.map(s => s.id)).size === 11);
+ok('lists all 13 retail gas stations in Suva with unique IDs',
+  SUVA_GAS_STATIONS.length === 13 && new Set(SUVA_GAS_STATIONS.map(s => s.id)).size === 13);
 
 ok('every gas station has operator colour, street, suburb, and source',
   SUVA_GAS_STATIONS.every(s => s.name && s.shortName && OPERATOR_COLOURS[s.operator] && s.street && s.suburb && s.source));
@@ -67,8 +67,8 @@ for (const grp of [built.group, built.models]) {
     if (o.isMesh && [...o.geometry.attributes.position.array].some(v => !Number.isFinite(v))) hasNan = true;
   });
 }
-ok('buildGasStations places all 11 3D map pins cleanly with zero dynamic lights and no NaN vertices',
-  built.stations.length === 11 && built.group.children.length === 11 && !hasLight && !hasNan);
+ok('buildGasStations places all 13 3D map pins cleanly with zero dynamic lights and no NaN vertices',
+  built.stations.length === 13 && built.group.children.length === 13 && !hasLight && !hasNan);
 
 const s1Shop = built.station1?.getObjectByName('bonjour-shop');
 const s1Bay = built.station1?.getObjectByName('service-bay');

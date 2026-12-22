@@ -1,6 +1,6 @@
 /*
   All verified retail gas / petrol stations inside Suva's Virtual City map bounds
-  ([-18.16, 178.41] to [-18.12, 178.46]).
+  ([-18.16, 178.41] to [-18.116, 178.464]).
 
   Cross-referenced from OpenStreetMap (amenity=fuel, ODbL) in Divisions/central/city/suva/map.json
   and Overture Maps Places (category=gas_station, CDLA-Permissive-2.0) in
@@ -12,6 +12,7 @@ export const OPERATOR_COLOURS = {
   TotalEnergies: '#e11d48',
   Mobil: '#0284c7',
   'Pacific Energy': '#16a34a',
+  BP: '#15803d',
 };
 
 export const SUVA_GAS_STATIONS = [
@@ -167,6 +168,34 @@ export const SUVA_GAS_STATIONS = [
     x: 2551.2,
     z: -2178.3,
     osmBuilding: 8885,
+    source: 'OpenStreetMap',
+  },
+  {
+    id: 'pacific-energy-nabua',
+    name: 'Pacific Energy — Nabua',
+    shortName: 'Pacific Energy Nabua',
+    operator: 'Pacific Energy',
+    street: 'King\'s Highway',
+    suburb: 'Nabua',
+    lat: -18.11774,
+    lon: 178.46131,
+    x: 2783.6,
+    z: -2461.9,
+    osmBuilding: 10776,
+    source: 'OpenStreetMap',
+  },
+  {
+    id: 'bp-reservoir-road',
+    name: 'BP — Reservoir Road',
+    shortName: 'BP Reservoir Road',
+    operator: 'BP',
+    street: 'Reservoir Road',
+    suburb: 'Tamavua',
+    lat: -18.11987,
+    lon: 178.43216,
+    x: -300.9,
+    z: -2225.5,
+    osmBuilding: 9428,
     source: 'OpenStreetMap',
   },
 ];

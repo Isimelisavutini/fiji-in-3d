@@ -23,6 +23,7 @@
                                     model.js each; ../../blocks/scott-street-central-street/site.js stands the row on Scott Street
     ../../bridges/unnamed-crossing-way-275127659/   the Stinson Parade bridge; ../../waterfront/creek-mouth/ the water, banks and boats round it
     parks/<park>/                   one folder per named park
+    ../nabua/                       Nabua town centre: site.js, structure.js (one building on its outline) and blocks/<block>/site.js (Ratu Mara Road, Shop N Save, SPC campus, Fletcher Road)
     schools/<school>/               one folder per school (school.js); schools/site.js puts up each gate
 
   A model.js exports meta and build() like every other building, and is also listed by storey in
@@ -56,3 +57,4 @@ export { SCHOOLS } from './shared/schools/index.js';
 export { buildGasStations, REPLACED_GAS_FOOTPRINTS } from './shared/gas-stations/site.js';
 export { SUVA_GAS_STATIONS } from './shared/gas-stations/index.js';
 export { buildSuvaCentralSdaChurch, SDA_CHURCH_OSM_INDICES } from './wards/suva-cbd/buildings/churches/suva-central-sda-church/site.js';
+export { buildNabua, markNabua, tuneRoundabout } from './wards/nabua/index.js';
