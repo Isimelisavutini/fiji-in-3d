@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "kings-highway-way-323021091",
+  "bridgeId": "town-rakiraki-323021091",
+  "name": "King's Highway",
+  "scope": "town",
+  "corridor": "King's Highway",
+  "routeType": "Main road",
+  "division": "western",
+  "placeId": "rakiraki",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 323021091,
+  "osmUrl": "https://www.openstreetmap.org/way/323021091",
+  "x": -30188,
+  "z": -85670,
+  "lat": -17.36522,
+  "lon": 178.14963,
+  "overtureVerified": true,
+  "overtureLengthM": 55.3,
+  "status": "planned"
+});

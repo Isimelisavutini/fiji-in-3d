@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-068-queens-road",
+  "bridgeId": "hw-068",
+  "name": "Queens Road crossing (river, near Navua)",
+  "scope": "highway",
+  "corridor": "Queens Road",
+  "routeType": "Trunk highway",
+  "division": "central",
+  "placeId": "navua",
+  "waterway": "Unnamed waterway (river)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-18.15919/178.23722",
+  "x": -20923,
+  "z": 2122,
+  "lat": -18.15919,
+  "lon": 178.23722,
+  "overtureVerified": true,
+  "overtureLengthM": 30.8,
+  "status": "planned"
+});

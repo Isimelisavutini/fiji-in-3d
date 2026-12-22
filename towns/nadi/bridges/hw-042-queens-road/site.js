@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-042-queens-road",
+  "bridgeId": "hw-042",
+  "name": "Queens Road crossing (river, near Nadi)",
+  "scope": "highway",
+  "corridor": "Queens Road",
+  "routeType": "Trunk highway",
+  "division": "western",
+  "placeId": "nadi",
+  "waterway": "Unnamed waterway (river)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-17.8248/177.3851",
+  "x": -111066,
+  "z": -34853,
+  "lat": -17.8248,
+  "lon": 177.3851,
+  "overtureVerified": true,
+  "overtureLengthM": 61.9,
+  "status": "planned"
+});

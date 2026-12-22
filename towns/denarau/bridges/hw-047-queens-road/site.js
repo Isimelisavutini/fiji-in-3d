@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-047-queens-road",
+  "bridgeId": "hw-047",
+  "name": "Queens Road crossing (canal, near Denarau)",
+  "scope": "highway",
+  "corridor": "Queens Road",
+  "routeType": "Trunk highway",
+  "division": "western",
+  "placeId": "denarau",
+  "waterway": "Unnamed waterway (canal)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-17.70472/177.43619",
+  "x": -105661,
+  "z": -48131,
+  "lat": -17.70472,
+  "lon": 177.43619,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

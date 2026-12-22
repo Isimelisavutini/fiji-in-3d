@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-039-princes-road",
+  "bridgeId": "hw-039",
+  "name": "Princes Road crossing (river, near Nausori)",
+  "scope": "highway",
+  "corridor": "Princes Road",
+  "routeType": "Primary road",
+  "division": "central",
+  "placeId": "nausori",
+  "waterway": "Unnamed waterway (river)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-18.02411/178.49326",
+  "x": 6163,
+  "z": -12814,
+  "lat": -18.02411,
+  "lon": 178.49326,
+  "overtureVerified": true,
+  "overtureLengthM": 17.6,
+  "status": "planned"
+});

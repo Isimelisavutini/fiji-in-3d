@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denarau · Virtual City</title>
+<style>
+  body { margin: 0; background: #10343c; color: white; font: 1rem system-ui; }
+  header { padding: 1rem; }
+  h1, p { margin: 0 0 .6rem; }
+  button { font: inherit; min-height: 44px; padding: .45rem .8rem; }
+  main { height: 68vh; min-height: 260px; }
+  canvas { display: block; }
+</style>
+<header>
+  <h1>Denarau</h1>
+  <p>Radisson Blu Resort Fiji Denarau Island · Concept model</p>
+  <button type="button" data-turn="-0.35" disabled>Rotate left</button>
+  <button type="button" data-turn="0.35" disabled>Rotate right</button>
+  <p role="status">Loading 3D preview…</p>
+</header>
+<main aria-label="3D resort preview"></main>
+<script type="module" src="./preview.js"></script>

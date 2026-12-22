@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "rewa-bridge-way-1003957682",
+  "bridgeId": "town-nausori-1003957682",
+  "name": "Rewa Bridge",
+  "scope": "town",
+  "corridor": "Rewa Bridge",
+  "routeType": "Main road",
+  "division": "central",
+  "placeId": "nausori",
+  "waterway": "Mapped OSM main-road bridge way",
+  "osmWayId": 1003957682,
+  "osmUrl": "https://www.openstreetmap.org/way/1003957682",
+  "x": 9958,
+  "z": -12514,
+  "lat": -18.02683,
+  "lon": 178.52913,
+  "overtureVerified": false,
+  "overtureLengthM": null,
+  "status": "planned"
+});

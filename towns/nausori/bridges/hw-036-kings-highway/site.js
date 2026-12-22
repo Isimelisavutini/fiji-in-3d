@@ -1,0 +1,20 @@
+export default Object.freeze({
+  "id": "hw-036-kings-highway",
+  "bridgeId": "hw-036",
+  "name": "King's Highway crossing (river, near Nausori)",
+  "scope": "highway",
+  "corridor": "King's Highway",
+  "routeType": "Trunk highway",
+  "division": "central",
+  "placeId": "nausori",
+  "waterway": "Unnamed waterway (river)",
+  "osmWayId": null,
+  "osmUrl": "https://www.openstreetmap.org/#map=17/-17.92204/178.55633",
+  "x": 12835,
+  "z": -24101,
+  "lat": -17.92204,
+  "lon": 178.55633,
+  "overtureVerified": true,
+  "overtureLengthM": 17.5,
+  "status": "planned"
+});

@@ -1,0 +1,21 @@
+name: Publish towns to main
+on:
+  push:
+    branches: [towns]
+permissions:
+  contents: write
+concurrency:
+  group: publish-to-main
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: python3 tools/branch-sync.py publish towns
