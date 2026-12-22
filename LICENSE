@@ -1,0 +1,43 @@
+Fiji in 3D
+
+Copyright (c) 2026 Gonerogo Foundation Trust. All rights reserved.
+
+This software and its associated files, including the source code, 3D models,
+artwork, textures, game design and documentation (together, "the Software"),
+are the proprietary property of the Gonerogo Foundation Trust ("the Owner").
+
+No licence is granted. Without the prior written consent of the Owner, no
+person may use, copy, modify, merge, publish, distribute, sublicense, sell,
+host, mirror, reverse engineer, or create derivative works from the Software,
+in whole or in part, by any means.
+
+Being able to view or download the Software in a web browser, or being given
+access to its repository, does not grant any right to use it beyond playing
+the game on its official site.
+
+Asking to use the Software
+--------------------------
+Anyone interested in using the Software must first send the Owner a written
+proposal saying who they are, what they want to use, what they want to use it
+for, for how long, and on what terms.
+
+Sending a proposal gives no right to use the Software. The Owner may accept or
+decline any proposal. Permission exists only once the Owner has agreed to it
+in writing, and only for the use described in that agreement.
+
+Send proposals to: isimelisavutini2806@gmail.com
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+
+Third-party material
+--------------------
+This copyright covers only the Owner's own work. The following remain
+under their own terms and are not claimed:
+
+- Map data © OpenStreetMap contributors, available under the Open Database
+  License (ODbL): https://www.openstreetmap.org/copyright
+- Elevation data: Copernicus DEM © DLR e.V., Airbus DS, EU/ESA.
+- Open-source libraries in city/vendor/ and package dependencies, each under
+  its own licence.
