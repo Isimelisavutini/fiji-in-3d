@@ -47,7 +47,7 @@ def with_folder(commit_or_empty, folder, tree, extra=()):
         env = {'GIT_INDEX_FILE': os.path.join(d, 'index')}
         if commit_or_empty:
             git('read-tree', commit_or_empty, env=env)
-            git('rm', '-rq', '--cached', '--ignore-unmatch', folder, env=env)
+            git('rm', '-rqf', '--cached', '--ignore-unmatch', folder, env=env)
         git('read-tree', f'--prefix={folder}/', tree, env=env)
         for path, text in extra:
             blob = out('hash-object', '-w', '--stdin', text=text)
@@ -123,7 +123,7 @@ def main():
             subject = out('log', '-1', '--format=%s', tip)
             new_main = out('commit-tree', with_folder(main_tip, folder, merged), '-p', main_tip,
                            '-m', f'{a.branch}: {subject}')
-            check(new_main)
+            check(new_main, [f'{folder}/{f}' for f in files])
             print(f'{len(files)} file(s) for main:', *(f'  {folder}/{f}' for f in files), sep='\n')
             push(a, new_main, 'main')
     if merged != theirs or new_main != synced(tip):
@@ -132,13 +132,18 @@ def main():
         push(a, new, a.branch)
 
 
-def check(commit):
+def check(commit, files):
     d = tempfile.mkdtemp()
     try:
         git('worktree', 'add', '-q', '--detach', d, commit)
         root = out('rev-parse', '--show-toplevel')
         if os.path.isdir(os.path.join(root, 'node_modules')):
             os.symlink(os.path.join(root, 'node_modules'), os.path.join(d, 'node_modules'))
+        for f in files:                      # the tests don't load every file
+            if f.endswith(('.js', '.mjs')) and os.path.exists(os.path.join(d, f)):
+                r = subprocess.run(['node', '--check', f], cwd=d, capture_output=True, text=True)
+                if r.returncode:
+                    sys.exit(f'{f} has a mistake in it, main was not changed:\n' + r.stderr[:1500])
         r = subprocess.run(['npm', 'test'], cwd=d, capture_output=True, text=True)
         if r.returncode:
             sys.exit('Checks failed, main was not changed:\n' + (r.stdout + r.stderr)[-3000:])
