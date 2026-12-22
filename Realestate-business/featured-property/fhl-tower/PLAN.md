@@ -39,7 +39,7 @@ To sell **Fiji Virtual City** to commercial landlords, real-estate agencies, and
 
 ---
 
-## 3. Exact Spatial Anchor in `Divisions/central/city/suva/map.json`
+## 3. Exact Spatial Anchor in `cities/suva/map.json`
 
 - **Road Intersection:** Gordon Street & Thurston Street → local `(x: -900.3, z: 482.5)` (exact road node in `map.json`)
 - **OSM Building Footprint:** Building index **`#1208`** (Lot 3, south-west side of Gordon Street / McGregor Road & east of Thurston Street, opposite KOICA Fiji Office `#382`)

@@ -12,11 +12,11 @@ export default defineConfig({
     {
       name: 'serve-city-static-in-dev',
       configureServer(server) {
-        server.middlewares.use('/Divisions', async (req, res, next) => {
+        for (const group of ['/cities', '/towns']) server.middlewares.use(group, async (req, res, next) => {
           const pathname = (req.url ?? '').split('?')[0];
-          if (req.method !== 'GET' || !/^\/[a-z]+\/(?:city|towns|villages)\/[a-z]+\/map\.json$/.test(pathname)) return next();
+          if (req.method !== 'GET' || !/^\/[a-z]+\/map\.json$/.test(pathname)) return next();
           try {
-            const body = await readFile(new URL('./Divisions' + pathname, import.meta.url));
+            const body = await readFile(new URL('.' + group + pathname, import.meta.url));
             res.setHeader('Content-Type', 'application/json');
             res.end(body);
           } catch (error) {

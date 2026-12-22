@@ -67,8 +67,8 @@ ok('key iconic main-road bridges are present (Rewa Bridge, Melrose Bridge, Denar
   data.bridges.some(b => /Melrose Bridge/i.test(b.name)) &&
   data.bridges.some(b => /Denarau Island Bridge/i.test(b.name)));
 
-const placeGroups = { suva: 'city', lautoka: 'city' };
-const placeDirs = [...new Set(data.bridges.map(b => join(ROOT, 'Divisions', b.division, placeGroups[b.placeId] || 'towns', b.placeId, 'bridges')))];
+const placeGroups = { suva: 'cities', lautoka: 'cities' };
+const placeDirs = [...new Set(data.bridges.map(b => join(ROOT, placeGroups[b.placeId] || 'towns', b.placeId, 'bridges')))];
 let folderCount = 0;
 let allHaveIndex = true;
 for (const dir of placeDirs) {

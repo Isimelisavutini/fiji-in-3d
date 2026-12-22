@@ -14,10 +14,10 @@ import { onLand } from '../world/ground.js';
 import { points } from './projection.js';
 import { terrain } from '../world/terrain/heights.js';
 
-import { hotelLayout } from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/layout.js';
-import { hotelPlanting } from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/planting.js';
-import { avenueEdges } from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/parks/albert-park/grounds/edges.js';
-import { hotelGrounds } from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/grounds.js';
+import { hotelLayout } from '../../cities/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/layout.js';
+import { hotelPlanting } from '../../cities/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/planting.js';
+import { avenueEdges } from '../../cities/suva/wards/suva-cbd/buildings/parks/albert-park/grounds/edges.js';
+import { hotelGrounds } from '../../cities/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/grounds.js';
 
 const BY_ID = Object.fromEntries(TREES.map(t => [t.meta.id, t]));
 

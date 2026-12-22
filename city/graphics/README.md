@@ -50,11 +50,10 @@ renderer, fixes its own shadow size or sets its own sharpness.
 ## Look
 A look sets the exposure, sky, haze, sun and sky light, sky reflections, ground colours and road
 colours and textures. To give a town its own look, add `style.js` in its place folder (for example
-`Divisions/western/towns/nadi/style.js`) exporting only the changes, and list it in `CITIES` in `look.js`.
-Suva's is `Divisions/central/city/suva/style.js`; towns without one use the global look. The sky and
+`towns/nadi/style.js`) exporting only the changes, and list it in `CITIES` in `look.js`.
+Suva's is `cities/suva/style.js`; towns without one use the global look. The sky and
 light switch to a city's look when the camera is over that city.
 
 ## Branch
-Graphics work happens on one branch only, `graphics`, and goes into `main` from there. A check on pull requests
-(`.github/workflows/graphics-scope.yml`) stops any other branch from changing this folder.
-Other branches use graphics/ but don't change it; they get improvements when they update from `main`.
+Graphics work happens on one branch only, `graphics`, which holds just this folder. Pushing it updates `main`
+(see [docs/BRANCHES.md](../../docs/BRANCHES.md)).

@@ -26,17 +26,17 @@ import { buildRoads } from './map/roads.js';
 import { buildStreetNames, pointAt } from './map/street-names.js';
 import { planBuildings, buildFarTile, buildNearTile } from './map/buildings.js';
 import { buildTreesTile, prepareAreas } from './map/planting.js';
-import { buildRadissonBlu, isRadissonFootprint, isRadissonPool } from '../Divisions/western/towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/site.js';
+import { buildRadissonBlu, isRadissonFootprint, isRadissonPool } from '../towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/site.js';
 import { TILE, tileOf } from './map/grid.js';
-import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS, buildGasStations, SUVA_GAS_STATIONS, REPLACED_GAS_FOOTPRINTS, buildSuvaCentralSdaChurch, SDA_CHURCH_OSM_INDICES, buildAlbertPark, markAlbertPark, buildTltb, markTltb, buildFbc, markFbc, buildSuvavou, markSuvavou, buildVictoriaParadeBlock, markVictoriaParadeBlock, buildTikos, markTikos } from '../Divisions/central/city/suva/index.js';
-import { buildNabua, markNabua, tuneRoundabout } from '../Divisions/central/city/suva/index.js';
-import { buildSeawall, markSeawall } from '../Divisions/central/city/suva/waterfront/seawall.js';
-import { buildAnzHouse, markAnzHouse } from '../Divisions/central/city/suva/index.js';
-import { buildYwca, markYwca, buildCarPark, markCarPark } from '../Divisions/central/city/suva/index.js';
-import { buildBridge, markBridge, raiseDeck, buildCreekMouth, markCreekMouth } from '../Divisions/central/city/suva/index.js';
-import { buildKingsWharf, markKingsWharf, buildScottStreetCorner, markScottStreetCorner, buildRodwellBlock, markRodwellBlock } from '../Divisions/central/city/suva/index.js';
-import { buildScottStreetRow, markScottStreetRow } from '../Divisions/central/city/suva/index.js';
-import { buildHandicraftBlock, markHandicraftBlock } from '../Divisions/central/city/suva/index.js';
+import { buildBusStand, buildStadium, buildDamodar, buildCWM, buildHolidayInn, buildGPH, buildGovernmentBuildings, buildSchools, SCHOOLS, buildGasStations, SUVA_GAS_STATIONS, REPLACED_GAS_FOOTPRINTS, buildSuvaCentralSdaChurch, SDA_CHURCH_OSM_INDICES, buildAlbertPark, markAlbertPark, buildTltb, markTltb, buildFbc, markFbc, buildSuvavou, markSuvavou, buildVictoriaParadeBlock, markVictoriaParadeBlock, buildTikos, markTikos } from '../cities/suva/index.js';
+import { buildNabua, markNabua, tuneRoundabout } from '../cities/suva/index.js';
+import { buildSeawall, markSeawall } from '../cities/suva/waterfront/seawall.js';
+import { buildAnzHouse, markAnzHouse } from '../cities/suva/index.js';
+import { buildYwca, markYwca, buildCarPark, markCarPark } from '../cities/suva/index.js';
+import { buildBridge, markBridge, raiseDeck, buildCreekMouth, markCreekMouth } from '../cities/suva/index.js';
+import { buildKingsWharf, markKingsWharf, buildScottStreetCorner, markScottStreetCorner, buildRodwellBlock, markRodwellBlock } from '../cities/suva/index.js';
+import { buildScottStreetRow, markScottStreetRow } from '../cities/suva/index.js';
+import { buildHandicraftBlock, markHandicraftBlock } from '../cities/suva/index.js';
 import { buildCrossings } from './map/crossings.js';
 import { buildBusinessSigns, businessPlace } from './map/business-signs.js';
 import { createTraffic } from './life/traffic.js';
@@ -45,14 +45,14 @@ import { createPeople } from './life/people.js';
 import { lookFor, createRenderer } from './graphics/index.js';
 import { createPost } from './graphics/post.js';
 import { createAtmosphere } from './graphics/atmosphere.js';
-import { buildMHCC } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/mhcc/model.js';
-import { markMarket, buildMarket } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/site.js';
-import { addTappooFrontage } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/site.js';
-import { buildTappooCity } from '../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/model.js';
+import { buildMHCC } from '../cities/suva/wards/suva-cbd/buildings/shopping/mhcc/model.js';
+import { markMarket, buildMarket } from '../cities/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/site.js';
+import { addTappooFrontage } from '../cities/suva/wards/suva-cbd/buildings/shopping/tappoo-city/site.js';
+import { buildTappooCity } from '../cities/suva/wards/suva-cbd/buildings/shopping/tappoo-city/model.js';
 import { buildFhlTower } from '../Realestate-business/featured-property/fhl-tower/model.js';
 import { fhlTowerSite, connectFhlTowerTap, FHL_SHOWCASE_URL } from '../Realestate-business/featured-property/fhl-tower/showcase.js';
-import { tappooSite, connectTappooShowcase } from '../Divisions/central/city/suva/index.js';
-import { PLACES as DIVISION_OF, DIVISIONS, placeLabel } from '../Divisions/index.js';
+import { tappooSite, connectTappooShowcase } from '../cities/suva/index.js';
+import { PLACES as DIVISION_OF, DIVISIONS, placeLabel } from '../places/index.js';
 import { createFijiMap } from './fiji-map/index.js';
 
 const $ = id => document.getElementById(id);
@@ -99,7 +99,7 @@ const MANIFEST = await (await fetch(new URL('./map/data/areas.json', import.meta
 async function setupArea(m, { busStand = false } = {}) {
   if (land3d && m.id === 'denarau') {
     try {
-      const bounds = await land3d.pinDenarau(new URL('../Divisions/western/towns/denarau/terrain.png', import.meta.url));
+      const bounds = await land3d.pinDenarau(new URL('../towns/denarau/terrain.png', import.meta.url));
       sea.addShoreSurface(bounds);
     } catch (error) {
       console.warn('Denarau terrain unavailable, using regional elevations', error);
@@ -562,13 +562,13 @@ select.onchange = () => {
   if (v === 'showcase:mhcc' && mhccSite && openTappoo) {
     flyTo(mhccSite, 120);
     select.value = '';
-    openTappoo(select, new URL('../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/mhcc/showcase.html', import.meta.url), 'MHCC Mall 3D showcase');
+    openTappoo(select, new URL('../cities/suva/wards/suva-cbd/buildings/shopping/mhcc/showcase.html', import.meta.url), 'MHCC Mall 3D showcase');
     return;
   }
   if (v === 'showcase:suva-market' && marketSite && openTappoo) {
     flyTo(marketSite, 120);
     select.value = '';
-    openTappoo(select, new URL('../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/showcase.html', import.meta.url), 'Suva Municipal Market 360° showcase');
+    openTappoo(select, new URL('../cities/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/showcase.html', import.meta.url), 'Suva Municipal Market 360° showcase');
     return;
   }
   if (v === 'showcase:tappoocity' && openTappoo) {

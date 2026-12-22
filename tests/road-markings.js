@@ -28,7 +28,7 @@ console.log('Stop and give-way lines (Fiji keeps left)');
 }
 
 console.log('Suva');
-const map = JSON.parse(readFileSync(new URL('../Divisions/central/city/suva/map.json', import.meta.url)));
+const map = JSON.parse(readFileSync(new URL('../cities/suva/map.json', import.meta.url)));
 ok('roads refreshed from OSM with signs: ' + (map.stops || []).length + ' stop, ' + (map.giveWays || []).length + ' give way', Array.isArray(map.stops) && Array.isArray(map.giveWays) && /OpenStreetMap/.test(map.roadsSource));
 ok('stop and give-way signs carry a unit travel direction', [...map.stops, ...map.giveWays].every(s => Math.abs(Math.hypot(s.dx, s.dz) - 1) < 0.01));
 ok('clearway route (McGregor Road, Bau Street, Rewa Street) is marked', ['McGregor Road', 'Bau Street', 'Rewa Street'].every(n => map.roads.some(r => r.n === n && r.cw)));

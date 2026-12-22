@@ -86,7 +86,7 @@ function estimateHeight(b: OsmBuilding, area: number, placeId?: string): number 
 export function SuvaOsmCityLayer({
   isDusk,
   onTeleport,
-  mapUrl = '/Divisions/central/city/suva/map.json',
+  mapUrl = '/cities/suva/map.json',
   maxRadiusM = 2600,
   excludeSuvaWaterfrontHeroes = true,
 }: SuvaOsmCityLayerProps) {

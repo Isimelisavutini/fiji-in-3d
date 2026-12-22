@@ -22,7 +22,7 @@ import { drape, seat, seatAll, groundRange } from '../world/terrain/drape.js';
 
 import { createRoadClearance, isProcedural } from './road-building-clearance.js';
 
-import { buildTappooCity, ROOF_HEIGHT } from '../../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/model.js';
+import { buildTappooCity, ROOF_HEIGHT } from '../../cities/suva/wards/suva-cbd/buildings/shopping/tappoo-city/model.js';
 import { buildFhlTower, FHL_TOWER_HEIGHT, FHL_TOWER_OSM_INDEX, FHL_TOWER_STOREYS } from '../../Realestate-business/featured-property/fhl-tower/model.js';
 
 const MODELS = Object.fromEntries(Object.values(BUILDINGS).flat().map(m => [m.meta.id, m]));

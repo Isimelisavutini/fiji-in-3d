@@ -42,7 +42,7 @@
       "lat": -18.14423,
       "lon": 178.45391,
       "status": "planned",
-      "folder": "Divisions/central/city/suva/bridges/",
+      "folder": "cities/suva/bridges/",
       "overtureVerified": false
     },
     {
@@ -62,7 +62,7 @@
       "lat": -18.12268,
       "lon": 178.43075,
       "status": "planned",
-      "folder": "Divisions/central/city/suva/bridges/",
+      "folder": "cities/suva/bridges/",
       "overtureVerified": false
     },
     {
@@ -82,7 +82,7 @@
       "lat": -18.12268,
       "lon": 178.43075,
       "status": "planned",
-      "folder": "Divisions/central/city/suva/bridges/",
+      "folder": "cities/suva/bridges/",
       "overtureVerified": false
     },
     {
@@ -102,7 +102,7 @@
       "lat": -18.12795,
       "lon": 178.45405,
       "status": "unmodelled",
-      "folder": "Divisions/central/city/suva/bridges/",
+      "folder": "cities/suva/bridges/",
       "overtureVerified": false
     },
     {
@@ -122,7 +122,7 @@
       "lat": -18.13901,
       "lon": 178.42453,
       "status": "planned",
-      "folder": "Divisions/central/city/suva/bridges/",
+      "folder": "cities/suva/bridges/",
       "overtureVerified": false
     },
     {
@@ -142,7 +142,7 @@
       "lat": -18.13692,
       "lon": 178.42522,
       "status": "planned",
-      "folder": "Divisions/central/city/suva/bridges/",
+      "folder": "cities/suva/bridges/",
       "overtureVerified": true,
       "overtureId": null,
       "overtureLengthM": 32.3
@@ -164,7 +164,7 @@
       "lat": -18.13772,
       "lon": 178.42573,
       "status": "planned",
-      "folder": "Divisions/central/city/suva/bridges/",
+      "folder": "cities/suva/bridges/",
       "overtureVerified": true,
       "overtureId": null,
       "overtureLengthM": 22.8
@@ -186,7 +186,7 @@
       "lat": -18.13679,
       "lon": 178.42414,
       "status": "modelled",
-      "folder": "Divisions/central/city/suva/bridges/unnamed-crossing-way-275127659/",
+      "folder": "cities/suva/bridges/unnamed-crossing-way-275127659/",
       "overtureVerified": true,
       "overtureId": null,
       "overtureLengthM": 95.4
@@ -208,7 +208,7 @@
       "lat": -17.80668,
       "lon": 178.53804,
       "status": "unmodelled",
-      "folder": "Divisions/central/towns/korovou/bridges/",
+      "folder": "towns/korovou/bridges/",
       "overtureVerified": true,
       "overtureId": null,
       "overtureLengthM": 35.9
@@ -230,7 +230,7 @@
       "lat": -17.80668,
       "lon": 178.53804,
       "status": "unmodelled",
-      "folder": "Divisions/central/towns/korovou/bridges/",
+      "folder": "towns/korovou/bridges/",
       "overtureVerified": true,
       "overtureId": null,
       "overtureLengthM": 35.9
@@ -252,7 +252,7 @@
       "lat": -17.80668,
       "lon": 178.53804,
       "status": "unmodelled",
-      "folder": "Divisions/central/towns/korovou/bridges/",
+      "folder": "towns/korovou/bridges/",
       "overtureVerified": true,
       "overtureId": null,
       "overtureLengthM": 35.9
@@ -274,7 +274,7 @@
       "lat": -18.02683,
       "lon": 178.52913,
       "status": "unmodelled",
-      "folder": "Divisions/central/towns/nausori/bridges/",
+      "folder": "towns/nausori/bridges/",
       "overtureVerified": false
     },
     {
@@ -294,7 +294,7 @@
       "lat": -18.02683,
       "lon": 178.52913,
       "status": "unmodelled",
-      "folder": "Divisions/central/towns/nausori/bridges/",
+      "folder": "towns/nausori/bridges/",
       "overtureVerified": false
     },
     {
@@ -314,7 +314,7 @@
       "lat": -18.20474,
       "lon": 178.18324,
       "status": "unmodelled",
-      "folder": "Divisions/central/towns/navua/bridges/",
+      "folder": "towns/navua/bridges/",
       "overtureVerified": false
     },
     {
@@ -334,7 +334,7 @@
       "lat": -18.20474,
       "lon": 178.18324,
       "status": "unmodelled",
-      "folder": "Divisions/central/towns/navua/bridges/",
+      "folder": "towns/navua/bridges/",
       "overtureVerified": false
     },
     {
@@ -354,7 +354,7 @@
       "lat": -18.25925,
       "lon": 178.05709,
       "status": "unmodelled",
-      "folder": "Divisions/central/towns/pacificharbour/bridges/",
+      "folder": "towns/pacificharbour/bridges/",
       "overtureVerified": false
     },
     {
@@ -374,7 +374,7 @@
       "lat": -18.25925,
       "lon": 178.05709,
       "status": "unmodelled",
-      "folder": "Divisions/central/towns/pacificharbour/bridges/",
+      "folder": "towns/pacificharbour/bridges/",
       "overtureVerified": false
     },
     {
@@ -394,7 +394,7 @@
       "lat": -18.25925,
       "lon": 178.05709,
       "status": "unmodelled",
-      "folder": "Divisions/central/towns/pacificharbour/bridges/",
+      "folder": "towns/pacificharbour/bridges/",
       "overtureVerified": false
     },
     {
@@ -414,7 +414,7 @@
       "lat": -17.61558,
       "lon": 177.44544,
       "status": "unmodelled",
-      "folder": "Divisions/western/city/lautoka/bridges/",
+      "folder": "cities/lautoka/bridges/",
       "overtureVerified": false
     },
     {
@@ -434,7 +434,7 @@
       "lat": -17.60218,
       "lon": 177.48504,
       "status": "unmodelled",
-      "folder": "Divisions/western/city/lautoka/bridges/",
+      "folder": "cities/lautoka/bridges/",
       "overtureVerified": false
     },
     {
@@ -454,7 +454,7 @@
       "lat": -17.60218,
       "lon": 177.48504,
       "status": "unmodelled",
-      "folder": "Divisions/western/city/lautoka/bridges/",
+      "folder": "cities/lautoka/bridges/",
       "overtureVerified": false
     },
     {
@@ -474,7 +474,7 @@
       "lat": -17.61857,
       "lon": 177.43548,
       "status": "unmodelled",
-      "folder": "Divisions/western/city/lautoka/bridges/",
+      "folder": "cities/lautoka/bridges/",
       "overtureVerified": false
     },
     {
@@ -494,7 +494,7 @@
       "lat": -17.60525,
       "lon": 177.45209,
       "status": "unmodelled",
-      "folder": "Divisions/western/city/lautoka/bridges/",
+      "folder": "cities/lautoka/bridges/",
       "overtureVerified": false
     },
     {
@@ -514,7 +514,7 @@
       "lat": -17.51512,
       "lon": 177.66832,
       "status": "unmodelled",
-      "folder": "Divisions/western/towns/ba/bridges/",
+      "folder": "towns/ba/bridges/",
       "overtureVerified": false
     },
     {
@@ -534,7 +534,7 @@
       "lat": -17.54571,
       "lon": 177.68408,
       "status": "unmodelled",
-      "folder": "Divisions/western/towns/ba/bridges/",
+      "folder": "towns/ba/bridges/",
       "overtureVerified": false
     },
     {
@@ -554,7 +554,7 @@
       "lat": -17.77952,
       "lon": 177.38176,
       "status": "unmodelled",
-      "folder": "Divisions/western/towns/denarau/bridges/",
+      "folder": "towns/denarau/bridges/",
       "overtureVerified": false
     },
     {
@@ -574,7 +574,7 @@
       "lat": -17.7789,
       "lon": 177.37957,
       "status": "unmodelled",
-      "folder": "Divisions/western/towns/denarau/bridges/",
+      "folder": "towns/denarau/bridges/",
       "overtureVerified": false
     },
     {
@@ -594,7 +594,7 @@
       "lat": -17.77481,
       "lon": 177.37507,
       "status": "unmodelled",
-      "folder": "Divisions/western/towns/denarau/bridges/",
+      "folder": "towns/denarau/bridges/",
       "overtureVerified": false
     },
     {
@@ -614,7 +614,7 @@
       "lat": -17.80686,
       "lon": 177.41521,
       "status": "unmodelled",
-      "folder": "Divisions/western/towns/nadi/bridges/",
+      "folder": "towns/nadi/bridges/",
       "overtureVerified": false
     },
     {
@@ -634,7 +634,7 @@
       "lat": -17.80686,
       "lon": 177.41521,
       "status": "unmodelled",
-      "folder": "Divisions/western/towns/nadi/bridges/",
+      "folder": "towns/nadi/bridges/",
       "overtureVerified": false
     },
     {
@@ -654,7 +654,7 @@
       "lat": -17.81098,
       "lon": 177.4103,
       "status": "unmodelled",
-      "folder": "Divisions/western/towns/nadi/bridges/",
+      "folder": "towns/nadi/bridges/",
       "overtureVerified": true,
       "overtureId": null,
       "overtureLengthM": 80.6
@@ -676,7 +676,7 @@
       "lat": -17.81098,
       "lon": 177.4103,
       "status": "unmodelled",
-      "folder": "Divisions/western/towns/nadi/bridges/",
+      "folder": "towns/nadi/bridges/",
       "overtureVerified": true,
       "overtureId": null,
       "overtureLengthM": 80.6
@@ -698,7 +698,7 @@
       "lat": -17.36522,
       "lon": 178.14963,
       "status": "unmodelled",
-      "folder": "Divisions/western/towns/rakiraki/bridges/",
+      "folder": "towns/rakiraki/bridges/",
       "overtureVerified": true,
       "overtureId": null,
       "overtureLengthM": 55.3
@@ -720,7 +720,7 @@
       "lat": -18.13816,
       "lon": 177.50778,
       "status": "unmodelled",
-      "folder": "Divisions/western/towns/sigatoka/bridges/",
+      "folder": "towns/sigatoka/bridges/",
       "overtureVerified": false
     },
     {
@@ -740,7 +740,7 @@
       "lat": -18.14154,
       "lon": 177.50649,
       "status": "unmodelled",
-      "folder": "Divisions/western/towns/sigatoka/bridges/",
+      "folder": "towns/sigatoka/bridges/",
       "overtureVerified": true,
       "overtureId": null,
       "overtureLengthM": 39.4
@@ -762,7 +762,7 @@
       "lat": -17.43933,
       "lon": 177.76827,
       "status": "unmodelled",
-      "folder": "Divisions/western/towns/tavua/bridges/",
+      "folder": "towns/tavua/bridges/",
       "overtureVerified": false
     },
     {

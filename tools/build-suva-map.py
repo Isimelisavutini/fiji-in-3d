@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Turn OpenStreetMap extracts of central Suva into the compact map file the city loads
-(Divisions/central/city/suva/map.json).
+(cities/suva/map.json).
 
 Map data (c) OpenStreetMap contributors, available under the Open Database Licence (ODbL):
 https://www.openstreetmap.org/copyright . The city credits this on screen.
@@ -13,7 +13,7 @@ https://www.openstreetmap.org/copyright . The city credits this on screen.
    178.435,-18.140,178.450,-18.1155 / 178.450,-18.140,178.4645,-18.1155 (t2 to t5).
    The live map.json has had hand-placed changes since, and building numbers are used in the code: write to a
    scratch file and bring in new ground with tools/extend-suva-map.py instead of overwriting it.
-2. python3 tools/build-suva-map.py path/to/folder-with-t1-t4.osm Divisions/central/city/suva/map.json
+2. python3 tools/build-suva-map.py path/to/folder-with-t1-t4.osm cities/suva/map.json
 
 Coordinates in the output are metres from the origin: x east, z south (so north is -z, as in three.js).
 """

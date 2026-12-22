@@ -7,9 +7,9 @@ only what lies in the newly covered ground is added at the end.
 1. Set the wider box in tools/build-suva-map.py, tools/refresh-suva-roads.py and tools/towns.json.
 2. Download the tiles (see tools/build-suva-map.py) and build a fresh copy next to the overrides folder's map:
      python3 tools/build-suva-map.py <tiles> <scratch>/map.json
-     mkdir -p <scratch>/roads && cp Divisions/central/city/suva/roads/street-overrides.json <scratch>/roads/
+     mkdir -p <scratch>/roads && cp cities/suva/roads/street-overrides.json <scratch>/roads/
      python3 tools/refresh-suva-roads.py <tiles> <scratch>/map.json
-3. python3 tools/extend-suva-map.py <scratch>/map.json Divisions/central/city/suva/map.json "22 Dec 2026"
+3. python3 tools/extend-suva-map.py <scratch>/map.json cities/suva/map.json "22 Dec 2026"
 
 The highway squares leave out what is inside the town boxes, so the same run trims them to the new box.
 """

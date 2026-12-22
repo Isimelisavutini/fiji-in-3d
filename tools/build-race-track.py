@@ -25,7 +25,7 @@ TRACKS = [{
     'short': 'Suva → Nausori',
     'from': {'name': 'Suva Bus Station', 'x': -1059.3, 'z': -523.0},
     'to': {'name': 'Nausori Bus Station', 'x': 9905.0, 'z': -12447.0},
-    'files': ['Divisions/central/city/suva/map.json', 'Divisions/central/towns/nausori/map.json',
+    'files': ['cities/suva/map.json', 'towns/nausori/map.json',
               'city/map/data/global/highways/*.json'],
 }]
 

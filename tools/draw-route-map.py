@@ -71,7 +71,7 @@ for f in ww['features']:
 
 # map files: buildings and roads
 maps = [json.load(open(os.path.join(ROOT, p))) for p in
-        ['Divisions/central/city/suva/map.json', 'Divisions/central/towns/nausori/map.json']]
+        ['cities/suva/map.json', 'towns/nausori/map.json']]
 hw = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(ROOT, 'city/map/data/global/highways/*.json')))]
 rgb('#d9d4c7')
 for m in maps:

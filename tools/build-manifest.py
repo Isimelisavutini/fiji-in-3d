@@ -12,7 +12,7 @@ old = {a['id']: a for a in json.load(open(os.path.join(DATA, 'areas.json')))} if
 out = []
 for tid, (name, box) in towns.items():
     if tid == 'suva': continue
-    matches = glob.glob(os.path.join(HERE, '..', 'Divisions', '*', '*', tid, 'map.json'))
+    matches = [m for g in ('cities', 'towns') for m in glob.glob(os.path.join(HERE, '..', g, tid, 'map.json'))]
     if not matches: continue
     if len(matches) != 1: raise ValueError(f'Ambiguous map folder for {tid}')
     f = matches[0]

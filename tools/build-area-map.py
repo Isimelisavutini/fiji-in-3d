@@ -11,7 +11,7 @@ https://www.openstreetmap.org/copyright . The city credits this on screen.
 Towns (whole town: roads, buildings, land use, rivers, coastline):
   curl -A "virtual-city-map-builder/1.0" -o navua/navua.osm \
     "https://api.openstreetmap.org/api/0.6/map?bbox=178.150,-18.235,178.190,-18.200"
-  python3 tools/build-area-map.py town navua "Navua" 178.150,-18.235,178.190,-18.200 navua/*.osm Divisions/central/towns/navua/map.json
+  python3 tools/build-area-map.py town navua "Navua" 178.150,-18.235,178.190,-18.200 navua/*.osm towns/navua/map.json
   (Nausori: bbox 178.515,-18.045,178.555,-18.015)
 
 Highways (only the trunk and primary roads: Queens Road and the King's Highway round Viti Levu),

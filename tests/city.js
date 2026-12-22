@@ -57,7 +57,7 @@ const listed = (dir, mods) => {
   const ids = new Set(generic.map(m => m.meta.id));
   const unlisted = files.filter(f => basename(f) !== 'model.js' || !ids.has(basename(dirname(f))));
   ok('buildings: ' + files.length + ' ordinary models, each in its own folder (<storey>/<id>/model.js), all listed', !unlisted.length && files.length === generic.length, unlisted.map(f => relative(CITY, f)).join(', '));
-  const radisson = await imp('../Divisions/western/towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/model.js');
+  const radisson = await imp('../towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/model.js');
   const resort = radisson.build();
   ok('divisions/western/towns/denarau/buildings: Radisson Blu builds twelve guest wings, entrance canopy and resort pavilions',
     resort.children.filter(child => child.name === 'Guest wing').length === 12 &&
@@ -69,10 +69,10 @@ const listed = (dir, mods) => {
     resort.children.filter(child => child.name === 'Lagoon shade sail').length === 3 &&
     !!resort.getObjectByName('Oceanfront boulder seawall') &&
     resort.children.filter(child => child.name === 'Beachfront daybed cabana').length === 3);
-  const suvaFiles = walk(join(ROOT, 'Divisions', 'central', 'city', 'suva', 'wards')).filter(f => f.endsWith('.js') && basename(f) !== 'index.js' && basename(f) !== 'site.js');
+  const suvaFiles = walk(join(ROOT, 'cities', 'suva', 'wards')).filter(f => f.endsWith('.js') && basename(f) !== 'index.js' && basename(f) !== 'site.js');
   const suvaMods = await Promise.all(suvaFiles.map(f => import(pathToFileURL(f).href)));
   const placeFiles = suvaFiles.filter((f, i) => typeof suvaMods[i].build === 'function'), placeMods = suvaMods.filter(m => typeof m.build === 'function');
-  const bad = placeFiles.filter((f, i) => !ALL_BUILDINGS.includes(placeMods[i]) || relative(join(ROOT, 'Divisions', 'central', 'city', 'suva', 'wards'), f).split(sep).length !== 5);
+  const bad = placeFiles.filter((f, i) => !ALL_BUILDINGS.includes(placeMods[i]) || relative(join(ROOT, 'cities', 'suva', 'wards'), f).split(sep).length !== 5);
   ok('divisions/central/city/suva/buildings: ' + placeFiles.length + ' place models, each in divisions/central/city/suva/buildings/<kind>/<place>/ and listed', !bad.length && generic.length + placeFiles.length === ALL_BUILDINGS.length, bad.map(f => relative(CITY, f)).join(', '));
 }
 listed('characters', ALL_CHARACTERS); listed('vehicles', VEHICLES); listed('trees', TREES); listed('props', PROPS);
@@ -104,7 +104,7 @@ check('buildings', ALL_BUILDINGS, 3, 70); check('characters', ALL_CHARACTERS, 0.
 check('props', PROPS.filter(p => !p.meta.tall), 0.05, 4.5); check('tall props (stadium)', PROPS.filter(p => p.meta.tall), 4, 45);
 
 console.log('\nCity 4. Map');
-const map = JSON.parse(readFileSync(join(ROOT, 'Divisions/central/city/suva/map.json'), 'utf8'));
+const map = JSON.parse(readFileSync(join(ROOT, 'cities/suva/map.json'), 'utf8'));
 ok('map credits OpenStreetMap (ODbL)', /OpenStreetMap/.test(map.attribution) && /ODbL/.test(map.attribution) && /OpenStreetMap/.test(readFileSync(join(CITY, 'index.html'), 'utf8')));
 const names = new Set(map.roads.map(r => r.n).filter(Boolean));
 const must = ['Victoria Parade', 'Cumming Street', 'Thomson Street', 'Waimanu Road', 'Ratu Sukuna Road', 'Queen Elizabeth Drive', 'Laucala Bay Road', 'Princes Road'];
@@ -166,7 +166,7 @@ for (const b of plan.plan) {
 ok('buildings face their nearest road (' + Math.round(100 * facing / total) + '%)', facing / total > 0.95);
 
 console.log('\nCity 6. Suva Bus Station');
-const { buildBusStand, routesOf } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/transport/suva-bus-station/site.js');
+const { buildBusStand, routesOf } = await imp('../cities/suva/wards/suva-cbd/buildings/transport/suva-bus-station/site.js');
 const shelters = plan.plan.filter(b => b.id === 'bus-terminal-shelter').map(b => b.name);
 const terminals = ['Vatuwaqa, Raiwaqa and Nasese', 'Tamavua, Nasinu, Nausori', 'Lami,Naitasiri', 'Natovi'];
 ok('the bus stand shelters are on their real outlines, with their names: ' + shelters.join(' | '), terminals.every(t => shelters.some(n => n.includes(t))));
@@ -182,8 +182,8 @@ ok('buses at the kerb have the platform on their left (door side)', doorSide);
 ok('no town traffic is routed through the bus yard', stand.lanes.length > 0 && stand.lanes.every(l => l.station));
 
 console.log('\nCity 7. HFC Bank Stadium and Damodar City');
-const { buildStadium } = await imp('../Divisions/central/city/suva/wards/muanikau/buildings/sport/hfc-bank-stadium/site.js');
-const { buildDamodar } = await imp('../Divisions/central/city/suva/wards/muanikau/buildings/shopping/damodar-city/site.js');
+const { buildStadium } = await imp('../cities/suva/wards/muanikau/buildings/sport/hfc-bank-stadium/site.js');
+const { buildDamodar } = await imp('../cities/suva/wards/muanikau/buildings/shopping/damodar-city/site.js');
 const V = map.venues || {};
 ok('stadium from the map: grounds, running track (outer and inner edge), pitch and grandstand', V.stadium && V.stadium.track && V.stadium.pitch && V.stadium.stands.length === 1 && V.stadium.n === 'HFC Bank Stadium');
 ok('venue buildings are left to their own layer, not the tiles', map.buildings.filter(b => b.v).length === 7 && !plan.plan.some(b => map.buildings[b.i].v));
@@ -209,31 +209,31 @@ ok('CWM Hospital: the main block (' + cwm.l + ' storeys) and the maternity unit 
 ok('USP is not in the business list', !biz.some(b => /university of the south pacific|\bUSP\b/i.test(b.n)));
 
 console.log('\nCity 7c. Suva schools');
-const { SCHOOLS } = await imp('../Divisions/central/city/suva/shared/schools/index.js');
-const { buildSchools } = await imp('../Divisions/central/city/suva/shared/schools/site.js');
-const schoolDirs = walk(join(ROOT, 'Divisions/central/city/suva/wards')).filter(file => basename(file) === 'school.js').map(file => file.split(sep).at(-2));
+const { SCHOOLS } = await imp('../cities/suva/shared/schools/index.js');
+const { buildSchools } = await imp('../cities/suva/shared/schools/site.js');
+const schoolDirs = walk(join(ROOT, 'cities/suva/wards')).filter(file => basename(file) === 'school.js').map(file => file.split(sep).at(-2));
 ok(SCHOOLS.length + ' schools, one folder each, all listed', schoolDirs.length === SCHOOLS.length && SCHOOLS.every(s => schoolDirs.includes(s.id)));
 const missingGrounds = SCHOOLS.filter(s => !map.areas.some(a => a.k === 'campus' && a.n === s.osm)).map(s => s.name);
 ok('every school has its grounds in the map', !missingGrounds.length, missingGrounds.join(', '));
 const sch = buildSchools(scene, map, roads);
 ok('a gate and name board at every school, beside its road but off it (' + sch.schools.length + ' gates, ' + Math.round(Math.min(...sch.schools.map(s => s.clear))) + ' to ' + Math.round(Math.max(...sch.schools.map(s => s.clear))) + ' m from the road edge)', sch.schools.length === SCHOOLS.length && sch.schools.every(s => s.clear >= 3 && s.clear < 45));
 ok('no universities among the schools', !SCHOOLS.some(s => /universit|south pacific|\bUSP\b|school of medicine|institute of technology/i.test(s.osm)));
-const { buildCWM } = await imp('../Divisions/central/city/suva/wards/tamavua/buildings/hospitals/cwm-hospital/site.js');
+const { buildCWM } = await imp('../cities/suva/wards/tamavua/buildings/hospitals/cwm-hospital/site.js');
 const cw = buildCWM(new THREE.Scene(), map);
 ok('CWM blocks raised on their real outlines: ' + cw.blocks.map(b => b.name + ' (' + b.storeys + ')').join(', '), cw.blocks.length === 2 && cw.group.children.length > 0);
-const { buildHolidayInn } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/holiday-inn-suva/site.js');
+const { buildHolidayInn } = await imp('../cities/suva/wards/suva-cbd/buildings/hotels/holiday-inn-suva/site.js');
 const hi = buildHolidayInn(new THREE.Scene(), map), hiB = map.buildings.find(b => b.v === 'holiday-inn');
 ok('Holiday Inn Suva on its real outline (' + (hi && hi.storeys) + ' storeys), grounds to the sea wall, entrance on Victoria Parade', hi && hi.grounds && hi.storeys === 2 && hi.front && Math.hypot(hi.front.road.x - hi.front.x, hi.front.road.z - hi.front.z) < 40 && hiB && Math.hypot(hiB.p[0] - (-1262), hiB.p[1] - 641) < 5 && hi.group.children.length > 0);
-const { buildGovernmentBuildings } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/government/government-buildings/site.js');
+const { buildGovernmentBuildings } = await imp('../cities/suva/wards/suva-cbd/buildings/government/government-buildings/site.js');
 const gov = buildGovernmentBuildings(new THREE.Scene(), map), govB = map.buildings.find(b => b.v === 'government-buildings');
 ok('Government Buildings on its real outline (' + (gov && gov.storeys) + ' storeys), entrance facing the grounds and clock tower in the Southern Cross Road wing', gov && gov.facesGrounds && gov.clockInSouthWing && gov.group.children.length > 0 && govB && govB.n === 'Government Buildings' && !plan.plan.some(b => map.buildings[b.i] === govB));
-const { buildFbc, markFbc } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/media/fbc/site.js');
+const { buildFbc, markFbc } = await imp('../cities/suva/wards/suva-cbd/buildings/media/fbc/site.js');
 {
   const fm = { ...map, buildings: map.buildings.map(b => ({ ...b })) }, ix = markFbc(fm), f = ix >= 0 && buildFbc(new THREE.Scene(), fm);
   ok('FBC Building (the user\'s pasted scene) on its OpenStreetMap lot on Thurston Street, filling it to the footpaths, with its five studios and the broadcast mast',
     ix >= 0 && f && f.studios === 5 && f.width > 35 && f.depth > 40 && f.height > 35 && Math.hypot(f.origin.x - (-1168.3), f.origin.z - 498.3) < 2);
 }
-const { buildSuvavou, markSuvavou } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/government/suvavou-house/site.js');
+const { buildSuvavou, markSuvavou } = await imp('../cities/suva/wards/suva-cbd/buildings/government/suvavou-house/site.js');
 {
   const sm = { ...map, buildings: map.buildings.map(b => ({ ...b })) }, ix = markSuvavou(sm), s = ix && buildSuvavou(new THREE.Scene(), sm);
   const vp = sm.roads.find(r => r.n === 'Victoria Parade');
@@ -241,7 +241,7 @@ const { buildSuvavou, markSuvavou } = await imp('../Divisions/central/city/suva/
     ix && ix.parts.length >= 2 && sm.buildings[ix.main].osm && s && s.group.children.length > 0 && s.height > 35 && s.height < 48 &&
     s.width > 35 && s.depth > 40 && s.x < -1237 - vp.w / 2 && Math.abs(s.z - 517) < 6 && s.palms >= 2);
 }
-const { buildVictoriaParadeBlock, markVictoriaParadeBlock, toBlock } = await imp('../Divisions/central/city/suva/wards/suva-cbd/blocks/victoria-parade-central-street/site.js');
+const { buildVictoriaParadeBlock, markVictoriaParadeBlock, toBlock } = await imp('../cities/suva/wards/suva-cbd/blocks/victoria-parade-central-street/site.js');
 {
   const vm = { ...map, buildings: map.buildings.map(b => ({ ...b })) }, ix = markVictoriaParadeBlock(vm), v = ix && buildVictoriaParadeBlock(new THREE.Scene(), vm);
   const n = p => p && toBlock(p.x, p.z).n;
@@ -251,7 +251,7 @@ const { buildVictoriaParadeBlock, markVictoriaParadeBlock, toBlock } = await imp
     ['mcdonalds', 'regal', 'fijiAirways'].every(k => toBlock(v[k].x, v[k].z).e < -10) && v.palms === 2 &&
     !vm.businesses.some(b => ['McDonald\'s', 'Value City', 'Fiji Airways Office'].includes(b.n) && Math.hypot(b.x - v.regal.x, b.z - v.regal.z) < 60 && !vm.buildings[b.b]?.v));
 }
-const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/restaurants/tikos-floating-restaurant/site.js');
+const { buildTikos, markTikos } = await imp('../cities/suva/wards/suva-cbd/buildings/restaurants/tikos-floating-restaurant/site.js');
 {
   const tm = { ...map, businesses: map.businesses.map(b => ({ ...b })) }, at = markTikos(tm), t = at && buildTikos(new THREE.Scene(), tm);
   const named = tm.businesses.filter(b => /floating restaurant/i.test(b.n));
@@ -259,13 +259,13 @@ const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/ward
   ok("Tiko's Floating Restaurant moored stern-to the seawall off Sukuna Park, bow out to sea, gangway straight from the arch to the stern door (one place, no sign post in the sea)",
     at && t && t.group.children.length > 0 && Math.hypot(t.foot.x - (-1376.6), t.foot.z - (-1.3)) < 3 && off > 26 && off < 30 && aside < 0.5 &&
     t.gangway > 8 && t.gangway < 11 && named.length === 1 && named[0].v === 'tikos');
-  const { buildSeawall, markSeawall, PROMENADE_Y } = await import(pathToFileURL(join(ROOT, 'Divisions/central/city/suva/waterfront/seawall.js')).href);
+  const { buildSeawall, markSeawall, PROMENADE_Y } = await import(pathToFileURL(join(ROOT, 'cities/suva/waterfront/seawall.js')).href);
   const strip = markSeawall(tm), w = buildSeawall(new THREE.Scene(), tm, { gaps: [{ s: t.wallS, half: 2.6 }] });
   ok('Sukuna Park seawall and promenade 2.5 m above the sea along ' + Math.round(w.length) + ' m, with ' + w.trees + ' shade trees, ' + w.benches + ' benches and ' + w.lamps + ' lamps, and no general planting on it',
     w.length > 140 && PROMENADE_Y - (-0.6) === 2.5 && w.trees >= 4 && w.benches >= 3 && w.lamps >= 6 && tm.keepOut.includes(strip) && strip.length > 100);
 }
 {
-  const SUVA = '../Divisions/central/city/suva/', { markBridge, buildBridge, raiseDeck } = await imp(SUVA + 'bridges/unnamed-crossing-way-275127659/site.js');
+  const SUVA = '../cities/suva/', { markBridge, buildBridge, raiseDeck } = await imp(SUVA + 'bridges/unnamed-crossing-way-275127659/site.js');
   const { at, LENGTH, RISE } = await imp(SUVA + 'bridges/unnamed-crossing-way-275127659/path.js');
   const { buildCreekMouth, markCreekMouth } = await imp(SUVA + 'waterfront/creek-mouth/site.js'), { RING } = await imp(SUVA + 'waterfront/creek-mouth/shore.js');
   const { terrain } = await imp('world/terrain/heights.js'), { inside } = await imp('shared/outline.js'), { buildRoads } = await imp('map/roads.js');
@@ -283,7 +283,7 @@ const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/ward
   terrain.decks = null; terrain.seaBasin = null;
 }
 {
-  const SUVA = '../Divisions/central/city/suva/', { buildKingsWharf, markKingsWharf } = await imp(SUVA + 'waterfront/kings-wharf/site.js'), { buildScottStreetCorner, markScottStreetCorner } = await imp(SUVA + 'wards/suva-cbd/buildings/shopping/scott-street-corner-building/site.js');
+  const SUVA = '../cities/suva/', { buildKingsWharf, markKingsWharf } = await imp(SUVA + 'waterfront/kings-wharf/site.js'), { buildScottStreetCorner, markScottStreetCorner } = await imp(SUVA + 'wards/suva-cbd/buildings/shopping/scott-street-corner-building/site.js');
   const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js');
   const pm = { ...map, buildings: map.buildings.map(b => ({ ...b })), keepOut: [] }, ix = markKingsWharf(pm), p = ix && buildKingsWharf(new THREE.Scene(), pm);
   ok('Port of Suva: the wharf shed, south gate and customs shed on their mapped outlines, ' + p.cranes + ' cranes, ' + p.cars + ' import cars and ' + p.containers + ' containers clear of every lane and building, behind ' + Math.round(p.fence) + ' m of wire fence',
@@ -294,7 +294,7 @@ const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/ward
     own('Leylands') === 'scott-street-corner-building' && own('Fish Market') === 'suva-fish-market' && c.height > 9 && c.height < 12 && markScottStreetCorner({ buildings: [] }) === null);
 }
 {
-  const { buildRodwellBlock, markRodwellBlock, FOOTPRINTS } = await imp('../Divisions/central/city/suva/wards/suva-cbd/blocks/rodwell-road-usher-street/site.js');
+  const { buildRodwellBlock, markRodwellBlock, FOOTPRINTS } = await imp('../cities/suva/wards/suva-cbd/blocks/rodwell-road-usher-street/site.js');
   const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js'), { roadWidth, PATHS } = await imp('map/road-width.js');
   const rm = { ...map, buildings: map.buildings.map(b => ({ ...b })), keepOut: [] }, ix = markRodwellBlock(rm), b = ix && buildRodwellBlock(new THREE.Scene(), rm);
   const gap = p => Math.min(...rm.roads.filter(r => !PATHS.has(r.t)).map(r => points(r.p).reduce((d, a, k, P) => { const q = P[k + 1]; if (!q) return d; const dx = q.x - a.x, dz = q.z - a.z, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.min(d, Math.hypot(a.x + dx * t - p.x, a.z + dz * t - p.z)); }, Infinity) - roadWidth(r) / 2));
@@ -305,7 +305,7 @@ const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/ward
     !rm.buildings.some(q => !q.v && points(q.p).some(p => Object.values(FOOTPRINTS).some(P => inside(P, p.x, p.z)))) && markRodwellBlock({ buildings: [], roads: [] }) === null, 'clear by ' + clear);
 }
 {
-  const { buildAnzHouse, markAnzHouse, FOOTPRINTS, toMap } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/offices/anz-house/site.js');
+  const { buildAnzHouse, markAnzHouse, FOOTPRINTS, toMap } = await imp('../cities/suva/wards/suva-cbd/buildings/offices/anz-house/site.js');
   const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js'), { roadWidth, PATHS } = await imp('map/road-width.js');
   const am = { ...map, buildings: map.buildings.map(b => ({ ...b })), keepOut: [] }, i = markAnzHouse(am), h = i === null ? null : buildAnzHouse(new THREE.Scene(), am);
   const gap = p => Math.min(...am.roads.filter(r => !PATHS.has(r.t)).map(r => points(r.p).reduce((d, a, k, P) => { const q = P[k + 1]; if (!q) return d; const dx = q.x - a.x, dz = q.z - a.z, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.min(d, Math.hypot(a.x + dx * t - p.x, a.z + dz * t - p.z)); }, Infinity) - roadWidth(r) / 2));
@@ -318,8 +318,8 @@ const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/ward
     JSON.stringify({ walls, over, hit, height: h.height, meshes: h.group.children.length }));
 }
 {
-  const { buildNabua, markNabua, BLOCKS } = await imp('../Divisions/central/city/suva/wards/nabua/site.js'), { createRoadClearance } = await imp('map/road-building-clearance.js');
-  const { tuneRoundabout } = await imp('../Divisions/central/city/suva/wards/nabua/index.js'), { nearestStretch } = await imp('map/road-markings.js');
+  const { buildNabua, markNabua, BLOCKS } = await imp('../cities/suva/wards/nabua/site.js'), { createRoadClearance } = await imp('map/road-building-clearance.js');
+  const { tuneRoundabout } = await imp('../cities/suva/wards/nabua/index.js'), { nearestStretch } = await imp('map/road-markings.js');
   const nm = { ...map, roads: map.roads.map(r => ({ ...r })), buildings: map.buildings.map(b => ({ ...b })), keepOut: [] }, tuned = tuneRoundabout(nm), mark = markNabua(nm), n = buildNabua(new THREE.Scene(), nm, roads), road = createRoadClearance(nm.roads);
   const total = Object.values(BLOCKS).reduce((t, b) => t + b.BUILDINGS.length, 0), built = Object.values(n.stats).reduce((t, s) => t + s.buildings, 0), signs = n.group.children.flatMap(g => g.children).filter(o => o.userData.sign).map(o => o.name.slice(6));
   let bad = 0; n.group.traverse(o => { if (o.isMesh && o.geometry.attributes.position.array.some(v => !Number.isFinite(v))) bad++; });
@@ -333,7 +333,7 @@ const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/ward
   ok('Nabua: the temple and the church are plain buildings with no name', !signs.some(t => /temple|church|kankal|kali|immanuel/i.test(t)) && !nm.businesses.some(b => /temple|church/i.test(b.n)));
 }
 {
-  const { buildMarket, markMarket, FOOTPRINTS } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/site.js');
+  const { buildMarket, markMarket, FOOTPRINTS } = await imp('../cities/suva/wards/suva-cbd/buildings/shopping/suva-municipal-market/site.js');
   const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js'), { roadWidth, PATHS } = await imp('map/road-width.js');
   const mm = { ...map, roads: map.roads.slice(), keepOut: [] }, marked = markMarket(mm), b = buildMarket(new THREE.Scene());
   const gap = p => Math.min(...mm.roads.filter(r => !PATHS.has(r.t)).map(r => points(r.p).reduce((d, a, k, P) => { const q = P[k + 1]; if (!q) return d; const dx = q.x - a.x, dz = q.z - a.z, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.min(d, Math.hypot(a.x + dx * t - p.x, a.z + dz * t - p.z)); }, Infinity) - roadWidth(r) / 2));
@@ -347,7 +347,7 @@ const { buildTikos, markTikos } = await imp('../Divisions/central/city/suva/ward
     !map.buildings.some(q => points(q.p).some(p => Object.values(FOOTPRINTS).some(P => inside(P, p.x, p.z)))) && !walk.some(p => inside(FOOTPRINTS.pavilion, p.x, p.z)) &&
     b.group.children.length < 60 && markMarket({ businesses: [], roads: [] }) === false, JSON.stringify({ tight, used: used / all, wide, deep, h: b.height, meshes: b.group.children.length }));
 }
-const { buildYwca, markYwca } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/ywca-building/site.js');
+const { buildYwca, markYwca } = await imp('../cities/suva/wards/suva-cbd/buildings/hotels/ywca-building/site.js');
 {
   const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js');
   const ym = { ...map, buildings: map.buildings.map(b => ({ ...b })), businesses: map.businesses.map(b => ({ ...b })) }, i = markYwca(ym), y = buildYwca(new THREE.Scene(), ym);
@@ -358,7 +358,7 @@ const { buildYwca, markYwca } = await imp('../Divisions/central/city/suva/wards/
     markYwca(ym) === i && clear > 0 && !edge.some(p => inside(park, p.x, p.z)) && !ym.buildings.some((b, k) => k !== i && points(b.p).some(p => inside(y.lot, p.x, p.z))) &&
     y.width > 50 && y.height > 25 && y.height < 30 && y.parked === 8 && !ym.businesses.some(b => b.b < 0 && inside(y.lot, b.x, b.z)));
 }
-const { buildCarPark, markCarPark } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/transport/central-street-car-park/site.js');
+const { buildCarPark, markCarPark } = await imp('../cities/suva/wards/suva-cbd/buildings/transport/central-street-car-park/site.js');
 {
   const { inside } = await imp('shared/outline.js'), { points } = await imp('map/projection.js'), { roadWidth, PATHS } = await imp('map/road-width.js');
   const cm = { ...map, roads: map.roads.slice(), keepOut: [] }, mark = markCarPark(cm), c = buildCarPark(new THREE.Scene(), cm);
@@ -368,7 +368,7 @@ const { buildCarPark, markCarPark } = await imp('../Divisions/central/city/suva/
     mark.loop >= 0 && cm.roads.length === map.roads.length - 1 && markCarPark(cm) === mark && c.cars >= 20 && c.trees.length >= 6 && c.fence > 50 && c.bollards > 5 &&
     c.outline.every(p => p.side && !onRoad(p)) && c.parked.every(p => inside(c.surface, p.x, p.z)) && Math.min(...near) > 2.5);
 }
-const { buildHandicraftBlock, markHandicraftBlock } = await imp('../Divisions/central/city/suva/wards/suva-cbd/blocks/stinson-parade-handicraft/site.js');
+const { buildHandicraftBlock, markHandicraftBlock } = await imp('../cities/suva/wards/suva-cbd/blocks/stinson-parade-handicraft/site.js');
 {
   const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js'), { roadWidth, PATHS } = await imp('map/road-width.js');
   const hm = { ...map, buildings: map.buildings.map(b => ({ ...b })), keepOut: [] }, ix = markHandicraftBlock(hm), h = ix && buildHandicraftBlock(new THREE.Scene(), hm);
@@ -383,7 +383,7 @@ const { buildHandicraftBlock, markHandicraftBlock } = await imp('../Divisions/ce
     ['deck', 'centre', 'post'].every(k => inside(points(hm.buildings[ix[k]].p), h[k].x, h[k].z)) &&
     h.height > 18 && h.height < 23 && h.shelters === 5 && h.palms === 8 && h.cars > 30 && clear > -0.35 && hm.keepOut.length === 4, 'clear by ' + clear);
 }
-const { buildScottStreetRow, markScottStreetRow, FOOTPRINTS: ROW } = await imp('../Divisions/central/city/suva/wards/suva-cbd/blocks/scott-street-central-street/site.js');
+const { buildScottStreetRow, markScottStreetRow, FOOTPRINTS: ROW } = await imp('../cities/suva/wards/suva-cbd/blocks/scott-street-central-street/site.js');
 {
   const { points } = await imp('map/projection.js'), { inside } = await imp('shared/outline.js'), { roadWidth, PATHS } = await imp('map/road-width.js');
   const rm = { ...map, buildings: map.buildings.map(b => ({ ...b })), keepOut: [] }, ix = markScottStreetRow(rm), s = ix && buildScottStreetRow(new THREE.Scene(), rm);
@@ -400,11 +400,11 @@ const { buildScottStreetRow, markScottStreetRow, FOOTPRINTS: ROW } = await imp('
     ix && named('Westpac Suva Branch') === ix.westpac && named('Suva General Post Office') === ix.post && ix.south !== ix.post && rm.buildings[ix.south].v === 'suva-general-post-office' && rm.roads.length === map.roads.length - 1 &&
     ['westpac', 'chands', 'post'].every(k => inside(ROW[k][0], s[k].x, s[k].z) && ROW[k].flat().every(p => !Object.keys(ROW).some(o => o !== k && ROW[o].some(P => inside(P, p.x, p.z))))) && area(ROW.post[0]) > 1500 &&
     clear > 0.75 && gap(s.palm) > 0.6 && s.westpac.height > 9 && s.chands.height < s.westpac.height && s.post.height > 14, 'walls clear by ' + clear + ', palm by ' + gap(s.palm));
-  const { setClock } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/offices/suva-general-post-office/model.js'), g = s.group, hand = n => { let o; g.traverse(x => { if (x.name === n) o = x; }); return o; };
+  const { setClock } = await imp('../cities/suva/wards/suva-cbd/buildings/offices/suva-general-post-office/model.js'), g = s.group, hand = n => { let o; g.traverse(x => { if (x.name === n) o = x; }); return o; };
   const turned = (n, from, to) => { setClock(g, from); const q = hand(n).quaternion.clone(); setClock(g, to); return q.angleTo(hand(n).quaternion); };
   ok('the post office clock tells the game\'s time', Math.abs(turned('hour hand', 0, 180) - Math.PI / 2) < 0.01 && Math.abs(turned('minute hand', 0, 15) - Math.PI / 2) < 0.01 && turned('minute hand', 0, 120) < 0.01);
 }
-const { buildTltb, markTltb } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/government/tltb/site.js');
+const { buildTltb, markTltb } = await imp('../cities/suva/wards/suva-cbd/buildings/government/tltb/site.js');
 {
   const tm = { ...map, buildings: map.buildings.map(b => ({ ...b })) }, ix = markTltb(tm), t = ix && buildTltb(new THREE.Scene(), tm);
   const box = t && new THREE.Box3().setFromObject(t.group);
@@ -413,11 +413,11 @@ const { buildTltb, markTltb } = await imp('../Divisions/central/city/suva/wards/
     ix && ix.parts.length >= 4 && tm.buildings[ix.main].osm.length >= 20 && t && t.lot.x1 > 40 && t.lot.zN < -55 && t.height > 30 && t.height < 40 &&
     t.group.children.length > 0 && t.origin.x + (-9.4 + 3.6) * t.scale > -1237 + vp.w / 2 && t.origin.z + 2.6 < 544 - th.w / 2);
 }
-const { buildGPH } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/site.js');
-const { build: buildGPHModel, VERANDAH_DEPTH } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/model.js');
-const { hotelLayout } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/layout.js');
-const { hotelPlanting } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/planting.js');
-const { hotelGrounds } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/grounds.js');
+const { buildGPH } = await imp('../cities/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/site.js');
+const { build: buildGPHModel, VERANDAH_DEPTH } = await imp('../cities/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/model.js');
+const { hotelLayout } = await imp('../cities/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/layout.js');
+const { hotelPlanting } = await imp('../cities/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/planting.js');
+const { hotelGrounds } = await imp('../cities/suva/wards/suva-cbd/buildings/hotels/grand-pacific-hotel/grounds.js');
 const gph = buildGPH(new THREE.Scene(), map), gphB = map.buildings.find(b => b.v === 'gph');
 ok('Grand Pacific Hotel on its real outline (' + (gph && gph.storeys) + ' storeys), portico facing Victoria Parade', gph && gph.facesRoad && gph.group.children.length > 0 && gphB && gphB.n === 'Grand Pacific Hotel' && !plan.plan.some(b => map.buildings[b.i] === gphB));
 const gphLayout = hotelLayout(map);
@@ -448,7 +448,7 @@ ok('Grand Pacific Hotel model height remains between 3 and 70 metres', hotelHeig
 const bs = buildBusinessSigns(new THREE.Scene(), map, plan, roads);
 ok(bs.signs + ' signboards put up, none on Damodar City, the stadium, CWM, Holiday Inn or the GPH (they sign their own)', bs.signs >= biz.length * 0.9 && bs.group.children.every(s => !s.userData.biz || s.userData.biz.b < 0 || !map.buildings[s.userData.biz.b].v));
 
-const { tappooSite } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/shopping/tappoo-city/showcase.js');
+const { tappooSite } = await imp('../cities/suva/wards/suva-cbd/buildings/shopping/tappoo-city/showcase.js');
 const tappooBiz = map.businesses.find(b => b.n === 'Tappoo City Mall');
 const tappooTap = tappooSite(plan.plan);
 ok('TappooCity showcase: the tap box sits on the mall footprint the city builds',
@@ -471,7 +471,7 @@ ok('FHL Tower: fills full Lot 3 (Suva OSM #' + FHL_TOWER_OSM_INDEX + ', SW of Go
   !!fhlTap && fhlTap.index === 1208 && fhlTap.z > 495 && fhlSwOfGordon > 15 &&
   new THREE.Raycaster(new THREE.Vector3(fhlTap.x, 200, fhlTap.z), new THREE.Vector3(0, -1, 0)).intersectObject(fhlTap.group, true).length > 0);
 
-const { buildSuvaCentralSdaChurch, SDA_CHURCH_OSM_INDICES } = await imp('../Divisions/central/city/suva/wards/suva-cbd/buildings/churches/suva-central-sda-church/site.js');
+const { buildSuvaCentralSdaChurch, SDA_CHURCH_OSM_INDICES } = await imp('../cities/suva/wards/suva-cbd/buildings/churches/suva-central-sda-church/site.js');
 const sda = buildSuvaCentralSdaChurch(new THREE.Scene());
 ok('Suva Central SDA Church & Hall compound beside FHL Tower builds lawn, parish hall (#384) and sanctuary (#385)',
   SDA_CHURCH_OSM_INDICES.has(384) && SDA_CHURCH_OSM_INDICES.has(385) &&
@@ -502,7 +502,7 @@ const manifest = JSON.parse(readFileSync(join(CITY, 'map/data/areas.json'), 'utf
 const townBoxes = JSON.parse(readFileSync(join(ROOT, 'tools/towns.json'), 'utf8'));
 const townList = manifest.filter(a => a.kind === 'town');
 const TOWN_IDS = townList.map(a => a.id);
-ok('towns listed: ' + townList.map(a => a.name).join(', '), townList.length >= 1 && townList.every(a => townBoxes[a.id] && a.file.startsWith(`../../../Divisions/`) && a.file.endsWith(`/${a.id}/map.json`)) && manifest.every(a => existsSync(join(CITY, 'map/data', a.file))) && manifest.filter(a => a.kind === 'highways').every(a => a.file.startsWith('global/highways/')));
+ok('towns listed: ' + townList.map(a => a.name).join(', '), townList.length >= 1 && townList.every(a => townBoxes[a.id] && /^\.\.\/\.\.\/\.\.\/(cities|towns)\//.test(a.file) && a.file.endsWith(`/${a.id}/map.json`)) && manifest.every(a => existsSync(join(CITY, 'map/data', a.file))) && manifest.filter(a => a.kind === 'highways').every(a => a.file.startsWith('global/highways/')));
 const island = JSON.parse(readFileSync(join(CITY, 'map/data/global/island.json'), 'utf8'));
 const onIsland = (x, z) => island.land.some(r => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > z) !== (r[j + 1] > z) && x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; });
 const [ix0, iz0, ix1, iz1] = island.bounds;
@@ -538,7 +538,7 @@ if (denarau) {
   ok('Denarau borders Nadi and Narewa Road crosses the map boundary',
     !!nadi && dm.bounds[2] === nadi.bounds[0] &&
     dm.roads.some(r => r.n === 'Narewa Road' && r.p.some((x, i) => i % 2 === 0 && x >= nadi.bounds[0])));
-  const radSite = await imp('../Divisions/western/towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/site.js');
+  const radSite = await imp('../towns/denarau/buildings/hotels/radisson-blu-resort-fiji-denarau-island/site.js');
   const radBuildings = dm.buildings.filter(radSite.isRadissonFootprint);
   const radPools = (dm.areas || []).filter(radSite.isRadissonPool);
   const radGroup = radSite.buildRadissonBlu(new THREE.Scene(), dm);

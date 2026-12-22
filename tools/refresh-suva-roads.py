@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Refresh only the road layer of the Suva map (Divisions/central/city/suva/map.json) from current
+Refresh only the road layer of the Suva map (cities/suva/map.json) from current
 OpenStreetMap data: roads (with their width and lane tags), traffic signals, pedestrian crossings,
 stop and give-way signs. Buildings, businesses, areas and everything else in the file are kept as they are.
 
 Map data (c) OpenStreetMap contributors, available under the Open Database Licence (ODbL).
 
 1. Download the same tiles as tools/build-suva-map.py (t1.osm .. t5.osm) into a folder.
-2. python3 tools/refresh-suva-roads.py path/to/tiles Divisions/central/city/suva/map.json
+2. python3 tools/refresh-suva-roads.py path/to/tiles cities/suva/map.json
 
 What it keeps per road (compact keys, read by city/map/road-width.js and city/map/roads.js):
   t type, n name, o one way, p points,
@@ -18,7 +18,7 @@ What it keeps per road (compact keys, read by city/map/road-width.js and city/ma
   um    1 when OSM says the road has no painted lines (lane_markings=no)
 Signs: stops / giveWays are [{x, z, dx, dz}], the sign's spot and the direction traffic travels
 towards the junction it controls.
-Street overrides: Divisions/central/city/suva/roads/street-overrides.json, e.g.
+Street overrides: cities/suva/roads/street-overrides.json, e.g.
   { "Victoria Parade": { "width": 14 }, "Rewa Street": { "clearway": true } }   (width in metres, kerb to kerb)
 A measured width there wins over everything for every piece of that street.
 """

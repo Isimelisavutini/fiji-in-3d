@@ -19,10 +19,10 @@ const THREE = await imp('city/shared/three.js');
 const { toXZ } = await imp('city/map/projection.js');
 const { onLand } = await imp('city/world/ground.js');
 const { buildRoads, nearestRoad } = await imp('city/map/roads.js');
-const { SUVA_GAS_STATIONS, OPERATOR_COLOURS, findGasStation } = await imp('Divisions/central/city/suva/shared/gas-stations/index.js');
-const { buildGasStations } = await imp('Divisions/central/city/suva/shared/gas-stations/site.js');
+const { SUVA_GAS_STATIONS, OPERATOR_COLOURS, findGasStation } = await imp('cities/suva/shared/gas-stations/index.js');
+const { buildGasStations } = await imp('cities/suva/shared/gas-stations/site.js');
 
-const map = JSON.parse(readFileSync(join(ROOT, 'Divisions/central/city/suva/map.json'), 'utf8'));
+const map = JSON.parse(readFileSync(join(ROOT, 'cities/suva/map.json'), 'utf8'));
 const [bx0, bz0, bx1, bz1] = map.bounds;
 const roads = buildRoads(new THREE.Scene(), map);
 

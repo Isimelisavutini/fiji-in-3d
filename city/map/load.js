@@ -1,7 +1,7 @@
-import { mapUrl as suvaMapUrl } from '../../Divisions/central/city/suva/index.js';
+import { mapUrl as suvaMapUrl } from '../../cities/suva/index.js';
 
 /*
-  Loads the Suva map (Divisions/central/city/suva/map.json, made from OpenStreetMap by tools/build-suva-map.py).
+  Loads the Suva map (cities/suva/map.json, made from OpenStreetMap by tools/build-suva-map.py).
   Map data (c) OpenStreetMap contributors, ODbL. The page shows that credit at all times.
 */
 export async function loadMap(url = suvaMapUrl) {

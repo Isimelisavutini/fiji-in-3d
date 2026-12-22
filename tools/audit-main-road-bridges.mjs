@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
   Deterministic Viti Levu main-road bridge auditor.
-  1. Parses every Divisions/* /bridges/README.md inventory for Main road OSM bridge ways
+  1. Parses every cities and towns bridges/README.md inventory for Main road OSM bridge ways
      (plus Denarau's 3 named main/access bridges) and checks modelled/planned status.
   2. Intersects all trunk and primary roads in city/map/data/global/highways/*.json with
      city/map/data/global/water/waterways.geojson using the exact city projection, clustering
@@ -10,6 +10,7 @@
        - city/map/data/global/main-road-bridges.json
        - docs/main-road-bridges.md
 */
+import { PLACES } from '../places/index.js';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,7 +52,7 @@ function loadTownCenters() {
     bounds: a.bounds,
     division: ['navua', 'nausori', 'pacificharbour', 'korovou'].includes(a.id) ? 'central' : 'western',
   }));
-  const suvaMap = JSON.parse(readFileSync(join(ROOT, 'Divisions/central/city/suva/map.json'), 'utf8'));
+  const suvaMap = JSON.parse(readFileSync(join(ROOT, 'cities/suva/map.json'), 'utf8'));
   const [sx0, sz0, sx1, sz1] = suvaMap.bounds;
   towns.unshift({
     id: 'suva',
@@ -97,17 +98,17 @@ function detectPlaceBridgeModels(bridgesDir) {
 function auditTownMainRoadBridges(townCenters) {
   const byId = new Map(townCenters.map(t => [t.id, t]));
   const items = [];
-  const readmes = walkBridgeReadmes(join(ROOT, 'Divisions'));
+  const readmes = ['cities', 'towns'].flatMap(g => walkBridgeReadmes(join(ROOT, g)));
 
   for (const file of readmes) {
     const rel = file.slice(ROOT.length + 1);
     const parts = rel.split(sep);
-    const division = parts[1];
-    const group = parts[2];
-    const placeId = parts[3];
+    const group = parts[0];
+    const placeId = parts[1];
+    const division = PLACES[placeId].division.toLowerCase();
     const townInfo = byId.get(placeId);
     const placeName = townInfo ? townInfo.name : titleCase(placeId);
-    const mapPath = join(ROOT, 'Divisions', division, group, placeId, 'map.json');
+    const mapPath = join(ROOT, group, placeId, 'map.json');
     const placeMap = existsSync(mapPath) ? JSON.parse(readFileSync(mapPath, 'utf8')) : null;
     const fallback = townInfo ? [Math.round(townInfo.x), Math.round(townInfo.z)] : [0, 0];
     const bridgesDir = dirname(file);
@@ -144,7 +145,7 @@ function auditTownMainRoadBridges(townCenters) {
           lat,
           lon,
           status: 'unmodelled',
-          folder: `Divisions/${division}/${group}/${placeId}/bridges/`,
+          folder: `${group}/${placeId}/bridges/`,
         });
         continue;
       }
@@ -186,7 +187,7 @@ function auditTownMainRoadBridges(townCenters) {
         lat,
         lon,
         status,
-        folder: `Divisions/${division}/${group}/${placeId}/bridges/`,
+        folder: `${group}/${placeId}/bridges/`,
       });
     }
   }

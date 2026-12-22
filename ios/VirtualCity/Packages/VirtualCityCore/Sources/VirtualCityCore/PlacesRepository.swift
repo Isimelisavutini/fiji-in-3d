@@ -86,7 +86,7 @@ public struct CityMapSummary: Equatable, Sendable {
 
 /// Loads a city's places: network first, then the last good copy. Only a good, non-empty payload replaces the cache.
 public struct PlacesRepository: Sendable {
-    public static let suvaURL = URL(string: "https://virtual-city-kappa.vercel.app/Divisions/central/city/suva/map.json")!
+    public static let suvaURL = URL(string: "https://virtual-city-kappa.vercel.app/cities/suva/map.json")!
 
     let url: URL
     let transport: HTTPTransport

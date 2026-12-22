@@ -32,4 +32,4 @@ https://github.com/Isimelisavutini/virtual-city/issues
 
 ## Branches
 
-Agent branches are named `claude/...` or `codex/...`. Each city or town keeps its own `town/<id>` branch; `main` combines them all.
+Agent branches are named `claude/...` or `codex/...`. Cities, towns and graphics each have one branch holding only their own folder (`cities`, `towns`, `graphics`); `main` combines them all. See [BRANCHES.md](BRANCHES.md).

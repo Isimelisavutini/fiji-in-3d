@@ -122,5 +122,5 @@ Denarau's map includes the resort island, marina, beaches, golf course, resident
 To regenerate the terrain, use the S18 E177 Copernicus source tile from the terrain guide and the four surrounding fine terrain tiles already in this repository:
 
 ```sh
-python3 tools/build-denarau-terrain.py <Copernicus tile.tif> Divisions/western/towns/denarau/map.json city/map/data/global/terrain Divisions/western/towns/denarau/terrain.png
+python3 tools/build-denarau-terrain.py <Copernicus tile.tif> towns/denarau/map.json city/map/data/global/terrain towns/denarau/terrain.png
 ```

@@ -9,7 +9,7 @@ import { formatDistance, formatDuration, formatArrival } from '../city/trip/form
 let failed = 0, passed = 0;
 const ok = (name, cond, detail = '') => { if (cond) { passed++; console.log('  pass  ' + name); } else { failed++; console.log('  FAIL  ' + name + (detail ? '\n        ' + detail : '')); } };
 
-const map = JSON.parse(readFileSync(new URL('../Divisions/central/city/suva/map.json', import.meta.url)));
+const map = JSON.parse(readFileSync(new URL('../cities/suva/map.json', import.meta.url)));
 const entries = [
   { label: 'CWM Hospital', area: 'Suva', kind: 'place', x: 300, z: -800 },
   { label: 'Suva Bus Station (bus stand)', area: 'Suva', kind: 'place', x: -900, z: -300 },

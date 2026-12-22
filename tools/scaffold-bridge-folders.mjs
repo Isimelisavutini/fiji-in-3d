@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
   Scaffolds individual bridge folders (<bridge-slug>/site.js + model.js) and bridges/index.js
-  inside each location under Divisions/<division>/<city|towns>/<placeId>/bridges/ for every
+  inside each location under <cities|towns>/<placeId>/bridges/ for every
   main-road bridge identified in city/map/data/global/main-road-bridges.json.
   Preserves any existing custom bridge folders (e.g. Suva's nabukalou-creek, vatuwaqa-bridge,
   walubay-bridge).
@@ -14,8 +14,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_PATH = join(ROOT, 'city/map/data/global/main-road-bridges.json');
 
 const PLACE_GROUPS = {
-  suva: 'city',
-  lautoka: 'city',
+  suva: 'cities',
+  lautoka: 'cities',
 };
 
 function slugify(str) {
@@ -48,7 +48,7 @@ const byPlace = new Map();
 
 for (const bridge of data.bridges) {
   const group = PLACE_GROUPS[bridge.placeId] || 'towns';
-  const key = `${bridge.division}/${group}/${bridge.placeId}`;
+  const key = `${group}/${bridge.placeId}`;
   if (!byPlace.has(key)) byPlace.set(key, []);
   byPlace.get(key).push(bridge);
 }
@@ -57,7 +57,7 @@ let createdFolders = 0;
 let placesUpdated = 0;
 
 for (const [placeKey, bridges] of [...byPlace.entries()].sort()) {
-  const bridgesDir = join(ROOT, 'Divisions', placeKey, 'bridges');
+  const bridgesDir = join(ROOT, placeKey, 'bridges');
   mkdirSync(bridgesDir, { recursive: true });
 
   // Keep existing manually created bridge folders (e.g. Suva's 3 planned stubs)
